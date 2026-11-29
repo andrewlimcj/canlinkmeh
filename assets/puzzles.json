@@ -1,0 +1,38 @@
+[
+  {
+    "date": "2026-11-30",
+    "start": "Teh tarik",
+    "end": "Haw Par Villa",
+    "canFinishIn": 4
+  },
+  {
+    "date": "2026-12-01",
+    "start": "Popiah",
+    "end": "Gardens by the Bay",
+    "canFinishIn": 3
+  },
+  {
+    "date": "2026-12-02",
+    "start": "Laksa",
+    "end": "Fort Canning Park",
+    "canFinishIn": 3
+  },
+  {
+    "date": "2026-12-03",
+    "start": "Satay",
+    "end": "Tiong Bahru",
+    "canFinishIn": 3
+  },
+  {
+    "date": "2026-12-04",
+    "start": "Hainanese chicken rice",
+    "end": "Punggol MRT station",
+    "canFinishIn": 3
+  },
+  {
+    "date": "2026-12-05",
+    "start": "Merlion",
+    "end": "Rojak",
+    "canFinishIn": 4
+  }
+]

@@ -1,0 +1,256 @@
+{
+  "date": "2026-12-04",
+  "dist": {
+    "Acadian cuisine": [
+      6,
+      "American cuisine",
+      "The food of the Acadians — French settlers in Canada's east, known for hearty stews and seafood."
+    ],
+    "Alkaline noodles": [
+      5,
+      "Chinese cuisine",
+      "Springy yellow noodles made with alkaline water — the base of many noodle soups."
+    ],
+    "American cuisine": [
+      5,
+      "Chinese cuisine",
+      "The food of the United States — burgers, barbecue, diners and regional cooking."
+    ],
+    "Anhui cuisine": [
+      5,
+      "Chinese cuisine",
+      "One of China's regional cuisines, from the mountain province of Anhui — known for wild herbs and braised dishes."
+    ],
+    "Bidadari, Singapore": [
+      2,
+      "North East Line",
+      "A new estate rising on old cemetery grounds, with homes, parks and a lake."
+    ],
+    "Char kway teow": [
+      3,
+      "Singapore",
+      "Smoky stir-fried flat noodles with egg, bean sprouts and cockles, cooked over high heat."
+    ],
+    "Chinatown, Singapore": [
+      2,
+      "North East Line",
+      "The historic district of shophouses, temples and hawker streets in the city centre."
+    ],
+    "Chinese cuisine": [
+      4,
+      "Hainanese chicken rice",
+      "The food of China — its regions, its techniques and its most famous dishes."
+    ],
+    "Circle Line (Singapore)": [
+      2,
+      "North East Line",
+      "The loop line that circles the city centre, linking the other lines together."
+    ],
+    "Clementi, Singapore": [
+      3,
+      "Singapore",
+      "A heartland town in the west, with its own MRT station, mall and food streets."
+    ],
+    "Coleman Bridge, Singapore": [
+      2,
+      "North East Line",
+      "A bridge over the river in the city centre, linking two historic districts."
+    ],
+    "Cross Island Line": [
+      1,
+      "Punggol MRT station",
+      "A future line planned to run right across the island, from the west to the north-east coast."
+    ],
+    "Demographics of Singapore": [
+      3,
+      "Singapore",
+      "Who lives here — the island's communities and how the population is made up."
+    ],
+    "Dhoby Ghaut MRT station": [
+      1,
+      "Punggol MRT station",
+      "A central interchange where three lines meet, under the shopping streets of Orchard Road."
+    ],
+    "East–West Line (Singapore)": [
+      2,
+      "North East Line",
+      "The island's oldest and longest train line, running from the east coast to the west."
+    ],
+    "Education in Singapore": [
+      3,
+      "Singapore",
+      "Schools and learning here — the system from primary school to university."
+    ],
+    "Elias MRT station": [
+      1,
+      "Punggol MRT station",
+      "A future station planned for the far north-east, on a new line still being built."
+    ],
+    "Expressways of Singapore": [
+      3,
+      "Singapore",
+      "The island's highways — the expressways that tie the towns together."
+    ],
+    "Fares and ticketing on the Mass Rapid Transit (Singapore)": [
+      2,
+      "North East Line",
+      "How fares work on the trains — cards, concessions and the fare system."
+    ],
+    "Hainanese chicken rice": [
+      3,
+      "Singapore",
+      "Poached chicken with fragrant oily rice, chilli and ginger — the hawker dish many call the national dish."
+    ],
+    "HarbourFront MRT station": [
+      1,
+      "Punggol MRT station",
+      "The interchange at the southern waterfront, where two lines meet beside the harbour."
+    ],
+    "Hawker centre": [
+      3,
+      "Singapore",
+      "The open-air food courts where the island's best-loved dishes are served, stall by stall."
+    ],
+    "Hilton Singapore Orchard": [
+      4,
+      "Hainanese chicken rice",
+      "A hotel on the shopping street, right in the middle of Orchard Road."
+    ],
+    "History of the Mass Rapid Transit (Singapore)": [
+      1,
+      "Punggol MRT station",
+      "How the island's train network grew, line by line, from the first stations to the newest extensions."
+    ],
+    "Ipoh cuisine": [
+      4,
+      "Hainanese chicken rice",
+      "The food of Ipoh, the Malaysian town known for its bean sprouts, noodles and white coffee."
+    ],
+    "Laksa": [
+      3,
+      "Singapore",
+      "A spicy coconut noodle soup, rich with curry and herbs — a hawker favourite."
+    ],
+    "Land Transport Authority": [
+      2,
+      "North East Line",
+      "The agency that plans and runs the island's roads and rail — the body behind the train network."
+    ],
+    "Light Rail Transit (Singapore)": [
+      1,
+      "Punggol MRT station",
+      "The driverless light-rail lines that loop through the housing estates, feeding into the MRT."
+    ],
+    "Malaysian cuisine": [
+      4,
+      "Hainanese chicken rice",
+      "The food of Malaysia — rendang, nasi lemak and more, from a mix of cultures."
+    ],
+    "Mass Rapid Transit (Singapore)": [
+      1,
+      "Punggol MRT station",
+      "The island's train network — the lines, the stations and how the whole system fits together."
+    ],
+    "MasterChef Singapore": [
+      6,
+      "MasterChef Singapore season 1",
+      "The cooking contest where home cooks compete, season by season, in the kitchen."
+    ],
+    "MasterChef Singapore season 1": [
+      5,
+      "Chinese cuisine",
+      "The first season of the local MasterChef contest, where home cooks compete in the kitchen."
+    ],
+    "Middle Road, Singapore": [
+      4,
+      "Hainanese chicken rice",
+      "A street in the city centre with a long history — old shops, hotels and eateries."
+    ],
+    "North East Line": [
+      1,
+      "Punggol MRT station",
+      "One of the island's MRT lines, running from the harbour in the south up to the north-east and serving the heartland towns along the way."
+    ],
+    "North-East Region, Singapore": [
+      1,
+      "Punggol MRT station",
+      "The region covering the north-east of the island — its towns, parks and coastline."
+    ],
+    "Penang cuisine": [
+      4,
+      "Hainanese chicken rice",
+      "The food of Penang — its famous street dishes, from noodle soups to grilled skewers."
+    ],
+    "Punggol": [
+      1,
+      "Punggol MRT station",
+      "A town in the north-east of the island, built around the river and the waterfront, with its own MRT and LRT lines."
+    ],
+    "Punggol Coast MRT station": [
+      1,
+      "Punggol MRT station",
+      "A station serving the new waterfront district, at the northern end of its line."
+    ],
+    "Punggol LRT line": [
+      1,
+      "Punggol MRT station",
+      "The light-rail loop that serves the town's neighbourhoods, linking homes to the MRT interchange."
+    ],
+    "Punggol MRT station": [
+      0,
+      null,
+      null
+    ],
+    "Rail transport in Singapore": [
+      1,
+      "Punggol MRT station",
+      "Trains on the island, from the MRT and LRT to the cross-border rail link."
+    ],
+    "Satay": [
+      3,
+      "Singapore",
+      "Skewers of grilled meat with peanut sauce — a hawker favourite on a stick."
+    ],
+    "Sengkang": [
+      2,
+      "North East Line",
+      "A riverside town in the north-east, planned around its MRT interchange and LRT loops."
+    ],
+    "Sengkang MRT/LRT station": [
+      1,
+      "Punggol MRT station",
+      "A busy interchange where the MRT meets the LRT loops of the neighbouring town."
+    ],
+    "Singapore": [
+      2,
+      "North East Line",
+      "The island city-state itself — its food, neighbourhoods, transport and history, all in one place."
+    ],
+    "Singapore Pavilion": [
+      4,
+      "Hainanese chicken rice",
+      "The pavilion that represents the island at world expos — architecture and exhibits under one roof."
+    ],
+    "Singaporean cuisine": [
+      3,
+      "Singapore",
+      "A round-up of the island's food — hawker dishes, family recipes and all the local favourites."
+    ],
+    "Teh tarik": [
+      3,
+      "Singapore",
+      "Pulled milk tea, frothed by pouring it between cups — the kopitiam classic."
+    ],
+    "Teochew cuisine": [
+      3,
+      "Singapore",
+      "The food of one of the island's Chinese communities — steamed fish, porridge and light, delicate flavours."
+    ],
+    "Transport in Singapore": [
+      2,
+      "North East Line",
+      "How people get around the island — trains, buses, roads and the harbour."
+    ]
+  },
+  "target": "Punggol MRT station"
+}
