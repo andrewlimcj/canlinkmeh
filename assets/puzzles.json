@@ -1,38 +1,144 @@
 [
   {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The colourful theme park in Pasir Panjang full of statues and old Chinese stories.",
+      "start": "The frothy pulled tea you order at the kopitiam."
+    },
     "date": "2026-11-30",
-    "start": "Teh tarik",
     "end": "Haw Par Villa",
-    "canFinishIn": 4
+    "startBlurb": "The frothy pulled tea you order at the kopitiam.",
+    "endBlurb": "The colourful theme park in Pasir Panjang full of statues and old Chinese stories.",
+    "hintWhys": {
+      "Public housing in Singapore": "Queenstown is one of Singapore's oldest HDB estates.",
+      "Queenstown, Singapore": "Haw Par Villa sits in Queenstown, in Pasir Panjang.",
+      "Singapore": "Most Singaporeans live in HDB flats — public housing is the way into the heartlands.",
+      "Teh tarik": "Teh tarik is a Singapore kopitiam staple — start wide, Singapore is the hub."
+    },
+    "route": [
+      "Teh tarik",
+      "Singapore",
+      "Public housing in Singapore",
+      "Queenstown, Singapore",
+      "Haw Par Villa"
+    ],
+    "start": "Teh tarik"
   },
   {
+    "canFinishIn": 3,
+    "clues": {
+      "end": "The waterfront garden with giant supertrees.",
+      "start": "The fresh spring roll wrapped in a soft skin."
+    },
     "date": "2026-12-01",
-    "start": "Popiah",
     "end": "Gardens by the Bay",
-    "canFinishIn": 3
+    "startBlurb": "The fresh spring roll wrapped in a soft skin.",
+    "endBlurb": "The waterfront garden with giant supertrees.",
+    "hintWhys": {
+      "Popiah": "Popiah is a Teochew spring roll — zoom out to the cuisine.",
+      "Singapore": "Gardens by the Bay is one of Singapore's big attractions, listed right on the Singapore page.",
+      "Teochew cuisine": "Teochew food is part of Singapore's food story — go to Singapore."
+    },
+    "route": [
+      "Popiah",
+      "Teochew cuisine",
+      "Singapore",
+      "Gardens by the Bay"
+    ],
+    "start": "Popiah"
   },
   {
+    "canFinishIn": 3,
+    "clues": {
+      "end": "The historic hilltop park in the city centre.",
+      "start": "The spicy coconut noodle soup."
+    },
     "date": "2026-12-02",
-    "start": "Laksa",
     "end": "Fort Canning Park",
-    "canFinishIn": 3
+    "startBlurb": "The spicy coconut noodle soup.",
+    "endBlurb": "The historic hilltop park in the city centre.",
+    "hintWhys": {
+      "Fort Canning Hill": "The park sits on the hill — same place, different name.",
+      "Laksa": "Laksa is a Singapore dish — start wide with Singapore.",
+      "Singapore": "Fort Canning Hill is a historic hill right in the city centre."
+    },
+    "route": [
+      "Laksa",
+      "Singapore",
+      "Fort Canning Hill",
+      "Fort Canning Park"
+    ],
+    "start": "Laksa"
   },
   {
+    "canFinishIn": 3,
+    "clues": {
+      "end": "The old housing estate known for its art deco flats and cafes.",
+      "start": "The grilled meat skewers with peanut sauce."
+    },
     "date": "2026-12-03",
-    "start": "Satay",
     "end": "Tiong Bahru",
-    "canFinishIn": 3
+    "startBlurb": "The grilled meat skewers with peanut sauce.",
+    "endBlurb": "The old housing estate known for its art deco flats and cafes.",
+    "hintWhys": {
+      "Housing and Development Board": "Tiong Bahru is one of Singapore's oldest HDB estates.",
+      "Satay": "Satay is a Singapore hawker favourite — start wide.",
+      "Singapore": "Tiong Bahru is an HDB estate — go through the housing board."
+    },
+    "route": [
+      "Satay",
+      "Singapore",
+      "Housing and Development Board",
+      "Tiong Bahru"
+    ],
+    "start": "Satay"
   },
   {
+    "canFinishIn": 3,
+    "clues": {
+      "end": "The North East Line station in Punggol.",
+      "start": "The poached chicken served with fragrant rice."
+    },
     "date": "2026-12-04",
-    "start": "Hainanese chicken rice",
     "end": "Punggol MRT station",
-    "canFinishIn": 3
+    "startBlurb": "The poached chicken served with fragrant rice.",
+    "endBlurb": "The North East Line station in Punggol.",
+    "hintWhys": {
+      "Hainanese chicken rice": "Chicken rice is Singapore's national dish — start wide.",
+      "North East Line": "Punggol station is on the North East Line.",
+      "Singapore": "Punggol is on the North East Line — go to the MRT line."
+    },
+    "route": [
+      "Hainanese chicken rice",
+      "Singapore",
+      "North East Line",
+      "Punggol MRT station"
+    ],
+    "start": "Hainanese chicken rice"
   },
   {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The sweet and savoury mixed salad with prawn paste.",
+      "start": "The half-lion, half-fish statue by the bay."
+    },
     "date": "2026-12-05",
-    "start": "Merlion",
     "end": "Rojak",
-    "canFinishIn": 4
+    "startBlurb": "The half-lion, half-fish statue by the bay.",
+    "endBlurb": "The sweet and savoury mixed salad with prawn paste.",
+    "hintWhys": {
+      "Hainanese chicken rice": "Chicken rice is part of Singaporean cuisine — zoom out to the cuisine.",
+      "Merlion": "The Merlion is Singapore's icon — start wide with Singapore.",
+      "Singapore": "Chicken rice is Singapore's national dish — a way into the food story.",
+      "Singaporean cuisine": "Rojak is a classic Singapore dish — listed on the cuisine page."
+    },
+    "route": [
+      "Merlion",
+      "Singapore",
+      "Hainanese chicken rice",
+      "Singaporean cuisine",
+      "Rojak"
+    ],
+    "start": "Merlion"
   }
 ]
