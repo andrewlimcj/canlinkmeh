@@ -3,61 +3,45 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>CanLinkMeh</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,600;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
     <style>
       :root {
-        --header-h: 52px;
-        --bg: #fbfbf8;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+        --bg: #f7f2e7;
+        --screen: #fffdf8;
         --surface: #ffffff;
-        --surface-2: #f3f1ea;
-        --ink: #191a1c;
-        --ink-soft: #4c4f55;
-        --ink-faint: #7a7e85;
-        --line: #e2ded2;
+        --surface-2: #f1ede0;
+        --ink: #1c2430;
+        --ink-soft: #4a5568;
+        --ink-faint: #8a94a3;
+        --article-ink: #333d4a;
+        --line: #e7dfca;
+        --divider: #eee5cf;
+        --btn-line: #d8d2c0;
+        --help-line: #c9bfa5;
+        --chip-line: #e0d3ae;
         --accent: #1e63c8;
-        --accent-ink: #16498f;
-        --accent-soft: #e9f1fc;
-        --link: #1a4fa0;
-        --link-bg: #eef3fc;
-        --chip: #f3f1ea;
-        --chip-line: #ddd8c9;
-        --good: #177245;
-        --good-bg: #e7f4ec;
-        --orange-ink: #bc5c06;
-        --warn-bg: #fdf3e3;
-        --danger: #b42318;
-        --danger-soft: #fdf0ee;
-        --shadow: 0 1px 2px rgba(25,26,28,.05), 0 8px 24px rgba(25,26,28,.06);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #131417;
-          --surface: #1c1e22;
-          --surface-2: #24262b;
-          --ink: #f0efe9;
-          --ink-soft: #b9bcc2;
-          --ink-faint: #8b8f97;
-          --line: #33363d;
-          --accent: #5b93f5;
-          --accent-ink: #8fb4f8;
-          --accent-soft: #1e2c47;
-          --link: #8ab4ff;
-          --link-bg: #1d2a44;
-          --chip: #24262b;
-          --chip-line: #3a3d44;
-          --good: #5fce96;
-          --good-bg: #173327;
-          --orange-ink: #f0a24a;
-          --warn-bg: #38301c;
-          --danger: #f28b7d;
-          --danger-soft: #3a2320;
-          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
-        }
+        --accent-ink: #174e9e;
+        --accent-soft: #e8f0fc;
+        --link: #1e63c8;
+        --chip: #f5ecd7;
+        --good: #1a9e4b;
+        --good-dark: #0e7a34;
+        --good-bg: #e6f6ec;
+        --mint: #d9f2e2;
+        --orange-ink: #c85a00;
+        --dot-orange: #e8710a;
+        --cream: #fdf6e3;
+        --warn-bg: #fdf6e3;
+        --danger: #d92b2b;
+        --danger-soft: #fdeeee;
+        --yellow: #f0b90b;
+        --share-line: #d9c491;
+        --shadow: 0 8px 22px rgba(90, 70, 20, 0.08);
+        --card-shadow: 0 8px 22px rgba(90, 70, 20, 0.08);
       }
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
@@ -65,19 +49,26 @@
         margin: 0;
         background: var(--bg);
         color: var(--ink);
-        font-family: "Libre Franklin", -apple-system, "Segoe UI", sans-serif;
+        font-family: var(--sans);
         font-size: 16px;
         line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
       }
       button { font: inherit; cursor: pointer; min-height: 44px; }
       button:focus-visible, a:focus-visible, input:focus-visible {
         outline: 2px solid var(--accent); outline-offset: 2px;
       }
-      .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
+      /* The game column: cream-white screen on the warm beige page. */
+      .wrap {
+        max-width: 720px; margin: 0 auto; padding: 24px 18px 56px;
+        background: var(--screen); min-height: 100dvh;
+        box-shadow: 0 0 44px rgba(90, 70, 20, 0.10);
+      }
+      /* On the play screen the site header is not shown — the sticky
+         stats bar sits at the very top instead (see .play-top). */
+      body.playing .site-header { display: none; }
 
-      /* ---------- Cute inline icons ----------
-         One shared size / stroke so every icon sits neatly on the text
-         baseline and picks up the colour of the words beside it. */
+      /* ---------- Cute inline icons ---------- */
       .icon {
         width: 1.05em; height: 1.05em; flex: none;
         fill: none; stroke: currentColor; stroke-width: 2;
@@ -87,181 +78,138 @@
       .icon.fill { fill: currentColor; stroke: none; }
       .icon.lg { width: 1.3em; height: 1.3em; vertical-align: -0.28em; }
 
-      .dateline {
-        display: flex; align-items: center; gap: 7px;
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase;
-        color: var(--accent-ink); margin: 4px 0 12px;
-      }
+      /* ---------- Home ---------- */
       h1 {
-        font-size: clamp(28px, 6.4vw, 40px); line-height: 1.12; font-weight: 900;
-        letter-spacing: -0.015em; margin: 0 0 12px;
+        font-size: 27px; line-height: 1.25; font-weight: 400;
+        letter-spacing: -0.015em; margin: 0 0 14px;
       }
+      h1 .hl-bold { font-weight: 800; }
       h1 .thin { font-weight: 400; }
-      .lede { color: var(--ink-soft); font-size: 16.5px; line-height: 1.6; margin: 0 0 24px; max-width: 56ch; }
-      .lede strong { color: var(--ink); }
-      .lede .brand-name { color: var(--accent); font-weight: 900; }
       .unrelated { color: var(--orange-ink); }
+      .lede { color: var(--ink-soft); font-size: 15px; line-height: 1.6; margin: 0 0 24px; }
+      .lede b { color: var(--ink); }
 
       .card {
-        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
-        box-shadow: var(--shadow); padding: 20px; margin: 0 0 16px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+        box-shadow: var(--card-shadow); padding: 20px 18px 18px; margin: 0 0 18px;
       }
       .card-tag {
-        display: flex; align-items: center; gap: 7px;
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
-        color: var(--accent-ink); margin: 0 0 12px;
+        display: flex; align-items: center; gap: 8px;
+        font-family: var(--mono);
+        font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+        color: var(--accent); margin: 0 0 14px;
       }
-      .card-tag .icon { width: 15px; height: 15px; vertical-align: 0; }
-      .pair { font-size: clamp(21px, 5.4vw, 27px); font-weight: 900; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 6px; }
-      .pair .arrow { color: var(--accent); padding: 0 2px; }
-      /* Stacked start / finish layout: START AT label, start word, FINISH AT
-         label and the target pill each get their own line, so the pill can
-         never be split across a line break and leave an empty outline behind. */
-      .pair .from { display: block; }
+      .card-tag .icon { width: 17px; height: 17px; vertical-align: 0; }
+      /* Stacked start / finish layout on the home cards: START AT
+         label, start word, FINISH AT label, finish word — each on
+         its own line, the finish word plain bold green text with
+         no box, border, background or pill. */
+      .pair { margin: 0; }
       .pair-start-lab {
-        display: block; font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
-        color: var(--ink-faint); line-height: 1.3; margin: 0 0 5px;
+        display: block; font-family: var(--mono);
+        font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+        color: var(--ink-faint); line-height: 1.3; margin: 0 0 2px;
+      }
+      .pair .from {
+        display: block; font-size: 22px; font-weight: 700; line-height: 1.2;
+        letter-spacing: -0.01em; margin: 0 0 12px;
       }
       .pair-finish-lab {
-        display: block; font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
-        color: var(--good); line-height: 1.3; margin: 12px 0 5px;
+        display: block; font-family: var(--mono);
+        font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+        color: var(--good-dark); line-height: 1.3; margin: 0 0 2px;
       }
-      /* The finishing word — always the loudest word on the page.
-         The pill holds the word only (the label lives outside it), and it is
-         always inline-block so it renders as one whole box. */
-      .target-word {
-        display: inline-block; font-weight: 900; color: var(--good);
-        background: var(--good-bg); border: 2px solid var(--good);
-        border-radius: 8px; padding: 1px 8px 2px; margin: 0 1px;
-        max-width: 100%;
+      .finish-word-card {
+        display: block; font-size: 24px; font-weight: 800; line-height: 1.2;
+        letter-spacing: -0.01em; color: var(--good-dark); margin: 0 0 14px;
       }
-      .blurb { color: var(--ink-soft); margin: 0 0 16px; font-size: 15px; line-height: 1.6; }
-      .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
-      .meta-pill {
-        display: inline-flex; align-items: center; gap: 6px;
-        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12.5px;
-        background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px;
-        padding: 5px 11px; color: var(--ink-soft);
-      }
-      .meta-pill .icon { width: 14px; height: 14px; vertical-align: 0; color: var(--accent-ink); }
-      .meta-pill b { color: var(--ink); font-weight: 600; }
+      .blurb { color: var(--ink-soft); margin: 0 0 16px; font-size: 14.5px; line-height: 1.55; }
       .daily-best {
         display: flex; align-items: center; gap: 7px;
         font-size: 14px; font-weight: 700; line-height: 1.45; color: var(--ink);
-        background: var(--good-bg); border: 1px solid var(--line); border-radius: 10px;
-        padding: 9px 12px; margin: 0 0 16px;
+        background: var(--good-bg); border: 1px solid #a9dcbc; border-radius: 14px;
+        padding: 10px 13px; margin: 0 0 16px;
       }
-      .daily-best .icon { width: 16px; height: 16px; vertical-align: 0; color: var(--good); flex: none; }
+      .daily-best .icon { width: 16px; height: 16px; vertical-align: 0; color: var(--good-dark); flex: none; }
       .daily-best span { min-width: 0; }
       .daily-gaveup {
         display: flex; align-items: center; gap: 7px;
         font-size: 14px; font-weight: 700; line-height: 1.45; color: var(--ink);
-        background: var(--warn-bg); border: 1px solid var(--line); border-radius: 10px;
-        padding: 9px 12px; margin: 0 0 16px;
+        background: var(--chip); border: 1px solid var(--chip-line); border-radius: 14px;
+        padding: 10px 13px; margin: 0 0 16px;
       }
       .daily-gaveup .icon { width: 16px; height: 16px; vertical-align: 0; color: var(--danger); flex: none; }
       .daily-gaveup span { min-width: 0; }
-      .history-summary { font-size: 17px; font-weight: 900; line-height: 1.35; margin: 0 0 12px; }
-      .history-summary .muted { color: var(--ink-soft); font-weight: 600; font-size: 14px; }
+
+      /* History — a plain section (no card around it): a mono
+         heading, a small streak line, then one white card per day. */
+      .history { margin-top: 28px; }
+      .history-title {
+        font-family: var(--mono); font-size: 13px; font-weight: 700;
+        letter-spacing: .1em; text-transform: uppercase; color: var(--ink);
+        margin: 0 0 12px;
+      }
+      .history-summary { font-size: 15px; font-weight: 800; line-height: 1.35; margin: 0 0 12px; }
+      .history-summary .muted { color: var(--ink-soft); font-weight: 600; font-size: 13.5px; }
       .history-list { list-style: none; margin: 0; padding: 0; }
       .history-row {
-        display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-        padding: 8px 0; border-top: 1px solid var(--line);
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        padding: 13px 15px; margin: 0 0 10px;
       }
-      .history-row:first-child { border-top: none; padding-top: 2px; }
-      .history-date { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; font-weight: 600; color: var(--accent-ink); white-space: nowrap; }
-      .history-main { flex: 1; min-width: 0; text-align: right; }
-      .history-result { font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--ink); overflow-wrap: break-word; }
-      .history-result.is-gaveup { color: var(--danger); }
-      .history-result.is-empty { color: var(--ink-faint); font-weight: 600; }
-      .history-pair { display: block; font-size: 12.5px; color: var(--ink-faint); line-height: 1.4; margin-top: 1px; overflow-wrap: break-word; }
+      .history-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+      .history-date { font-family: var(--mono); font-size: 13.5px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+      .history-stats { font-size: 14px; font-weight: 800; white-space: nowrap; color: var(--ink); }
+      .history-stats.is-gaveup { color: var(--danger); }
+      .history-stats.is-empty { color: var(--ink-faint); font-weight: 600; }
+      .history-route { text-align: right; font-size: 13.5px; color: var(--ink-soft); margin: 3px 0 0; overflow-wrap: break-word; }
       .history-empty { color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; margin: 0; }
+      .home-footer { text-align: center; font-size: 13px; line-height: 1.6; color: var(--ink-soft); margin: 26px 0 0; }
+
+      /* ---------- Buttons ---------- */
       .btn {
         display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-        border-radius: 10px; border: 1px solid transparent; line-height: 1.25;
-        padding: 10px 18px; font-weight: 800; font-size: 15.5px;
-        background: var(--surface-2); color: var(--ink); border-color: var(--line);
+        border-radius: 999px; border: 1.5px solid var(--btn-line); line-height: 1.25;
+        padding: 10px 18px; font-weight: 700; font-size: 15.5px;
+        background: var(--surface); color: var(--ink);
         text-decoration: none;
       }
       .btn .icon { width: 17px; height: 17px; vertical-align: 0; }
-      .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-      @media (prefers-color-scheme: dark) { .btn.primary { color: #191a1c; } }
+      .btn.primary {
+        background: var(--accent); color: #fff; border: none;
+        font-size: 16px; font-weight: 700; padding: 14px 16px; min-height: 50px;
+      }
+      .btn.primary:active { transform: translateY(1px); }
       /* "Share to Instagram" — the one button in Instagram's own
-         brand gradient, so it reads as Instagram at a glance. It
-         never posts anything itself: it hands a generated image to
-         the phone's share sheet (or downloads it — see the script). */
+         brand gradient, so it reads as Instagram at a glance. */
       .btn.ig-btn {
         background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-        color: #fff; border-color: transparent;
+        color: #fff; border: none;
       }
       .btn.ig-btn:active { transform: translateY(1px); }
-      .btn.primary:active { transform: translateY(1px); }
       .btn.block { width: 100%; }
-      .btn.small { min-height: 40px; padding: 7px 14px; font-size: 14px; font-weight: 700; }
+      .btn.small { min-height: 40px; padding: 8px 14px; font-size: 14px; font-weight: 700; }
       .btn:disabled { opacity: .55; cursor: default; }
 
-      h2.section { font-size: 19px; font-weight: 900; margin: 26px 0 10px; letter-spacing: -0.01em; }
-      .race-row {
-        display: flex; align-items: center; gap: 12px;
-        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-        padding: 13px 14px; margin: 0 0 10px; box-shadow: var(--shadow);
-      }
-      .race-row .info { flex: 1; min-width: 0; }
-      .race-row .names { font-weight: 800; font-size: 15.5px; line-height: 1.3; }
-      .race-row .names .arrow { color: var(--accent); }
-      .race-row .names .target-word { font-size: 14.5px; padding: 0 6px 1px; border-width: 1.5px; }
-      .race-row .sub { color: var(--ink-faint); font-size: 13px; margin-top: 2px; }
-      .race-row .btn { flex: none; }
-
-      .rules { margin-top: 24px; }
-      .rules h2 {
-        display: flex; align-items: center; gap: 8px;
-        font-size: 17px; font-weight: 900; line-height: 1.3; margin: 0 0 10px;
-      }
-      .rules h2 .icon { width: 19px; height: 19px; vertical-align: 0; color: var(--accent-ink); }
-      .rules-intro { color: var(--ink-soft); font-size: 15px; line-height: 1.6; margin: 0 0 14px; }
-      .rules-intro strong { color: var(--ink); }
-      .rules ul, .rules ol { margin: 0; padding-left: 22px; color: var(--ink-soft); font-size: 14.5px; line-height: 1.6; }
-      .rules li { margin: 9px 0; }
-      .rules li::marker { color: var(--accent); font-weight: 800; }
-      .rules li strong { color: var(--ink); }
-      .rules-extra { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 13.5px; line-height: 1.6; }
-      .rules-extra p { margin: 6px 0; }
-      .rules-extra strong { color: var(--ink); }
-
-      /* ---------- Site header + How to Play modal ----------
-         A single slim sticky bar, same background as the page, with
-         no coloured band or divider. The logo sits at the top left
-         (link icon + bold wordmark in the game's blue, #1e63c8 — the
-         --accent variable, which lightens in dark mode so it stays
-         readable), and a small circular "?" button sits at the top
-         right. The bar stays pinned above every screen; the play
-         screen's own sticky stats bar tucks in underneath it. */
+      /* ---------- Site header + How to Play modal ---------- */
       .site-header {
         position: sticky; top: 0; z-index: 80;
-        height: var(--header-h);
-        display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-        padding: 0 16px;
-        background: var(--bg);
+        max-width: 720px; margin: 0 auto;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 18px 12px;
+        background: var(--screen); border-bottom: 1px solid var(--divider);
       }
       .site-logo {
-        grid-column: 1; justify-self: start;
-        display: inline-flex; align-items: center; gap: 7px;
-        color: var(--accent); font-weight: 900; font-size: 20px;
-        letter-spacing: -0.02em; line-height: 1; white-space: nowrap;
+        display: inline-flex; align-items: center; gap: 8px;
+        color: var(--accent); font-weight: 800; font-size: 19px;
+        letter-spacing: -0.01em; line-height: 1; white-space: nowrap;
       }
       .site-logo .icon { width: 22px; height: 22px; vertical-align: 0; }
       .help-btn {
-        grid-column: 3; justify-self: end;
         width: 36px; height: 36px; min-height: 36px; padding: 0;
         display: inline-flex; align-items: center; justify-content: center;
-        border-radius: 50%; border: 1.5px solid var(--line);
-        background: var(--surface); color: var(--ink-soft);
-        font-size: 17px; font-weight: 800; line-height: 1;
+        border-radius: 50%; border: 1.5px solid var(--help-line);
+        background: #fff; color: var(--ink-soft);
+        font-size: 17px; font-weight: 700; line-height: 1;
       }
       .help-btn:active { background: var(--surface-2); }
       body.modal-open { overflow: hidden; }
@@ -269,225 +217,195 @@
         position: fixed; inset: 0; z-index: 200;
         display: flex; align-items: center; justify-content: center;
         padding: 16px;
-        background: rgba(10, 12, 16, .55);
+        background: rgba(18, 28, 42, .55);
       }
       .howto-modal {
-        position: relative;
         width: min(560px, 100%); max-height: calc(100dvh - 32px);
         overflow-y: auto; -webkit-overflow-scrolling: touch;
-        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-        box-shadow: 0 24px 60px rgba(0,0,0,.28);
-        padding: 22px 22px 20px;
+        background: var(--surface); border-radius: 20px;
+        box-shadow: 0 18px 40px rgba(10, 20, 35, 0.32);
       }
-      .howto-modal h2 {
-        font-size: 21px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.25;
-        margin: 0 44px 6px 0;
+      .modal-head {
+        background: var(--accent); color: #fff;
+        display: flex; align-items: center; gap: 10px;
+        padding: 14px 16px;
+      }
+      .modal-q {
+        width: 30px; height: 30px; border-radius: 50%; flex: none;
+        background: #fff; color: var(--accent); font-weight: 800; font-size: 16px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .modal-head h2 {
+        font-size: 18px; font-weight: 800; line-height: 1.25;
+        margin: 0; flex: 1;
       }
       .howto-close {
-        position: absolute; top: 14px; right: 14px;
-        width: 36px; height: 36px; min-height: 36px; padding: 0;
+        width: 30px; height: 30px; min-height: 30px; padding: 0; flex: none;
         display: inline-flex; align-items: center; justify-content: center;
-        border-radius: 50%; border: 1px solid var(--line);
-        background: var(--surface-2); color: var(--ink); line-height: 1;
+        border-radius: 50%; border: none;
+        background: #fff; color: var(--ink); line-height: 1;
       }
-      .howto-close .icon { width: 15px; height: 15px; vertical-align: 0; }
-      .howto-body { margin-top: 0; }
-      .howto-body.rules { margin-top: 0; }
+      .howto-close .icon { width: 14px; height: 14px; vertical-align: 0; }
+      .howto-body { padding: 16px 18px 18px; }
       .howto-done { margin-top: 18px; }
-      @media (max-width: 520px) {
-        .site-header { padding: 0 14px; }
-        .site-logo { font-size: 19px; }
-        .site-logo .icon { width: 20px; height: 20px; }
-        .howto-modal { padding: 20px 18px 18px; }
-      }
+      .rules ol { margin: 0; padding-left: 20px; color: var(--ink-soft); font-size: 13.5px; line-height: 1.5; }
+      .rules li { margin: 0 0 8px; }
+      .rules li::marker { color: var(--accent); font-weight: 800; }
+      .rules li strong { color: var(--ink); }
+      .rules li > strong:first-child { display: block; }
+      .rules-extra { margin: 14px 0 0; color: var(--ink-soft); font-size: 12.5px; line-height: 1.55; }
+      .rules-extra p { margin: 0 0 6px; }
+      .rules-extra strong { color: var(--ink); }
 
       /* ---------- Play screen ---------- */
-      /* Sticky play chrome — only the essentials stay pinned at the
-         top: .play-top (sticky, top) holds just the stats bar
-         (clicks / time / hints) and the "Your steps so far"
-         trail. Everything else in the top section — the START /
-         FINISH banner and the tutorial clicks note — scrolls away
-         with the page like ordinary content. There is no link
-         search: players scroll the link chips. The action bar stays
-         sticky at the bottom (see .play-actions), and the article
-         and link chips scroll between the two pinned bars. The
-         sticky top is kept compact — tight padding, small type, a
-         height-capped steps trail — so as many chips as possible
-         stay visible, especially on small screens. */
+      /* Sticky play chrome: only the stats bar is pinned, at the
+         very top of the screen (the site header is hidden while
+         playing). The steps trail, banner and notes scroll with
+         the page; the action bar stays pinned at the bottom. */
       .play-top {
-        position: sticky; top: var(--header-h); z-index: 30;
-        display: flex; flex-direction: column; gap: 8px;
-        margin: -24px -16px 14px; padding: 10px 16px;
-        background: var(--bg); border-bottom: 1px solid var(--line);
-        box-shadow: 0 10px 14px -12px rgba(25,26,28,.25);
+        position: sticky; top: 0; z-index: 30;
+        margin: -24px -18px 0; padding: 10px 0 9px;
+        background: var(--screen); border-bottom: 1px solid var(--divider);
       }
-      .statsbar {
-        display: flex; flex-direction: column; gap: 8px;
-      }
-
-      /* Pull the play screen to the end of the wrap so the sticky
-         action bar sits flush with the bottom at the end of a run. */
-      #playScreen { margin-bottom: -64px; }
-      .stats-row { display: flex; gap: 0; width: 100%; }
-      .stat { flex: 1; min-width: 0; text-align: center; padding: 0 4px; }
-      .stat + .stat { border-left: 1px solid var(--line); }
-      .stat .num { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 21px; font-weight: 600; line-height: 1.15; }
+      #playScreen { margin-bottom: -56px; }
+      .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; width: 100%; }
+      .stat { min-width: 0; text-align: center; padding: 2px 4px; }
+      .stat + .stat { border-left: 1px solid #e0d9c2; }
+      .stat .num { font-size: 23px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
       .stat .lab {
-        display: flex; align-items: center; justify-content: center; gap: 4px;
-        font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-faint);
-        margin-top: 2px; white-space: nowrap;
+        display: block;
+        font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint);
+        margin-top: 1px; white-space: nowrap;
       }
-      .stat .lab .icon { width: 13px; height: 13px; vertical-align: 0; }
-      /* "Timer paused while loading" — shown in the sticky top bar
+      /* "Timer paused while loading" — shown in the sticky bar
          only while a Wikipedia article is loading, so the fair
-         timer's pause is visible instead of silent: the player can
-         see the clock is frozen on purpose and loading time is
-         not eating into their run. */
+         timer's pause is visible instead of silent. */
       .timer-paused {
-        margin: 0; display: flex; align-items: center; justify-content: center; gap: 5px;
-        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 600;
+        margin: 6px 0 0; display: flex; align-items: center; justify-content: center; gap: 5px;
+        font-family: var(--mono); font-size: 11px; font-weight: 600;
         letter-spacing: .07em; text-transform: uppercase; color: var(--accent-ink);
       }
       .timer-paused .icon { width: 12px; height: 12px; vertical-align: 0; }
-      .target-banner {
-        display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-        background: var(--good-bg); border: 2px solid var(--good); border-radius: 12px;
-        padding: 10px 12px; margin: 0 0 12px;
-      }
-      .target-banner .finish-lab { display: flex; align-items: center; gap: 5px; }
-      .target-banner .finish-lab .icon { width: 13px; height: 13px; vertical-align: 0; }
-      .target-banner .start-lab {
-        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 600;
-        letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); line-height: 1.3;
-      }
-      .target-banner .start-word { font-size: 17px; font-weight: 800; color: var(--ink); line-height: 1.2; margin: 0 0 8px; }
-      .target-banner .finish-lab {
-        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 600;
-        letter-spacing: .1em; text-transform: uppercase; color: var(--good); line-height: 1.3;
-      }
-      .target-banner .finish-word { font-size: 24px; font-weight: 900; letter-spacing: -0.01em; color: var(--good); line-height: 1.1; }
-      .target-banner .finish-note { flex: 1 1 180px; font-size: 13.5px; color: var(--ink-soft); line-height: 1.5; margin: 0; }
-      .target-banner .finish-note strong { color: var(--ink); }
 
-      .here-tag {
-        display: flex; align-items: center; gap: 6px;
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink);
-        margin: 0 0 6px;
-      }
-      .here-tag .icon { width: 14px; height: 14px; vertical-align: 0; }
-      .article-title { font-size: clamp(24px, 6vw, 32px); font-weight: 900; letter-spacing: -0.015em; line-height: 1.15; margin: 0 0 10px; overflow-wrap: break-word; }
-      .excerpt { color: var(--ink-soft); font-size: 15.5px; line-height: 1.6; margin: 0 0 8px; }
-      .wiki-link { font-size: 13.5px; margin: 0 0 4px; }
-      .wiki-link a { color: var(--link); }
+      /* Steps trail — the current article word as a small label,
+         then dots joined by a line: one filled dot per page
+         visited so far, then empty dots ahead. Replaces the old
+         grey "your steps so far" box. */
+      .steps-trail { padding: 16px 0 4px; }
+      .steps-label { font-size: 12.5px; font-weight: 700; margin: 0 0 2px; overflow-wrap: break-word; }
+      .steps-dots { display: flex; align-items: center; margin: 6px 0 0; }
+      .sdot { width: 11px; height: 11px; border-radius: 50%; background: var(--ink); flex: none; }
+      .sdot.empty { background: #d9d2bd; }
+      .sline { flex: 1; border-top: 2px solid #e3dcc6; }
 
-      .link-count { font-size: 13px; color: var(--ink-faint); margin: 18px 0 4px; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      /* Target banner — pale blue while hunting for the finish,
+         pale green once the finish is on this page. */
+      .banner {
+        border-radius: 14px; padding: 13px 15px; font-size: 14.5px; line-height: 1.5;
+        display: flex; gap: 9px; margin: 14px 0 18px; color: var(--ink);
+      }
+      .banner-blue { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+      .banner-green { background: var(--good-bg); border: 1.5px solid var(--good-dark); }
+      .banner p { margin: 0; }
+      .banner .banner-icon { flex: none; margin-top: 2px; color: var(--accent); }
+      .banner .banner-icon .icon { width: 19px; height: 19px; vertical-align: 0; }
+      .banner-green .banner-icon { color: var(--good-dark); }
+
+      .article-title { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; margin: 0 0 4px; overflow-wrap: break-word; }
+      .wiki-link { font-size: 13.5px; margin: 0; }
+      .wiki-link a { color: var(--link); text-decoration: underline; font-weight: 600; }
+      .excerpt { color: var(--article-ink); font-size: 14.5px; line-height: 1.6; margin: 12px 0 18px; }
+      mark.target-in-text { background: var(--good-bg); color: var(--good-dark); font-weight: 800; padding: 0 3px; border-radius: 4px; }
+
+      /* Link groups — each section in its own white card. */
+      .link-group {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        padding: 14px 14px 12px; margin: 0 0 14px;
+      }
       .group-head {
-        font-size: 12.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; line-height: 1.4;
-        color: var(--ink-faint); margin: 20px 0 9px; padding-bottom: 6px; border-bottom: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; line-height: 1.4;
+        color: var(--ink-faint); margin: 0 0 10px;
       }
       .chips { display: flex; flex-wrap: wrap; gap: 8px; }
       .chip {
         display: inline-flex; align-items: center; max-width: 100%;
-        min-height: 44px; padding: 9px 14px; border-radius: 999px;
+        min-height: 36px; padding: 8px 13px; border-radius: 999px;
         background: var(--chip); border: 1px solid var(--chip-line);
-        color: var(--ink); font-size: 14.5px; font-weight: 600; line-height: 1.3; text-align: left;
+        color: var(--ink); font-size: 13.5px; font-weight: 600; line-height: 1.3; text-align: left;
         overflow-wrap: break-word;
         transition: transform .12s ease, background-color .15s ease, border-color .15s ease;
       }
-      .chip:active { background: var(--link-bg); border-color: var(--link); transform: scale(.95); }
+      .chip:active { background: var(--accent-soft); border-color: var(--accent); transform: scale(.95); }
       @media (prefers-reduced-motion: reduce) {
         .chip { transition: none; }
         .chip:active { transform: none; }
       }
-      .chip.hinted { background: var(--warn-bg); border-color: var(--accent); color: var(--accent-ink); font-weight: 800; box-shadow: 0 0 0 3px var(--accent-soft); }
+      .chip.hinted { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 800; box-shadow: 0 0 0 3px rgba(30, 99, 200, 0.25); }
       /* Brief pulse on the hinted chip after "Show link" scrolls to
          it, so it is easy to spot in a long list once the scroll lands. */
       .chip.hinted.located { animation: hintChipPulse 1.2s ease-in-out 2; }
       @keyframes hintChipPulse {
-        0%, 100% { box-shadow: 0 0 0 3px var(--accent-soft); }
-        50% { box-shadow: 0 0 0 8px var(--accent-soft); }
+        0%, 100% { box-shadow: 0 0 0 3px rgba(30, 99, 200, 0.25); }
+        50% { box-shadow: 0 0 0 8px rgba(30, 99, 200, 0.25); }
       }
       @media (prefers-reduced-motion: reduce) { .chip.hinted.located { animation: none; } }
+      /* The FINISH chip — pale green, never solid: the target word
+         in green-dark with a " — FINISH" suffix. */
       .chip.is-target {
-        background: var(--good); border: 2px solid var(--good); color: #fff;
-        font-weight: 900; font-size: 16px; padding: 10px 16px;
-        box-shadow: 0 0 0 4px var(--good-bg);
+        background: var(--good-bg); border: 1.5px solid var(--good-dark); color: var(--good-dark);
+        font-weight: 800; font-size: 16px; padding: 12px 18px;
       }
-      @media (prefers-color-scheme: dark) { .chip.is-target { color: #131417; } }
-      .chip.is-target::after { content: " — FINISH"; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: .08em; }
-      .target-on-page {
-        margin: 14px 0 0; padding: 12px 14px; border-radius: 10px;
-        background: var(--good-bg); border: 2px solid var(--good);
-        font-size: 15px; font-weight: 700; line-height: 1.5; color: var(--ink);
+      .chip.is-target::after { content: " — FINISH"; }
+      /* Tutorial highlighted chip — solid blue with a soft glow ring. */
+      .chip.tut-next {
+        background: var(--accent); border-color: var(--accent); color: #fff;
+        box-shadow: 0 0 0 4px rgba(30, 99, 200, 0.25);
       }
-      .target-on-page .icon { color: var(--good); margin-right: 2px; }
-      .target-on-page strong { color: var(--good); font-weight: 900; }
-      mark.target-in-text { background: var(--good-bg); color: var(--good); font-weight: 900; padding: 0 3px; border-radius: 4px; }
       .show-all-btn {
-        margin: 10px 0 2px; min-height: 40px; padding: 7px 14px; border-radius: 999px;
-        background: var(--surface); border: 1px solid var(--chip-line); color: var(--link);
-        font-size: 13.5px; font-weight: 800;
+        display: block; width: 100%; margin: 12px 0 0; min-height: 36px; padding: 9px; border-radius: 10px;
+        background: none; border: 1.5px dashed var(--help-line); color: var(--ink-soft);
+        font-size: 13px; font-weight: 700;
       }
-      /* The steps trail lives inside the sticky stats bar, directly under
-         the Clicks / Time / Hints row, so it stays visible while
-         scrolling. Kept compact: small text, tight padding, wraps onto
-         extra lines instead of overflowing sideways. */
-      .path-trail {
-        margin: 0; padding: 7px 10px; background: var(--surface-2);
-        border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; line-height: 1.45; color: var(--ink-soft);
-        overflow-wrap: break-word; text-align: left;
-        /* The trail stays pinned with the rest of the top section,
-           but its height is capped (it scrolls internally on a long
-           run) so it can never push the chips off the screen. */
-        max-height: 66px; overflow-y: auto;
-      }
-      .path-trail .lab { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
-      .path-trail .lab .icon { width: 13px; height: 13px; vertical-align: 0; }
-      .path-trail .sep { color: var(--accent); font-weight: 900; padding: 0 1px; }
 
-      /* Bottom action bar: sticky at the bottom on ALL screen
-         sizes, mirroring the sticky top section, with the article
-         and link chips scrolling between the two. */
+      /* Bottom action bar: a 2×2 grid pinned at the bottom, with
+         the article and link chips scrolling above it. */
       .play-actions {
-        display: flex; flex-wrap: nowrap; gap: 8px;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
         position: sticky; bottom: 0; z-index: 30;
-        margin: 16px -16px 0; padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
-        background: var(--bg); border-top: 1px solid var(--line);
-        box-shadow: 0 -10px 14px -12px rgba(25,26,28,.25);
+        margin: 16px -18px 0; padding: 10px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+        background: var(--screen); border-top: 1px solid var(--divider);
       }
-      .play-actions .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
-      .btn.home-btn { background: var(--surface); color: var(--ink-soft); border-color: var(--line); }
-      .btn.hint-btn { background: var(--accent); color: #fff; border-color: var(--accent); }
-      @media (prefers-color-scheme: dark) { .btn.hint-btn { color: #191a1c; } }
-      .btn.restart-btn { background: var(--surface-2); color: var(--ink-soft); border-color: var(--line); }
+      .play-actions .btn {
+        min-width: 0; white-space: nowrap; border-radius: 12px;
+        padding: 13px 4px; min-height: 48px; font-size: 15px; font-weight: 700;
+      }
+      .btn.home-btn { background: #fff; color: var(--ink); border: 1.5px solid var(--btn-line); }
+      .btn.hint-btn { background: var(--accent); color: #fff; border: none; }
+      .btn.restart-btn { background: var(--surface-2); color: var(--ink-soft); border: 1.5px solid #e0d9c2; }
       .btn.quit-btn { background: var(--danger-soft); color: var(--danger); border: 1.5px solid var(--danger); }
       /* Armed state for the two-tap confirm on Restart / Give up. */
-      .btn.restart-btn.armed { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .btn.restart-btn.armed { background: var(--ink); color: var(--screen); border-color: var(--ink); }
       .btn.quit-btn.armed { background: var(--danger); color: #fff; border-color: var(--danger); }
-      @media (prefers-color-scheme: dark) { .btn.quit-btn.armed { color: #191a1c; } }
       /* The armed label is the full "Tap again to give up" /
-         "Tap again to restart", so an armed button takes a bigger
-         share of the action bar and slightly smaller type — the
-         words stay on one line instead of wrapping or clipping. */
-      .play-actions .btn.armed { flex-grow: 1.9; font-size: 12.5px; padding-left: 6px; padding-right: 6px; }
+         "Tap again to restart", so an armed button drops its type
+         size slightly — the words stay on one line. */
+      .play-actions .btn.armed { font-size: 12.5px; padding-left: 6px; padding-right: 6px; }
+
       .hint-box {
-        margin: 14px 0 0; padding: 12px 14px; border-radius: 10px;
-        background: var(--warn-bg); border: 1px solid var(--line); font-size: 14.5px; line-height: 1.55;
+        margin: 14px 0 0; padding: 12px 14px; border-radius: 14px;
+        background: var(--cream); border: 1px solid var(--chip-line); font-size: 14.5px; line-height: 1.55;
       }
       .hint-box .icon { color: var(--accent-ink); margin-right: 2px; }
       .hint-box b { color: var(--accent-ink); }
       /* Floating hint popup — anchored just above the sticky bottom
-         action bar, always on screen wherever the player has scrolled
-         to in the article. It is position:fixed (not in the page flow),
-         centred on the same 720px column as the rest of the game, so
-         tapping Hint never needs to move the page to reveal it. The
-         wrap itself never blocks taps on the chips underneath; only
-         the popup / note inside it are interactive. */
+         action bar, always on screen wherever the player has
+         scrolled to in the article. Cream card with a blue border;
+         the white × overlaps its top-right corner. */
       .hint-float-wrap {
         position: fixed; left: 50%; transform: translateX(-50%);
-        bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-        width: min(688px, calc(100% - 24px)); z-index: 60;
+        bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+        width: min(684px, calc(100% - 24px)); z-index: 60;
         display: flex; flex-direction: column; gap: 8px;
         pointer-events: none;
       }
@@ -495,45 +413,38 @@
       .hint-toast {
         position: relative;
         display: flex; flex-direction: column; align-items: stretch; gap: 12px;
-        padding: 16px; border-radius: 12px;
-        background: var(--warn-bg); border: 1.5px solid var(--accent);
-        box-shadow: 0 14px 34px rgba(25,26,28,.22), var(--shadow);
-        font-size: 14.5px; line-height: 1.55; color: var(--ink);
+        padding: 18px 16px 16px; border-radius: 16px;
+        background: var(--cream); border: 1.5px solid var(--accent);
+        box-shadow: 0 14px 34px rgba(28, 36, 48, .22);
+        font-size: 15.5px; line-height: 1.55; color: var(--ink);
         animation: hintPop .24s ease-out;
       }
       .hint-toast[hidden] { display: none !important; }
       @keyframes hintPop { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
       @media (prefers-reduced-motion: reduce) { .hint-toast { animation: none; } }
-      /* Hint text gets its own line(s) at the top of the popup,
-         with room on the right for the × so the words never run
-         underneath it. The "Show link" button sits below the text,
-         clearly separated — never squeezed onto the same row. */
       .hint-toast-text { flex: none; min-width: 0; overflow-wrap: break-word; padding-right: 40px; }
-      .hint-toast-text .icon { color: var(--accent-ink); margin-right: 2px; }
+      .hint-toast-text .icon { color: var(--accent); margin-right: 2px; }
       .hint-toast-text b { color: var(--accent-ink); }
-      /* "Show link" — the only thing in the popup that scrolls the
-         page, and only when the player taps it on purpose. It sits
-         on its own line below the hint text as a full-width, solid
-         action pill, and tapping it dismisses the popup as the
-         page scrolls to the hinted chip. */
+      /* "Show link" — a full-width royal-blue pill below the hint
+         text; the only thing in the popup that scrolls the page. */
       .hint-show-link {
-        flex: none; align-self: stretch; min-height: 44px; padding: 10px 16px; margin-top: 2px;
+        flex: none; align-self: stretch; min-height: 50px; padding: 14px 16px; margin-top: 2px;
         display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-        border-radius: 999px; border: 1.5px solid var(--accent);
+        border-radius: 999px; border: none;
         background: var(--accent); color: #fff;
-        font-size: 14px; font-weight: 800; line-height: 1.25; white-space: nowrap;
+        font-size: 16px; font-weight: 700; line-height: 1.25; white-space: nowrap;
       }
-      @media (prefers-color-scheme: dark) { .hint-show-link { color: #191a1c; } }
       .hint-show-link[hidden] { display: none !important; }
-      .hint-show-link .icon { width: 14px; height: 14px; vertical-align: 0; }
+      .hint-show-link .icon { width: 15px; height: 15px; vertical-align: 0; }
       .hint-toast-close {
-        position: absolute; top: 10px; right: 10px;
-        flex: none; width: 36px; height: 36px; min-height: 36px; padding: 0;
+        position: absolute; top: -13px; right: 10px;
+        flex: none; width: 30px; height: 30px; min-height: 30px; padding: 0;
         display: inline-flex; align-items: center; justify-content: center;
-        border-radius: 999px; border: 1px solid var(--line);
-        background: var(--surface); color: var(--ink); font-size: 15px; line-height: 1;
+        border-radius: 50%; border: 1.5px solid var(--btn-line);
+        background: #fff; color: var(--ink); line-height: 1;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12); z-index: 2;
       }
-      .hint-toast-close .icon { width: 15px; height: 15px; vertical-align: 0; }
+      .hint-toast-close .icon { width: 13px; height: 13px; vertical-align: 0; }
 
       .loading { text-align: center; padding: 48px 0; color: var(--ink-soft); }
       .spinner {
@@ -544,65 +455,54 @@
       @keyframes spin { to { transform: rotate(360deg); } }
       @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
       .error-box {
-        padding: 16px; border-radius: 10px; background: var(--accent-soft);
-        border: 1px solid var(--line); font-size: 14.5px; line-height: 1.55;
+        padding: 16px; border-radius: 14px; background: var(--accent-soft);
+        border: 1px solid #bcd2f2; font-size: 14.5px; line-height: 1.55;
       }
       .error-box .err-reason { color: var(--ink-soft); font-size: 13.5px; margin: 8px 0 0; overflow-wrap: break-word; }
       .error-box .err-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-      /* The "Hint needs the article to load first" note lives in the
-         same floating wrap as the hint popup, as a small pill just
-         above the bottom bar — visible wherever the player is,
-         instead of a line buried at the bottom of the article. */
+      /* The "Hint needs the article to load first" note lives in
+         the same floating wrap as the hint popup, as a small pill
+         just above the bottom bar. */
       .hint-note {
         margin: 0; padding: 8px 12px; border-radius: 999px; text-align: center;
         background: var(--surface); border: 1px solid var(--line);
         box-shadow: var(--shadow); font-size: 13px; color: var(--ink-faint); line-height: 1.45;
       }
 
-      /* ---------- Tutorial help (play screen, tutorial mode only) ---------- */
+      /* ---------- Tutorial + practice notes (play screen) ---------- */
       .clicks-note {
-        margin: 0 0 10px; padding: 8px 12px; border-radius: 10px;
-        background: var(--warn-bg); border: 1px solid var(--line);
-        font-size: 14px; font-weight: 700; line-height: 1.45; text-align: center;
+        border-radius: 14px; padding: 13px 15px; font-size: 14.5px; line-height: 1.5;
+        background: var(--accent-soft); border: 1.5px solid var(--accent);
+        margin: 14px 0 0; color: var(--ink);
       }
+      .clicks-note .icon { color: var(--accent); margin-right: 2px; }
+      /* Practice note — pale blue and quiet, below the stats bar. */
       .practice-note {
-        margin: 0 0 10px; padding: 9px 12px; border-radius: 10px;
+        margin: 14px 0 0; padding: 13px 15px; border-radius: 14px;
         background: var(--accent-soft); border: 1.5px solid var(--accent);
-        font-size: 14px; font-weight: 800; line-height: 1.45; text-align: center;
-        color: var(--accent-ink);
+        font-size: 14.5px; font-weight: 700; line-height: 1.5; color: var(--ink);
       }
-      .practice-note .sub { display: block; font-weight: 600; font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+      .practice-note .sub { display: block; font-weight: 400; font-size: 13.5px; color: var(--ink-soft); margin-top: 2px; }
+      /* Tutorial coach box — a white tip card with a blue border
+         and a small blue mono label. */
       .coach-box {
-        margin: 0 0 16px; padding: 13px 15px; border-radius: 12px;
-        background: var(--accent-soft); border: 1.5px solid var(--accent);
+        margin: 0 0 14px; padding: 13px 15px; border-radius: 14px;
+        background: var(--surface); border: 1.5px solid var(--accent);
       }
       .coach-lab {
-        display: flex; align-items: center; gap: 6px; font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
-        color: var(--accent-ink); margin: 0 0 5px;
+        display: flex; align-items: center; gap: 6px; font-family: var(--mono);
+        font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+        color: var(--accent); margin: 0 0 5px;
       }
       .coach-lab .icon { width: 14px; height: 14px; vertical-align: 0; }
-      .coach-text { margin: 0; font-size: 15px; line-height: 1.55; }
-      .chip.tut-next {
-        border: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent-ink);
-        animation: tutPulse 1.6s ease-in-out infinite;
-      }
-      @keyframes tutPulse {
-        0%, 100% { box-shadow: 0 0 0 0 transparent; }
-        50% { box-shadow: 0 0 0 6px var(--accent-soft); }
-      }
-      @media (prefers-reduced-motion: reduce) { .chip.tut-next { animation: none; } }
+      .coach-text { margin: 0; font-size: 14px; line-height: 1.55; }
 
-      /* ---------- Finish ---------- */
-      /* Gentle slide-in / fade as the finish screen appears. The
-         animation restarts each time the screen is unhidden, and
-         is dropped entirely for reduced-motion players. */
+      /* ---------- Finish / give up ---------- */
       #finishScreen { animation: finishIn .38s ease-out; }
       @keyframes finishIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
       @media (prefers-reduced-motion: reduce) { #finishScreen { animation: none; } }
       /* Win confetti — a short burst fired by fireConfetti() on a
-         real win only. The layer never blocks taps and removes
-         itself once the pieces have fallen and faded. */
+         real win only. */
       .confetti-layer {
         position: fixed; inset: 0; overflow: hidden;
         pointer-events: none; z-index: 100;
@@ -616,64 +516,66 @@
         75% { opacity: 1; }
         100% { opacity: 0; transform: translate3d(var(--drift, 0px), 106vh, 0) rotate(var(--spin, 540deg)); }
       }
-      .finish-badge {
-        display: inline-flex; align-items: center; gap: 6px; font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 13px; font-weight: 600; line-height: 1.4; padding: 6px 13px; border-radius: 999px;
-        background: var(--good-bg); color: var(--good); margin: 0 0 14px;
+      .eyebrow {
+        font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+        letter-spacing: .09em; text-transform: uppercase; margin: 4px 0 10px;
       }
-      .finish-badge .icon { width: 14px; height: 14px; vertical-align: 0; }
-      .finish-score { font-size: clamp(26px, 7vw, 36px); font-weight: 900; letter-spacing: -0.02em; line-height: 1.05; margin: 0 0 8px; }
-      .finish-score .dot { color: var(--accent); }
+      .eyebrow.green { color: var(--good-dark); }
+      .eyebrow.red { color: var(--danger); }
+      .end-title { font-size: 28px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; margin: 0 0 8px; }
+      .end-sub { font-size: 15px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 16px; }
+      .trophy { font-size: 44px; line-height: 1.2; text-align: center; margin: 6px 0 12px; }
+      .mint-pill {
+        display: block; text-align: center; background: var(--mint); color: var(--good-dark);
+        font-size: 14px; font-weight: 800; border-radius: 999px;
+        padding: 9px 14px; margin: 0 0 20px;
+      }
+      .stat-cols { display: flex; margin: 0 0 20px; }
+      .stat-col { flex: 1; text-align: center; min-width: 0; }
+      .stat-col b { display: block; font-size: 24px; font-weight: 800; line-height: 1.15; }
+      .stat-col span {
+        display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+        text-transform: uppercase; color: var(--ink-soft); margin-top: 2px;
+      }
+      .badge-box { border-radius: 14px; padding: 13px 15px; font-size: 14px; line-height: 1.5; margin: 0 0 12px; color: var(--ink); }
+      .badge-box b { display: block; margin-bottom: 2px; }
+      .badge-box strong { color: var(--ink); }
+      .badge-blue { background: var(--accent-soft); border: 1px solid #bcd2f2; }
+      .badge-green { background: var(--good-bg); border: 1px solid #a9dcbc; }
+      .badge-beige { background: var(--chip); border: 1px solid var(--chip-line); }
+      .badge-outline-blue { background: #fff; border: 1.5px solid var(--accent); }
+      .badge-outline-blue .sub { display: block; font-weight: 400; font-size: 13.5px; color: var(--ink-soft); margin-top: 2px; }
+      #shareCardLabel { margin-top: 24px; }
+      /* Route recap — a white card with a vertical trail of
+         distance-coloured dots. On this screen only: never part
+         of the share card or the Instagram image. */
+      .route-title {
+        font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+        letter-spacing: .1em; text-transform: uppercase; margin: 22px 0 10px;
+      }
+      .route-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px 12px; }
+      .vt { list-style: none; margin: 0; padding: 0; }
+      .vt li { display: flex; gap: 12px; position: relative; padding: 0 0 16px; font-size: 15px; font-weight: 600; overflow-wrap: break-word; }
+      .vt li::before { content: ""; position: absolute; left: 6px; top: 16px; bottom: 0; border-left: 2px solid #e3dcc6; }
+      .vt li:last-child { padding-bottom: 4px; }
+      .vt li:last-child::before { display: none; }
+      .vt .vdot { width: 14px; height: 14px; border-radius: 50%; flex: none; margin-top: 3px; position: relative; z-index: 1; }
+      .route-total { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--divider); padding-top: 10px; margin: 2px 0 4px; }
+      /* On-page share card — cream, dashed border, mono, centred. */
       .share-card {
-        white-space: pre-wrap; word-break: break-word;
-        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 14px; line-height: 1.7;
-        background: var(--surface-2); border: 1px dashed var(--chip-line); border-radius: 12px;
-        padding: 16px; margin: 18px 0;
+        white-space: pre-wrap; word-break: break-word; text-align: center;
+        font-family: var(--mono); font-size: 14px; line-height: 1.7;
+        background: var(--cream); border: 2px dashed var(--share-line); border-radius: 16px;
+        padding: 22px 18px; margin: 20px 0 6px;
       }
-      .best-compare {
-        margin: 0 0 16px; padding: 12px 14px; border-radius: 10px;
-        background: var(--surface-2); border: 1px solid var(--line);
-        font-size: 14.5px; line-height: 1.55; color: var(--ink-soft);
-      }
-      .best-compare strong { color: var(--ink); }
-      .best-compare.is-new { background: var(--good-bg); border: 1.5px solid var(--good); color: var(--ink); }
-      .best-compare.is-new strong { color: var(--good); }
-      .best-compare .best-new-label { font-weight: 900; color: var(--good); }
-      /* Route recap on the finish screen — the same steps the play
-         screen's trail showed, listed once more so the player can
-         review the route they just took. On this screen only: it
-         is never part of the share card or the Instagram image. */
-      .finish-steps {
-        margin: 0 0 16px; padding: 10px 12px; background: var(--surface-2);
-        border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft);
-        overflow-wrap: break-word; text-align: left;
-      }
-      .finish-steps .lab { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
-      .finish-steps .lab .icon { width: 13px; height: 13px; vertical-align: 0; }
-      .finish-steps .sep { color: var(--accent); font-weight: 900; padding: 0 1px; }
-      .finish-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-      .finish-actions .btn { flex: 1 1 auto; }
-      .copied-note { font-size: 13.5px; color: var(--good); margin: 10px 0 0; min-height: 20px; font-weight: 700; }
-      /* "Your official result today" label above the share card on a
-         practice finish: the card below it is the day's official
-         result, NOT the practice run just played, and this label
-         says so unmistakably so a practice win can never be shared
-         by mistake as if it were the official result (or a give-up
-         shared as if it were the practice win). */
-      .share-card-label {
-        margin: 18px 0 -8px; padding: 10px 13px; border-radius: 10px;
-        background: var(--warn-bg); border: 1.5px solid var(--accent);
-        font-size: 14px; font-weight: 800; line-height: 1.5; color: var(--ink);
-      }
-      .share-card-label .sub { display: block; font-weight: 600; font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+      .finish-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+      .finish-actions .btn { width: 100%; font-size: 16px; font-weight: 700; padding: 14px 16px; min-height: 50px; }
+      .copied-note { font-size: 13.5px; color: var(--good-dark); margin: 10px 0 0; min-height: 20px; font-weight: 700; }
       /* Preview of the generated share image, shown on the finish
-         screen once "Share to Instagram" has rendered the PNG, so
-         the player can see exactly what will be shared/downloaded
-         (and its file name and size) instead of trusting a blind
-         download. */
+         screen once "Share to Instagram" has rendered the PNG. */
       .ig-preview { margin: 16px 0 0; }
       .ig-preview-lab {
-        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 600;
+        font-family: var(--mono); font-size: 11px; font-weight: 600;
         letter-spacing: .09em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 8px;
       }
       .ig-preview img {
@@ -684,64 +586,10 @@
       .ig-preview-meta { font-size: 13px; color: var(--ink-soft); margin: 8px 0 0; line-height: 1.5; }
       [hidden] { display: none !important; }
 
-      /* Only the stats + steps bar is sticky now, so the banner —
-         which scrolls away with the page — keeps its explanatory
-         note at every width; it no longer needs to be sacrificed
-         to keep a pinned header compact. */
-
-      /* ---------- Small screens: keep every component breathing ---------- */
-      @media (max-width: 520px) {
-        .wrap { padding: 18px 14px 52px; }
-        .card { padding: 17px 16px; }
-        /* Small screens keep the same sticky split — stats + steps
-           pinned at the top, action bar pinned at the bottom — the
-           sticky top just gets more compact (tighter padding,
-           smaller type, shorter steps trail) so more link chips
-           stay visible. The banner scrolls away. */
-        .play-top { margin: -18px -14px 10px; padding: 8px 14px; gap: 6px; }
-        .path-trail { max-height: 52px; padding: 5px 8px; font-size: 11.5px; }
-        #playScreen { margin-bottom: -52px; }
-        .stat .num { font-size: 19px; }
-        /* Three stats (clicks / time / hints), so at phone width
-           the labels drop their icons and tighten up rather than
-           overflowing their column. */
-        .stat { padding: 0 2px; }
-        .stat .lab { font-size: 9.5px; letter-spacing: .03em; }
-        .stat .lab .icon { display: none; }
-        .pair { font-size: 22px; }
-        .target-banner { padding: 10px 12px; gap: 8px; margin-bottom: 10px; }
-        .target-banner .finish-word { font-size: 20px; }
-        .target-banner .start-word { font-size: 15px; margin-bottom: 4px; }
-        .play-actions {
-          margin: 12px -14px 0;
-          padding: 8px 14px calc(6px + env(safe-area-inset-bottom, 0px));
-        }
-        .play-actions .btn { padding-left: 8px; padding-right: 8px; }
-        .finish-actions .btn { flex: 1 1 44%; padding-left: 10px; padding-right: 10px; }
-        .share-card { font-size: 13.5px; padding: 14px; }
-      }
-      /* Narrow widths (~500px and below): keep the top-bar stats and
-         the start/finish banner labels on one line each. The stats
-         use tighter type so each label never wraps away from its
-         number, and the banner's START AT / FINISH AT — YOUR
-         TARGET labels never wrap across two lines. */
-      @media (max-width: 640px) {
-        .stat { padding: 0 2px; }
-        .stat .lab { font-size: 9.5px; letter-spacing: .03em; }
-        .stat .lab .icon { display: none; }
-        .target-banner .start-lab, .target-banner .finish-lab {
-          white-space: nowrap; font-size: 10px; letter-spacing: .05em;
-        }
-        .target-banner .finish-note { flex-basis: 140px; }
-      }
-      /* Very narrow phones: the four game buttons go two-per-row rather
-         than squeezing until their labels clip. */
-      @media (max-width: 420px) {
-        .play-actions { flex-wrap: wrap; }
-        .play-actions .btn { flex: 1 1 40%; }
-        /* The action bar is two rows tall here, so the floating
-           hint popup sits higher to stay just above it. */
-        .hint-float-wrap { bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
+      /* ---------- Small screens ---------- */
+      @media (max-width: 400px) {
+        .stat .lab { font-size: 10px; letter-spacing: .04em; }
+        .history-top { flex-wrap: wrap; }
       }
     </style>
   </head>
@@ -754,31 +602,33 @@
 
       <!-- ============ HOME ============ -->
       <section id="homeScreen">
-        <h1>Two <span class="unrelated">unrelated</span> Singapore words —<br /><span class="thin">how many clicks to link them?</span></h1>
-        <p class="lede"><span class="brand-name">CanLinkMeh</span>&nbsp;is a daily Wikiracing-style puzzle: <strong>one puzzle a day</strong>, the same for everyone, linking two&nbsp;<strong>Singapore words</strong>&nbsp;that seem to have nothing in common. Each page gives you a&nbsp;<strong>short preview</strong>&nbsp;and its&nbsp;<strong>main-text links</strong>&nbsp;as&nbsp;<strong>tappable chips</strong>, so there's no need to wade through the whole article. Every route is checked in advance, and your clicks and time are counted as you go.</p>
+        <h1><span class="hl-bold">Two <span class="unrelated">unrelated</span> Singapore words —</span><br /><span class="thin">how many clicks to link them?</span></h1>
+        <p class="lede"><b>CanLinkMeh is a daily Wikiracing-style puzzle</b> linking two Singapore words that seem to have nothing in common — your challenge is to connect them. Each page gives you a short preview and its main-text links as tappable chips, so there's no wading through the whole article. Every route is checked in advance, and every click and second counts.</p>
 
         <div class="card" id="tutorialCard">
           <p class="card-tag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></svg>Tutorial</p>
-          <p class="pair"><span class="pair-start-lab">Start at</span><span class="from">Kaya toast</span><span class="pair-finish-lab">Finish at</span><span class="target-word">Bubble tea</span></p>
-          <p class="blurb">New here? Start with the tutorial — it's the real puzzle screen, with friendly tips to guide you as you play.</p>
+          <p class="pair"><span class="pair-start-lab">Start at</span><span class="from">Kaya toast</span><span class="pair-finish-lab">Finish at</span><span class="finish-word-card">Bubble tea</span></p>
+          <p class="blurb">New here? Warm up with the tutorial — it's the real puzzle screen, with friendly tips to guide you as you play.</p>
           <button class="btn primary block" id="tutStartBtn"><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Start tutorial</button>
         </div>
 
         <div class="card">
-          <p class="card-tag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>Daily puzzle ·&nbsp;<span id="dailyDate"></span></p>
-          <p class="pair"><span class="pair-start-lab">Start at</span><span class="from" id="dailyStartWord">Teh tarik</span><span class="pair-finish-lab">Finish at</span><span class="to target-word" id="dailyEndWord">Haw Par Villa</span></p>
-          <p class="blurb" id="dailyBlurb">The frothy pulled tea you order at the kopitiam. The colourful theme park in Pasir Panjang full of statues and old Chinese stories. On the surface they have nothing in common — your job is to prove otherwise, one link at a time. The target word always appears in&nbsp;<strong>bold green</strong>, so it's easy to spot.</p>
+          <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyDate"></span></p>
+          <p class="pair"><span class="pair-start-lab">Start at</span><span class="from" id="dailyStartWord">Teh tarik</span><span class="pair-finish-lab">Finish at</span><span class="to finish-word-card" id="dailyEndWord">Haw Par Villa</span></p>
+          <p class="blurb" id="dailyBlurb">The frothy pulled tea you order at the kopitiam. The colourful theme park in Pasir Panjang full of statues and old Chinese stories. On the surface they have nothing in common — your mission is to prove otherwise, one link at a time. The target word always appears in&nbsp;<strong>bold green</strong>, so it's easy to spot.</p>
           <p class="daily-best" id="dailyBest" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4" /><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4.5A2.5 2.5 0 0 0 7 11M17 6h2.5A2.5 2.5 0 0 1 17 11" /></svg><span id="dailyBestText"></span></p>
-          <p class="daily-gaveup" id="dailyGaveUp" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg><span id="dailyGaveUpText">You gave up on today's puzzle — but you're welcome to try again.</span></p>
+          <p class="daily-gaveup" id="dailyGaveUp" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg><span id="dailyGaveUpText">You gave up on today's puzzle — but it's not over yet: you're welcome to try again.</span></p>
           <button class="btn primary block" id="playDaily"><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today's puzzle</button>
         </div>
 
-        <div class="card" id="historyCard">
-          <p class="card-tag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>Your streak &amp; history</p>
+        <section class="history" id="historyCard">
+          <h2 class="history-title">Your streak &amp; history</h2>
           <p class="history-summary" id="historySummary">No games played yet</p>
           <ul class="history-list" id="historyList"></ul>
-          <p class="history-empty" id="historyEmpty">Play today's puzzle and start your streak — only your first scored attempt each day counts.</p>
-        </div>
+          <p class="history-empty" id="historyEmpty">Play today's puzzle and get your streak going — only your first scored attempt each day counts.</p>
+        </section>
+
+        <p class="home-footer">A fresh puzzle every day. Fewer clicks is better — and every puzzle is checked to make sure a route exists.<br />See you tomorrow!</p>
 
       </section>
 
@@ -787,28 +637,23 @@
         <div class="play-top" id="playTop">
         <div class="statsbar">
           <div class="stats-row">
-            <div class="stat"><div class="num" id="statClicks">0</div><div class="lab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6.8 1.4L9.8 19z" /><path d="M12 2v2M19 5l-1.5 1.5M5 5l1.5 1.5" /></svg>Clicks</div></div>
-            <div class="stat"><div class="num" id="statTime">0:00</div><div class="lab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>Time</div></div>
-            <div class="stat"><div class="num" id="statHints">0</div><div class="lab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4" /><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.7.6 1.1 1.4 1.1 2.3h5.6c0-.9.4-1.7 1.1-2.3A6.5 6.5 0 0 0 12 2.5z" /></svg><span id="statHintsLab">Hints</span></div></div>
+            <div class="stat"><div class="num" id="statClicks">0</div><div class="lab">Clicks</div></div>
+            <div class="stat"><div class="num" id="statTime">0:00</div><div class="lab">Time</div></div>
+            <div class="stat"><div class="num" id="statHints">0</div><div class="lab"><span id="statHintsLab">Hints</span></div></div>
           </div>
           <p class="timer-paused" id="timerPaused" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14" /></svg>Timer paused while loading</p>
-          <div class="path-trail" id="pathTrail" hidden>
-            <span class="lab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5" /><circle cx="18" cy="5" r="2.5" /><path d="M8.5 19H15a3 3 0 0 0 0-6h-6a3 3 0 0 1 0-6h1" stroke-dasharray="3.5 3" /></svg>Your steps so far — only you can see this</span>
-            <span id="pathText"></span>
-          </div>
         </div>
         </div>
-        <p class="clicks-note" id="clicksNote" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6.8 1.4L9.8 19z" /></svg> Every tap counts, and there's no going back — so think before you tap.</p>
+        <div class="steps-trail" id="pathTrail" hidden>
+          <p class="steps-label" id="pathLabel"></p>
+          <div class="steps-dots" id="pathDots"></div>
+        </div>
+        <p class="clicks-note" id="clicksNote" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6.8 1.4L9.8 19z" /></svg> Every tap counts, and there's no going back — so choose each tap wisely!</p>
         <p class="practice-note" id="practiceNote" hidden>Practice — won't count<span class="sub" id="practiceNoteSub">Today's scored attempt is already done. This run is just practice — it won't change your official result or share card.</span></p>
 
-        <div class="target-banner" id="targetBanner">
-          <div>
-            <div class="start-lab">Start at</div>
-            <div class="start-word" id="targetBannerStart">—</div>
-            <div class="finish-lab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" /></svg>Finish at — your target</div>
-            <div class="finish-word" id="targetBannerWord">—</div>
-          </div>
-          <p class="finish-note">This is your target word. When it appears as a link below, it will be&nbsp;<strong>big, bold and green, marked FINISH</strong>&nbsp;— tap it to win.</p>
+        <div class="banner banner-blue" id="targetBanner">
+          <span class="banner-icon" id="targetBannerIcon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4" /><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.7.6 1.1 1.4 1.1 2.3h5.6c0-.9.4-1.7 1.1-2.3A6.5 6.5 0 0 0 12 2.5z" /></svg></span>
+          <p id="targetBannerText"></p>
         </div>
         <div class="coach-box" id="coachBox" hidden>
           <span class="coach-lab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4" /><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.7.6 1.1 1.4 1.1 2.3h5.6c0-.9.4-1.7 1.1-2.3A6.5 6.5 0 0 0 12 2.5z" /></svg>Tutorial tip</span>
@@ -830,21 +675,29 @@
 
       <!-- ============ FINISH ============ -->
       <section id="finishScreen" hidden>
-        <p class="dateline" id="finishDateline">Finished</p>
-        <span class="finish-badge" id="finishBadge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4" /><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4.5A2.5 2.5 0 0 0 7 11M17 6h2.5A2.5 2.5 0 0 1 17 11" /></svg>Finished</span>
-        <p class="pair" id="finishPair" style="font-size:22px;"></p>
-        <p class="finish-score" id="finishScore"></p>
-        <p class="blurb" id="finishSub"></p>
-        <p class="best-compare" id="bestCompare" hidden></p>
-        <div class="finish-steps" id="finishSteps" hidden>
-          <span class="lab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5" /><circle cx="18" cy="5" r="2.5" /><path d="M8.5 19H15a3 3 0 0 0 0-6h-6a3 3 0 0 1 0-6h1" stroke-dasharray="3.5 3" /></svg>Your steps — only you can see this</span>
-          <span id="finishStepsText"></span>
+        <p class="eyebrow green" id="finishDateline">Finished</p>
+        <h2 class="end-title" id="finishTitle"></h2>
+        <p class="end-sub" id="finishSub"></p>
+        <p class="trophy" id="finishTrophy" hidden aria-hidden="true">🏆</p>
+        <span class="mint-pill" id="finishBadge"></span>
+        <div class="stat-cols" id="finishStats">
+          <div class="stat-col"><b id="finishClicks">0</b><span>Clicks</span></div>
+          <div class="stat-col"><b id="finishTime">0:00</b><span>Time</span></div>
+          <div class="stat-col"><b id="finishHints">0</b><span>Hints</span></div>
+        </div>
+        <div class="badge-box badge-blue" id="bestCompare" hidden></div>
+        <div class="badge-box badge-green" id="finishBoxGreen" hidden><b>Share card ready</b>Your share card is below — it keeps your route private until you share it.</div>
+
+        <p class="route-title" id="finishRouteTitle" hidden>Your route</p>
+        <div class="route-card" id="finishSteps" hidden>
+          <ul class="vt" id="finishStepsList"></ul>
+          <p class="route-total" id="finishRouteTotal" hidden></p>
         </div>
 
-        <p class="share-card-label" id="shareCardLabel" hidden>Your official result today<span class="sub">The card below shows your official result for today — not the practice run you just played. Practice won't change it.</span></p>
+        <div class="badge-box badge-outline-blue" id="shareCardLabel" hidden><b>Your official result today</b><span class="sub">The card below shows your official result for today — not the practice run you just played. Practice won't change it.</span></div>
         <div class="share-card" id="shareCard"></div>
         <div class="finish-actions">
-          <button class="btn primary" id="copyBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>Copy share card</button>
+          <button class="btn" id="copyBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>Copy share card</button>
           <button class="btn ig-btn" id="igShareBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none" /></svg>Share to Instagram</button>
           <button class="btn primary" id="tutPlayDailyBtn" hidden><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today's puzzle</button>
           <button class="btn" id="againBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>Play again</button>
@@ -863,8 +716,11 @@
     <!-- ============ HOW TO PLAY (modal, opened from the header "?" button) ============ -->
     <div class="howto-overlay" id="howtoOverlay" hidden>
       <div class="howto-modal" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
-        <button type="button" class="howto-close" id="howtoClose" aria-label="Close How to Play"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-        <h2 id="howtoTitle">How to Play</h2>
+        <div class="modal-head">
+          <span class="modal-q" aria-hidden="true">?</span>
+          <h2 id="howtoTitle">How to Play</h2>
+          <button type="button" class="howto-close" id="howtoClose" aria-label="Close How to Play"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        </div>
         <div class="howto-body rules">
           <ol>
             <li><strong>Start here, finish there.</strong>&nbsp;You start on one page; your target is the other word, always shown in&nbsp;<strong>bold green</strong>.</li>
@@ -881,8 +737,8 @@
             <p><strong>Long pages:</strong>&nbsp;The first 24 links in each part are shown first. Tap “Show all” to see the rest. The target word is never hidden.</p>
             <p><strong>Checked first, safe to share:</strong>&nbsp;Every puzzle is checked beforehand, so there's always a way through. Your share card shows only the start word, target word, clicks, time and hints — not the links you tapped.</p>
           </div>
+          <button type="button" class="btn primary block howto-done" id="howtoDone">Got it</button>
         </div>
-        <button type="button" class="btn primary block howto-done" id="howtoDone">Done</button>
       </div>
     </div>
 
@@ -1075,7 +931,7 @@
           var endSentence = entry.endBlurb || (entry.clues && entry.clues.end) || "";
           var lead = (startSentence + " " + endSentence).trim();
           blurbEl.innerHTML = (lead ? esc(lead) + " " : "") +
-            "On the surface they have nothing in common — your job is to prove otherwise, one link at a time. The target word always appears in&nbsp;<strong>bold green</strong>, so it's easy to spot.";
+            "On the surface they have nothing in common — your mission is to prove otherwise, one link at a time. The target word always appears in&nbsp;<strong>bold green</strong>, so it's easy to spot.";
         }
       }
       /* Fetch data:application/json;base64,eyJwdXp6bGVzIjpbeyJjYW5GaW5pc2hJbiI6NCwiY2x1ZXMiOnsiZW5kIjoiVGhlIGNvbG91cmZ1bCB0aGVtZSBwYXJrIGluIFBhc2lyIFBhbmphbmcgZnVsbCBvZiBzdGF0dWVzIGFuZCBvbGQgQ2hpbmVzZSBzdG9yaWVzLiIsInN0YXJ0IjoiVGhlIGZyb3RoeSBwdWxsZWQgdGVhIHlvdSBvcmRlciBhdCB0aGUga29waXRpYW0uIn0sImRhdGUiOiIyMDI2LTExLTMwIiwiZW5kIjoiSGF3IFBhciBWaWxsYSIsInN0YXJ0Qmx1cmIiOiJUaGUgZnJvdGh5IHB1bGxlZCB0ZWEgeW91IG9yZGVyIGF0IHRoZSBrb3BpdGlhbS4iLCJlbmRCbHVyYiI6IlRoZSBjb2xvdXJmdWwgdGhlbWUgcGFyayBpbiBQYXNpciBQYW5qYW5nIGZ1bGwgb2Ygc3RhdHVlcyBhbmQgb2xkIENoaW5lc2Ugc3Rvcmllcy4iLCJoaW50V2h5cyI6eyJQdWJsaWMgaG91c2luZyBpbiBTaW5nYXBvcmUiOiJRdWVlbnN0b3duIGlzIG9uZSBvZiBTaW5nYXBvcmUncyBvbGRlc3QgSERCIGVzdGF0ZXMuIiwiUXVlZW5zdG93biwgU2luZ2Fwb3JlIjoiSGF3IFBhciBWaWxsYSBzaXRzIGluIFF1ZWVuc3Rvd24sIGluIFBhc2lyIFBhbmphbmcuIiwiU2luZ2Fwb3JlIjoiTW9zdCBTaW5nYXBvcmVhbnMgbGl2ZSBpbiBIREIgZmxhdHMg4oCUIHB1YmxpYyBob3VzaW5nIGlzIHRoZSB3YXkgaW50byB0aGUgaGVhcnRsYW5kcy4iLCJUZWggdGFyaWsiOiJUZWggdGFyaWsgaXMgYSBTaW5nYXBvcmUga29waXRpYW0gc3RhcGxlIOKAlCBzdGFydCB3aWRlLCBTaW5nYXBvcmUgaXMgdGhlIGh1Yi4ifSwicm91dGUiOlsiVGVoIHRhcmlrIiwiU2luZ2Fwb3JlIiwiUHVibGljIGhvdXNpbmcgaW4gU2luZ2Fwb3JlIiwiUXVlZW5zdG93biwgU2luZ2Fwb3JlIiwiSGF3IFBhciBWaWxsYSJdLCJzdGFydCI6IlRlaCB0YXJpayJ9LHsiY2FuRmluaXNoSW4iOjMsImNsdWVzIjp7ImVuZCI6IlRoZSB3YXRlcmZyb250IGdhcmRlbiB3aXRoIGdpYW50IHN1cGVydHJlZXMuIiwic3RhcnQiOiJUaGUgZnJlc2ggc3ByaW5nIHJvbGwgd3JhcHBlZCBpbiBhIHNvZnQgc2tpbi4ifSwiZGF0ZSI6IjIwMjYtMTItMDEiLCJlbmQiOiJHYXJkZW5zIGJ5IHRoZSBCYXkiLCJzdGFydEJsdXJiIjoiVGhlIGZyZXNoIHNwcmluZyByb2xsIHdyYXBwZWQgaW4gYSBzb2Z0IHNraW4uIiwiZW5kQmx1cmIiOiJUaGUgd2F0ZXJmcm9udCBnYXJkZW4gd2l0aCBnaWFudCBzdXBlcnRyZWVzLiIsImhpbnRXaHlzIjp7IlBvcGlhaCI6IlBvcGlhaCBpcyBhIFRlb2NoZXcgc3ByaW5nIHJvbGwg4oCUIHpvb20gb3V0IHRvIHRoZSBjdWlzaW5lLiIsIlNpbmdhcG9yZSI6IkdhcmRlbnMgYnkgdGhlIEJheSBpcyBvbmUgb2YgU2luZ2Fwb3JlJ3MgYmlnIGF0dHJhY3Rpb25zLCBsaXN0ZWQgcmlnaHQgb24gdGhlIFNpbmdhcG9yZSBwYWdlLiIsIlRlb2NoZXcgY3Vpc2luZSI6IlRlb2NoZXcgZm9vZCBpcyBwYXJ0IG9mIFNpbmdhcG9yZSdzIGZvb2Qgc3Rvcnkg4oCUIGdvIHRvIFNpbmdhcG9yZS4ifSwicm91dGUiOlsiUG9waWFoIiwiVGVvY2hldyBjdWlzaW5lIiwiU2luZ2Fwb3JlIiwiR2FyZGVucyBieSB0aGUgQmF5Il0sInN0YXJ0IjoiUG9waWFoIn0seyJjYW5GaW5pc2hJbiI6MywiY2x1ZXMiOnsiZW5kIjoiVGhlIGhpc3RvcmljIGhpbGx0b3AgcGFyayBpbiB0aGUgY2l0eSBjZW50cmUuIiwic3RhcnQiOiJUaGUgc3BpY3kgY29jb251dCBub29kbGUgc291cC4ifSwiZGF0ZSI6IjIwMjYtMTItMDIiLCJlbmQiOiJGb3J0IENhbm5pbmcgUGFyayIsInN0YXJ0Qmx1cmIiOiJUaGUgc3BpY3kgY29jb251dCBub29kbGUgc291cC4iLCJlbmRCbHVyYiI6IlRoZSBoaXN0b3JpYyBoaWxsdG9wIHBhcmsgaW4gdGhlIGNpdHkgY2VudHJlLiIsImhpbnRXaHlzIjp7IkZvcnQgQ2FubmluZyBIaWxsIjoiVGhlIHBhcmsgc2l0cyBvbiB0aGUgaGlsbCDigJQgc2FtZSBwbGFjZSwgZGlmZmVyZW50IG5hbWUuIiwiTGFrc2EiOiJMYWtzYSBpcyBhIFNpbmdhcG9yZSBkaXNoIOKAlCBzdGFydCB3aWRlIHdpdGggU2luZ2Fwb3JlLiIsIlNpbmdhcG9yZSI6IkZvcnQgQ2FubmluZyBIaWxsIGlzIGEgaGlzdG9yaWMgaGlsbCByaWdodCBpbiB0aGUgY2l0eSBjZW50cmUuIn0sInJvdXRlIjpbIkxha3NhIiwiU2luZ2Fwb3JlIiwiRm9ydCBDYW5uaW5nIEhpbGwiLCJGb3J0IENhbm5pbmcgUGFyayJdLCJzdGFydCI6Ikxha3NhIn0seyJjYW5GaW5pc2hJbiI6MywiY2x1ZXMiOnsiZW5kIjoiVGhlIG9sZCBob3VzaW5nIGVzdGF0ZSBrbm93biBmb3IgaXRzIGFydCBkZWNvIGZsYXRzIGFuZCBjYWZlcy4iLCJzdGFydCI6IlRoZSBncmlsbGVkIG1lYXQgc2tld2VycyB3aXRoIHBlYW51dCBzYXVjZS4ifSwiZGF0ZSI6IjIwMjYtMTItMDMiLCJlbmQiOiJUaW9uZyBCYWhydSIsInN0YXJ0Qmx1cmIiOiJUaGUgZ3JpbGxlZCBtZWF0IHNrZXdlcnMgd2l0aCBwZWFudXQgc2F1Y2UuIiwiZW5kQmx1cmIiOiJUaGUgb2xkIGhvdXNpbmcgZXN0YXRlIGtub3duIGZvciBpdHMgYXJ0IGRlY28gZmxhdHMgYW5kIGNhZmVzLiIsImhpbnRXaHlzIjp7IkhvdXNpbmcgYW5kIERldmVsb3BtZW50IEJvYXJkIjoiVGlvbmcgQmFocnUgaXMgb25lIG9mIFNpbmdhcG9yZSdzIG9sZGVzdCBIREIgZXN0YXRlcy4iLCJTYXRheSI6IlNhdGF5IGlzIGEgU2luZ2Fwb3JlIGhhd2tlciBmYXZvdXJpdGUg4oCUIHN0YXJ0IHdpZGUuIiwiU2luZ2Fwb3JlIjoiVGlvbmcgQmFocnUgaXMgYW4gSERCIGVzdGF0ZSDigJQgZ28gdGhyb3VnaCB0aGUgaG91c2luZyBib2FyZC4ifSwicm91dGUiOlsiU2F0YXkiLCJTaW5nYXBvcmUiLCJIb3VzaW5nIGFuZCBEZXZlbG9wbWVudCBCb2FyZCIsIlRpb25nIEJhaHJ1Il0sInN0YXJ0IjoiU2F0YXkifSx7ImNhbkZpbmlzaEluIjozLCJjbHVlcyI6eyJlbmQiOiJUaGUgTm9ydGggRWFzdCBMaW5lIHN0YXRpb24gaW4gUHVuZ2dvbC4iLCJzdGFydCI6IlRoZSBwb2FjaGVkIGNoaWNrZW4gc2VydmVkIHdpdGggZnJhZ3JhbnQgcmljZS4ifSwiZGF0ZSI6IjIwMjYtMTItMDQiLCJlbmQiOiJQdW5nZ29sIE1SVCBzdGF0aW9uIiwic3RhcnRCbHVyYiI6IlRoZSBwb2FjaGVkIGNoaWNrZW4gc2VydmVkIHdpdGggZnJhZ3JhbnQgcmljZS4iLCJlbmRCbHVyYiI6IlRoZSBOb3J0aCBFYXN0IExpbmUgc3RhdGlvbiBpbiBQdW5nZ29sLiIsImhpbnRXaHlzIjp7IkhhaW5hbmVzZSBjaGlja2VuIHJpY2UiOiJDaGlja2VuIHJpY2UgaXMgU2luZ2Fwb3JlJ3MgbmF0aW9uYWwgZGlzaCDigJQgc3RhcnQgd2lkZS4iLCJOb3J0aCBFYXN0IExpbmUiOiJQdW5nZ29sIHN0YXRpb24gaXMgb24gdGhlIE5vcnRoIEVhc3QgTGluZS4iLCJTaW5nYXBvcmUiOiJQdW5nZ29sIGlzIG9uIHRoZSBOb3J0aCBFYXN0IExpbmUg4oCUIGdvIHRvIHRoZSBNUlQgbGluZS4ifSwicm91dGUiOlsiSGFpbmFuZXNlIGNoaWNrZW4gcmljZSIsIlNpbmdhcG9yZSIsIk5vcnRoIEVhc3QgTGluZSIsIlB1bmdnb2wgTVJUIHN0YXRpb24iXSwic3RhcnQiOiJIYWluYW5lc2UgY2hpY2tlbiByaWNlIn0seyJjYW5GaW5pc2hJbiI6NCwiY2x1ZXMiOnsiZW5kIjoiVGhlIHN3ZWV0IGFuZCBzYXZvdXJ5IG1peGVkIHNhbGFkIHdpdGggcHJhd24gcGFzdGUuIiwic3RhcnQiOiJUaGUgaGFsZi1saW9uLCBoYWxmLWZpc2ggc3RhdHVlIGJ5IHRoZSBiYXkuIn0sImRhdGUiOiIyMDI2LTEyLTA1IiwiZW5kIjoiUm9qYWsiLCJzdGFydEJsdXJiIjoiVGhlIGhhbGYtbGlvbiwgaGFsZi1maXNoIHN0YXR1ZSBieSB0aGUgYmF5LiIsImVuZEJsdXJiIjoiVGhlIHN3ZWV0IGFuZCBzYXZvdXJ5IG1peGVkIHNhbGFkIHdpdGggcHJhd24gcGFzdGUuIiwiaGludFdoeXMiOnsiSGFpbmFuZXNlIGNoaWNrZW4gcmljZSI6IkNoaWNrZW4gcmljZSBpcyBwYXJ0IG9mIFNpbmdhcG9yZWFuIGN1aXNpbmUg4oCUIHpvb20gb3V0IHRvIHRoZSBjdWlzaW5lLiIsIk1lcmxpb24iOiJUaGUgTWVybGlvbiBpcyBTaW5nYXBvcmUncyBpY29uIOKAlCBzdGFydCB3aWRlIHdpdGggU2luZ2Fwb3JlLiIsIlNpbmdhcG9yZSI6IkNoaWNrZW4gcmljZSBpcyBTaW5nYXBvcmUncyBuYXRpb25hbCBkaXNoIOKAlCBhIHdheSBpbnRvIHRoZSBmb29kIHN0b3J5LiIsIlNpbmdhcG9yZWFuIGN1aXNpbmUiOiJSb2phayBpcyBhIGNsYXNzaWMgU2luZ2Fwb3JlIGRpc2gg4oCUIGxpc3RlZCBvbiB0aGUgY3Vpc2luZSBwYWdlLiJ9LCJyb3V0ZSI6WyJNZXJsaW9uIiwiU2luZ2Fwb3JlIiwiSGFpbmFuZXNlIGNoaWNrZW4gcmljZSIsIlNpbmdhcG9yZWFuIGN1aXNpbmUiLCJSb2phayJdLCJzdGFydCI6Ik1lcmxpb24ifV19Cg== and apply today's puzzle from it.
@@ -1393,7 +1249,7 @@
         if (gaveWrap) {
           var gave = loadGaveUp(DAILY);
           if (gave) {
-            if (gaveText) gaveText.textContent = "You gave up on today's puzzle — but you're welcome to try again.";
+            if (gaveText) gaveText.textContent = "You gave up on today's puzzle — but it's not over yet: you're welcome to try again.";
             gaveWrap.hidden = false;
           } else {
             gaveWrap.hidden = true;
@@ -1543,7 +1399,7 @@
         var total = history.length;
         var streak = computeStreak(history);
         if (total === 0) {
-          summaryEl.textContent = "No games played yet";
+          summaryEl.textContent = "No games played yet — your streak starts today!";
         } else {
           summaryEl.innerHTML = esc(streak + "-day streak") +
             '<span class="muted">&nbsp;• ' + total + (total === 1 ? " game played" : " games played") + "</span>";
@@ -1567,17 +1423,16 @@
           if (key < puzzleBankStartKey) break;
           var entry = byDate[key] || null;
           var label = d === 0 ? "Today · " + fmtDate(day) : fmtDate(day);
-          html += '<li class="history-row"><span class="history-date">' + esc(label) + '</span>' +
-            '<span class="history-main">';
+          html += '<li class="history-row"><div class="history-top"><span class="history-date">' + esc(label) + '</span>';
           if (entry) {
-            html += '<span class="history-result' + (entry.outcome === "gaveup" ? " is-gaveup" : "") + '">' + esc(historyResultText(entry)) + "</span>";
+            html += '<span class="history-stats' + (entry.outcome === "gaveup" ? " is-gaveup" : "") + '">' + esc(historyResultText(entry)) + "</span></div>";
             if (entry.start && entry.target) {
-              html += '<span class="history-pair">' + esc(entry.start) + " → " + esc(entry.target) + "</span>";
+              html += '<p class="history-route">' + esc(entry.start) + " → " + esc(entry.target) + "</p>";
             }
           } else {
-            html += '<span class="history-result is-empty">Not played</span>';
+            html += '<span class="history-stats is-empty">Not played</span></div>';
           }
-          html += "</span></li>";
+          html += "</li>";
         }
         listEl.innerHTML = html;
       }
@@ -1846,31 +1701,12 @@
 
         var excerpt = excerptParts.join(" ");
         if (excerpt.length > 460) {
-          // Trim to a sentence boundary, not mid-sentence with "…":
-          // keep everything up to the last sentence-ending
-          // punctuation inside the limit.
+          // Truncate at a word boundary and end with "…", the way
+          // the preview is shown: a short taster of the article,
+          // clearly cut off.
           var cut = excerpt.slice(0, 460);
-          var lastEnd = Math.max(
-            cut.lastIndexOf(". "),
-            cut.lastIndexOf("! "),
-            cut.lastIndexOf("? "),
-            cut.lastIndexOf(".” "),
-            cut.lastIndexOf('." ')
-          );
-          if (lastEnd > 180) {
-            excerpt = cut.slice(0, lastEnd + 1).trim();
-          } else {
-            var lastDot = Math.max(cut.lastIndexOf("."), cut.lastIndexOf("!"), cut.lastIndexOf("?"));
-            if (lastDot > 180) {
-              excerpt = cut.slice(0, lastDot + 1).trim();
-            } else {
-              // No sentence boundary in range — fall back to the
-              // first sentence if it fits, otherwise a word boundary.
-              var firstEnd = excerpt.search(/[.!?]\s/);
-              if (firstEnd > 40 && firstEnd < 460) excerpt = excerpt.slice(0, firstEnd + 1).trim();
-              else excerpt = cut.replace(/\s+\S*$/, "") + "…";
-            }
-          }
+          var lastSpace = cut.lastIndexOf(" ");
+          excerpt = (lastSpace > 180 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:]+$/, "") + "…";
         }
         return { groups: groups, excerpt: excerpt };
       }
@@ -1880,6 +1716,10 @@
         homeScreen.hidden = screen !== "home";
         playScreen.hidden = screen !== "play";
         finishScreen.hidden = screen !== "finish";
+        // While playing, the site header steps aside: the sticky
+        // stats bar sits at the very top of the play screen, with
+        // no logo and no back button in it.
+        document.body.classList.toggle("playing", screen === "play");
         if (screen === "home") { refreshDailyBest(); refreshHistory(); }
         playScreen.classList.remove("is-scrolled");
         window.scrollTo(0, 0);
@@ -2049,24 +1889,95 @@
         setTimeout(function () { chip.classList.remove("located"); }, 2600);
       }
 
+      /* Steps trail — the current article word as a small label,
+         then dots joined by a line: one filled dot per page
+         visited so far (the start page counts as the first dot),
+         then empty dots ahead. It sits in the page flow under the
+         sticky stats bar, not in a box. */
       function renderPath() {
-        if (state.path.length < 1) { $("pathTrail").hidden = true; return; }
-        $("pathTrail").hidden = false;
-        $("pathText").innerHTML = state.path.map(esc).join('<span class="sep">&nbsp;→&nbsp;</span>');
+        var trail = $("pathTrail");
+        if (!trail) return;
+        if (!state.race) { trail.hidden = true; return; }
+        trail.hidden = false;
+        var label = state.path.length ? state.path[state.path.length - 1]
+          : (state.currentTitle || state.race.start);
+        $("pathLabel").textContent = label;
+        var filled = Math.max(1, state.path.length);
+        var total = filled + 4;
+        var html = "";
+        for (var i = 0; i < total; i++) {
+          html += '<span class="sdot' + (i < filled ? "" : " empty") + '"></span>';
+          if (i < total - 1) html += '<span class="sline"></span>';
+        }
+        $("pathDots").innerHTML = html;
       }
 
-      /* Finish-screen route recap: the same steps the play screen's
-         "Your steps so far" trail showed, listed once more on the
-         finish screen so the player can review the route they just
-         took. Private to this screen only — it is never written
-         into the share card text or the Instagram image, which
-         keep showing start → end only. */
+      /* Target banner — pale blue while the player is hunting,
+         pale green once the finish is on this page. On the start
+         page it says so; later it names where the player is. The
+         target word is always bold. */
+      function updateTargetBanner(current, targetOnPage) {
+        var banner = $("targetBanner");
+        var txt = $("targetBannerText");
+        var icon = $("targetBannerIcon");
+        if (!banner || !txt || !state.race) return;
+        var target = state.race.target;
+        if (targetOnPage) {
+          banner.className = "banner banner-green";
+          if (icon) icon.style.display = "none";
+          txt.innerHTML = 'The finish is on this page! Tap the big green&nbsp;<b>' + esc(target) + ' — FINISH</b>&nbsp;link below to win.';
+        } else if (state.path.length <= 1) {
+          banner.className = "banner banner-blue";
+          if (icon) icon.style.display = "";
+          txt.innerHTML = 'You\'re at the start line! Your target is&nbsp;<b>' + esc(target) + '</b> — every link you tap counts as a click.';
+        } else {
+          banner.className = "banner banner-blue";
+          if (icon) icon.style.display = "";
+          txt.innerHTML = 'You\'re at&nbsp;<b>' + esc(current || "") + '</b>, hunting for&nbsp;<b>' + esc(target) + '</b> — every link counts as a click.';
+        }
+      }
+
+      /* Finish-screen route recap: the run's pages as a vertical
+         trail in a white card — a black dot for the start page,
+         then one distance-coloured dot per click (the same
+         clickDotIndices colours as the share card: red / orange /
+         yellow / green), joined by a vertical line, with the
+         click total at the bottom on a win. Private to this
+         screen only — it is never written into the share card
+         text or the Instagram image, which keep showing
+         start → end only. */
+      var ROUTE_DOT_HEX = ["#d92b2b", "#e8710a", "#f0b90b", "#1a9e4b"];
       function renderFinishSteps() {
-        var box = $("finishSteps");
-        if (!box) return;
-        if (!state.path || state.path.length < 1) { box.hidden = true; return; }
-        box.hidden = false;
-        $("finishStepsText").innerHTML = state.path.map(esc).join('<span class="sep">&nbsp;→&nbsp;</span>');
+        var card = $("finishSteps");
+        var list = $("finishStepsList");
+        var title = $("finishRouteTitle");
+        var total = $("finishRouteTotal");
+        if (!card || !list) return;
+        if (!state.path || state.path.length < 1) {
+          card.hidden = true;
+          if (title) title.hidden = true;
+          return;
+        }
+        card.hidden = false;
+        if (title) {
+          title.hidden = false;
+          title.textContent = lastFinishKind === "giveup" ? "Your steps so far" : "Your route";
+        }
+        var idx = clickDotIndices(state.path, Math.max(0, state.path.length - 1));
+        var html = "";
+        for (var i = 0; i < state.path.length; i++) {
+          var color = i === 0 ? "#1c2430" : (ROUTE_DOT_HEX[idx[i - 1]] || "#1a9e4b");
+          html += '<li><span class="vdot" style="background:' + color + '"></span><span>' + esc(state.path[i]) + "</span></li>";
+        }
+        list.innerHTML = html;
+        if (total) {
+          if (lastFinishKind === "giveup") {
+            total.hidden = true;
+          } else {
+            total.hidden = false;
+            total.textContent = state.clicks + (state.clicks === 1 ? " click total" : " clicks total");
+          }
+        }
       }
 
       function renderLoading(title) {
@@ -2159,16 +2070,15 @@
         var targetLabel = state.race ? state.race.target : "";
 
         var html = "";
-        html += '<p class="here-tag">' + ICON_PIN + 'You are here</p>';
         html += '<h2 class="article-title">' + esc(current) + '</h2>';
-        if (body.excerpt) html += '<p class="excerpt">' + highlightTargetInText(esc(body.excerpt)) + '</p>';
         html += '<p class="wiki-link"><a href="https://en.wikipedia.org/wiki/' +
-          encodeURIComponent(current.replace(/ /g, "_")) + '" target="_blank" rel="noopener">Read the full article on Wikipedia ↗</a></p>';
+          encodeURIComponent(current.replace(/ /g, "_")) + '" target="_blank" rel="noopener">Read the full article on Wikipedia</a></p>';
+        if (body.excerpt) html += '<p class="excerpt">' + highlightTargetInText(esc(body.excerpt)) + '</p>';
 
-        if (targetOnPage) {
-          html += '<p class="target-on-page">' + ICON_TARGET + 'The finish is on this page. Tap the big green&nbsp;<strong>' +
-            esc(targetLabel) + ' — FINISH</strong>&nbsp;link below to win.</p>';
-        }
+        // The banner above the article carries the finish-on-page
+        // message now (green variant), so there is no separate
+        // target box inside the article.
+        updateTargetBanner(current, targetOnPage);
 
         body.groups.forEach(function (g, gi) {
           if (!g.titles.length) return;
@@ -2191,7 +2101,7 @@
         });
 
         if (!totalLinks) {
-          html += '<p class="hint-box">' + ICON_FLAG + 'This page has no links — it\'s a dead end. Restart and try another way.</p>';
+          html += '<p class="hint-box">' + ICON_FLAG + 'This page has no links — a dead end. Restart and try another way — there\'s always another route!</p>';
         }
         $("articleArea").innerHTML = html;
         wireLinkControls();
@@ -2418,10 +2328,9 @@
           }
         }
         $("coachBox").hidden = true;
-        $("targetBannerStart").textContent = race.start;
-        $("targetBannerWord").textContent = race.target;
         renderStats();
         renderPath();
+        updateTargetBanner(race.start, false);
         show("play");
         state.loading = true;
         setTimerPausedNote(true);
@@ -2442,7 +2351,7 @@
         if (best == null) return "Finished";
         var d = clicks - best;
         if (d < 0) return "You beat the fewest clicks we know!";
-        if (d === 0) return "You matched the fewest clicks we know";
+        if (d === 0) return "You matched the fewest clicks we know!";
         if (d === 1) return "One click over the fewest we know";
         return d + " clicks over the fewest we know";
       }
@@ -2589,7 +2498,7 @@
         var layer = document.createElement("div");
         layer.className = "confetti-layer";
         layer.setAttribute("aria-hidden", "true");
-        var colors = ["#1e63c8", "#177245", "#2f9e44", "#e93a2e", "#ffffff"];
+        var colors = ["#1e63c8", "#1a9e4b", "#0e7a34", "#d92b2b", "#e8710a", "#f0b90b", "#ffffff"];
         var COUNT = 64;
         for (var i = 0; i < COUNT; i++) {
           var piece = document.createElement("span");
@@ -2645,43 +2554,51 @@
         } else if (practice) {
           thisResult = { clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed };
         }
-        $("finishDateline").textContent = tutorial ? "Finished · Tutorial" : (practice ? "Finished · Practice · " + fmtDate(new Date()) : "Finished · " + fmtDate(new Date()));
-        $("finishBadge").innerHTML = practice
-          ? ICON_TROPHY + "Practice — won't count"
-          : ICON_TROPHY + esc(scoreLabel(state.clicks, r.par));
-        $("finishPair").innerHTML = '<span class="pair-start-lab">Start at</span><span class="from">' + esc(r.start) + '</span><span class="pair-finish-lab">Finish at</span><span class="target-word">' + esc(r.target) + '</span>';
-        $("finishScore").innerHTML = state.clicks + (state.clicks === 1 ? " click" : " clicks") +
-          '<span class="dot">&nbsp;•&nbsp;</span>' + fmtTime(state.elapsedMs) +
-          '<span class="dot">&nbsp;•&nbsp;</span>' + state.hintsUsed + (state.hintsUsed === 1 ? " hint" : " hints");
+        var datelineEl = $("finishDateline");
+        datelineEl.textContent = tutorial ? "Solved · Tutorial" : (practice ? "Solved · Practice · " + fmtDate(new Date()) : "Solved · Daily · " + fmtDate(new Date()));
+        datelineEl.className = "eyebrow green";
+        $("finishTitle").textContent = "You did it! " + r.target + " reached.";
+        $("finishTrophy").hidden = false;
+        $("finishBadge").textContent = practice
+          ? "Practice — won't count"
+          : scoreLabel(state.clicks, r.par);
+        $("finishStats").hidden = false;
+        $("finishClicks").textContent = state.clicks;
+        $("finishTime").textContent = fmtTime(state.elapsedMs);
+        $("finishHints").textContent = state.hintsUsed;
         $("finishSub").textContent = tutorial
-          ? "You've got it — now you're ready for the real puzzle."
+          ? "You've got the hang of it — now you're ready for the real puzzle. Good luck!"
           : practice
             ? "This was practice, so it does not count. Your official result for today is below; the share card shows only that."
             : (state.hintsUsed > 0
-              ? "You used " + state.hintsUsed + (state.hintsUsed === 1 ? " hint" : " hints") + " along the way."
-              : "No hints used — a clean run from start to finish.");
+              ? "Smart play — you used " + state.hintsUsed + (state.hintsUsed === 1 ? " hint" : " hints") + " along the way."
+              : "No hints used — a spotless run from start to finish.");
         // Best comparison — daily finishes only, never the tutorial.
+        // Shown as a badge box with a bold title on its own line:
+        // light blue for a scored win, beige for practice.
         var bestEl = $("bestCompare");
+        // The green "Share card ready" box sits under it on a
+        // scored daily win only.
+        $("finishBoxGreen").hidden = !(!tutorial && !practice);
         if (practice) {
           bestEl.hidden = false;
-          bestEl.classList.remove("is-new");
-          bestEl.innerHTML = '<strong>Practice — won\'t count.</strong>&nbsp;This practice run:&nbsp;<strong>' + esc(bestText(thisResult, r.par)) + '</strong> &nbsp;·&nbsp; Official today: <strong>' + esc(officialResultText(officialBefore)) + '</strong>. The share card below shows your official result only.';
+          bestEl.className = "badge-box badge-beige";
+          bestEl.innerHTML = '<b>Practice — won\'t count</b>This practice run:&nbsp;<strong>' + esc(bestText(thisResult, r.par)) + '</strong> &nbsp;·&nbsp; Official today: <strong>' + esc(officialResultText(officialBefore)) + '</strong>. The share card below shows your official result only.';
         } else if (tutorial || !thisResult) {
           bestEl.hidden = true;
           bestEl.textContent = "";
-          bestEl.classList.remove("is-new");
         } else if (!prevBest) {
           bestEl.hidden = false;
-          bestEl.classList.add("is-new");
-          bestEl.innerHTML = '<span class="best-new-label">New best!</span>&nbsp;That\'s today\'s scored attempt done — <strong>' + esc(bestText(thisResult, r.par)) + '</strong> is your official result and your best for today. Come back tomorrow for a new puzzle; replays from here are practice only.';
+          bestEl.className = "badge-box badge-blue";
+          bestEl.innerHTML = '<b>New best!</b>That\'s today\'s scored attempt done — <strong>' + esc(bestText(thisResult, r.par)) + '</strong> is your official result and your best for today. Come back tomorrow for a new puzzle; replays from here are practice only.';
         } else if (isNewBest) {
           bestEl.hidden = false;
-          bestEl.classList.add("is-new");
-          bestEl.innerHTML = '<span class="best-new-label">New best!</span>&nbsp;You beat your previous best of <strong>' + esc(bestText(prevBest, r.par)) + '</strong>. Your best is now <strong>' + esc(bestText(thisResult, r.par)) + '</strong>.';
+          bestEl.className = "badge-box badge-blue";
+          bestEl.innerHTML = '<b>New best!</b>You beat your previous best of <strong>' + esc(bestText(prevBest, r.par)) + '</strong>. Your best is now <strong>' + esc(bestText(thisResult, r.par)) + '</strong>.';
         } else {
           bestEl.hidden = false;
-          bestEl.classList.remove("is-new");
-          bestEl.innerHTML = 'This run:&nbsp;<strong>' + esc(bestText(thisResult, r.par)) + '</strong> &nbsp;·&nbsp; Best: <strong>' + esc(bestText(prevBest, r.par)) + '</strong>';
+          bestEl.className = "badge-box badge-blue";
+          bestEl.innerHTML = '<b>Fewest clicks</b>This run:&nbsp;<strong>' + esc(bestText(thisResult, r.par)) + '</strong> &nbsp;·&nbsp; Best: <strong>' + esc(bestText(prevBest, r.par)) + '</strong>';
         }
         setFinishMode(tutorial);
         // On a practice finish the card is the OFFICIAL result,
@@ -2720,22 +2637,25 @@
         var loadFailed = state.loadFailed && !state.currentTitle;
         lastFinishKind = "giveup";
         lastFinishLoadFailed = !!loadFailed;
-        $("finishDateline").textContent = tutorial ? "Puzzle over · Tutorial" : (practice && !loadFailed ? "Puzzle over · Practice · " + fmtDate(new Date()) : "Puzzle over · " + fmtDate(new Date()));
-        $("finishBadge").innerHTML = ICON_FLAG + (loadFailed ? "Couldn't load" : (practice ? "Practice — won't count · Gave up" : "Gave up"));
-        $("finishPair").innerHTML = '<span class="pair-start-lab">Start at</span><span class="from">' + esc(r.start) + '</span><span class="pair-finish-lab">Finish at</span><span class="target-word">' + esc(r.target) + '</span>';
-        $("finishScore").innerHTML = loadFailed
-          ? "Not played"
-          : state.clicks + (state.clicks === 1 ? " click" : " clicks") +
-            '<span class="dot">&nbsp;•&nbsp;</span>' + fmtTime(state.elapsedMs) +
-            '<span class="dot">&nbsp;•&nbsp;</span>' + state.hintsUsed + (state.hintsUsed === 1 ? " hint" : " hints");
+        var datelineEl2 = $("finishDateline");
+        datelineEl2.textContent = tutorial ? "Puzzle over · Tutorial" : (practice && !loadFailed ? "Puzzle over · Practice · " + fmtDate(new Date()) : "Puzzle over · Daily · " + fmtDate(new Date()));
+        datelineEl2.className = "eyebrow red";
+        $("finishTitle").textContent = loadFailed ? "Couldn't load the article." : "So close — don't give up yet!";
+        $("finishTrophy").hidden = true;
+        $("finishBadge").textContent = loadFailed ? "Couldn't load" : (practice ? "Practice — won't count · Gave up" : "Gave up");
+        $("finishBoxGreen").hidden = true;
+        $("finishStats").hidden = !!loadFailed;
+        $("finishClicks").textContent = state.clicks;
+        $("finishTime").textContent = fmtTime(state.elapsedMs);
+        $("finishHints").textContent = state.hintsUsed;
         $("finishSub").textContent = loadFailed
           ? "The article never loaded, so this doesn't count as a played attempt — no clicks, no time used. It also doesn't use up today's scored attempt. Check your connection and try again."
           : practice
             ? "This was practice, so it does not count. You stopped at “" + (state.currentTitle || r.start) + "”. Your official result for today is below; the share card shows only that."
             : (tutorial
-              ? "You stopped the tutorial at “" + (state.currentTitle || r.start) + "”. Try the real puzzle whenever you're ready."
-              : "You stopped at “" + (state.currentTitle || r.start) + "”. The target was " +
-                r.target + ". That's today's scored attempt done — come back tomorrow for a new puzzle; replays from here are just practice.");
+              ? "You stopped the tutorial at “" + (state.currentTitle || r.start) + "” — no worries at all. Try the real puzzle whenever you're ready, or run the tutorial again any time."
+              : "You stopped at “" + (state.currentTitle || r.start) + "” — so close! The target was " +
+                r.target + ". That's today's scored attempt done: come back tomorrow for a fresh puzzle, and replays from here are just practice.");
         // Scored give-up: locks the day as the official result.
         // Practice give-up: never saves anything. Failed load /
         // "Not played": never saves and never locks the day.
@@ -2750,19 +2670,18 @@
         if (practice && officialBefore) {
           var bc = $("bestCompare");
           bc.hidden = false;
-          bc.classList.remove("is-new");
+          bc.className = "badge-box badge-beige";
           bc.innerHTML = loadFailed
-            ? '<strong>Practice — won\'t count.</strong>&nbsp;This practice attempt didn\'t load, so nothing was played. &nbsp;·&nbsp; Official today: <strong>' + esc(officialResultText(officialBefore)) + '</strong>. The share card below shows your official result only.'
-            : '<strong>Practice — won\'t count.</strong>&nbsp;This practice run gave up after&nbsp;<strong>' + state.clicks + (state.clicks === 1 ? " click" : " clicks") + ' • ' + esc(fmtTime(state.elapsedMs)) + '</strong> &nbsp;·&nbsp; Official today: <strong>' + esc(officialResultText(officialBefore)) + '</strong>. The share card below shows your official result only.';
+            ? '<b>Practice — won\'t count</b>This practice attempt didn\'t load, so nothing was played. &nbsp;·&nbsp; Official today: <strong>' + esc(officialResultText(officialBefore)) + '</strong>. The share card below shows your official result only.'
+            : '<b>Practice — won\'t count</b>This practice run gave up after&nbsp;<strong>' + state.clicks + (state.clicks === 1 ? " click" : " clicks") + ' • ' + esc(fmtTime(state.elapsedMs)) + '</strong> &nbsp;·&nbsp; Official today: <strong>' + esc(officialResultText(officialBefore)) + '</strong>. The share card below shows your official result only.';
         } else if (!tutorial && !loadFailed && !practice) {
           var bc2 = $("bestCompare");
           bc2.hidden = false;
-          bc2.classList.remove("is-new");
-          bc2.innerHTML = '<strong>Done today: Gave up</strong>&nbsp;— that\'s your official result for today. Come back tomorrow for a new puzzle.';
+          bc2.className = "badge-box badge-beige";
+          bc2.innerHTML = '<b>Done today: Gave up</b>That\'s your official result for today. Come back tomorrow for a fresh puzzle — you\'ll get it next time.';
         } else {
           $("bestCompare").hidden = true;
           $("bestCompare").textContent = "";
-          $("bestCompare").classList.remove("is-new");
         }
         setFinishMode(tutorial);
         // Same unmistakable label as a practice win: on a practice
@@ -2801,7 +2720,7 @@
          fallback per dot otherwise. */
       function clickDotColors(n, path) {
         if (!n || n < 1) return [];
-        var hex = ["#e93a2e", "#f58a07", "#f2b705", "#2f9e44"];
+        var hex = ["#d92b2b", "#e8710a", "#f0b90b", "#1a9e4b"];
         var idx = clickDotIndices(path, n);
         var out = [];
         for (var i = 0; i < idx.length; i++) out.push(hex[idx[i]]);
@@ -2922,14 +2841,15 @@
         var canvas = document.createElement("canvas");
         canvas.width = S; canvas.height = S;
         var ctx = canvas.getContext("2d");
-        var SANS = '"Libre Franklin", -apple-system, "Segoe UI", sans-serif';
-        var MONO = '"IBM Plex Mono", ui-monospace, monospace';
-        var INK = "#191a1c", SOFT = "#4c4f55", FAINT = "#7a7e85",
-            BLUE = "#1e63c8", GREEN = "#177245", GREEN_BG = "#e7f4ec",
-            RED = "#b42318", RED_BG = "#fdf0ee", LINE = "#e2ded2";
+        var SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+        var MONO = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace';
+        var INK = "#1c2430", FAINT = "#8a94a3",
+            BLUE = "#1e63c8", GREEN = "#1a9e4b", GREEN_DARK = "#0e7a34", GREEN_BG = "#e6f6ec",
+            MINT = "#d9f2e2",
+            RED = "#d92b2b", RED_BG = "#fdeeee", LINE = "#e5e5e5";
 
-        // Background + Instagram-gradient top strip (branding tie-in).
-        ctx.fillStyle = "#fbfbf8";
+        // White background + Instagram-gradient top strip.
+        ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, S, S);
         var grad = ctx.createLinearGradient(0, 0, S, 0);
         grad.addColorStop(0, "#f09433"); grad.addColorStop(0.25, "#e6683c");
@@ -2939,60 +2859,62 @@
         ctx.fillRect(0, 0, S, 16);
 
         ctx.textBaseline = "alphabetic";
-        // Brand + header date — the image's "CanLinkMeh — 30 Nov".
+        // Brand — large, bold, black.
         ctx.fillStyle = INK;
-        ctx.font = "900 72px " + SANS;
-        ctx.fillText("CanLinkMeh", PAD, 148);
+        ctx.font = "800 80px " + SANS;
+        ctx.fillText("CanLinkMeh", PAD, 138);
+        // Date line — small blue mono, with a thin divider under it.
         ctx.fillStyle = BLUE;
-        ctx.font = "600 31px " + MONO;
-        ctx.fillText((d.tutorial ? "TUTORIAL · " : "DAILY PUZZLE · ") + fmtDate(new Date()).toUpperCase(), PAD, 202);
+        ctx.font = "700 32px " + MONO;
+        ctx.fillText((d.tutorial ? "TUTORIAL · " : "DAILY PUZZLE · ") + fmtDate(new Date()).toUpperCase(), PAD, 184);
         if (d.giveUp) {
           var badge = d.loadFailed ? "COULDN'T LOAD" : "GAVE UP";
-          ctx.font = "600 27px " + MONO;
+          ctx.font = "700 26px " + MONO;
           var bw = ctx.measureText(badge).width + 36;
           ctx.fillStyle = RED_BG;
-          canvasRoundRect(ctx, S - PAD - bw, 158, bw, 52, 26);
+          canvasRoundRect(ctx, S - PAD - bw, 140, bw, 50, 25);
           ctx.fill();
           ctx.fillStyle = RED;
-          ctx.fillText(badge, S - PAD - bw + 18, 194);
+          ctx.fillText(badge, S - PAD - bw + 18, 175);
         }
         ctx.strokeStyle = LINE;
         ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(PAD, 238); ctx.lineTo(S - PAD, 238); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(PAD, 214); ctx.lineTo(S - PAD, 214); ctx.stroke();
 
-        // Start → finish, stacked like the finish screen, with the
-        // target in its green pill. Start → end only, never the route.
+        // Start → finish, stacked, with the target in a pale-green
+        // rounded box. Start → end only, never the route.
         ctx.fillStyle = FAINT;
-        ctx.font = "600 25px " + MONO;
-        ctx.fillText("START AT", PAD, 302);
+        ctx.font = "700 28px " + MONO;
+        ctx.fillText("START AT", PAD, 264);
         ctx.fillStyle = INK;
-        var startSize = canvasFitSize(ctx, d.start, "900", 68, W, SANS);
-        ctx.font = "900 " + startSize + "px " + SANS;
-        ctx.fillText(d.start, PAD, 302 + startSize + 14);
-        var finishLabY = 302 + startSize + 14 + 58;
-        ctx.fillStyle = GREEN;
-        ctx.font = "600 25px " + MONO;
+        var startSize = canvasFitSize(ctx, d.start, "800", 72, W, SANS);
+        ctx.font = "800 " + startSize + "px " + SANS;
+        var startBase = 264 + startSize + 8;
+        ctx.fillText(d.start, PAD, startBase);
+        var finishLabY = startBase + 52;
+        ctx.fillStyle = GREEN_DARK;
+        ctx.font = "700 28px " + MONO;
         ctx.fillText("FINISH AT", PAD, finishLabY);
-        var tgtSize = canvasFitSize(ctx, d.target, "900", 68, W - 44, SANS);
-        ctx.font = "900 " + tgtSize + "px " + SANS;
+        var tgtSize = canvasFitSize(ctx, d.target, "800", 72, W - 48, SANS);
+        ctx.font = "800 " + tgtSize + "px " + SANS;
         var tgtW = ctx.measureText(d.target).width;
-        var pillY = finishLabY + 22, pillH = tgtSize + 40;
+        var pillY = finishLabY + 18, pillH = tgtSize + 34;
         ctx.fillStyle = GREEN_BG;
-        canvasRoundRect(ctx, PAD, pillY, tgtW + 44, pillH, 16);
+        canvasRoundRect(ctx, PAD, pillY, tgtW + 48, pillH, 28);
         ctx.fill();
         ctx.strokeStyle = GREEN;
         ctx.lineWidth = 4;
-        canvasRoundRect(ctx, PAD, pillY, tgtW + 44, pillH, 16);
+        canvasRoundRect(ctx, PAD, pillY, tgtW + 48, pillH, 28);
         ctx.stroke();
-        ctx.fillStyle = GREEN;
-        ctx.fillText(d.target, PAD + 22, pillY + pillH - 28);
+        ctx.fillStyle = GREEN_DARK;
+        ctx.fillText(d.target, PAD + 24, pillY + pillH - 24);
 
-        // Coloured dots — one per click.
-        var dotsY = pillY + pillH + 48;
+        // Coloured dots — one per click, in the share palette.
+        var dotsY = pillY + pillH + 46;
         var colors = clickDotColors(d.clicks, d.path);
         if (colors.length) {
-          var gap = 20;
-          var radius = Math.min(30, (W - (colors.length - 1) * gap) / (colors.length * 2));
+          var gap = 18;
+          var radius = Math.min(21, (W - (colors.length - 1) * gap) / (colors.length * 2));
           if (radius < 8) radius = 8;
           var cx = PAD + radius;
           for (var i = 0; i < colors.length; i++) {
@@ -3000,56 +2922,54 @@
             ctx.arc(cx, dotsY, radius, 0, Math.PI * 2);
             ctx.fillStyle = colors[i];
             ctx.fill();
-            ctx.strokeStyle = "rgba(25,26,28,.14)";
+            ctx.strokeStyle = "rgba(28,36,48,.14)";
             ctx.lineWidth = 2;
             ctx.stroke();
             cx += radius * 2 + gap;
           }
         } else {
-          dotsY -= 40;
+          dotsY -= 38;
         }
 
-        // Stats line — clicks • time • hints (wraps if long, e.g. give-up).
+        // Stats line — bold black (wraps if long, e.g. give-up).
         ctx.fillStyle = INK;
-        ctx.font = "800 45px " + SANS;
+        ctx.font = "800 42px " + SANS;
         var statLines = canvasWrap(ctx, d.stats, W);
-        var sy = dotsY + 74;
+        var sy = dotsY + 72;
         for (var s = 0; s < statLines.length; s++) {
           ctx.fillText(statLines[s], PAD, sy);
-          sy += 56;
+          sy += 52;
         }
 
-        // Challenge line, in a soft green box like the finish badge.
-        var afterStats = sy + 6;
+        // Challenge line, in a mint-green rounded box.
+        var afterStats = sy + 2;
         if (d.challenge) {
-          ctx.font = "600 35px " + SANS;
+          ctx.font = "700 34px " + SANS;
           var chLines = canvasWrap(ctx, d.challenge, W - 56);
-          var boxH = chLines.length * 46 + 40;
-          ctx.fillStyle = GREEN_BG;
-          canvasRoundRect(ctx, PAD, afterStats, W, boxH, 16);
+          var boxH = chLines.length * 45 + 30;
+          ctx.fillStyle = MINT;
+          canvasRoundRect(ctx, PAD, afterStats, W, boxH, 28);
           ctx.fill();
-          ctx.fillStyle = GREEN;
-          var cy = afterStats + 52;
+          ctx.fillStyle = GREEN_DARK;
+          var cy = afterStats + 47;
           for (var c = 0; c < chLines.length; c++) {
             ctx.fillText(chLines[c], PAD + 28, cy);
-            cy += 46;
+            cy += 45;
           }
         }
 
-        // Footer — one short line only. The full game URL is NOT
-        // drawn: at this size it wrapped over two lines of tiny
-        // type and read as clutter. The footer sits just below
-        // the content instead of pinned to the bottom edge, so a
-        // short card (the tutorial, a quick give-up) is not half
-        // empty white space in the middle.
+        // Footer — a divider and one bold line, sitting just below
+        // the content so the lower part of the square stays empty
+        // white space. The full game URL is NOT drawn (it wrapped
+        // over two lines of tiny type and read as clutter).
         var contentBottom = afterStats + (d.challenge ? boxH : 0);
-        var footY = contentBottom + 112;
-        if (footY > S - 120) footY = S - 120;
+        var footY = contentBottom + 76;
+        if (footY > S - 90) footY = S - 90;
         ctx.strokeStyle = LINE;
         ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(PAD, footY - 34); ctx.lineTo(S - PAD, footY - 34); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(PAD, footY - 30); ctx.lineTo(S - PAD, footY - 30); ctx.stroke();
         ctx.fillStyle = INK;
-        ctx.font = "800 35px " + SANS;
+        ctx.font = "800 40px " + SANS;
         ctx.fillText("Play today's puzzle", PAD, footY + 8);
 
         return new Promise(function (resolve, reject) {
@@ -3327,7 +3247,7 @@
           // puzzle — say so plainly, and point at the two ways
           // forward: keep linking from here (Hint still works off
           // the route), or Restart to walk the guided path again.
-          coachSay("You're off the guided path — and that's fine: this screen works just like the real puzzle, so that tap counted and there's no going back. Keep linking from here toward&nbsp;<b>Bubble tea</b> — tap&nbsp;<b>Hint</b>&nbsp;below if you'd like a nudge — or tap&nbsp;<b>Restart</b>&nbsp;to walk the guided route again.");
+          coachSay("You're off the guided path — and that's totally fine: this screen works just like the real puzzle, so that tap counted and there's no going back. Keep linking from here toward&nbsp;<b>Bubble tea</b> — tap&nbsp;<b>Hint</b>&nbsp;below if you'd like a nudge — or tap&nbsp;<b>Restart</b>&nbsp;to walk the guided route again.");
         }
         var next = TUT_ROUTE[current];
         if (!next) return;
@@ -3914,7 +3834,7 @@
           }
           showHintToast(farRestart
             ? ICON_BULB + "You're far off the track — you're on&nbsp;<b>" + esc(state.currentTitle) + "</b>, and no link on this page is on any known way toward&nbsp;<b>" + esc(state.race.target) + "</b>. Restarting will get you there faster than wandering back link by link — tap&nbsp;<b>Restart</b>&nbsp;below and try a different route."
-            : ICON_BULB + "Hint: this page is a dead end — no new links here lead toward&nbsp;<b>" + esc(state.race.target) + "</b>. Tap&nbsp;<b>Restart</b>&nbsp;below and try a different route.");
+            : ICON_BULB + "Hint: this page is a dead end — no new links here lead toward&nbsp;<b>" + esc(state.race.target) + "</b>. No shame in a fresh start: tap&nbsp;<b>Restart</b>&nbsp;below and try a different route.");
         }
       });
 
