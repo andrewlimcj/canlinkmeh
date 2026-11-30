@@ -1142,6 +1142,12 @@
       function fmtDate(d) {
         return d.toLocaleDateString("en-SG", { day: "numeric", month: "short" });
       }
+      /* Same as fmtDate but with the year — used where the date is a
+         lasting record (share cards, the share image, history rows),
+         not on the home daily card, which stays short. */
+      function fmtDateWithYear(d) {
+        return d.toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" });
+      }
       function fmtTime(ms) {
         var s = Math.floor(ms / 1000);
         var m = Math.floor(s / 60), r = s % 60;
@@ -1600,7 +1606,7 @@
           var key = dateKeyFor(day);
           if (key < puzzleBankStartKey) break;
           var entry = byDate[key] || null;
-          var label = d === 0 ? "Today · " + fmtDate(day) : fmtDate(day);
+          var label = d === 0 ? "Today · " + fmtDateWithYear(day) : fmtDateWithYear(day);
           html += '<li class="history-row"><div class="history-top"><span class="history-date">' + esc(label) + '</span>';
           if (entry) {
             html += '<span class="history-stats' + (entry.outcome === "gaveup" ? " is-gaveup" : "") + '">' + esc(historyResultText(entry)) + "</span></div>";
@@ -2623,7 +2629,7 @@
         } else {
           challenge = "Can you beat " + clicks + (clicks === 1 ? " click" : " clicks") + " in " + time + "?";
         }
-        return "CanLinkMeh — " + fmtDate(new Date()) + "\n" +
+        return "CanLinkMeh — " + fmtDateWithYear(new Date()) + "\n" +
           r.start + " → " + r.target + "\n" +
           clickDots(clicks, path) + " " +
           clicks + (clicks === 1 ? " click" : " clicks") + " • " + time + " • " + hints + "\n" +
@@ -2638,7 +2644,7 @@
         return shareTextForResult(r, state.clicks, state.elapsedMs, state.hintsUsed, state.path);
       }
       function giveUpTextForResult(r, clicks, timeMs, hintsUsed, hasStats, path) {
-        var head = "CanLinkMeh — " + fmtDate(new Date()) + "\n" +
+        var head = "CanLinkMeh — " + fmtDateWithYear(new Date()) + "\n" +
           r.start + " → " + r.target + "\n";
         if (!hasStats) return head + "Gave up" + "\n" + "Play today's puzzle · canlinkmeh.fyi";
         var dots = clickDots(clicks, path);
@@ -2694,7 +2700,7 @@
 
       function giveUpCardText(loadFailed) {
         var r = state.race;
-        var head = "CanLinkMeh — " + fmtDate(new Date()) + (r.id === "tutorial" ? " · Tutorial (practice — not a daily result)" : "") + "\n" +
+        var head = "CanLinkMeh — " + fmtDateWithYear(new Date()) + (r.id === "tutorial" ? " · Tutorial (practice — not a daily result)" : "") + "\n" +
           r.start + " → " + r.target + "\n";
         if (loadFailed) return head + "Couldn't load the article — no clicks played" + "\n" + "Play today's puzzle · canlinkmeh.fyi";
         var dots = clickDots(state.clicks, state.path);
@@ -2976,8 +2982,8 @@
           tutorial: tutorial,
           giveUp: effGiveUp,
           loadFailed: effLoadFailed,
-          header: "CanLinkMeh — " + (tutorial ? "Tutorial" : fmtDate(new Date())),
-          kicker: tutorial ? "Tutorial · " + fmtDate(new Date()) : "Daily puzzle · " + fmtDate(new Date()),
+          header: "CanLinkMeh — " + (tutorial ? "Tutorial" : fmtDateWithYear(new Date())),
+          kicker: tutorial ? "Tutorial · " + fmtDateWithYear(new Date()) : "Daily puzzle · " + fmtDateWithYear(new Date()),
           start: r.start,
           target: r.target,
           clicks: (effGiveUp && official && !official.hasStats) ? 0 : effClicks,
@@ -3090,7 +3096,7 @@
         // Date line — small blue mono, with a thin divider under it.
         ctx.fillStyle = BLUE;
         ctx.font = "700 32px " + MONO;
-        ctx.fillText((d.tutorial ? "TUTORIAL · " : "DAILY PUZZLE · ") + fmtDate(new Date()).toUpperCase(), PAD, 184);
+        ctx.fillText((d.tutorial ? "TUTORIAL · " : "DAILY PUZZLE · ") + fmtDateWithYear(new Date()).toUpperCase(), PAD, 184);
         if (d.giveUp) {
           var badge = d.loadFailed ? "COULDN'T LOAD" : "GAVE UP";
           ctx.font = "700 26px " + MONO;
