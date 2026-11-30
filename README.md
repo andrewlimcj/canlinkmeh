@@ -130,7 +130,7 @@ Off-map pages fall back to a positional gradient. The last dot is always green.
 
 ## Scoring and state
 
-All state is client-side, in per-origin `localStorage`. There is no account and no server-side score. Clearing site data wipes scores, and scores do not carry across origins (for example, the Muse preview link and `canlinkmeh.fyi` have separate stores).
+All state is client-side, in per-origin `localStorage`. There is no account and no server-side score. Clearing site data wipes scores, and scores do not carry across origins (for example, a preview link and canlinkmeh.fyi have separate stores).
 
 Rules:
 
