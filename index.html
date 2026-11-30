@@ -27,6 +27,7 @@
         --chip-line: #ddd8c9;
         --good: #177245;
         --good-bg: #e7f4ec;
+        --orange-ink: #bc5c06;
         --warn-bg: #fdf3e3;
         --danger: #b42318;
         --danger-soft: #fdf0ee;
@@ -50,6 +51,7 @@
           --chip-line: #3a3d44;
           --good: #5fce96;
           --good-bg: #173327;
+          --orange-ink: #f0a24a;
           --warn-bg: #38301c;
           --danger: #f28b7d;
           --danger-soft: #3a2320;
@@ -98,6 +100,7 @@
       .lede { color: var(--ink-soft); font-size: 16.5px; line-height: 1.6; margin: 0 0 24px; max-width: 56ch; }
       .lede strong { color: var(--ink); }
       .lede .brand-name { color: var(--accent); font-weight: 900; }
+      .unrelated { color: var(--orange-ink); }
 
       .card {
         background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
@@ -520,7 +523,6 @@
         50% { box-shadow: 0 0 0 6px var(--accent-soft); }
       }
       @media (prefers-reduced-motion: reduce) { .chip.tut-next { animation: none; } }
-      .chip.tut-wrong { opacity: .55; border-style: dashed; }
 
       /* ---------- Finish ---------- */
       /* Gentle slide-in / fade as the finish screen appears. The
@@ -679,12 +681,12 @@
 
       <!-- ============ HOME ============ -->
       <section id="homeScreen">
-        <h1>Two unrelated Singapore words —<br /><span class="thin">how many clicks to link them? <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43" /><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33" /></svg></span></h1>
+        <h1>Two <span class="unrelated">unrelated</span> Singapore words —<br /><span class="thin">how many clicks to link them? <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43" /><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33" /></svg></span></h1>
         <p class="lede"><span class="brand-name">CanLinkMeh</span>&nbsp;is a daily Wikiracing-style puzzle: <strong>one puzzle a day</strong>, the same for everyone, linking two&nbsp;<strong>Singapore words</strong>&nbsp;that seem to have nothing in common. Each page gives you a&nbsp;<strong>short preview</strong>&nbsp;and its&nbsp;<strong>main-text links</strong>&nbsp;as&nbsp;<strong>tappable chips</strong>, so there's no need to wade through the whole article. Stuck?&nbsp;<strong>Hints</strong>&nbsp;are built right in. Every route is checked in advance, and your clicks and time are counted as you go. Your share card shows only the start, finish, clicks, time and hints — never the route you took.</p>
 
         <div class="card" id="tutorialCard">
           <p class="card-tag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></svg>Tutorial</p>
-          <p class="pair"><span class="pair-start-lab">Start at</span><span class="from">Kaya toast</span><span class="pair-finish-lab">Finish at</span><span class="target-word">Flour</span></p>
+          <p class="pair"><span class="pair-start-lab">Start at</span><span class="from">Kaya toast</span><span class="pair-finish-lab">Finish at</span><span class="target-word">Bubble tea</span></p>
           <p class="blurb">New here? Start with the tutorial — it's the real puzzle screen, with friendly tips to guide you as you play.</p>
           <button class="btn primary block" id="tutStartBtn"><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Start tutorial</button>
         </div>
@@ -1195,7 +1197,14 @@
                 clicks: typeof data.clicks === "number" ? data.clicks : 0,
                 timeMs: typeof data.timeMs === "number" ? data.timeMs : 0,
                 hints: typeof data.hints === "number" ? data.hints : 0,
-                hasStats: typeof data.clicks === "number"
+                hasStats: typeof data.clicks === "number",
+                // The run's landed pages, kept only so the official
+                // card's dots can use true distances later (see
+                // clickDotIndices). Internal only — the card itself
+                // still shows dots, never the route. Records saved
+                // before this was kept have no path: their dots fall
+                // back to the positional colours.
+                path: Array.isArray(data.path) ? data.path : null
               };
             }
             return null;
@@ -1230,6 +1239,7 @@
             clicks: result.clicks,
             timeMs: result.timeMs,
             hints: result.hints,
+            path: result.path || null,
             date: todayKey(),
             start: race.start,
             target: race.target,
@@ -2335,20 +2345,56 @@
         return d + " clicks over the fewest we know";
       }
 
-      /* Coloured dots for the share card: one dot per click, in a
-         red → orange → yellow → green run-up with only the last
-         dot green — 2 clicks 🔴🟢, 4 clicks 🔴🟠🟡🟢. For runs
-         longer than 4 clicks the warm colours repeat
-         (🔴🟠🟡🔴…) and the last dot is still the only green. */
-      function clickDots(n) {
+      /* Coloured dots for the share card: one dot per click, and
+         each dot's colour is the TRUE distance of the page that
+         click landed on from the target — read from the puzzle's
+         dist file (the reverse BFS the game already loads for
+         hints, held in state.hintDistMap): distance 3 or more →
+         red, 2 → orange, 1 → yellow (the closest step: the page
+         that links straight to the target), 0 — the target
+         itself → green. So a click that jumps straight to one
+         step away shows yellow even if it was only the second
+         click of the run.
+         Fallback, per dot: if no dist file loaded for this puzzle
+         (the tutorial, or a daily whose file is missing), or the
+         landed page has no distance entry (off the mapped
+         pages), that dot keeps the old positional colour — warm
+         colours cycle red → orange → yellow across the run and
+         the last dot is green (2 clicks 🔴🟢, 4 clicks
+         🔴🟠🟡🟢).
+         Colour indices: 0 red, 1 orange, 2 yellow, 3 green.
+         path is the run's page titles: path[0] is the start page
+         (not a click) and path[i + 1] is where click i + 1
+         landed. A stored official result carries its own path;
+         a result with no path at all (saved before paths were
+         kept) falls back positionally throughout. Distances are
+         used only to pick colours — never printed anywhere. */
+      function clickDotIndices(path, n) {
+        var out = [];
+        var map = state.distFileLoaded ? state.hintDistMap : null;
+        for (var i = 0; i < n; i++) {
+          var idx = null;
+          if (map && path && path[i + 1] != null) {
+            var e = map[normTitle(path[i + 1])];
+            if (e && typeof e[0] === "number") {
+              idx = e[0] >= 3 ? 0 : e[0] === 2 ? 1 : e[0] === 1 ? 2 : 3;
+            }
+          }
+          if (idx == null) idx = i === n - 1 ? 3 : i % 3;
+          out.push(idx);
+        }
+        return out;
+      }
+      function clickDots(n, path) {
         if (!n || n < 1) return "";
-        var warm = ["🔴", "🟠", "🟡"];
+        var emoji = ["🔴", "🟠", "🟡", "🟢"];
+        var idx = clickDotIndices(path, n);
         var out = "";
-        for (var i = 0; i < n - 1; i++) out += warm[i % warm.length];
-        return out + "🟢";
+        for (var i = 0; i < idx.length; i++) out += emoji[idx[i]];
+        return out;
       }
 
-      function shareTextForResult(r, clicks, timeMs, hintsUsed) {
+      function shareTextForResult(r, clicks, timeMs, hintsUsed, path) {
         var time = fmtTime(timeMs);
         var hints = hintsUsed + (hintsUsed === 1 ? " hint" : " hints");
         var challenge;
@@ -2361,7 +2407,7 @@
         }
         return "CanLinkMeh — " + fmtDate(new Date()) + "\n" +
           r.start + " → " + r.target + "\n" +
-          clickDots(clicks) + " " +
+          clickDots(clicks, path) + " " +
           clicks + (clicks === 1 ? " click" : " clicks") + " • " + time + " • " + hints + "\n" +
           challenge;
       }
@@ -2370,13 +2416,13 @@
         // Hints are always shown — even "0 hints" — so it's clear at a
         // glance whether the run used any help. Still start → end only,
         // never the route taken.
-        return shareTextForResult(r, state.clicks, state.elapsedMs, state.hintsUsed);
+        return shareTextForResult(r, state.clicks, state.elapsedMs, state.hintsUsed, state.path);
       }
-      function giveUpTextForResult(r, clicks, timeMs, hintsUsed, hasStats) {
+      function giveUpTextForResult(r, clicks, timeMs, hintsUsed, hasStats, path) {
         var head = "CanLinkMeh — " + fmtDate(new Date()) + "\n" +
           r.start + " → " + r.target + "\n";
         if (!hasStats) return head + "Gave up";
-        var dots = clickDots(clicks);
+        var dots = clickDots(clicks, path);
         return head + (dots ? dots + " " : "") + "Gave up after " + clicks + (clicks === 1 ? " click" : " clicks") + " • " +
           fmtTime(timeMs) + " • " + hintsUsed + (hintsUsed === 1 ? " hint" : " hints");
       }
@@ -2388,9 +2434,9 @@
         var official = state.practiceOfficial || loadOfficial(r);
         if (!official) return shareText();
         if (official.outcome === "gaveup") {
-          return giveUpTextForResult(r, official.clicks, official.timeMs, official.hints, official.hasStats);
+          return giveUpTextForResult(r, official.clicks, official.timeMs, official.hints, official.hasStats, official.path);
         }
-        return shareTextForResult(r, official.clicks, official.timeMs, official.hints);
+        return shareTextForResult(r, official.clicks, official.timeMs, official.hints, official.path);
       }
 
       /* End screens use one pattern for both races: the share card and
@@ -2416,7 +2462,7 @@
         var head = "CanLinkMeh — " + fmtDate(new Date()) + (r.id === "tutorial" ? " · Tutorial (practice — not a daily result)" : "") + "\n" +
           r.start + " → " + r.target + "\n";
         if (loadFailed) return head + "Couldn't load the article — no clicks played";
-        var dots = clickDots(state.clicks);
+        var dots = clickDots(state.clicks, state.path);
         return head + (dots ? dots + " " : "") + "Gave up after " + state.clicks + (state.clicks === 1 ? " click" : " clicks") + " • " +
           fmtTime(state.elapsedMs) + " • " + state.hintsUsed + (state.hintsUsed === 1 ? " hint" : " hints");
       }
@@ -2487,9 +2533,9 @@
           isNewBest = isBetterThan(thisResult, prevBest);
           if (isNewBest) saveBest(r, thisResult);
           // This first finish is the day's official scored attempt.
-          saveOfficial(r, { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints });
+          saveOfficial(r, { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, path: state.path.slice() });
           recordHistory(r, { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints });
-          state.practiceOfficial = { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, hasStats: true };
+          state.practiceOfficial = { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, hasStats: true, path: state.path.slice() };
           // A finish supersedes an earlier gave-up today (only
           // reachable via legacy records — a scored give-up now
           // locks the day, so this is belt-and-braces).
@@ -2544,7 +2590,7 @@
         $("shareCard").textContent = tutorial
           ? "CanLinkMeh — Tutorial (practice — not a daily result)\n" +
             r.start + " → " + r.target + "\n" +
-            clickDots(state.clicks) + " " +
+            clickDots(state.clicks, state.path) + " " +
             "Finished in " + state.clicks + (state.clicks === 1 ? " click" : " clicks") + " • " + fmtTime(state.elapsedMs) +
             " • " + state.hintsUsed + (state.hintsUsed === 1 ? " hint" : " hints")
           : (practice ? officialShareText() : shareText());
@@ -2594,9 +2640,9 @@
         // Tutorial: never saves.
         if (!tutorial && !loadFailed && !practice) {
           saveGaveUp(r);
-          saveOfficial(r, { outcome: "gaveup", clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed });
+          saveOfficial(r, { outcome: "gaveup", clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed, path: state.path.slice() });
           recordHistory(r, { outcome: "gaveup", clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed });
-          state.practiceOfficial = { outcome: "gaveup", clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed, hasStats: true };
+          state.practiceOfficial = { outcome: "gaveup", clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed, hasStats: true, path: state.path.slice() };
         }
         // Best / official comparison on the give-up screen.
         if (practice && officialBefore) {
@@ -2646,16 +2692,17 @@
          size it wrapped over two lines of tiny type.)
          Start → end only: the route is never drawn. */
 
-      /* Canvas colours for the click dots — the same red → orange
-         → yellow run-up as the emoji dots in the text card, with
-         only the last dot green. Longer runs repeat the warm
-         colours and still end on the single green. */
-      function clickDotColors(n) {
+      /* Canvas colours for the click dots — the same per-click
+         colours as the emoji dots in the text card, from the same
+         clickDotIndices: true distance from the dist file where
+         known (3+ red, 2 orange, 1 yellow, 0 green), positional
+         fallback per dot otherwise. */
+      function clickDotColors(n, path) {
         if (!n || n < 1) return [];
-        var warm = ["#e93a2e", "#f58a07", "#f2b705"];
+        var hex = ["#e93a2e", "#f58a07", "#f2b705", "#2f9e44"];
+        var idx = clickDotIndices(path, n);
         var out = [];
-        for (var i = 0; i < n - 1; i++) out.push(warm[i % warm.length]);
-        out.push("#2f9e44");
+        for (var i = 0; i < idx.length; i++) out.push(hex[idx[i]]);
         return out;
       }
 
@@ -2689,6 +2736,7 @@
           start: r.start,
           target: r.target,
           clicks: (effGiveUp && official && !official.hasStats) ? 0 : effClicks,
+          path: official ? (official.path || null) : state.path,
           stats: "",
           challenge: ""
         };
@@ -2839,7 +2887,7 @@
 
         // Coloured dots — one per click.
         var dotsY = pillY + pillH + 48;
-        var colors = clickDotColors(d.clicks);
+        var colors = clickDotColors(d.clicks, d.path);
         if (colors.length) {
           var gap = 20;
           var radius = Math.min(30, (W - (colors.length - 1) * gap) / (colors.length * 2));
@@ -3057,17 +3105,28 @@
          card (see setFinishMode).
          Verified route (main-body links — paragraphs, bullet lists
          and body tables):
-         Kaya toast → Toast (food) → Bread → Flour, in 3 clicks.
-         Step 1: "Toast (food)" is a main-body link on Kaya toast.
-         Step 2: "Bread" is a main-body link on Toast (food).
-         Step 3: "Flour" is a main-body link on Bread.
-         Note: Kaya toast → Bread directly is NOT a main-body link, so
-         Toast (food) is the middle step — do not use that shortcut. */
-      var TUTORIAL = { id: "tutorial", start: "Kaya toast", target: "Flour", targetTitle: "Flour", par: 3 };
+         Kaya toast → Singaporean cuisine → Grass jelly → Bubble tea,
+         in 3 clicks.
+         Step 1: "Singaporean cuisine" is a main-body link on Kaya toast.
+         Step 2: "Grass jelly" is a main-body link on Singaporean cuisine.
+         Step 3: "Bubble tea" is a main-body link on Grass jelly
+         ("It can sometimes be added to boba drinks…").
+         Note: there is no 1-click shortcut (Bubble tea is not a
+         main-body link on Kaya toast) and no 2-click shortcut (no
+         Kaya toast neighbour — including BreadTalk via the Toast Box
+         section link — and not Singaporean cuisine either, links to
+         Bubble tea).
+         The route is guidance only: every chip on the tutorial
+         screen really navigates and counts, exactly as in a daily
+         puzzle. A player who taps another link (e.g. Butter) lands
+         on that page, and the coach note there explains they are
+         off the guided path and can keep going (Hint works off
+         the route too) or Restart to walk the guided path. */
+      var TUTORIAL = { id: "tutorial", start: "Kaya toast", target: "Bubble tea", targetTitle: "Bubble tea", par: 3 };
       var TUT_ROUTE = {
-        "Kaya toast": "Toast (food)",
-        "Toast (food)": "Bread",
-        "Bread": "Flour"
+        "Kaya toast": "Singaporean cuisine",
+        "Singaporean cuisine": "Grass jelly",
+        "Grass jelly": "Bubble tea"
       };
       /* Spacing rule for every string with a bold word in it (here
          and everywhere else in this file): the space at a bold
@@ -3076,8 +3135,8 @@
          node — right before a <b> or right after a </b> — renders
          fine on screen, but it is dropped when the page's text is
          read back (browser text extraction / accessibility tree),
-         which merged the words: "Kaya toastis toast", "look
-         forToast (food)next", "Hint: trySingapore", and the
+         which merged the words: "classicSingaporean breakfast", "look
+         forSingaporean cuisinenext", "Hint: trySingapore", and the
          finish headline's missing spaces around its bullets. A non-breaking space
          is a real character, not collapsible whitespace, so it
          survives extraction — the same reason the practice box's
@@ -3087,17 +3146,17 @@
          history results, "Done today") are plain text already
          and need nothing. */
       var TUT_WHY = {
-        "Kaya toast": "Kaya toast&nbsp;<b>is toast</b>, so look for&nbsp;<b>Toast (food)</b>&nbsp;next — it's highlighted for you.",
-        "Toast (food)": "Toast&nbsp;<b>is bread</b>, so look for&nbsp;<b>Bread</b>&nbsp;next — it's highlighted for you.",
-        "Bread": "Bread is&nbsp;<b>made from flour</b>, so your last tap is&nbsp;<b>Flour</b>."
+        "Kaya toast": "Kaya toast is a classic&nbsp;<b>Singaporean breakfast</b>, so look for&nbsp;<b>Singaporean cuisine</b>&nbsp;next — it's highlighted for you.",
+        "Singaporean cuisine": "Grass jelly is one of the local desserts listed here, so look for&nbsp;<b>Grass jelly</b>&nbsp;next — it's highlighted for you.",
+        "Grass jelly": "Grass jelly is sometimes added to&nbsp;<b>boba drinks</b>, so your last tap is&nbsp;<b>Bubble tea</b>."
       };
       /* One-line "why" for each tutorial hint, keyed by the page
          the player is on — same idea as DAILY_HINT_WHY: explain
          why the suggested link makes sense, in one short line. */
       var TUT_HINT_WHY = {
-        "Kaya toast": "Kaya toast is a type of toast, so this takes you to toast in general — one step closer to bread and flour.",
-        "Toast (food)": "Toast is just browned sliced bread, so this is the natural next step towards Flour.",
-        "Bread": "That's your finish — bread is made from flour, so this page links straight to Flour."
+        "Kaya toast": "Kaya toast is a classic Singaporean breakfast, so this takes you to Singaporean cuisine — one step closer to the drinks and desserts it links to.",
+        "Singaporean cuisine": "Singaporean cuisine lists grass jelly among its local desserts, so this is the natural next step towards Bubble tea.",
+        "Grass jelly": "That's your finish — grass jelly can be added to boba drinks, so this page links straight to Bubble tea."
       };
 
       function isTutorial() { return !!(state.race && state.race.id === "tutorial"); }
@@ -3112,11 +3171,24 @@
          correct next link (unhidden even if it sits past the usual cap).
          In a daily puzzle none of this runs. */
       function applyTutorialHelp(current, targetOnPage) {
-        var why = TUT_WHY[current] || "Look for the link that brings you closer to&nbsp;<b>Flour</b>.";
+        var onRoute = !!TUT_ROUTE[current];
         if (targetOnPage) {
-          coachSay("<b>That's the green FINISH word — just tap it to win.</b>&nbsp;" + why);
+          // The finish can be reached from off the guided route too
+          // (every tap really navigates) — the win message is the
+          // same either way, with the route "why" only when there
+          // is one for this page.
+          coachSay("<b>That's the green FINISH word — just tap it to win.</b>" +
+            (TUT_WHY[current] ? "&nbsp;" + TUT_WHY[current] : ""));
+        } else if (onRoute) {
+          coachSay(TUT_WHY[current]);
         } else {
-          coachSay(why);
+          // Off the guided route: the player tapped a link that was
+          // not the suggested next step (e.g. Butter on Kaya toast).
+          // That tap counted and moved them, exactly as in a real
+          // puzzle — say so plainly, and point at the two ways
+          // forward: keep linking from here (Hint still works off
+          // the route), or Restart to walk the guided path again.
+          coachSay("You're off the guided path — and that's fine: this screen works just like the real puzzle, so that tap counted and there's no going back. Keep linking from here toward&nbsp;<b>Bubble tea</b> — tap&nbsp;<b>Hint</b>&nbsp;below if you'd like a nudge — or tap&nbsp;<b>Restart</b>&nbsp;to walk the guided route again.");
         }
         var next = TUT_ROUTE[current];
         if (!next) return;
@@ -3148,19 +3220,16 @@
         if (!chip || state.loading || state.finished) return;
         var title = chip.getAttribute("data-title");
         if (!title) return;
-        if (isTutorial() && !isTargetTitle(title)) {
-          var nextTut = TUT_ROUTE[state.currentTitle];
-          if (!nextTut || normTitle(title) !== normTitle(nextTut)) {
-            // Wrong taps are free in the tutorial: no click counted and
-            // no move made — just a note on why that link doesn't help.
-            chip.classList.add("tut-wrong");
-            var whyNow = TUT_WHY[state.currentTitle] || "Look for the link that brings you closer to&nbsp;<b>Flour</b>.";
-            coachSay("That tap doesn't count here — in a real puzzle, it would.&nbsp;<b>" + esc(title) +
-              "</b>&nbsp;won't bring you any closer to&nbsp;<b>Flour</b>.&nbsp;" + whyNow);
-            $("coachBox").scrollIntoView({ block: "nearest" });
-            return;
-          }
-        }
+        // Every chip navigates, in the tutorial exactly as in a real
+        // puzzle: the tap counts as a click and the tapped page loads.
+        // The tutorial used to intercept any tap that was not the one
+        // guided next step and silently stay on the same page — the
+        // only feedback was a coach note far above the tap, so links
+        // like Butter looked completely dead and the tutorial felt
+        // broken. Guidance now lives in the coach note alone (see
+        // applyTutorialHelp): on the guided route it highlights the
+        // suggested next step, and off it, it says so and points to
+        // Hint / Restart — but it never blocks a tap.
         disarmButtons();
         loadArticle(title, true);
       });
