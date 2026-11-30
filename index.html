@@ -1442,8 +1442,8 @@
           return res.json();
         }).then(function (data) {
           if (!data) return;
-          if (typeof data.totalPlays !== "number" || typeof data.uniqueToday !== "number") return;
-          el.textContent = data.totalPlays.toLocaleString() + " plays since launch · " + data.uniqueToday.toLocaleString() + " players today";
+          if (typeof data.totalPlays !== "number" || typeof data.totalUnique !== "number" || typeof data.uniqueToday !== "number") return;
+          el.innerHTML = "<strong>" + data.totalPlays.toLocaleString() + " plays</strong> from <strong>" + data.totalUnique.toLocaleString() + " players</strong> since launch · <strong>" + data.uniqueToday.toLocaleString() + " players today</strong>";
           el.hidden = false;
         }).catch(function () { /* leave the stats line hidden on any failure */ });
       }
