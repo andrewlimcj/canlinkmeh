@@ -164,6 +164,9 @@
       .history-route { text-align: right; font-size: 13.5px; color: var(--ink-soft); margin: 3px 0 0; overflow-wrap: break-word; }
       .history-empty { color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; margin: 0; }
       .home-footer { text-align: center; font-size: 13px; line-height: 1.6; color: var(--ink-soft); margin: 26px 0 0; }
+      .home-footer.support-footer { margin-top: 10px; }
+      .home-footer .support-link { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+      .home-footer .support-link:hover { color: var(--accent-ink); }
 
       /* ---------- Buttons ---------- */
       .btn {
@@ -568,6 +571,21 @@
         background: var(--cream); border: 2px dashed var(--share-line); border-radius: 16px;
         padding: 22px 18px; margin: 20px 0 6px;
       }
+      /* Dot-colour legend — one small, quiet line under the share
+         card explaining what the coloured dots mean. */
+      .dot-legend {
+        font-size: 13px; line-height: 1.55; color: var(--ink-soft);
+        text-align: center; margin: 8px 6px 0;
+      }
+      .dot-legend .dot-word { white-space: nowrap; }
+      .dot-legend .legend-dot {
+        display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+        margin-right: 4px; vertical-align: 0;
+      }
+      .dot-legend .dot-red { background: var(--danger); }
+      .dot-legend .dot-orange { background: var(--dot-orange); }
+      .dot-legend .dot-yellow { background: var(--yellow); }
+      .dot-legend .dot-green { background: var(--good); }
       .finish-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
       .finish-actions .btn { width: 100%; font-size: 16px; font-weight: 700; padding: 14px 16px; min-height: 50px; }
       .copied-note { font-size: 13.5px; color: var(--good-dark); margin: 10px 0 0; min-height: 20px; font-weight: 700; }
@@ -629,6 +647,7 @@
         </section>
 
         <p class="home-footer">A fresh puzzle every day. Fewer clicks is better — and every puzzle is checked to make sure a route exists.<br />See you tomorrow!</p>
+        <p class="home-footer support-footer">Free to play, ad-free, made in Singapore ❤️<br />if this made your day a little brighter, feel free to<br /><a class="support-link" href="https://ko-fi.com/canlinkmeh" target="_blank" rel="noopener noreferrer">buy me a kaya toast</a></p>
 
       </section>
 
@@ -696,6 +715,7 @@
 
         <div class="badge-box badge-outline-blue" id="shareCardLabel" hidden><b>Your official result today</b><span class="sub">The card below shows your official result for today — not the practice run you just played. Practice won't change it.</span></div>
         <div class="share-card" id="shareCard"></div>
+        <p class="dot-legend">Dot colours show how close each step was to the finish — <span class="dot-word"><span class="legend-dot dot-red" aria-hidden="true"></span>red</span> is far away, <span class="dot-word"><span class="legend-dot dot-orange" aria-hidden="true"></span>orange</span> is getting closer, <span class="dot-word"><span class="legend-dot dot-yellow" aria-hidden="true"></span>yellow</span> is one step away, <span class="dot-word"><span class="legend-dot dot-green" aria-hidden="true"></span>green</span> is the finish.</p>
         <div class="finish-actions">
           <button class="btn" id="copyBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>Copy share card</button>
           <button class="btn ig-btn" id="igShareBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none" /></svg>Share to Instagram</button>
@@ -2958,11 +2978,45 @@
           }
         }
 
+        // Dot-colour legend — the same small line as under the
+        // share card on the finish screen, drawn quietly below
+        // the challenge box (only when the image actually shows
+        // dots). Each colour word is preceded by a dot in that
+        // colour, drawn inline with the text.
+        var contentBottom = afterStats + (d.challenge ? boxH : 0);
+        if (colors.length) {
+          var legendLines = [
+            [{ t: "Dot colours show how close each step was to the finish —" }],
+            [{ dot: RED, t: "red" }, { t: " is far away,  " }, { dot: "#e8710a", t: "orange" }, { t: " is getting closer," }],
+            [{ dot: "#f0b90b", t: "yellow" }, { t: " is one step away,  " }, { dot: GREEN, t: "green" }, { t: " is the finish." }]
+          ];
+          ctx.font = "400 27px " + SANS;
+          ctx.fillStyle = "#4a5568";
+          var legendY = contentBottom + 46;
+          for (var li = 0; li < legendLines.length; li++) {
+            var lx = PAD;
+            var parts = legendLines[li];
+            for (var pi = 0; pi < parts.length; pi++) {
+              if (parts[pi].dot) {
+                ctx.beginPath();
+                ctx.arc(lx + 8, legendY - 8, 8, 0, Math.PI * 2);
+                ctx.fillStyle = parts[pi].dot;
+                ctx.fill();
+                lx += 22;
+                ctx.fillStyle = "#4a5568";
+              }
+              ctx.fillText(parts[pi].t, lx, legendY);
+              lx += ctx.measureText(parts[pi].t).width;
+            }
+            legendY += 36;
+          }
+          contentBottom = legendY - 36 + 10;
+        }
+
         // Footer — a divider and one bold line, sitting just below
         // the content so the lower part of the square stays empty
         // white space. The full game URL is NOT drawn (it wrapped
         // over two lines of tiny type and read as clutter).
-        var contentBottom = afterStats + (d.challenge ? boxH : 0);
         var footY = contentBottom + 76;
         if (footY > S - 90) footY = S - 90;
         ctx.strokeStyle = LINE;
