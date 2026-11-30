@@ -256,9 +256,81 @@
       .rules li::marker { color: var(--accent); font-weight: 800; }
       .rules li strong { color: var(--ink); }
       .rules li > strong:first-child { display: block; }
+      /* Each step's subtext is its own block starting at the same
+         left edge as the bold title above it; the number marker
+         hangs to the left of both. */
+      .rules li .step-sub { display: block; }
       .rules-extra { margin: 14px 0 0; color: var(--ink-soft); font-size: 12.5px; line-height: 1.55; }
       .rules-extra p { margin: 0 0 6px; }
       .rules-extra strong { color: var(--ink); }
+
+      .howto-intro { font-size: 14px; line-height: 1.55; margin: 0 0 14px; }
+
+      /* How to Play illustrations — static examples shown before
+         the steps text, matching Screen 7 of the design mockups exactly:
+         a bordered section panel holding a numbered label, the
+         tutorial route as a chip strip, a second label, then a
+         mini share card. Plain spans throughout, never buttons
+         or links, so nothing here is tappable or navigates. The
+         mockup's review-only eyebrow and title ("MOCKUP · FOR
+         REVIEW" / "New illustrations — mockup") are not carried
+         over — they label the mockup itself, not the game. */
+      .illus-section {
+        border: 1px solid #eee5cf; background: #fff; border-radius: 16px;
+        padding: 22px 18px 20px; margin: 0 0 18px;
+      }
+      .illus-label {
+        font-family: var(--mono); font-size: 10px; font-weight: 600;
+        letter-spacing: 0.1em; color: #a6aeba; margin: 0 0 10px; text-align: center;
+      }
+      .illus-strip {
+        display: flex; align-items: center; justify-content: center; gap: 7px;
+        flex-wrap: wrap;
+        padding: 10px 2px 6px; margin: 0 0 26px;
+      }
+      .illus-step { display: flex; align-items: center; justify-content: center; text-align: center; min-width: 0; }
+      .illus-step-start { flex: 0 0 auto; }
+      .illus-step-link { flex: 0 0 auto; }
+      .illus-step-mid { flex: 0 0 auto; }
+      .illus-step-finish { flex: 0 0 auto; }
+      .illus-chip {
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 999px; font-size: 12.5px; font-weight: 600; line-height: 1.25;
+        padding: 8px 12px; min-height: 34px; text-align: center;
+      }
+      .illus-chip-start { background: var(--chip); border: 1px solid #e6dab9; color: var(--ink); }
+      /* The start chip — highlighted the way the game highlights
+         a chip: solid blue with the strong blue glow ring of
+         .chip.tut-next / .chip.hinted, held static (no pulse)
+         since this is a still illustration. */
+      .illus-chip-highlight {
+        background: var(--accent); border: 1.5px solid var(--accent); color: #fff; font-weight: 700;
+        box-shadow: 0 0 0 3px rgba(30, 99, 200, 0.55), 0 0 20px 6px rgba(30, 99, 200, 0.5);
+      }
+      .illus-chip-finish {
+        background: var(--good-bg); border: 1.5px solid var(--good-dark);
+        color: var(--good-dark); font-weight: 800;
+        box-shadow: 0 0 0 3px rgba(26, 158, 75, 0.16), 0 0 14px 3px rgba(26, 158, 75, 0.28);
+      }
+      .illus-arrow { flex: none; font-size: 13px; font-weight: 400; color: #c9bfa5; line-height: 1; }
+      .mini-share {
+        background: #fff; border: 1px solid #e7dfca; border-radius: 16px;
+        font-family: var(--mono); text-align: center; padding: 24px 18px 16px;
+      }
+      .mini-share-label { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; color: #a6aeba; margin: 0 0 3px; }
+      .mini-share-word { font-size: 18px; font-weight: 700; line-height: 1.25; margin: 0 0 16px; }
+      .mini-share-word.green { color: var(--good-dark); margin-bottom: 18px; }
+      .mini-share-dots { display: flex; justify-content: center; gap: 9px; margin: 0 0 12px; }
+      .mini-share-dot { width: 14px; height: 14px; border-radius: 50%; }
+      .mini-share-dot.orange { background: var(--dot-orange); }
+      .mini-share-dot.yellow { background: var(--yellow); }
+      .mini-share-dot.green { background: var(--good); }
+      .mini-share-stats { font-size: 13.5px; font-weight: 600; margin: 0 0 16px; }
+      .mini-share-foot {
+        font-family: var(--sans); font-size: 11px; font-weight: 400; line-height: 1.4;
+        color: var(--ink-faint); border-top: 1px solid #f0ead6; padding-top: 11px; margin: 0;
+      }
+      .mini-share-foot span { color: var(--accent); }
 
       /* ---------- Play screen ---------- */
       /* Sticky play chrome: only the stats bar is pinned, at the
@@ -344,26 +416,46 @@
         .chip { transition: none; }
         .chip:active { transform: none; }
       }
-      .chip.hinted { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 800; box-shadow: 0 0 0 3px rgba(30, 99, 200, 0.25); }
-      /* Brief pulse on the hinted chip after "Show link" scrolls to
+      .chip.hinted {
+        background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 800;
+        box-shadow: 0 0 0 3px rgba(30, 99, 200, 0.55), 0 0 20px 6px rgba(30, 99, 200, 0.5);
+        animation: chipGlowBlue 1.6s ease-in-out infinite;
+      }
+      /* Brief stronger pulse on the hinted chip after "Show link" scrolls to
          it, so it is easy to spot in a long list once the scroll lands. */
       .chip.hinted.located { animation: hintChipPulse 1.2s ease-in-out 2; }
       @keyframes hintChipPulse {
-        0%, 100% { box-shadow: 0 0 0 3px rgba(30, 99, 200, 0.25); }
-        50% { box-shadow: 0 0 0 8px rgba(30, 99, 200, 0.25); }
+        0%, 100% { box-shadow: 0 0 0 3px rgba(30, 99, 200, 0.55), 0 0 20px 6px rgba(30, 99, 200, 0.5); }
+        50% { box-shadow: 0 0 0 7px rgba(30, 99, 200, 0.45), 0 0 30px 12px rgba(30, 99, 200, 0.6); }
       }
-      @media (prefers-reduced-motion: reduce) { .chip.hinted.located { animation: none; } }
+      /* Gentle continuous glow pulse on highlighted chips (tutorial next
+         chip and hint chip in blue, FINISH chip in green), so players can
+         see at a glance that the glowing chip is the one to tap. */
+      @keyframes chipGlowBlue {
+        0%, 100% { box-shadow: 0 0 0 3px rgba(30, 99, 200, 0.5), 0 0 16px 4px rgba(30, 99, 200, 0.45); }
+        50% { box-shadow: 0 0 0 4px rgba(30, 99, 200, 0.6), 0 0 28px 10px rgba(30, 99, 200, 0.65); }
+      }
+      @keyframes chipGlowGreen {
+        0%, 100% { box-shadow: 0 0 0 3px rgba(26, 158, 75, 0.5), 0 0 16px 4px rgba(26, 158, 75, 0.45); }
+        50% { box-shadow: 0 0 0 4px rgba(26, 158, 75, 0.6), 0 0 28px 10px rgba(26, 158, 75, 0.6); }
+      }
       /* The FINISH chip — pale green, never solid: the target word
          in green-dark with a " — FINISH" suffix. */
       .chip.is-target {
         background: var(--good-bg); border: 1.5px solid var(--good-dark); color: var(--good-dark);
         font-weight: 800; font-size: 16px; padding: 12px 18px;
+        box-shadow: 0 0 0 3px rgba(26, 158, 75, 0.55), 0 0 20px 6px rgba(26, 158, 75, 0.5);
+        animation: chipGlowGreen 1.6s ease-in-out infinite;
       }
       .chip.is-target::after { content: " — FINISH"; }
-      /* Tutorial highlighted chip — solid blue with a soft glow ring. */
+      /* Tutorial highlighted chip — solid blue with a strong glow ring. */
       .chip.tut-next {
         background: var(--accent); border-color: var(--accent); color: #fff;
-        box-shadow: 0 0 0 4px rgba(30, 99, 200, 0.25);
+        box-shadow: 0 0 0 3px rgba(30, 99, 200, 0.55), 0 0 20px 6px rgba(30, 99, 200, 0.5);
+        animation: chipGlowBlue 1.6s ease-in-out infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .chip.hinted, .chip.hinted.located, .chip.tut-next, .chip.is-target { animation: none; }
       }
       .show-all-btn {
         display: block; width: 100%; margin: 12px 0 0; min-height: 36px; padding: 9px; border-radius: 10px;
@@ -571,6 +663,12 @@
         background: var(--cream); border: 2px dashed var(--share-line); border-radius: 16px;
         padding: 22px 18px; margin: 20px 0 6px;
       }
+      /* The card's last line ("Play today's puzzle · canlinkmeh.fyi")
+         is a quiet footer, not part of the result: smaller and muted
+         so it sits clearly below the clicks/time/hints line. It is a
+         span inside the pre-wrap card, so the card's textContent —
+         what Copy shares — is unchanged. */
+      .share-card .share-foot { font-size: 12px; color: var(--ink-soft); }
       /* Dot-colour legend — one small, quiet line under the share
          card explaining what the coloured dots mean. */
       .dot-legend {
@@ -742,20 +840,56 @@
           <button type="button" class="howto-close" id="howtoClose" aria-label="Close How to Play"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         </div>
         <div class="howto-body rules">
+          <div class="illus-section">
+            <p class="illus-label">1 · THE GAME IN THREE TAPS</p>
+            <div class="illus-strip" role="img" aria-label="Example route: Kaya toast, tap Singaporean cuisine, then Grass jelly, then Bubble tea — finish, in three taps">
+              <span class="illus-step illus-step-start">
+                <span class="illus-chip illus-chip-highlight">Kaya toast</span>
+              </span>
+              <span class="illus-arrow" aria-hidden="true">&rarr;</span>
+              <span class="illus-step illus-step-link">
+                <span class="illus-chip illus-chip-start">Singaporean cuisine</span>
+              </span>
+              <span class="illus-arrow" aria-hidden="true">&rarr;</span>
+              <span class="illus-step illus-step-mid">
+                <span class="illus-chip illus-chip-start">Grass jelly</span>
+              </span>
+              <span class="illus-arrow" aria-hidden="true">&rarr;</span>
+              <span class="illus-step illus-step-finish">
+                <span class="illus-chip illus-chip-finish">Bubble tea — FINISH</span>
+              </span>
+            </div>
+
+            <p class="illus-label">2 · WHAT YOU GET TO SHARE</p>
+            <div class="mini-share" role="img" aria-label="Example share card: Kaya toast to Bubble tea, 3 clicks, 1 minute 9 seconds, 0 hints">
+              <p class="mini-share-label">START AT</p>
+              <p class="mini-share-word">Kaya toast</p>
+              <p class="mini-share-label">FINISH AT</p>
+              <p class="mini-share-word green">Bubble tea</p>
+              <div class="mini-share-dots" aria-hidden="true">
+                <span class="mini-share-dot orange"></span><span class="mini-share-dot yellow"></span><span class="mini-share-dot green"></span>
+              </div>
+              <p class="mini-share-stats">3 clicks • 1:09 • 0 hints</p>
+              <p class="mini-share-foot">Play today’s puzzle · <span>canlinkmeh.fyi</span></p>
+            </div>
+          </div>
+          <p class="howto-intro">You get two Singapore words — a start and a finish. Each click takes you to a new article, through its links. Can you reach the finish in as few clicks as you can?</p>
           <ol>
-            <li><strong>Start here, finish there.</strong>&nbsp;You start on one page; your target is the other word, always shown in&nbsp;<strong>bold green</strong>.</li>
-            <li><strong>Tap a link chip to move.</strong>&nbsp;Links from the main text — paragraphs, bullet lists and body tables — are shown as tappable chips. Broad links count too, even a giant one like&nbsp;<strong>Singapore</strong>: if there's a chip for it, it's fair game.</li>
-            <li><strong>Some links don't count.</strong>&nbsp;Links in side boxes, bottom boxes and the small print at the end are not tappable here.</li>
-            <li><strong>Every tap is 1 click. No going back.</strong>&nbsp;The timer stays at 0:00 while a page loads and runs only while a page is on screen, so slow loading never costs you time. Once you tap, there is no back button and no undo — so take a moment to think first.</li>
-            <li><strong>Your score is clicks, time and hints.</strong>&nbsp;For the cleanest run, match the fewest clicks we know and use no hints — every extra click or hint makes your best harder to beat. If clicks and hints are equal, the faster time wins.</li>
-            <li><strong>Fewest clicks wins.</strong>&nbsp;Reach the target in as few clicks as you can, as fast as you can. Your best is decided by fewest clicks first, then fewest hints, then fastest time.</li>
-            <li><strong>Stuck? Tap Hint.</strong>&nbsp;A hint points you to a good next step. But hints count: a run with fewer hints beats one with more, and the number appears on your share card.</li>
-            <li><strong>One scored attempt a day.</strong>&nbsp;Your first finish — or give-up — today is your official result. Later replays are practice only and won't change your official result or share card. A fresh scored attempt arrives tomorrow. The tutorial is always free practice.</li>
+            <li><strong>Each day has a new puzzle.</strong><span class="step-sub">You have a daily puzzle to solve.</span></li>
+            <li><strong>Each click takes you to a new article.</strong><span class="step-sub">Tap a link to visit that article.</span></li>
+            <li><strong>Links you’ve visited are saved.</strong><span class="step-sub">Your trail is kept in your history so you can see where you’ve been.</span></li>
+            <li><strong>Tap the green finish link.</strong><span class="step-sub">When the finish word appears in green, tap it to win.</span></li>
+            <li><strong>Your clicks are counted.</strong><span class="step-sub">Every link you tap adds one click to your count.</span></li>
+            <li><strong>Your timer is counted.</strong><span class="step-sub">The clock keeps running from your first click.</span></li>
+            <li><strong>Fewer clicks is better.</strong><span class="step-sub">Try to beat the fewest clicks for each puzzle.</span></li>
+            <li><strong>Hints can help you find a route.</strong><span class="step-sub">Hints cost time and clicks — use them sparingly.</span></li>
+            <li><strong>Come back daily for a new puzzle.</strong><span class="step-sub">A fresh puzzle arrives every day.</span></li>
+            <li><strong>Practice in any game you want.</strong><span class="step-sub">You can start a practice game any time and it won’t count towards your score.</span></li>
           </ol>
           <div class="rules-extra">
-            <p><strong>Look for FINISH:</strong>&nbsp;When the target word appears as a link on a page, it is big, bold and green, marked “FINISH” — tap it to win.</p>
-            <p><strong>Long pages:</strong>&nbsp;The first 24 links in each part are shown first. Tap “Show all” to see the rest. The target word is never hidden.</p>
-            <p><strong>Checked first, safe to share:</strong>&nbsp;Every puzzle is checked beforehand, so there's always a way through. Your share card shows only the start word, target word, clicks, time and hints — not the links you tapped.</p>
+            <p>Every route is checked in advance, so there’s always a way to win.</p>
+            <p>A ‘practice’ run won’t change your official result for the day.</p>
+            <p>Your history is saved on this device, so you can see your past games.</p>
           </div>
           <button type="button" class="btn primary block howto-done" id="howtoDone">Got it</button>
         </div>
@@ -2440,7 +2574,8 @@
           r.start + " → " + r.target + "\n" +
           clickDots(clicks, path) + " " +
           clicks + (clicks === 1 ? " click" : " clicks") + " • " + time + " • " + hints + "\n" +
-          challenge;
+          challenge + "\n" +
+          "Play today's puzzle · canlinkmeh.fyi";
       }
       function shareText() {
         var r = state.race;
@@ -2452,10 +2587,10 @@
       function giveUpTextForResult(r, clicks, timeMs, hintsUsed, hasStats, path) {
         var head = "CanLinkMeh — " + fmtDate(new Date()) + "\n" +
           r.start + " → " + r.target + "\n";
-        if (!hasStats) return head + "Gave up";
+        if (!hasStats) return head + "Gave up" + "\n" + "Play today's puzzle · canlinkmeh.fyi";
         var dots = clickDots(clicks, path);
         return head + (dots ? dots + " " : "") + "Gave up after " + clicks + (clicks === 1 ? " click" : " clicks") + " • " +
-          fmtTime(timeMs) + " • " + hintsUsed + (hintsUsed === 1 ? " hint" : " hints");
+          fmtTime(timeMs) + " • " + hintsUsed + (hintsUsed === 1 ? " hint" : " hints") + "\n" + "Play today's puzzle · canlinkmeh.fyi";
       }
       /* The share card must only ever show the official scored
          attempt. For a practice run this returns the official
@@ -2468,6 +2603,22 @@
           return giveUpTextForResult(r, official.clicks, official.timeMs, official.hints, official.hasStats, official.path);
         }
         return shareTextForResult(r, official.clicks, official.timeMs, official.hints, official.path);
+      }
+
+      /* Render the share card with its final line — the
+         "Play today's puzzle · canlinkmeh.fyi" footer — wrapped in a
+         .share-foot span so it reads as a small, muted footer. The
+         span adds no characters, so the card's textContent (what the
+         Copy button shares) stays exactly the plain card text. */
+      function setShareCard(text) {
+        var el = $("shareCard");
+        var nl = text.lastIndexOf("\n");
+        if (nl >= 0 && text.slice(nl + 1) === "Play today's puzzle · canlinkmeh.fyi") {
+          el.innerHTML = esc(text.slice(0, nl)) + "\n" +
+            '<span class="share-foot">' + esc(text.slice(nl + 1)) + "</span>";
+        } else {
+          el.textContent = text;
+        }
       }
 
       /* End screens use one pattern for both races: the share card and
@@ -2492,10 +2643,10 @@
         var r = state.race;
         var head = "CanLinkMeh — " + fmtDate(new Date()) + (r.id === "tutorial" ? " · Tutorial (practice — not a daily result)" : "") + "\n" +
           r.start + " → " + r.target + "\n";
-        if (loadFailed) return head + "Couldn't load the article — no clicks played";
+        if (loadFailed) return head + "Couldn't load the article — no clicks played" + "\n" + "Play today's puzzle · canlinkmeh.fyi";
         var dots = clickDots(state.clicks, state.path);
         return head + (dots ? dots + " " : "") + "Gave up after " + state.clicks + (state.clicks === 1 ? " click" : " clicks") + " • " +
-          fmtTime(state.elapsedMs) + " • " + state.hintsUsed + (state.hintsUsed === 1 ? " hint" : " hints");
+          fmtTime(state.elapsedMs) + " • " + state.hintsUsed + (state.hintsUsed === 1 ? " hint" : " hints") + "\n" + "Play today's puzzle · canlinkmeh.fyi";
       }
 
       /* What kind of finish is on screen — read by the Instagram
@@ -2626,13 +2777,14 @@
         // can never be shared by mistake as if it were the
         // official result (e.g. a give-up) or vice versa.
         $("shareCardLabel").hidden = !practice;
-        $("shareCard").textContent = tutorial
+        setShareCard(tutorial
           ? "CanLinkMeh — Tutorial (practice — not a daily result)\n" +
             r.start + " → " + r.target + "\n" +
             clickDots(state.clicks, state.path) + " " +
             "Finished in " + state.clicks + (state.clicks === 1 ? " click" : " clicks") + " • " + fmtTime(state.elapsedMs) +
-            " • " + state.hintsUsed + (state.hintsUsed === 1 ? " hint" : " hints")
-          : (practice ? officialShareText() : shareText());
+            " • " + state.hintsUsed + (state.hintsUsed === 1 ? " hint" : " hints") + "\n" +
+            "Play today's puzzle · canlinkmeh.fyi"
+          : (practice ? officialShareText() : shareText()));
         renderFinishSteps();
         $("copiedNote").textContent = "";
         hideIgPreview();
@@ -2707,7 +2859,7 @@
         // Same unmistakable label as a practice win: on a practice
         // give-up the card is still the official result only.
         $("shareCardLabel").hidden = !practice;
-        $("shareCard").textContent = practice ? officialShareText() : giveUpCardText(loadFailed);
+        setShareCard(practice ? officialShareText() : giveUpCardText(loadFailed));
         renderFinishSteps();
         $("copiedNote").textContent = "";
         hideIgPreview();
@@ -2728,9 +2880,8 @@
          carries — header date, start → end, the coloured dots,
          clicks • time • hints, and the matched-fewest challenge
          line where it applies — plus CanLinkMeh branding and a
-         short "Play today's puzzle" footer line. (The full game
-         URL is deliberately not drawn on the image: at footer
-         size it wrapped over two lines of tiny type.)
+         "Play today's puzzle · canlinkmeh.fyi" footer line, so
+         anyone who sees the image knows where to play.
          Start → end only: the route is never drawn. */
 
       /* Canvas colours for the click dots — the same per-click
@@ -3013,18 +3164,29 @@
           contentBottom = legendY - 36 + 10;
         }
 
-        // Footer — a divider and one bold line, sitting just below
+        // Footer — a divider and one quiet line, sitting just below
         // the content so the lower part of the square stays empty
-        // white space. The full game URL is NOT drawn (it wrapped
-        // over two lines of tiny type and read as clutter).
-        var footY = contentBottom + 76;
+        // white space. The line names where to play —
+        // canlinkmeh.fyi — so anyone who sees the shared image
+        // knows where to find the game. It is deliberately a
+        // footer, not a headline: regular weight, muted grey,
+        // clearly smaller than the stats line above, centred, with
+        // the site name picked out in the game's blue so it stays
+        // easy to read.
+        var footY = contentBottom + 96;
         if (footY > S - 90) footY = S - 90;
         ctx.strokeStyle = LINE;
         ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(PAD, footY - 30); ctx.lineTo(S - PAD, footY - 30); ctx.stroke();
-        ctx.fillStyle = INK;
-        ctx.font = "800 40px " + SANS;
-        ctx.fillText("Play today's puzzle", PAD, footY + 8);
+        ctx.beginPath(); ctx.moveTo(PAD, footY - 34); ctx.lineTo(S - PAD, footY - 34); ctx.stroke();
+        var footLead = "Play today's puzzle · ";
+        var footUrl = "canlinkmeh.fyi";
+        var footSize = canvasFitSize(ctx, footLead + footUrl, "400", 30, W, SANS);
+        ctx.font = "400 " + footSize + "px " + SANS;
+        var footX = (S - ctx.measureText(footLead + footUrl).width) / 2;
+        ctx.fillStyle = "#4a5568";
+        ctx.fillText(footLead, footX, footY + 8);
+        ctx.fillStyle = BLUE;
+        ctx.fillText(footUrl, footX + ctx.measureText(footLead).width, footY + 8);
 
         return new Promise(function (resolve, reject) {
           if (canvas.toBlob) {
