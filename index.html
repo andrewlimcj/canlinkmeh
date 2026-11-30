@@ -164,6 +164,7 @@
       .history-route { text-align: right; font-size: 13.5px; color: var(--ink-soft); margin: 3px 0 0; overflow-wrap: break-word; }
       .history-empty { color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; margin: 0; }
       .home-footer { text-align: center; font-size: 13px; line-height: 1.6; color: var(--ink-soft); margin: 26px 0 0; }
+      .live-stats { text-align: center; font-size: 13px; line-height: 1.6; color: var(--ink-soft); margin: 18px 0 0; }
       .home-footer.support-footer { margin-top: 10px; }
       .home-footer .support-link { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
       .home-footer .support-link:hover { color: var(--accent-ink); }
@@ -743,6 +744,8 @@
           <ul class="history-list" id="historyList"></ul>
           <p class="history-empty" id="historyEmpty">Play today's puzzle and get your streak going — only your first scored attempt each day counts.</p>
         </section>
+
+        <p class="live-stats" id="liveStats" hidden></p>
 
         <p class="home-footer">A fresh puzzle every day. Fewer clicks is better — and every puzzle is checked to make sure a route exists.<br />See you tomorrow!</p>
         <p class="home-footer support-footer">Free to play, ad-free, made in Singapore ❤️<br />if this made your day a little brighter, feel free to<br /><a class="support-link" href="https://ko-fi.com/canlinkmeh" target="_blank" rel="noopener noreferrer">buy me a kaya toast</a></p>
@@ -1421,7 +1424,29 @@
          hints, and finished vs gave up. The home page shows just
          the current streak, the total played, and the last 7 days
          — no stats page, no charts, no leaderboard. */
+      // Live plays counter — replace REPLACE-WITH-YOUR-WORKER with the deployed Worker subdomain (e.g. canlinkmeh-counter.andrewlimcj.workers.dev) — until then the stats line stays hidden.
+      var WORKER_URL = "https://canlinkmeh-counter.ndrewlcj.workers.dev";
       var HISTORY_KEY = "canlinkmeh:history:v1";
+      function refreshLiveStats() {
+        if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return;
+        var el = $("liveStats");
+        if (!el) return;
+        fetch(WORKER_URL + "/stats").then(function (res) {
+          if (!res || !res.ok) return null;
+          return res.json();
+        }).then(function (data) {
+          if (!data) return;
+          if (typeof data.totalPlays !== "number" || typeof data.uniqueToday !== "number") return;
+          el.textContent = data.totalPlays.toLocaleString() + " plays since launch · " + data.uniqueToday.toLocaleString() + " players today";
+          el.hidden = false;
+        }).catch(function () { /* leave the stats line hidden on any failure */ });
+      }
+      function recordPlay(kind) {
+        if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return;
+        try {
+          fetch(WORKER_URL + "/play", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: kind }) }).catch(function () {});
+        } catch (e) { /* counting must never block or break gameplay */ }
+      }
       function dateKeyFor(d) {
         return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
       }
@@ -1874,7 +1899,7 @@
         // stats bar sits at the very top of the play screen, with
         // no logo and no back button in it.
         document.body.classList.toggle("playing", screen === "play");
-        if (screen === "home") { refreshDailyBest(); refreshHistory(); }
+        if (screen === "home") { refreshDailyBest(); refreshHistory(); refreshLiveStats(); }
         playScreen.classList.remove("is-scrolled");
         window.scrollTo(0, 0);
       }
@@ -2436,6 +2461,7 @@
         // A new run invalidates any page still loading from the old one.
         state.runId += 1;
         var run = state.runId;
+        recordPlay(race.id);
         // Daily lock: if today's official result already exists,
         // this run is practice only. The tutorial is never locked.
         if (race && race.id === "daily") {
