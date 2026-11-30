@@ -483,8 +483,8 @@
       /* Armed state for the two-tap confirm on Restart / Give up. */
       .btn.restart-btn.armed { background: var(--ink); color: var(--screen); border-color: var(--ink); }
       .btn.quit-btn.armed { background: var(--danger); color: #fff; border-color: var(--danger); }
-      /* The armed label is the full "Tap again to give up" /
-         "Tap again to restart", so an armed button drops its type
+      /* The armed label is the full "Sure? Tap to give up" /
+         "Sure? Tap to restart", so an armed button drops its type
          size slightly — the words stay on one line. */
       .play-actions .btn.armed { font-size: 12.5px; padding-left: 6px; padding-right: 6px; }
 
@@ -720,7 +720,7 @@
       <!-- ============ HOME ============ -->
       <section id="homeScreen">
         <h1><span class="hl-bold">Two <span class="unrelated">unrelated</span> Singapore words —</span><br /><span class="thin">how many clicks to link them?</span></h1>
-        <p class="lede"><b>CanLinkMeh is a daily Wikiracing-style puzzle</b> linking two Singapore words that seem to have nothing in common — your challenge is to connect them. Each page gives you a short preview and its main-text links as tappable chips, so there's no wading through the whole article. Every route is checked in advance, and every click and second counts.</p>
+        <p class="lede"><b>CanLinkMeh is a daily Wikiracing-style puzzle</b> linking two Singapore words that seem to have nothing in common — your challenge is to connect them. Today's pair looks completely unrelated, but trust us: there's a route hiding in there, and sniffing it out is half the fun. Each page gives you a short preview and its main-text links as tappable chips, so there's no wading through the whole article. Every route is checked in advance, and every click and second counts.</p>
 
         <div class="card" id="tutorialCard">
           <p class="card-tag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></svg>Tutorial</p>
@@ -739,10 +739,10 @@
         </div>
 
         <section class="history" id="historyCard">
-          <h2 class="history-title">Your streak &amp; history</h2>
+          <h2 class="history-title">Your streak so far</h2>
           <p class="history-summary" id="historySummary">No games played yet</p>
           <ul class="history-list" id="historyList"></ul>
-          <p class="history-empty" id="historyEmpty">Play today's puzzle and get your streak going — only your first scored attempt each day counts.</p>
+          <p class="history-empty" id="historyEmpty">No games yet — your first win will live here. Play today's puzzle and get your streak going; only your first scored attempt each day counts.</p>
         </section>
 
         <p class="home-footer">A fresh puzzle every day. Fewer clicks is better — and every puzzle is checked to make sure a route exists.<br />See you tomorrow!</p>
@@ -875,7 +875,7 @@
               <p class="mini-share-foot">Play today’s puzzle · <span>canlinkmeh.fyi</span></p>
             </div>
           </div>
-          <p class="howto-intro">You get two Singapore words — a start and a finish. Each click takes you to a new article, through its links. Can you reach the finish in as few clicks as you can?</p>
+          <p class="howto-intro">Two Singapore words, a start and a finish — can you link them in as few clicks as possible?</p>
           <ol>
             <li><strong>Each day has a new puzzle.</strong><span class="step-sub">You have a daily puzzle to solve.</span></li>
             <li><strong>Each click takes you to a new article.</strong><span class="step-sub">Tap a link to visit that article.</span></li>
@@ -1375,14 +1375,14 @@
         if (official) {
           if (official.outcome === "finished") {
             if (wrap && textEl) {
-              textEl.textContent = "Done today: " + bestText(official) + " — come back tomorrow for a new puzzle";
+              textEl.textContent = "You cracked today's puzzle in " + bestText(official) + " — see you tomorrow for a fresh one.";
               wrap.hidden = false;
             }
             if (gaveWrap) gaveWrap.hidden = true;
           } else {
             if (wrap) wrap.hidden = true;
             if (gaveWrap) {
-              if (gaveText) gaveText.textContent = "Done today: " + officialResultText(official) + " — come back tomorrow for a new puzzle";
+              if (gaveText) gaveText.textContent = "You gave it a real go today: " + officialResultText(official) + " — see you tomorrow for a fresh one.";
               gaveWrap.hidden = false;
             }
           }
@@ -2090,10 +2090,28 @@
         $("pathDots").innerHTML = html;
       }
 
+      /* How far the page the player is on sits from the target,
+         per the puzzle's dist file — the same internal distance
+         that colours the share-card dots (3 or more: far, 2:
+         getting closer, 1: one step away). Used ONLY to pick the
+         banner's tone of voice: the number itself is never
+         printed, and no next page is ever named. Null when there
+         is no dist data for this race or this page (the tutorial,
+         an off-map page) — the banner then keeps its plain line. */
+      function pageDistance(title) {
+        if (!state.distFileLoaded || !state.hintDistMap || !title) return null;
+        var e = state.hintDistMap[normTitle(title)];
+        return (e && typeof e[0] === "number") ? e[0] : null;
+      }
+
       /* Target banner — pale blue while the player is hunting,
          pale green once the finish is on this page. On the start
-         page it says so; later it names where the player is. The
-         target word is always bold. */
+         page it says so (the daily adds a friendly send-off);
+         later it names where the player is, and — when the dist
+         file knows how far this page sits from the target — warms
+         or cools its encouragement to match, getting-warmer style,
+         without ever naming a number or the next page. The target
+         word is always bold. */
       function updateTargetBanner(current, targetOnPage) {
         var banner = $("targetBanner");
         var txt = $("targetBannerText");
@@ -2107,11 +2125,21 @@
         } else if (state.path.length <= 1) {
           banner.className = "banner banner-blue";
           if (icon) icon.style.display = "";
-          txt.innerHTML = 'You\'re at the start line! Your target is&nbsp;<b>' + esc(target) + '</b> — every link you tap counts as a click.';
+          txt.innerHTML = 'You\'re at the start line! Your target is&nbsp;<b>' + esc(target) + '</b> — every link you tap counts as a click.' +
+            (state.race.id === "daily" ? ' Off you go — follow your nose, trust your instincts, and enjoy the hunt. Good luck!' : '');
         } else {
           banner.className = "banner banner-blue";
           if (icon) icon.style.display = "";
-          txt.innerHTML = 'You\'re at&nbsp;<b>' + esc(current || "") + '</b>, hunting for&nbsp;<b>' + esc(target) + '</b> — every link counts as a click.';
+          var dist = pageDistance(current);
+          if (dist === 1) {
+            txt.innerHTML = 'You\'re at&nbsp;<b>' + esc(current || "") + '</b> — so close you can almost taste it!&nbsp;<b>' + esc(target) + '</b>&nbsp;is one step away from here. One good tap could do it!';
+          } else if (dist === 2) {
+            txt.innerHTML = 'You\'re at&nbsp;<b>' + esc(current || "") + '</b> — getting warmer!&nbsp;<b>' + esc(target) + '</b>&nbsp;is starting to feel close now, so choose your next links with care.';
+          } else if (dist != null && dist >= 3) {
+            txt.innerHTML = 'You\'re at&nbsp;<b>' + esc(current || "") + '</b>, hunting for&nbsp;<b>' + esc(target) + '</b>. Still out in the cold for now — but every great route wanders a little first. Keep exploring!';
+          } else {
+            txt.innerHTML = 'You\'re at&nbsp;<b>' + esc(current || "") + '</b>, hunting for&nbsp;<b>' + esc(target) + '</b> — every link counts as a click.';
+          }
         }
       }
 
@@ -2170,8 +2198,8 @@
         setHintReady(false);
         var wikiUrl = "https://en.wikipedia.org/wiki/" + encodeURIComponent(title.replace(/ /g, "_"));
         $("articleArea").innerHTML =
-          '<div class="error-box"><b>Couldn\'t load “' + esc(title) + '”.</b><br />' +
-          'This tap doesn\'t count as a click, and the timer is paused while the article isn\'t on screen. ' +
+          '<div class="error-box"><b>Wikipedia is being shy — “' + esc(title) + '” didn\'t load.</b><br />' +
+          'Let\'s try again: this tap doesn\'t count as a click, and the timer is paused while the article isn\'t on screen. ' +
           'You can retry, open the article on Wikipedia, or go Home — no need to give up.' +
           '<p class="err-reason">What went wrong: ' + esc(describeErr(err)) + '</p>' +
           '<div class="err-actions">' +
@@ -2765,10 +2793,10 @@
         $("finishSub").textContent = tutorial
           ? "You've got the hang of it — now you're ready for the real puzzle. Good luck!"
           : practice
-            ? "This was practice, so it does not count. Your official result for today is below; the share card shows only that."
+            ? "Nice one — you cracked it! This was practice, so it does not count. Your official result for today is below; the share card shows only that."
             : (state.hintsUsed > 0
-              ? "Smart play — you used " + state.hintsUsed + (state.hintsUsed === 1 ? " hint" : " hints") + " along the way."
-              : "No hints used — a spotless run from start to finish.");
+              ? "Smart play — you used " + state.hintsUsed + (state.hintsUsed === 1 ? " hint" : " hints") + " along the way, and every one of them earned its keep. Nicely done!"
+              : "No hints, no shortcuts — a spotless run from start to finish. Beautifully played!");
         // Best comparison — daily finishes only, never the tutorial.
         // Shown as a badge box with a bold title on its own line:
         // light blue for a scored win, beige for practice.
@@ -2848,11 +2876,11 @@
         $("finishSub").textContent = loadFailed
           ? "The article never loaded, so this doesn't count as a played attempt — no clicks, no time used. It also doesn't use up today's scored attempt. Check your connection and try again."
           : practice
-            ? "This was practice, so it does not count. You stopped at “" + (state.currentTitle || r.start) + "”. Your official result for today is below; the share card shows only that."
+            ? "This was practice, so it does not count. You stopped at “" + (state.currentTitle || r.start) + "” — but a practice run is exactly the place to get stuck. Fancy another go? Your official result for today is below; the share card shows only that."
             : (tutorial
               ? "You stopped the tutorial at “" + (state.currentTitle || r.start) + "” — no worries at all. Try the real puzzle whenever you're ready, or run the tutorial again any time."
-              : "You stopped at “" + (state.currentTitle || r.start) + "” — so close! The target was " +
-                r.target + ". That's today's scored attempt done: come back tomorrow for a fresh puzzle, and replays from here are just practice.");
+              : "You stopped at “" + (state.currentTitle || r.start) + "” — and honestly, that's where the fun is: so near, yet so far. The target was " +
+                r.target + ". That's today's scored attempt done, but don't let it have the last word — replays from here are practice, and they're unlimited, so have another crack at it whenever you like. And tomorrow brings a fresh puzzle.");
         // Scored give-up: locks the day as the official result.
         // Practice give-up: never saves anything. Failed load /
         // "Not played": never saves and never locks the day.
@@ -2875,7 +2903,7 @@
           var bc2 = $("bestCompare");
           bc2.hidden = false;
           bc2.className = "badge-box badge-beige";
-          bc2.innerHTML = '<b>Done today: Gave up</b>That\'s your official result for today. Come back tomorrow for a fresh puzzle — you\'ll get it next time.';
+          bc2.innerHTML = '<b>Done today: Gave up</b>That\'s your official result for today — but the rematch is free: practice this one as much as you like, then come back tomorrow for a fresh puzzle. You\'ll get it next time.';
         } else {
           $("bestCompare").hidden = true;
           $("bestCompare").textContent = "";
@@ -3446,9 +3474,9 @@
          history results, "Done today") are plain text already
          and need nothing. */
       var TUT_WHY = {
-        "Kaya toast": "Kaya toast is a classic&nbsp;<b>Singaporean breakfast</b>, so look for&nbsp;<b>Singaporean cuisine</b>&nbsp;next — it's highlighted for you.",
-        "Singaporean cuisine": "Grass jelly is one of the local desserts listed here, so look for&nbsp;<b>Grass jelly</b>&nbsp;next — it's highlighted for you.",
-        "Grass jelly": "Grass jelly is sometimes added to&nbsp;<b>boba drinks</b>, so your last tap is&nbsp;<b>Bubble tea</b>."
+        "Kaya toast": "You've got this! Kaya toast is a classic&nbsp;<b>Singaporean breakfast</b> — so your first tap is&nbsp;<b>Singaporean cuisine</b>, glowing blue and ready for you.",
+        "Singaporean cuisine": "Nice, you're on your way! This page lists&nbsp;<b>Grass jelly</b>&nbsp;among its local desserts — give it a tap, it's the glowing one.",
+        "Grass jelly": "Nearly there — one tap to go! Grass jelly sometimes goes into&nbsp;<b>boba drinks</b>, so your finish is waiting:&nbsp;<b>Bubble tea</b>."
       };
       /* One-line "why" for each tutorial hint, keyed by the page
          the player is on — same idea as DAILY_HINT_WHY: explain
@@ -3477,7 +3505,7 @@
           // (every tap really navigates) — the win message is the
           // same either way, with the route "why" only when there
           // is one for this page.
-          coachSay("<b>That's the green FINISH word — just tap it to win.</b>" +
+          coachSay("<b>Look — that's the green FINISH word! Tap it and you've won!</b>" +
             (TUT_WHY[current] ? "&nbsp;" + TUT_WHY[current] : ""));
         } else if (onRoute) {
           coachSay(TUT_WHY[current]);
@@ -3488,7 +3516,7 @@
           // puzzle — say so plainly, and point at the two ways
           // forward: keep linking from here (Hint still works off
           // the route), or Restart to walk the guided path again.
-          coachSay("You're off the guided path — and that's totally fine: this screen works just like the real puzzle, so that tap counted and there's no going back. Keep linking from here toward&nbsp;<b>Bubble tea</b> — tap&nbsp;<b>Hint</b>&nbsp;below if you'd like a nudge — or tap&nbsp;<b>Restart</b>&nbsp;to walk the guided route again.");
+          coachSay("No worries — a little detour is all part of the fun! This screen works just like the real puzzle, so that tap counted and there's no going back. Keep linking from here toward&nbsp;<b>Bubble tea</b> — tap&nbsp;<b>Hint</b>&nbsp;below if you'd like a nudge from me — or tap&nbsp;<b>Restart</b>&nbsp;and we'll walk the guided route together.");
         }
         var next = TUT_ROUTE[current];
         if (!next) return;
@@ -3897,7 +3925,7 @@
         // target itself is already a tappable chip on THIS page,
         // the player can win right now — the hint must say exactly
         // that, in a different wording from a normal hint. It must
-        // NOT use the "Hint: try X." + rationale format and must
+        // NOT use the "Stuck? Try this — X." + rationale format and must
         // NOT explain where the target sits: the player does not
         // need a next step or a why, they need to know the big
         // green FINISH link is already here. This outranks the
@@ -4028,15 +4056,15 @@
           // A hint names the next step AND says why it makes sense,
           // in one short line. A far-off player hears how far off
           // they are FIRST, then the best forward move from here.
-          // The finish-now hint is the exception: no "Hint: try",
-          // no rationale, no click count, no route — just the plain
+          // The finish-now hint is the exception: no "Stuck? Try
+          // this", no rationale, no click count, no route — just the plain
           // news that the finish is right here on this page and the
           // big green FINISH link wins, said short and celebratory.
           showHintToast(finishNow
             ? ICON_BULB + "You can win right now!&nbsp;<b>" + esc(state.race.target) + "</b>&nbsp;is already on this page — tap the big green&nbsp;<b>" + esc(state.race.target) + " — FINISH</b>&nbsp;link and the puzzle is yours!"
             : farNote
             ? ICON_BULB + esc(farNote) + "Best move from here: try&nbsp;<b>" + esc(chosenTitle) + "</b>. " + esc(chosenWhy)
-            : ICON_BULB + "Hint: try&nbsp;<b>" + esc(chosenTitle) + "</b>. " + esc(chosenWhy), true);
+            : ICON_BULB + "Stuck? Try this —&nbsp;<b>" + esc(chosenTitle) + "</b>. " + esc(chosenWhy), true);
           // Make sure the player can actually reach the hinted link:
           // lift the per-part cap if it sits past it, and highlight it.
           chosenChip.classList.add("hinted");
@@ -4075,7 +4103,7 @@
           }
           showHintToast(farRestart
             ? ICON_BULB + "You're far off the track — you're on&nbsp;<b>" + esc(state.currentTitle) + "</b>, and no link on this page is on any known way toward&nbsp;<b>" + esc(state.race.target) + "</b>. Restarting will get you there faster than wandering back link by link — tap&nbsp;<b>Restart</b>&nbsp;below and try a different route."
-            : ICON_BULB + "Hint: this page is a dead end — no new links here lead toward&nbsp;<b>" + esc(state.race.target) + "</b>. No shame in a fresh start: tap&nbsp;<b>Restart</b>&nbsp;below and try a different route.");
+            : ICON_BULB + "Stuck? This page is a dead end — no new links here lead toward&nbsp;<b>" + esc(state.race.target) + "</b>. No shame in a fresh start: tap&nbsp;<b>Restart</b>&nbsp;below and try a different route.");
         }
       });
 
@@ -4083,8 +4111,8 @@
          on a single tap: the first tap arms the button (it turns dark /
          red) and only a second tap on the same button goes through.
          One accidental brush can no longer end a run. The armed label
-         spells the action out in full — "Tap again to give up" /
-         "Tap again to restart" — so the first tap never looks like
+         spells the action out in full — "Sure? Tap to give up" /
+         "Sure? Tap to restart" — so the first tap never looks like
          the button didn't respond; the armed button grows a little
          and drops its type size slightly (see .play-actions
          .btn.armed) so the longer words still fit on one line.
@@ -4100,14 +4128,14 @@
          pause the old timeout punished. */
       var armState = { restart: false, quit: false };
       var ARM_LABELS = {
-        restart: { idle: "Restart", armed: "Tap again to restart" },
-        quit: { idle: "Give up", armed: "Tap again to give up" }
+        restart: { idle: "Restart", armed: "Sure? Tap to restart" },
+        quit: { idle: "Give up", armed: "Sure? Tap to give up" }
       };
       function setArmed(which, on) {
         // Only one destructive action is ever one tap away:
         // arming Restart disarms Give up, and arming Give up
         // disarms Restart, so the two can never both sit armed
-        // reading "Tap again to…" at the same time.
+        // reading "Sure? Tap to…" at the same time.
         if (on) {
           var other = which === "restart" ? "quit" : "restart";
           if (armState[other]) setArmed(other, false);
