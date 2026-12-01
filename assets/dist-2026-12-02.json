@@ -1,10 +1,76 @@
 {
   "date": "2026-12-02",
+  "target": "Hill Street, Singapore",
   "dist": {
+    "1951 Singaporean general election": [
+      5,
+      "Demographics of Singapore",
+      "An early general election — candidates, parties and results from 1951."
+    ],
     "1958 in Singapore": [
       6,
       "Singaporean Mandarin",
       "A year page — it gathers the local happenings of that year."
+    ],
+    "1970 Singaporean presidential election": [
+      5,
+      "Demographics of Singapore",
+      "A presidential election from 1970 — the candidates and the result."
+    ],
+    "1974 in Singapore": [
+      3,
+      "Central Area, Singapore",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "1988 Singaporean general election": [
+      5,
+      "Demographics of Singapore",
+      "A general election from 1988 — parties, candidates and results."
+    ],
+    "2003 in Singapore": [
+      4,
+      "Commissioner of Police (Singapore)",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "2013 in Singapore": [
+      5,
+      "Demographics of Singapore",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "2018 North Korea–United States Singapore Summit": [
+      3,
+      "Central Area, Singapore",
+      "A summit held here in 2018 — leaders, talks and a moment in the spotlight."
+    ],
+    "2020 Singaporean general election": [
+      5,
+      "Demographics of Singapore",
+      "A general election from 2020 — parties, candidates and results."
+    ],
+    "2023 Singaporean presidential election": [
+      5,
+      "Demographics of Singapore",
+      "A presidential election from 2023 — the candidates and the result."
+    ],
+    "2024 in Singapore": [
+      3,
+      "Central Area, Singapore",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "2026 in Singapore": [
+      3,
+      "Bishop of Singapore",
+      "A year page — the local happenings of the current year."
+    ],
+    "Administrative divisions of Singapore": [
+      3,
+      "Central Area, Singapore",
+      "How the island is divided up — regions, towns and planning areas."
+    ],
+    "Anderson Bridge (Singapore)": [
+      3,
+      "Central Area, Singapore",
+      "A bridge in the city centre — an old crossing near the river mouth."
     ],
     "Anglican Diocese of Singapore": [
       1,
@@ -41,10 +107,20 @@
       "Armenian Church, Singapore",
       "The ties between two countries — diplomacy, trade and cultural links."
     ],
+    "Bedok": [
+      3,
+      "Anglican High School, Singapore",
+      "A town in the east — homes, hawker centres and the coast nearby."
+    ],
     "Bishop of Singapore": [
       2,
       "Anglican Diocese of Singapore",
       "The head of the island's Anglican church — a senior church office."
+    ],
+    "Boys' Brigade in Singapore": [
+      3,
+      "Anglican High School, Singapore",
+      "A youth uniformed group — activities, camps and community service."
     ],
     "Central Area, Singapore": [
       2,
@@ -56,6 +132,16 @@
       "Hill Street, Singapore",
       "The island's oldest fire station — a red-and-white landmark in the city centre."
     ],
+    "Chinatown, Singapore": [
+      2,
+      "Emerald Hill, Singapore",
+      "A historic district — temples, shophouses and hawker food in the old quarter."
+    ],
+    "Chinese Singaporeans": [
+      6,
+      "Singaporean Mandarin",
+      "A page about the island's Chinese community — its history, culture and everyday life."
+    ],
     "Christianity in Singapore": [
       2,
       "Armenian Church, Singapore",
@@ -65,6 +151,11 @@
       2,
       "Anglican Diocese of Singapore",
       "A church in the west — a local place of worship with a long history."
+    ],
+    "Clarke Quay MRT station": [
+      2,
+      "Coleman Bridge, Singapore",
+      "A riverside station — trains, nightlife and old warehouses by the water."
     ],
     "Coastal fortifications of Singapore": [
       3,
@@ -81,10 +172,25 @@
       "Fort Canning Hill",
       "A page about the head of the island's police force — a public office, on home ground."
     ],
+    "Crimewatch (Singaporean TV series)": [
+      6,
+      "Singaporean Mandarin",
+      "A long-running local TV series — real cases, re-enactments and crime prevention."
+    ],
     "Demographics of Singapore": [
       4,
       "Singapore",
       "A page about who lives here — the island's communities and how the population is made up."
+    ],
+    "Diocese of Singapore": [
+      2,
+      "Anglican Diocese of Singapore",
+      "An older name for the island's Anglican church body — its parishes and its history."
+    ],
+    "Diocese of Singapore and Malaya": [
+      2,
+      "Anglican Diocese of Singapore",
+      "A former church region covering the island and the peninsula — parishes and history from an earlier era."
     ],
     "Early history of Singapore": [
       3,
@@ -101,6 +207,11 @@
       "Singapore",
       "A page about how the island earns its living — trade, finance and tourism."
     ],
+    "Education in Singapore": [
+      6,
+      "Singaporean Mandarin",
+      "A page about schooling here — schools, exams and the education system."
+    ],
     "Elections Department Singapore": [
       3,
       "Fort Canning Hill",
@@ -110,6 +221,11 @@
       1,
       "Hill Street, Singapore",
       "A quiet residential enclave near Orchard Road — old houses and a village feel."
+    ],
+    "Eu Tong Sen Street": [
+      1,
+      "Hill Street, Singapore",
+      "A busy road in Chinatown — shops, temples and old shophouses line it."
     ],
     "Foreign relations of Singapore": [
       4,
@@ -126,6 +242,11 @@
       "Fort Canning Hill",
       "A page about what is planned for the island — new towns, lines and districts."
     ],
+    "General elections in Singapore": [
+      4,
+      "Commissioner of Police (Singapore)",
+      "A page about the island's elections — voting, parties and results over the years."
+    ],
     "Hill Street, Singapore": [
       0,
       null,
@@ -141,6 +262,11 @@
       "Fort Canning Hill",
       "A page about the island's past — from early settlement to the present day."
     ],
+    "Hokkien influence on Singaporean Mandarin": [
+      6,
+      "Singaporean Mandarin",
+      "How Hokkien shaped the Mandarin spoken here — words, sounds and everyday speech."
+    ],
     "Indian Singaporean cuisine": [
       5,
       "Laksa",
@@ -151,25 +277,70 @@
       "Fort Canning Hill",
       "A page about the island's Indian community — its history, culture and everyday life."
     ],
+    "Internal Security Act (Singapore)": [
+      4,
+      "Commissioner of Police (Singapore)",
+      "A law about internal security — detention powers and their history here."
+    ],
+    "James MacRitchie": [
+      2,
+      "Coleman Bridge, Singapore",
+      "The engineer behind an early reservoir — a name tied to the island's waterworks."
+    ],
     "Laksa": [
       4,
       "Singapore",
       "A spicy coconut noodle soup — a hawker favourite, rich and warming."
+    ],
+    "Ministry of Home Affairs (Singapore)": [
+      4,
+      "Commissioner of Police (Singapore)",
+      "The ministry for home affairs — police, prisons and civil defence under one roof."
     ],
     "National monuments of Singapore": [
       1,
       "Hill Street, Singapore",
       "The island's protected landmarks — buildings and sites gazetted for their heritage."
     ],
+    "Pavilion, Singapore": [
+      3,
+      "Armenians in Singapore",
+      "A page about a pavilion in the city centre — its history and its place downtown."
+    ],
     "Politics of Singapore": [
       4,
       "Singapore",
       "A page about how the island is governed — parties, elections and public life."
     ],
+    "Powers of the president of Singapore": [
+      4,
+      "Commissioner of Police (Singapore)",
+      "A page about what the island's president can do — powers, duties and limits."
+    ],
+    "President of Singapore": [
+      4,
+      "Commissioner of Police (Singapore)",
+      "The island's head of state — the office, its holders and its role."
+    ],
+    "Presidential elections in Singapore": [
+      4,
+      "Commissioner of Police (Singapore)",
+      "A page about electing the island's president — candidates, campaigns and results."
+    ],
+    "Religion in Singapore": [
+      2,
+      "Armenian Church, Singapore",
+      "A round-up of the island's faiths — temples, churches, mosques and their communities."
+    ],
     "Roxy Cinema (Singapore)": [
       5,
       "Laksa",
       "An old cinema in Katong — a piece of local film history."
+    ],
+    "Saint George's Church, Singapore": [
+      2,
+      "Anglican Diocese of Singapore",
+      "A church in Tanglin — one of the island's older Anglican places of worship."
     ],
     "Singapore": [
       3,
@@ -186,6 +357,16 @@
       "Hill Street, Singapore",
       "A girls' school with a long history — one of the island's oldest schools."
     ],
+    "Singapore Civil Defence Force": [
+      2,
+      "Central Fire Station, Singapore",
+      "The island's rescue and fire service — firefighters, ambulances and emergency work."
+    ],
+    "Singapore River": [
+      2,
+      "Coleman Bridge, Singapore",
+      "The river through the city centre — quays, bridges and old warehouses along it."
+    ],
     "Singaporean Mandarin": [
       5,
       "Laksa",
@@ -196,26 +377,50 @@
       "Laksa",
       "A round-up of the island's food — hawker dishes, family recipes and local favourites."
     ],
+    "Singaporeans": [
+      3,
+      "Armenians in Singapore",
+      "A page about the island's people — who they are and how they live."
+    ],
     "St Andrew's Cathedral, Singapore": [
       1,
       "Hill Street, Singapore",
       "The white cathedral in the city centre — the oldest Anglican church on the island."
+    ],
+    "St Andrew's School, Singapore": [
+      2,
+      "Anglican Diocese of Singapore",
+      "A boys' school in the city — sports, tradition and a long history."
     ],
     "Stamford House, Singapore": [
       1,
       "Hill Street, Singapore",
       "A Victorian-era building in the city centre — shops and offices behind an old facade."
     ],
+    "Tanah Merah MRT station": [
+      3,
+      "Anglican High School, Singapore",
+      "A station in the east — trains, homes and the coast nearby."
+    ],
     "Teochew cuisine": [
       4,
       "Singapore",
       "A page about the food of one of the island's Chinese communities — hawker dishes and family recipes."
     ],
+    "Timeline of Singaporean history": [
+      1,
+      "Hill Street, Singapore",
+      "A year-by-year run through the island's past — from early settlement to today."
+    ],
     "Transport in Singapore": [
       4,
       "Singapore",
       "A page about getting around the island — trains, buses, roads and the harbour."
+    ],
+    "Victoria Street, Singapore": [
+      1,
+      "Hill Street, Singapore",
+      "A road in the city centre — old shophouses, shops and landmarks along it."
     ]
-  },
-  "target": "Hill Street, Singapore"
+  }
 }
