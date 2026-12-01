@@ -163,6 +163,46 @@
       .history-stats.is-empty { color: var(--ink-faint); font-weight: 600; }
       .history-route { text-align: right; font-size: 13.5px; color: var(--ink-soft); margin: 3px 0 0; overflow-wrap: break-word; }
       .history-empty { color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; margin: 0; }
+
+      /* Past puzzles (Screen 12 of the design mockups): no list
+         on the home page — a white "Past puzzles · N" button sits
+         directly under the blue daily button, and tapping it
+         opens a separate, scrollable Past puzzles page holding
+         one tappable white row per past date, newest first.
+         Future dates never appear, so nothing is spoiled. */
+      .btn-past { gap: 7px; margin-top: 10px; }
+      .btn-past .past-count { color: var(--accent); font-weight: 800; }
+      .btn-past .past-chev { color: #b9ac8a; font-size: 19px; line-height: 1; font-weight: 400; }
+      .past-btn-note { font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); text-align: center; margin: 10px 4px 0; }
+      .back-bar { display: flex; align-items: center; }
+      .back-link {
+        display: inline-flex; align-items: center; gap: 5px;
+        background: none; border: none; padding: 6px 6px 6px 0;
+        font: inherit; font-size: 15px; font-weight: 700; color: var(--accent);
+        cursor: pointer;
+      }
+      .back-link .back-arrow { font-size: 20px; line-height: 1; font-weight: 400; }
+      .past-page-title { font-size: 27px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; margin: 8px 0 6px; }
+      .past-page-sub { font-size: 14px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 16px; }
+      .past-page-sub b { color: var(--ink); }
+      .past-page-foot { font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); margin: 14px 0 0; text-align: center; }
+      .past-list { display: flex; flex-direction: column; gap: 10px; }
+      .past-row {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        padding: 13px 15px; display: flex; align-items: center; gap: 12px; width: 100%;
+        text-align: left; color: inherit;
+      }
+      .past-main { flex: 1; min-width: 0; }
+      .past-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .past-date { font-family: var(--mono); font-size: 13.5px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+      .past-status { font-size: 13.5px; font-weight: 800; white-space: nowrap; color: var(--ink); }
+      .past-status.muted { color: var(--ink-soft); font-weight: 700; }
+      .past-status.gaveup { color: var(--danger); }
+      .past-route { display: block; font-size: 14px; line-height: 1.45; color: var(--ink); margin: 3px 0 0; font-weight: 600; overflow-wrap: break-word; }
+      .past-route .past-arrow { color: var(--ink-soft); font-weight: 400; }
+      .past-route .past-finish { color: var(--good-dark); font-weight: 800; }
+      .past-action { display: block; font-size: 12px; font-weight: 700; color: var(--accent); margin: 4px 0 0; }
+      .past-chevron { font-size: 20px; line-height: 1; color: #b9ac8a; flex: none; }
       .home-footer { text-align: center; font-size: 13px; line-height: 1.6; color: var(--ink-soft); margin: 26px 0 0; }
       .live-stats { text-align: center; font-size: 13px; line-height: 1.6; color: var(--ink-soft); margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
       .home-footer.support-footer { margin-top: 10px; }
@@ -598,6 +638,15 @@
         margin: 14px 0 0; color: var(--ink);
       }
       .clicks-note .icon { color: var(--accent); margin-right: 2px; }
+      /* Practice eyebrow pill — the "Practice · <date> · Won't
+         count" label above the practice banner on a past
+         puzzle's play screen (Screen 11 of the mockups). */
+      .practice-eyebrow {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--chip); border: 1px solid var(--chip-line); border-radius: 999px;
+        padding: 5px 10px; font-family: var(--mono); font-size: 11px; font-weight: 700;
+        letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 14px 0 0;
+      }
       /* Practice note — pale blue and quiet, below the stats bar. */
       .practice-note {
         margin: 14px 0 0; padding: 13px 15px; border-radius: 14px;
@@ -762,6 +811,7 @@
           <p class="daily-best" id="dailyBest" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4" /><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4.5A2.5 2.5 0 0 0 7 11M17 6h2.5A2.5 2.5 0 0 1 17 11" /></svg><span id="dailyBestText"></span></p>
           <p class="daily-gaveup" id="dailyGaveUp" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg><span id="dailyGaveUpText">You gave up on today's puzzle — but it's not over yet: you're welcome to try again.</span></p>
           <button class="btn primary block" id="playDaily"><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today's puzzle</button>
+          <button class="btn block btn-past" id="pastPuzzlesBtn" type="button" hidden>Past puzzles <span class="past-count" id="pastCount" aria-hidden="true"></span><span class="past-chev" aria-hidden="true">&rsaquo;</span></button>
         </div>
 
         <section class="history" id="historyCard">
@@ -775,6 +825,17 @@
         <p class="home-footer support-footer">Free to play, ad-free, made in Singapore ❤️<br />if this made your day a little brighter, feel free to<br /><a class="support-link" href="https://ko-fi.com/canlinkmeh" target="_blank" rel="noopener noreferrer">buy me a kaya toast</a></p>
         <p class="live-stats" id="liveStats" hidden></p>
 
+      </section>
+
+      <!-- ============ PAST PUZZLES ============ -->
+      <section id="pastScreen" hidden>
+        <div class="back-bar">
+          <button class="back-link" type="button" id="pastBackBtn"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> Home</button>
+        </div>
+        <h2 class="past-page-title">Past puzzles</h2>
+        <p class="past-page-sub">Newest first. Tap any puzzle to replay it in <b>practice only</b> — it won't change your official result for that day. <b>Future puzzles never appear here</b>, so nothing is spoiled.</p>
+        <div class="past-list" id="pastList"></div>
+        <p class="past-page-foot">A new row is added each morning, so this page just keeps scrolling as the days add up. Only days that have already been the daily are listed.</p>
       </section>
 
       <!-- ============ PLAY ============ -->
@@ -799,6 +860,7 @@
             <span class="dl-item"><span class="dl-dot green" aria-hidden="true"></span>Target</span>
           </div>
         </div>
+        <p class="practice-eyebrow" id="pastPracticeEyebrow" hidden></p>
         <p class="clicks-note" id="clicksNote" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6.8 1.4L9.8 19z" /></svg> Every tap counts, and there's no going back — so choose each tap wisely!</p>
         <p class="practice-note" id="practiceNote" hidden>Practice — won't count<span class="sub" id="practiceNoteSub">Today's scored attempt is already done. This run is just practice — it won't change your official result or share card.</span></p>
 
@@ -847,7 +909,7 @@
 
         <div class="badge-box badge-outline-blue" id="shareCardLabel" hidden><b>Your official result today</b><span class="sub">The card below shows your official result for today — not the practice run you just played. Practice won't change it.</span></div>
         <div class="share-card" id="shareCard"></div>
-        <p class="dot-legend">Dot colours show how close each step was to the finish — <span class="dot-word"><span class="legend-dot dot-red" aria-hidden="true"></span>red</span> is far away, <span class="dot-word"><span class="legend-dot dot-orange" aria-hidden="true"></span>orange</span> is getting closer, <span class="dot-word"><span class="legend-dot dot-yellow" aria-hidden="true"></span>yellow</span> is very close, <span class="dot-word"><span class="legend-dot dot-green" aria-hidden="true"></span>green</span> is the finish.</p>
+        <p class="dot-legend" id="dotLegend">Dot colours show how close each step was to the finish — <span class="dot-word"><span class="legend-dot dot-red" aria-hidden="true"></span>red</span> is far away, <span class="dot-word"><span class="legend-dot dot-orange" aria-hidden="true"></span>orange</span> is getting closer, <span class="dot-word"><span class="legend-dot dot-yellow" aria-hidden="true"></span>yellow</span> is very close, <span class="dot-word"><span class="legend-dot dot-green" aria-hidden="true"></span>green</span> is the finish.</p>
         <div class="finish-actions">
           <button class="btn" id="copyBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>Copy share card</button>
           <button class="btn ig-btn" id="igShareBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none" /></svg>Share to Instagram</button>
@@ -1129,6 +1191,10 @@
          breaks. Resolves either way; callers refresh the home
          surfaces (best / history / prefetch / validation) after. */
       var puzzlesLoadPromise = null;
+      /* Every valid banked puzzle, oldest first — kept so the
+         Past puzzles archive can list (and replay) past days.
+         Empty until puzzles.json loads. */
+      var allPuzzles = [];
       function loadPuzzles() {
         if (puzzlesLoadPromise) return puzzlesLoadPromise;
         puzzlesLoadPromise = fetch("data:application/json;base64,eyJwdXp6bGVzIjpbeyJjYW5GaW5pc2hJbiI6NCwiY2x1ZXMiOnsiZW5kIjoiVGhlIGNvbG91cmZ1bCB0aGVtZSBwYXJrIGluIFBhc2lyIFBhbmphbmcgZnVsbCBvZiBzdGF0dWVzIGFuZCBvbGQgQ2hpbmVzZSBzdG9yaWVzLiIsInN0YXJ0IjoiVGhlIGZyb3RoeSBwdWxsZWQgdGVhIHlvdSBvcmRlciBhdCB0aGUga29waXRpYW0uIn0sImRhdGUiOiIyMDI2LTExLTMwIiwiZW5kIjoiSGF3IFBhciBWaWxsYSIsInN0YXJ0Qmx1cmIiOiJUaGUgZnJvdGh5IHB1bGxlZCB0ZWEgeW91IG9yZGVyIGF0IHRoZSBrb3BpdGlhbS4iLCJlbmRCbHVyYiI6IlRoZSBjb2xvdXJmdWwgdGhlbWUgcGFyayBpbiBQYXNpciBQYW5qYW5nIGZ1bGwgb2Ygc3RhdHVlcyBhbmQgb2xkIENoaW5lc2Ugc3Rvcmllcy4iLCJoaW50V2h5cyI6eyJQdWJsaWMgaG91c2luZyBpbiBTaW5nYXBvcmUiOiJRdWVlbnN0b3duIGlzIG9uZSBvZiBTaW5nYXBvcmUncyBvbGRlc3QgSERCIGVzdGF0ZXMuIiwiUXVlZW5zdG93biwgU2luZ2Fwb3JlIjoiSGF3IFBhciBWaWxsYSBzaXRzIGluIFF1ZWVuc3Rvd24sIGluIFBhc2lyIFBhbmphbmcuIiwiU2luZ2Fwb3JlIjoiTW9zdCBTaW5nYXBvcmVhbnMgbGl2ZSBpbiBIREIgZmxhdHMg4oCUIHB1YmxpYyBob3VzaW5nIGlzIHRoZSB3YXkgaW50byB0aGUgaGVhcnRsYW5kcy4iLCJUZWggdGFyaWsiOiJUZWggdGFyaWsgaXMgYSBTaW5nYXBvcmUga29waXRpYW0gc3RhcGxlIOKAlCBzdGFydCB3aWRlLCBTaW5nYXBvcmUgaXMgdGhlIGh1Yi4ifSwicm91dGUiOlsiVGVoIHRhcmlrIiwiU2luZ2Fwb3JlIiwiUHVibGljIGhvdXNpbmcgaW4gU2luZ2Fwb3JlIiwiUXVlZW5zdG93biwgU2luZ2Fwb3JlIiwiSGF3IFBhciBWaWxsYSJdLCJzdGFydCI6IlRlaCB0YXJpayJ9LHsiY2FuRmluaXNoSW4iOjMsImNsdWVzIjp7ImVuZCI6IlRoZSB3YXRlcmZyb250IGdhcmRlbiB3aXRoIGdpYW50IHN1cGVydHJlZXMuIiwic3RhcnQiOiJUaGUgZnJlc2ggc3ByaW5nIHJvbGwgd3JhcHBlZCBpbiBhIHNvZnQgc2tpbi4ifSwiZGF0ZSI6IjIwMjYtMTItMDEiLCJlbmQiOiJHYXJkZW5zIGJ5IHRoZSBCYXkiLCJzdGFydEJsdXJiIjoiVGhlIGZyZXNoIHNwcmluZyByb2xsIHdyYXBwZWQgaW4gYSBzb2Z0IHNraW4uIiwiZW5kQmx1cmIiOiJUaGUgd2F0ZXJmcm9udCBnYXJkZW4gd2l0aCBnaWFudCBzdXBlcnRyZWVzLiIsImhpbnRXaHlzIjp7IlBvcGlhaCI6IlBvcGlhaCBpcyBhIFRlb2NoZXcgc3ByaW5nIHJvbGwg4oCUIHpvb20gb3V0IHRvIHRoZSBjdWlzaW5lLiIsIlNpbmdhcG9yZSI6IkdhcmRlbnMgYnkgdGhlIEJheSBpcyBvbmUgb2YgU2luZ2Fwb3JlJ3MgYmlnIGF0dHJhY3Rpb25zLCBsaXN0ZWQgcmlnaHQgb24gdGhlIFNpbmdhcG9yZSBwYWdlLiIsIlRlb2NoZXcgY3Vpc2luZSI6IlRlb2NoZXcgZm9vZCBpcyBwYXJ0IG9mIFNpbmdhcG9yZSdzIGZvb2Qgc3Rvcnkg4oCUIGdvIHRvIFNpbmdhcG9yZS4ifSwicm91dGUiOlsiUG9waWFoIiwiVGVvY2hldyBjdWlzaW5lIiwiU2luZ2Fwb3JlIiwiR2FyZGVucyBieSB0aGUgQmF5Il0sInN0YXJ0IjoiUG9waWFoIn0seyJjYW5GaW5pc2hJbiI6MywiY2x1ZXMiOnsiZW5kIjoiVGhlIGhpc3RvcmljIGhpbGx0b3AgcGFyayBpbiB0aGUgY2l0eSBjZW50cmUuIiwic3RhcnQiOiJUaGUgc3BpY3kgY29jb251dCBub29kbGUgc291cC4ifSwiZGF0ZSI6IjIwMjYtMTItMDIiLCJlbmQiOiJGb3J0IENhbm5pbmcgUGFyayIsInN0YXJ0Qmx1cmIiOiJUaGUgc3BpY3kgY29jb251dCBub29kbGUgc291cC4iLCJlbmRCbHVyYiI6IlRoZSBoaXN0b3JpYyBoaWxsdG9wIHBhcmsgaW4gdGhlIGNpdHkgY2VudHJlLiIsImhpbnRXaHlzIjp7IkZvcnQgQ2FubmluZyBIaWxsIjoiVGhlIHBhcmsgc2l0cyBvbiB0aGUgaGlsbCDigJQgc2FtZSBwbGFjZSwgZGlmZmVyZW50IG5hbWUuIiwiTGFrc2EiOiJMYWtzYSBpcyBhIFNpbmdhcG9yZSBkaXNoIOKAlCBzdGFydCB3aWRlIHdpdGggU2luZ2Fwb3JlLiIsIlNpbmdhcG9yZSI6IkZvcnQgQ2FubmluZyBIaWxsIGlzIGEgaGlzdG9yaWMgaGlsbCByaWdodCBpbiB0aGUgY2l0eSBjZW50cmUuIn0sInJvdXRlIjpbIkxha3NhIiwiU2luZ2Fwb3JlIiwiRm9ydCBDYW5uaW5nIEhpbGwiLCJGb3J0IENhbm5pbmcgUGFyayJdLCJzdGFydCI6Ikxha3NhIn0seyJjYW5GaW5pc2hJbiI6MywiY2x1ZXMiOnsiZW5kIjoiVGhlIG9sZCBob3VzaW5nIGVzdGF0ZSBrbm93biBmb3IgaXRzIGFydCBkZWNvIGZsYXRzIGFuZCBjYWZlcy4iLCJzdGFydCI6IlRoZSBncmlsbGVkIG1lYXQgc2tld2VycyB3aXRoIHBlYW51dCBzYXVjZS4ifSwiZGF0ZSI6IjIwMjYtMTItMDMiLCJlbmQiOiJUaW9uZyBCYWhydSIsInN0YXJ0Qmx1cmIiOiJUaGUgZ3JpbGxlZCBtZWF0IHNrZXdlcnMgd2l0aCBwZWFudXQgc2F1Y2UuIiwiZW5kQmx1cmIiOiJUaGUgb2xkIGhvdXNpbmcgZXN0YXRlIGtub3duIGZvciBpdHMgYXJ0IGRlY28gZmxhdHMgYW5kIGNhZmVzLiIsImhpbnRXaHlzIjp7IkhvdXNpbmcgYW5kIERldmVsb3BtZW50IEJvYXJkIjoiVGlvbmcgQmFocnUgaXMgb25lIG9mIFNpbmdhcG9yZSdzIG9sZGVzdCBIREIgZXN0YXRlcy4iLCJTYXRheSI6IlNhdGF5IGlzIGEgU2luZ2Fwb3JlIGhhd2tlciBmYXZvdXJpdGUg4oCUIHN0YXJ0IHdpZGUuIiwiU2luZ2Fwb3JlIjoiVGlvbmcgQmFocnUgaXMgYW4gSERCIGVzdGF0ZSDigJQgZ28gdGhyb3VnaCB0aGUgaG91c2luZyBib2FyZC4ifSwicm91dGUiOlsiU2F0YXkiLCJTaW5nYXBvcmUiLCJIb3VzaW5nIGFuZCBEZXZlbG9wbWVudCBCb2FyZCIsIlRpb25nIEJhaHJ1Il0sInN0YXJ0IjoiU2F0YXkifSx7ImNhbkZpbmlzaEluIjozLCJjbHVlcyI6eyJlbmQiOiJUaGUgTm9ydGggRWFzdCBMaW5lIHN0YXRpb24gaW4gUHVuZ2dvbC4iLCJzdGFydCI6IlRoZSBwb2FjaGVkIGNoaWNrZW4gc2VydmVkIHdpdGggZnJhZ3JhbnQgcmljZS4ifSwiZGF0ZSI6IjIwMjYtMTItMDQiLCJlbmQiOiJQdW5nZ29sIE1SVCBzdGF0aW9uIiwic3RhcnRCbHVyYiI6IlRoZSBwb2FjaGVkIGNoaWNrZW4gc2VydmVkIHdpdGggZnJhZ3JhbnQgcmljZS4iLCJlbmRCbHVyYiI6IlRoZSBOb3J0aCBFYXN0IExpbmUgc3RhdGlvbiBpbiBQdW5nZ29sLiIsImhpbnRXaHlzIjp7IkhhaW5hbmVzZSBjaGlja2VuIHJpY2UiOiJDaGlja2VuIHJpY2UgaXMgU2luZ2Fwb3JlJ3MgbmF0aW9uYWwgZGlzaCDigJQgc3RhcnQgd2lkZS4iLCJOb3J0aCBFYXN0IExpbmUiOiJQdW5nZ29sIHN0YXRpb24gaXMgb24gdGhlIE5vcnRoIEVhc3QgTGluZS4iLCJTaW5nYXBvcmUiOiJQdW5nZ29sIGlzIG9uIHRoZSBOb3J0aCBFYXN0IExpbmUg4oCUIGdvIHRvIHRoZSBNUlQgbGluZS4ifSwicm91dGUiOlsiSGFpbmFuZXNlIGNoaWNrZW4gcmljZSIsIlNpbmdhcG9yZSIsIk5vcnRoIEVhc3QgTGluZSIsIlB1bmdnb2wgTVJUIHN0YXRpb24iXSwic3RhcnQiOiJIYWluYW5lc2UgY2hpY2tlbiByaWNlIn0seyJjYW5GaW5pc2hJbiI6NCwiY2x1ZXMiOnsiZW5kIjoiVGhlIHN3ZWV0IGFuZCBzYXZvdXJ5IG1peGVkIHNhbGFkIHdpdGggcHJhd24gcGFzdGUuIiwic3RhcnQiOiJUaGUgaGFsZi1saW9uLCBoYWxmLWZpc2ggc3RhdHVlIGJ5IHRoZSBiYXkuIn0sImRhdGUiOiIyMDI2LTEyLTA1IiwiZW5kIjoiUm9qYWsiLCJzdGFydEJsdXJiIjoiVGhlIGhhbGYtbGlvbiwgaGFsZi1maXNoIHN0YXR1ZSBieSB0aGUgYmF5LiIsImVuZEJsdXJiIjoiVGhlIHN3ZWV0IGFuZCBzYXZvdXJ5IG1peGVkIHNhbGFkIHdpdGggcHJhd24gcGFzdGUuIiwiaGludFdoeXMiOnsiSGFpbmFuZXNlIGNoaWNrZW4gcmljZSI6IkNoaWNrZW4gcmljZSBpcyBwYXJ0IG9mIFNpbmdhcG9yZWFuIGN1aXNpbmUg4oCUIHpvb20gb3V0IHRvIHRoZSBjdWlzaW5lLiIsIk1lcmxpb24iOiJUaGUgTWVybGlvbiBpcyBTaW5nYXBvcmUncyBpY29uIOKAlCBzdGFydCB3aWRlIHdpdGggU2luZ2Fwb3JlLiIsIlNpbmdhcG9yZSI6IkNoaWNrZW4gcmljZSBpcyBTaW5nYXBvcmUncyBuYXRpb25hbCBkaXNoIOKAlCBhIHdheSBpbnRvIHRoZSBmb29kIHN0b3J5LiIsIlNpbmdhcG9yZWFuIGN1aXNpbmUiOiJSb2phayBpcyBhIGNsYXNzaWMgU2luZ2Fwb3JlIGRpc2gg4oCUIGxpc3RlZCBvbiB0aGUgY3Vpc2luZSBwYWdlLiJ9LCJyb3V0ZSI6WyJNZXJsaW9uIiwiU2luZ2Fwb3JlIiwiSGFpbmFuZXNlIGNoaWNrZW4gcmljZSIsIlNpbmdhcG9yZWFuIGN1aXNpbmUiLCJSb2phayJdLCJzdGFydCI6Ik1lcmxpb24ifV19Cg==", { credentials: "omit" }).then(function (res) {
@@ -1136,6 +1202,7 @@
           return res.json();
         }).then(function (data) {
           var list = (data && Array.isArray(data.puzzles)) ? data.puzzles.filter(isValidPuzzleEntry) : [];
+          allPuzzles = list.slice().sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
           for (var bi = 0; bi < list.length; bi++) {
             if (list[bi].date < puzzleBankStartKey) puzzleBankStartKey = list[bi].date;
           }
@@ -1143,6 +1210,7 @@
           if (picked) applyPuzzle(picked);
         }).catch(function () {
           // Keep the embedded fallback puzzle — the game still works.
+          allPuzzles = [EMBEDDED_FALLBACK_PUZZLE];
           applyPuzzle(EMBEDDED_FALLBACK_PUZZLE);
         });
         return puzzlesLoadPromise;
@@ -1170,7 +1238,7 @@
       var ICON_TROPHY = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4" /><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4.5A2.5 2.5 0 0 0 7 11M17 6h2.5A2.5 2.5 0 0 1 17 11" /></svg>';
       var ICON_FLAG = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg>';
       var ICON_RESTART = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>';
-      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen");
+      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen");
 
       function fmtDate(d) {
         return d.toLocaleDateString("en-SG", { day: "numeric", month: "short" });
@@ -1207,9 +1275,18 @@
         // scored attempt for that day's puzzle.
         return sgTodayKey();
       }
+      /* The storage date for a race's best / gave-up / official
+         records. The daily keys by today, exactly as it always
+         has. A past-puzzle race keys by ITS OWN date, so its
+         official result (saved back when that date was today)
+         is found again — and a practice replay of it can never
+         read or write today's records by mistake. */
+      function keyDateForRace(race) {
+        return (race && race.id === "past" && race.date) ? race.date : todayKey();
+      }
       function bestKeyForRace(race) {
         if (!race) return null;
-        return "canlinkmeh:best:v1:" + todayKey() + ":" + race.start + "->" + race.target;
+        return "canlinkmeh:best:v1:" + keyDateForRace(race) + ":" + race.start + "->" + race.target;
       }
       function loadBest(race) {
         try {
@@ -1259,7 +1336,7 @@
             clicks: result.clicks,
             timeMs: result.timeMs,
             hints: result.hints,
-            date: todayKey(),
+            date: keyDateForRace(race),
             start: race.start,
             target: race.target,
             savedAt: Date.now()
@@ -1297,7 +1374,7 @@
          save this either. A later finish clears it. */
       function gaveUpKeyForRace(race) {
         if (!race) return null;
-        return "canlinkmeh:gaveup:v1:" + todayKey() + ":" + race.start + "->" + race.target;
+        return "canlinkmeh:gaveup:v1:" + keyDateForRace(race) + ":" + race.start + "->" + race.target;
       }
       function loadGaveUp(race) {
         try {
@@ -1310,7 +1387,7 @@
         try {
           var key = gaveUpKeyForRace(race);
           if (!key) return;
-          window.localStorage.setItem(key, JSON.stringify({ date: todayKey(), start: race.start, target: race.target, savedAt: Date.now() }));
+          window.localStorage.setItem(key, JSON.stringify({ date: keyDateForRace(race), start: race.start, target: race.target, savedAt: Date.now() }));
         } catch (e) { /* storage unavailable */ }
       }
       function clearGaveUp(race) {
@@ -1331,7 +1408,7 @@
          never uses this at all. */
       function officialKeyForRace(race) {
         if (!race) return null;
-        return "canlinkmeh:official:v1:" + todayKey() + ":" + race.start + "->" + race.target;
+        return "canlinkmeh:official:v1:" + keyDateForRace(race) + ":" + race.start + "->" + race.target;
       }
       function loadOfficial(race) {
         try {
@@ -1389,7 +1466,7 @@
             timeMs: result.timeMs,
             hints: result.hints,
             path: result.path || null,
-            date: todayKey(),
+            date: keyDateForRace(race),
             start: race.start,
             target: race.target,
             savedAt: Date.now()
@@ -1652,6 +1729,156 @@
           html += "</li>";
         }
         listEl.innerHTML = html;
+      }
+
+      /* ---------- Past puzzles archive — button + page ----------
+         The home page carries no list: the daily card gets a
+         white "Past puzzles · N" button under the blue daily
+         button (hidden until at least one past puzzle exists),
+         and tapping it opens the separate Past puzzles page.
+         That page holds one row per PAST date only, newest
+         first: a date joins the list the day after it was the
+         daily, so future puzzles are never shown and nothing is
+         spoiled. Each row shows the date, start → end, and the
+         official status recorded for that day ("4 clicks" /
+         "Gave up" / "Not played"). Tapping a row replays that
+         day's puzzle as PRACTICE only — the same rules as
+         today's Practice replay: it never updates the official
+         result, best, history, streak or share card for that
+         date. */
+      function pastStatusFor(entry) {
+        var raceLike = { id: "past", date: entry.date, start: entry.start, target: entry.end };
+        var official = loadOfficial(raceLike);
+        if (official) {
+          if (official.outcome === "gaveup") return { text: "Gave up", cls: "gaveup", aria: "Official result gave up." };
+          return {
+            text: official.clicks + (official.clicks === 1 ? " click" : " clicks"), cls: "",
+            aria: "Official result " + official.clicks + (official.clicks === 1 ? " click." : " clicks.")
+          };
+        }
+        // Fall back to the day's history entry, if one exists.
+        var history = loadHistory();
+        for (var i = 0; i < history.length; i++) {
+          var h = history[i];
+          if (h.date !== entry.date) continue;
+          if (h.start && h.target && (h.start !== entry.start || h.target !== entry.end)) continue;
+          if (h.outcome === "gaveup") return { text: "Gave up", cls: "gaveup", aria: "Official result gave up." };
+          return {
+            text: h.clicks + (h.clicks === 1 ? " click" : " clicks"), cls: "",
+            aria: "Official result " + h.clicks + (h.clicks === 1 ? " click." : " clicks.")
+          };
+        }
+        return { text: "Not played", cls: "muted", aria: "Not played." };
+      }
+      function renderPastPuzzles() {
+        var btn = $("pastPuzzlesBtn");
+        var listEl = $("pastList");
+        if (!btn || !listEl) return;
+        var today = sgTodayKey();
+        var past = [];
+        for (var i = 0; i < allPuzzles.length; i++) {
+          var e = allPuzzles[i];
+          if (e.date >= today) continue; // past dates only — never today, never future
+          // The puzzle currently shown as today's (only possible
+          // once the bank has run out) is not also listed as past.
+          if (DAILY && e.date === DAILY.date && e.start === DAILY.start && e.end === DAILY.target) continue;
+          past.push(e);
+        }
+        past.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+        btn.hidden = past.length === 0;
+        if (!past.length) { listEl.innerHTML = ""; return; }
+        $("pastCount").textContent = "· " + past.length;
+        btn.setAttribute("aria-label", "Open the Past puzzles page. " + past.length + (past.length === 1 ? " past puzzle." : " past puzzles."));
+        var html = "";
+        past.forEach(function (e) {
+          var d = dateFromKey(e.date);
+          var status = pastStatusFor(e);
+          var longDate = d ? d.toLocaleDateString("en-SG", { day: "numeric", month: "long" }) : e.date;
+          html += '<button type="button" class="past-row" data-past-date="' + esc(e.date) + '" aria-label="Replay ' +
+            esc(longDate) + ", " + esc(e.start) + " to " + esc(e.end) + ', in practice. ' + esc(status.aria) + '">' +
+            '<span class="past-main"><span class="past-top"><span class="past-date">' + esc(d ? fmtDate(d) : e.date) + '</span>' +
+            '<span class="past-status' + (status.cls ? " " + status.cls : "") + '">' + esc(status.text) + '</span></span>' +
+            '<span class="past-route">' + esc(e.start) + ' <span class="past-arrow">&rarr;</span> <span class="past-finish">' + esc(e.end) + '</span></span>' +
+            '<span class="past-action">Play in practice &rsaquo;</span></span>' +
+            '<span class="past-chevron" aria-hidden="true">&rsaquo;</span></button>';
+        });
+        listEl.innerHTML = html;
+        var rows = listEl.querySelectorAll("[data-past-date]");
+        for (var r = 0; r < rows.length; r++) {
+          rows[r].addEventListener("click", function () {
+            var date = this.getAttribute("data-past-date");
+            for (var j = 0; j < allPuzzles.length; j++) {
+              if (allPuzzles[j].date === date) { startPastPuzzle(allPuzzles[j]); return; }
+            }
+          });
+        }
+      }
+      /* Build the practice race for a past puzzle entry and start
+         it on the normal play screen. The race carries its own
+         date, ideal route and hint maps (built from the entry,
+         exactly as applyPuzzle builds today's), so hints and the
+         dist file work for it just like the daily's. startRace
+         marks every past race practice and loads that date's
+         official result, so nothing about the run can ever be
+         scored. */
+      function startPastPuzzle(entry) {
+        if (!isValidPuzzleEntry(entry)) return;
+        var hints = {};
+        for (var i = 0; i < entry.route.length - 1; i++) {
+          hints[entry.route[i]] = entry.route[i + 1];
+        }
+        startRace({
+          id: "past", date: entry.date,
+          start: entry.start, target: entry.end, targetTitle: entry.end,
+          par: entry.canFinishIn, route: entry.route.slice(),
+          hints: hints,
+          hintWhys: (entry.hintWhys && typeof entry.hintWhys === "object") ? entry.hintWhys : {}
+        });
+      }
+      /* The hint maps for the race being played: today's come
+         from the DAILY_* globals, a past race carries its own,
+         built from its puzzles.json entry. */
+      function raceHintMap(race) {
+        if (!race) return {};
+        if (race.id === "daily") return DAILY_HINTS;
+        if (race.id === "past") return race.hints || {};
+        return {};
+      }
+      function raceHintWhyMap(race) {
+        if (!race) return {};
+        if (race.id === "daily") return DAILY_HINT_WHY;
+        if (race.id === "past") return race.hintWhys || {};
+        if (race.id === "tutorial") return TUT_HINT_WHY;
+        return {};
+      }
+      /* Short date label for a practice run of a past puzzle
+         ("30 Nov"); today's practice keeps using today's date. */
+      function practiceDatelineDate(r) {
+        if (r && r.id === "past" && r.date) {
+          var d = dateFromKey(r.date);
+          if (d) return fmtDate(d);
+        }
+        return fmtDate(new Date());
+      }
+      /* The "official result hasn't changed" box on a past
+         practice finish screen (Screen 11 of the mockups). */
+      function pastOfficialBoxHtml(r, runDesc) {
+        var d = dateFromKey(r.date);
+        var dlabel = d ? fmtDate(d) : r.date;
+        var official = state.practiceOfficial || loadOfficial(r);
+        if (!official) {
+          return "<b>You still have no official result for " + esc(dlabel) + "</b>" +
+            "This practice run doesn't create one, and it doesn't update your best, history, streak, or share card for that date.";
+        }
+        if (official.outcome === "gaveup") {
+          return "<b>Your official result for " + esc(dlabel) + " hasn't changed</b>" +
+            "It stays <strong>" + esc(officialResultText(official)) + "</strong>. " + esc(runDesc) +
+            " doesn't update your best, history, streak, or share card for that date.";
+        }
+        return "<b>Your official result for " + esc(dlabel) + " hasn't changed</b>" +
+          "It stays <strong>" + esc(bestText(official)) + "</strong>. " + esc(runDesc) +
+          " doesn't update your best, history, streak, or share card for that date — the share card for " + esc(dlabel) +
+          " is still the one from your official " + official.clicks + "-click run.";
       }
 
       /* ---------- Wikipedia loading ----------
@@ -1931,6 +2158,7 @@
       /* ---------- Screens ---------- */
       function show(screen) {
         homeScreen.hidden = screen !== "home";
+        pastScreen.hidden = screen !== "past";
         playScreen.hidden = screen !== "play";
         finishScreen.hidden = screen !== "finish";
         // While playing, the site header steps aside: the sticky
@@ -1938,7 +2166,7 @@
         // no logo and no back button in it.
         document.body.classList.toggle("playing", screen === "play");
         if (screen === "home") {
-          refreshDailyBest(); refreshHistory(); refreshLiveStats();
+          refreshDailyBest(); refreshHistory(); renderPastPuzzles(); refreshLiveStats();
         }
         playScreen.classList.remove("is-scrolled");
         window.scrollTo(0, 0);
@@ -2247,7 +2475,8 @@
         card.hidden = false;
         if (title) {
           title.hidden = false;
-          title.textContent = lastFinishKind === "giveup" ? "Your steps so far" : "Your route";
+          var isPastPracticeRoute = !!(state.race && state.race.id === "past");
+          title.textContent = lastFinishKind === "giveup" ? "Your steps so far" : (isPastPracticeRoute ? "Your practice route" : "Your route");
         }
         var idx = clickDotIndices(state.path, Math.max(0, state.path.length - 1));
         var html = "";
@@ -2259,6 +2488,13 @@
         if (total) {
           if (lastFinishKind === "giveup") {
             total.hidden = true;
+          } else if (state.race && state.race.id === "past") {
+            total.hidden = false;
+            var offRoute = state.practiceOfficial;
+            total.textContent = state.clicks + (state.clicks === 1 ? " click" : " clicks") + " in practice" +
+              (offRoute && offRoute.outcome === "finished"
+                ? " · Official best stays " + offRoute.clicks + (offRoute.clicks === 1 ? " click" : " clicks")
+                : "");
           } else {
             total.hidden = false;
             total.textContent = state.clicks + (state.clicks === 1 ? " click total" : " clicks total");
@@ -2492,7 +2728,7 @@
           // the next tap loads faster too (silent, cached).
           try {
             var nextHint = null;
-            if (state.race && state.race.id === "daily") nextHint = DAILY_HINTS[parse.title] || null;
+            if (state.race && (state.race.id === "daily" || state.race.id === "past")) nextHint = raceHintMap(state.race)[parse.title] || null;
             if (state.race && state.race.id === "tutorial" && typeof TUT_ROUTE !== "undefined") nextHint = TUT_ROUTE[parse.title] || null;
             if (nextHint) prefetchArticle(nextHint);
           } catch (e) { /* prefetch is best-effort only */ }
@@ -2571,10 +2807,17 @@
         recordPlay(race.id);
         // Daily lock: if today's official result already exists,
         // this run is practice only. The tutorial is never locked.
+        // A past-puzzle race is ALWAYS practice: its official
+        // result is whatever was recorded on its own date, and
+        // this run must never touch it (nor best, history, streak
+        // or the share card for that date).
         if (race && race.id === "daily") {
           var existingOfficial = loadOfficial(race);
           state.isPractice = !!existingOfficial;
           state.practiceOfficial = existingOfficial;
+        } else if (race && race.id === "past") {
+          state.isPractice = true;
+          state.practiceOfficial = loadOfficial(race);
         } else {
           state.isPractice = false;
           state.practiceOfficial = null;
@@ -2607,11 +2850,42 @@
         // first article renders. The daily puzzle never shows either.
         $("clicksNote").hidden = race.id !== "tutorial";
         var practiceNoteEl = $("practiceNote");
+        var pastEyebrowEl = $("pastPracticeEyebrow");
+        if (pastEyebrowEl) {
+          if (race.id === "past") {
+            var ebDate = dateFromKey(race.date);
+            pastEyebrowEl.textContent = "Practice · " + (ebDate ? fmtDate(ebDate) : race.date) + " · Won't count";
+            pastEyebrowEl.hidden = false;
+          } else {
+            pastEyebrowEl.hidden = true;
+            pastEyebrowEl.textContent = "";
+          }
+        }
         if (practiceNoteEl) {
           practiceNoteEl.hidden = !state.isPractice;
-          if (state.isPractice && state.practiceOfficial) {
-            var pSub = $("practiceNoteSub");
-            if (pSub) pSub.textContent = "Today's scored attempt is already done: " + officialResultText(state.practiceOfficial) + ". This run is just practice — it won't change your official result or share card.";
+          var pSub = $("practiceNoteSub");
+          if (pSub && race.id === "past") {
+            // The Screen 11 banner: name the date and the pair,
+            // state the official result for that day, and say
+            // plainly that this run won't change it, or the best,
+            // history, streak or share card for that date.
+            var pnDate = dateFromKey(race.date);
+            var pnLabel = pnDate ? fmtDate(pnDate) : race.date;
+            var pnPair = race.start + " → " + race.target;
+            var pnOfficial = state.practiceOfficial;
+            if (pnOfficial && pnOfficial.outcome === "finished") {
+              pSub.textContent = "You're replaying " + pnLabel + ": " + pnPair + " in practice. Your official result for that day is " +
+                pnOfficial.clicks + (pnOfficial.clicks === 1 ? " click" : " clicks") +
+                " — this run won't change it, or your best, history, streak or share card.";
+            } else if (pnOfficial) {
+              pSub.textContent = "You're replaying " + pnLabel + ": " + pnPair + " in practice. Your official result for that day is: " +
+                officialResultText(pnOfficial) +
+                " — this run won't change it, or your best, history, streak or share card.";
+            } else {
+              pSub.textContent = "You're playing " + pnLabel + ": " + pnPair + " in practice. You have no official result for that day yet — this run won't create one, or change your best, history, streak or share card.";
+            }
+          } else if (pSub && state.isPractice && state.practiceOfficial) {
+            pSub.textContent = "Today's scored attempt is already done: " + officialResultText(state.practiceOfficial) + ". This run is just practice — it won't change your official result or share card.";
           }
         }
         $("coachBox").hidden = true;
@@ -2759,9 +3033,16 @@
          labelled as practice — it says so in the card itself — instead
          of the card silently vanishing like it did before. */
       function setFinishMode(tutorial) {
-        $("shareCard").hidden = false;
-        $("copyBtn").hidden = false;
-        $("igShareBtn").hidden = false;
+        // A past-puzzle practice finish shows no share card at
+        // all (Screen 11 of the mockups): there is no card for a
+        // practice run, and showing that date's official card
+        // here could be shared by mistake as this run's result.
+        var pastPractice = !!(state.race && state.race.id === "past");
+        $("shareCard").hidden = pastPractice;
+        $("copyBtn").hidden = pastPractice;
+        $("igShareBtn").hidden = pastPractice;
+        var dlEl = $("dotLegend");
+        if (dlEl) dlEl.hidden = pastPractice;
         $("againBtn").hidden = tutorial;
         $("tutPlayDailyBtn").hidden = !tutorial;
         // After the daily is locked, "Play again" is practice.
@@ -2859,7 +3140,7 @@
           thisResult = { clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed };
         }
         var datelineEl = $("finishDateline");
-        datelineEl.textContent = tutorial ? "Solved · Tutorial" : (practice ? "Solved · Practice · " + fmtDate(new Date()) : "Solved · Daily · " + fmtDate(new Date()));
+        datelineEl.textContent = tutorial ? "SOLVED · TUTORIAL" : (practice ? "SOLVED · PRACTICE · " + practiceDatelineDate(r).toUpperCase() : "SOLVED · DAILY · " + fmtDate(new Date()).toUpperCase());
         datelineEl.className = "eyebrow green";
         $("finishTitle").textContent = "You did it! " + r.target + " reached.";
         $("finishTrophy").hidden = false;
@@ -2873,7 +3154,9 @@
         $("finishSub").textContent = tutorial
           ? "You've got the hang of it — now you're ready for the real puzzle. Good luck!"
           : practice
-            ? "Nice one — you cracked it! This was practice, so it does not count. Your official result for today is below; the share card shows only that."
+            ? (r.id === "past"
+              ? "Nice practice run — you linked " + r.start + " to " + r.target + (officialBefore && officialBefore.outcome === "finished" ? " again" : "") + ", just for fun."
+              : "Nice one — you cracked it! This was practice, so it does not count. Your official result for today is below; the share card shows only that.")
             : (state.hintsUsed > 0
               ? "Smart play — you used " + state.hintsUsed + (state.hintsUsed === 1 ? " hint" : " hints") + " along the way, and every one of them earned its keep. Nicely done!"
               : "No hints, no shortcuts — a spotless run from start to finish. Beautifully played!");
@@ -2884,7 +3167,14 @@
         // The green "Share card ready" box sits under it on a
         // scored daily win only.
         $("finishBoxGreen").hidden = !(!tutorial && !practice);
-        if (practice) {
+        if (practice && r.id === "past") {
+          // Screen 11: the outlined box states that the official
+          // result for that date hasn't changed — this run does
+          // not update best, history, streak or the share card.
+          bestEl.hidden = false;
+          bestEl.className = "badge-box badge-outline-blue";
+          bestEl.innerHTML = pastOfficialBoxHtml(r, "This " + state.clicks + "-click practice run");
+        } else if (practice) {
           bestEl.hidden = false;
           bestEl.className = "badge-box badge-beige";
           bestEl.innerHTML = '<b>Practice — won\'t count</b>This practice run:&nbsp;<strong>' + esc(bestText(thisResult, r.par)) + '</strong> &nbsp;·&nbsp; Official today: <strong>' + esc(officialResultText(officialBefore)) + '</strong>. The share card below shows your official result only.';
@@ -2908,9 +3198,15 @@
         // On a practice finish the card is the OFFICIAL result,
         // not this run — label it unmistakably, so a practice win
         // can never be shared by mistake as if it were the
-        // official result (e.g. a give-up) or vice versa.
-        $("shareCardLabel").hidden = !practice;
-        setShareCard(tutorial
+        // official result (e.g. a give-up) or vice versa. A past
+        // practice finish shows no card at all (see
+        // setFinishMode), so the label stays hidden there too.
+        $("shareCardLabel").hidden = !practice || r.id === "past";
+        // A past-practice finish hides the card (see setFinishMode);
+        // pass "" there so the hidden card is cleared too, instead
+        // of sitting in the DOM holding a stale card from another
+        // day (e.g. today's date on a past puzzle's pair).
+        setShareCard(r.id === "past" ? "" : tutorial
           ? "CanLinkMeh — Tutorial (practice — not a daily result)\n" +
             r.start + " → " + r.target + "\n" +
             clickDots(state.clicks, state.path) + " " +
@@ -2943,7 +3239,7 @@
         lastFinishKind = "giveup";
         lastFinishLoadFailed = !!loadFailed;
         var datelineEl2 = $("finishDateline");
-        datelineEl2.textContent = tutorial ? "Puzzle over · Tutorial" : (practice && !loadFailed ? "Puzzle over · Practice · " + fmtDate(new Date()) : "Puzzle over · Daily · " + fmtDate(new Date()));
+        datelineEl2.textContent = tutorial ? "PUZZLE OVER · TUTORIAL" : (practice && !loadFailed ? "PUZZLE OVER · PRACTICE · " + practiceDatelineDate(r).toUpperCase() : "PUZZLE OVER · DAILY · " + fmtDate(new Date()).toUpperCase());
         datelineEl2.className = "eyebrow red";
         $("finishTitle").textContent = loadFailed ? "Couldn't load the article." : "So close — don't give up yet!";
         $("finishTrophy").hidden = true;
@@ -2956,7 +3252,12 @@
         $("finishSub").textContent = loadFailed
           ? "The article never loaded, so this doesn't count as a played attempt — no clicks, no time used. It also doesn't use up today's scored attempt. Check your connection and try again."
           : practice
-            ? "This was practice, so it does not count. You stopped at “" + (state.currentTitle || r.start) + "” — but a practice run is exactly the place to get stuck. Fancy another go? Your official result for today is below; the share card shows only that."
+            ? (r.id === "past"
+              ? "This was practice, so it does not count. You stopped at “" + (state.currentTitle || r.start) + "” — but a practice run is exactly the place to get stuck. Fancy another go? " +
+                (officialBefore
+                  ? "Your official result for " + practiceDatelineDate(r) + " hasn't changed."
+                  : "You still have no official result for " + practiceDatelineDate(r) + " — and this run doesn't create one.")
+              : "This was practice, so it does not count. You stopped at “" + (state.currentTitle || r.start) + "” — but a practice run is exactly the place to get stuck. Fancy another go? Your official result for today is below; the share card shows only that.")
             : (tutorial
               ? "You stopped the tutorial at “" + (state.currentTitle || r.start) + "” — no worries at all. Try the real puzzle whenever you're ready, or run the tutorial again any time."
               : "You stopped at “" + (state.currentTitle || r.start) + "” — and honestly, that's where the fun is: so near, yet so far. The target was " +
@@ -2972,7 +3273,14 @@
           state.practiceOfficial = { outcome: "gaveup", clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed, hasStats: true, path: state.path.slice() };
         }
         // Best / official comparison on the give-up screen.
-        if (practice && officialBefore) {
+        if (practice && r.id === "past") {
+          var bcPast = $("bestCompare");
+          bcPast.hidden = false;
+          bcPast.className = "badge-box badge-outline-blue";
+          bcPast.innerHTML = loadFailed
+            ? "<b>Practice — won't count</b>This practice attempt didn't load, so nothing was played — and nothing about " + esc(practiceDatelineDate(r)) + "'s official result, best, history, streak or share card has changed."
+            : pastOfficialBoxHtml(r, "This practice run");
+        } else if (practice && officialBefore) {
           var bc = $("bestCompare");
           bc.hidden = false;
           bc.className = "badge-box badge-beige";
@@ -2990,9 +3298,12 @@
         }
         setFinishMode(tutorial);
         // Same unmistakable label as a practice win: on a practice
-        // give-up the card is still the official result only.
-        $("shareCardLabel").hidden = !practice;
-        setShareCard(practice ? officialShareText() : giveUpCardText(loadFailed));
+        // give-up the card is still the official result only. A
+        // past practice finish shows no card at all, so the label
+        // stays hidden there too — and the card is cleared there,
+        // so no stale card text sits in the hidden element.
+        $("shareCardLabel").hidden = !practice || r.id === "past";
+        setShareCard(r.id === "past" ? "" : (practice ? officialShareText() : giveUpCardText(loadFailed)));
         renderFinishSteps();
         $("copiedNote").textContent = "";
         hideIgPreview();
@@ -3457,6 +3768,7 @@
         loadPuzzles().then(function () {
           refreshDailyBest();
           refreshHistory();
+          renderPastPuzzles();
           // Prefetch the start articles so the first load is faster
           // — most of a short game would otherwise be the spinner.
           prefetchStartArticles();
@@ -3467,14 +3779,17 @@
       }
 
       $("playDaily").addEventListener("click", playDailyRace);
+      $("pastPuzzlesBtn").addEventListener("click", function () { show("past"); });
+      $("pastBackBtn").addEventListener("click", function () { show("home"); });
 
       /* ---------- How to Play modal ----------
          Opened only by the header "?" button — never automatically.
          Closes via the × button, the Done button, tapping the dimmed
          overlay outside the dialog, or pressing Escape. While it is
          open the page behind it does not scroll, and focus returns
-         to the "?" button when it closes. It lives outside the three
-         screens, so it works the same on home, play and finish. */
+         to the "?" button when it closes. It lives outside the
+         screens, so it works the same on home, past puzzles, play
+         and finish. */
       var howtoLastFocus = null;
       function openHowto() {
         var overlay = $("howtoOverlay");
@@ -3704,6 +4019,7 @@
          see pickDistHint below. */
       function idealPathTitles() {
         if (state.race && state.race.id === "daily") return DAILY_IDEAL_PATH.slice();
+        if (state.race && state.race.id === "past") return (state.race.route || []).slice();
         if (state.race && state.race.id === "tutorial") {
           var path = [TUTORIAL.start];
           var seen = {};
@@ -3885,7 +4201,7 @@
         return map;
       }
       function loadDistancesForRace(race, run) {
-        if (!race || race.id !== "daily" || !race.date) return;
+        if (!race || (race.id !== "daily" && race.id !== "past") || !race.date) return;
         fetch("assets/dist-" + race.date + ".json", { credentials: "omit" }).then(function (res) {
           if (!res.ok) throw new Error("no distance data for this puzzle");
           return res.json();
@@ -3988,6 +4304,7 @@
         }
         var next = null;
         if (state.race.id === "daily") next = DAILY_HINTS[state.currentTitle] || null;
+        if (state.race.id === "past") next = (state.race.hints || {})[state.currentTitle] || null;
         if (state.race.id === "tutorial") next = TUT_ROUTE[state.currentTitle] || null;
         // NEVER hint a visited page: if the ideal next step is
         // already in "Your steps so far", it is not a hint at
@@ -4046,7 +4363,7 @@
           // this step leads to next toward the target.
           chosenTitle = next;
           chosenChip = hintChip;
-          var whyMap = state.race.id === "daily" ? DAILY_HINT_WHY
+          var whyMap = (state.race.id === "daily" || state.race.id === "past") ? raceHintWhyMap(state.race)
             : (state.race.id === "tutorial" ? TUT_HINT_WHY : null);
           chosenWhy = (whyMap && whyMap[state.currentTitle]) || null;
           if (!chosenWhy) {
