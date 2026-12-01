@@ -250,9 +250,9 @@
       .graph-chart { margin: 4px 0 0; }
       .graph-chart svg { display: block; width: 100%; height: auto; }
       .graph-chart .g-grid { stroke: var(--divider); stroke-width: 1; }
-      .graph-chart .g-axis { font-family: var(--mono); font-size: 11px; fill: var(--ink-faint); }
-      .graph-chart .g-date { font-family: var(--mono); font-size: 11.5px; font-weight: 700; fill: var(--ink-soft); }
-      .graph-chart .g-val { font-size: 13px; font-weight: 800; }
+      .graph-chart .g-axis { font-family: var(--mono); font-size: 17px; font-weight: 700; fill: var(--ink-faint); }
+      .graph-chart .g-date { font-family: var(--mono); font-size: 17px; font-weight: 700; fill: var(--ink-soft); }
+      .graph-chart .g-val { font-size: 19px; font-weight: 800; }
       .graph-chart .g-val.plays { fill: var(--accent-ink); }
       .graph-chart .g-val.unique { fill: var(--good-dark); }
       .graph-status { text-align: center; color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; padding: 30px 0 22px; margin: 0; }
@@ -748,6 +748,86 @@
         0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
         75% { opacity: 1; }
         100% { opacity: 0; transform: translate3d(var(--drift, 0px), 106vh, 0) rotate(var(--spin, 540deg)); }
+      }
+      /* Variation 2 — Firework burst: pieces start at the centre
+         and explode outward in every direction, then fade. */
+      .confetti-firework-piece {
+        position: absolute; left: 50%; top: 38%;
+        animation-name: confettiFirework; animation-timing-function: cubic-bezier(.12, .72, .28, 1); animation-fill-mode: forwards;
+        will-change: transform, opacity;
+      }
+      .confetti-flash {
+        position: absolute; left: 50%; top: 38%; width: 18px; height: 18px;
+        border-radius: 50%; background: #f0b90b; pointer-events: none;
+        transform: translate(-50%, -50%);
+        animation: confettiFlash .55s ease-out forwards;
+      }
+      @keyframes confettiFlash {
+        0% { opacity: .9; transform: translate(-50%, -50%) scale(1); }
+        100% { opacity: 0; transform: translate(-50%, -50%) scale(9); }
+      }
+      @keyframes confettiFirework {
+        0% { opacity: 1; transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(1); }
+        70% { opacity: 1; }
+        100% { opacity: 0; transform: translate3d(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px)), 0) rotate(var(--spin, 540deg)) scale(.85); }
+      }
+      /* Variation 3 — Stars & dots rain: stars, dots and diamonds
+         cascade from the top, swaying side to side as they fall. */
+      .confetti-rain-piece {
+        position: absolute; top: -26px;
+        animation-name: confettiRain; animation-timing-function: linear; animation-fill-mode: forwards;
+        will-change: transform, opacity;
+      }
+      .confetti-rain-piece.is-star {
+        clip-path: polygon(50% 0%, 62% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 38% 35%);
+      }
+      .confetti-rain-piece.is-diamond {
+        clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      }
+      @keyframes confettiRain {
+        0% { opacity: 0; transform: translate3d(0, -12px, 0) rotate(0deg); }
+        8% { opacity: 1; }
+        25% { opacity: 1; transform: translate3d(var(--sway, 0px), 27vh, 0) rotate(var(--spin25, 90deg)); }
+        50% { opacity: 1; transform: translate3d(var(--sway-neg, 0px), 54vh, 0) rotate(var(--spin50, 180deg)); }
+        75% { opacity: 1; transform: translate3d(var(--sway, 0px), 81vh, 0) rotate(var(--spin75, 270deg)); }
+        100% { opacity: 0; transform: translate3d(0, 108vh, 0) rotate(var(--spin, 360deg)); }
+      }
+      /* Variation 4 — Golden rain: gold-only pieces falling
+         slowly, shimmering as they catch the light. */
+      .gold-piece {
+        position: absolute; top: -18px;
+        animation-name: goldFall; animation-timing-function: linear; animation-fill-mode: forwards;
+        will-change: transform, opacity;
+      }
+      @keyframes goldFall {
+        0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+        8% { opacity: 1; }
+        30% { opacity: .4; }
+        55% { opacity: 1; }
+        80% { opacity: .45; }
+        92% { opacity: 1; }
+        100% { opacity: 0; transform: translate3d(var(--drift, 0px), 106vh, 0) rotate(var(--spin, 300deg)); }
+      }
+      /* Variation 5 — Neon glow: neon pieces with a glowing
+         halo, flickering as they fall. */
+      .neon-piece {
+        position: absolute; top: -16px;
+        box-shadow: 0 0 10px 2px currentColor;
+        animation-name: neonFall; animation-timing-function: linear; animation-fill-mode: forwards;
+        will-change: transform, opacity;
+      }
+      @keyframes neonFall {
+        0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+        22% { opacity: .5; }
+        42% { opacity: 1; }
+        63% { opacity: .55; }
+        82% { opacity: 1; }
+        100% { opacity: 0; transform: translate3d(var(--drift, 0px), 106vh, 0) rotate(var(--spin, 540deg)); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .confetti-layer { display: none !important; }
+        .confetti-piece, .confetti-firework-piece, .confetti-rain-piece,
+        .gold-piece, .neon-piece, .confetti-flash { animation: none !important; }
       }
       .eyebrow {
         font-family: var(--mono); font-size: 12.5px; font-weight: 700;
@@ -1750,7 +1830,7 @@
         for (var di = 0; di < divisors.length; di++) {
           if (yMax % divisors[di] === 0) { tickStep = yMax / divisors[di]; break; }
         }
-        var W = 680, H = 360, padL = 46, padR = 26, padT = 36, padB = 48;
+        var W = 680, H = 360, padL = 54, padR = 34, padT = 40, padB = 48;
         var plotW = W - padL - padR, plotH = H - padT - padB;
         function X(off) { return padL + (off / span) * plotW; }
         function Y(v) { return padT + plotH - (v / yMax) * plotH; }
@@ -1767,7 +1847,7 @@
         for (var gv = 0; gv <= yMax + 0.001; gv += tickStep) {
           var gy = Y(gv);
           s += '<line class="g-grid" x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '"/>';
-          s += '<text class="g-axis" x="' + (padL - 9) + '" y="' + (gy + 4) + '" text-anchor="end">' + Math.round(gv) + "</text>";
+          s += '<text class="g-axis" x="' + (padL - 10) + '" y="' + (gy + 6) + '" text-anchor="end">' + Math.round(gv) + "</text>";
         }
         // Soft area under the plays line.
         var area = "M" + X(pts[0].offset).toFixed(1) + "," + Y(pts[0].plays).toFixed(1);
@@ -1789,14 +1869,14 @@
           s += '<circle cx="' + px.toFixed(1) + '" cy="' + Y(pt.plays).toFixed(1) + '" r="5" fill="#ffffff" stroke="#1e63c8" stroke-width="2.5"><title>' + esc(tip) + "</title></circle>";
           s += '<circle cx="' + px.toFixed(1) + '" cy="' + Y(pt.unique).toFixed(1) + '" r="5" fill="#ffffff" stroke="#1a9e4b" stroke-width="2.5"><title>' + esc(tip) + "</title></circle>";
           if (labelled(p)) {
-            s += '<text class="g-val plays" x="' + px.toFixed(1) + '" y="' + (Y(pt.plays) - 11).toFixed(1) + '" text-anchor="middle">' + pt.plays.toLocaleString() + "</text>";
+            s += '<text class="g-val plays" x="' + px.toFixed(1) + '" y="' + (Y(pt.plays) - 15).toFixed(1) + '" text-anchor="middle">' + pt.plays.toLocaleString() + "</text>";
             // At the launch point both series are 0 on the same
             // spot, so the single "0" above stands for both — a
             // second "0" below would collide with the date label.
             if (!pt.launch) {
-              s += '<text class="g-val unique" x="' + px.toFixed(1) + '" y="' + (Y(pt.unique) + 21).toFixed(1) + '" text-anchor="middle">' + pt.unique.toLocaleString() + "</text>";
+              s += '<text class="g-val unique" x="' + px.toFixed(1) + '" y="' + (Y(pt.unique) + 27).toFixed(1) + '" text-anchor="middle">' + pt.unique.toLocaleString() + "</text>";
             }
-            s += '<text class="g-date" x="' + px.toFixed(1) + '" y="' + (baseY + 26) + '" text-anchor="middle">' + esc(pt.label) + "</text>";
+            s += '<text class="g-date" x="' + px.toFixed(1) + '" y="' + (baseY + 32) + '" text-anchor="middle">' + esc(pt.label) + "</text>";
           }
         }
         s += "</svg>";
@@ -3354,21 +3434,22 @@
       var lastFinishKind = "win";
       var lastFinishLoadFailed = false;
 
-      /* ---------- Win confetti ----------
-         A short, light burst fired only from winRace() — a real
-         win on the daily, the tutorial, or a practice run. Never
-         on a give-up, never on replay / non-win screens. Pieces
-         fall and fade over about 2 seconds, then the layer
-         removes itself. No sound. Skipped entirely when the
-         player prefers reduced motion. */
-      function fireConfetti() {
-        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        var old = document.querySelector(".confetti-layer");
-        if (old && old.parentNode) old.parentNode.removeChild(old);
-        var layer = document.createElement("div");
-        layer.className = "confetti-layer";
-        layer.setAttribute("aria-hidden", "true");
-        var colors = ["#1e63c8", "#1a9e4b", "#0e7a34", "#d92b2b", "#e8710a", "#f0b90b", "#ffffff"];
+      /* ---------- Win confetti — 5 variations ----------
+         Fired only from winRace() — a real win on the daily, the
+         tutorial, or a practice run. Never on a give-up, never on
+         replay / non-win screens. Every win randomly picks one of
+         the 5 variations, each equally likely, with no forced
+         repeats. No sound. Skipped entirely when the player
+         prefers reduced motion.
+           1 · Classic fall (the original, unchanged)
+           2 · Firework burst from the centre
+           3 · Stars & dots rain from the top
+           4 · Golden rain — slow gold-only fall with a shimmer
+           5 · Neon glow — neon pieces with glowing halos */
+      var CONFETTI_COLORS = ["#1e63c8", "#1a9e4b", "#0e7a34", "#d92b2b", "#e8710a", "#f0b90b", "#ffffff"];
+
+      /* Variation 1 — the original confetti, unchanged. */
+      function buildConfettiClassic(layer, colors) {
         var COUNT = 64;
         for (var i = 0; i < COUNT; i++) {
           var piece = document.createElement("span");
@@ -3386,10 +3467,137 @@
           piece.style.animationDelay = (Math.random() * 0.25) + "s";
           layer.appendChild(piece);
         }
+        return 2900;
+      }
+
+      /* Variation 2 — Firework: two pops from the centre, pieces
+         flying outward in every direction with a little sag. */
+      function buildConfettiFirework(layer, colors) {
+        var flash = document.createElement("span");
+        flash.className = "confetti-flash";
+        layer.appendChild(flash);
+        var COUNT = 72;
+        var maxDist = Math.max(170, Math.min(window.innerWidth || 360, window.innerHeight || 640) * 0.52);
+        for (var i = 0; i < COUNT; i++) {
+          var piece = document.createElement("span");
+          piece.className = "confetti-firework-piece";
+          var size = 5 + Math.random() * 6;
+          var round = Math.random() < 0.42;
+          var angle = Math.random() * Math.PI * 2;
+          var dist = (0.35 + Math.random() * 0.65) * maxDist * (0.75 + Math.random() * 0.45);
+          var dx = Math.cos(angle) * dist;
+          var dy = Math.sin(angle) * dist * 0.82 + dist * 0.22;
+          piece.style.width = size + "px";
+          piece.style.height = (round ? size : size * 1.55) + "px";
+          if (round) piece.style.borderRadius = "50%";
+          piece.style.background = colors[i % colors.length];
+          piece.style.setProperty("--dx", dx.toFixed(1) + "px");
+          piece.style.setProperty("--dy", dy.toFixed(1) + "px");
+          piece.style.setProperty("--spin", (260 + Math.random() * 520) + "deg");
+          piece.style.animationDuration = (1.45 + Math.random() * 0.65) + "s";
+          piece.style.animationDelay = (i >= 48 ? 0.3 + Math.random() * 0.12 : Math.random() * 0.06) + "s";
+          layer.appendChild(piece);
+        }
+        return 2750;
+      }
+
+      /* Variation 3 — Stars & dots rain: stars, dots and diamonds
+         cascading from the top in gentle swaying waves. */
+      function buildConfettiRain(layer, colors) {
+        var COUNT = 58;
+        for (var i = 0; i < COUNT; i++) {
+          var piece = document.createElement("span");
+          var kind = Math.random();
+          var size = kind < 0.34 ? 11 + Math.random() * 7 : 6 + Math.random() * 6;
+          piece.className = "confetti-rain-piece" + (kind < 0.34 ? " is-star" : (kind < 0.52 ? " is-diamond" : ""));
+          var spin = 240 + Math.random() * 420;
+          var sway = 14 + Math.random() * 30;
+          piece.style.left = (Math.random() * 100) + "%";
+          piece.style.width = size + "px";
+          piece.style.height = size + "px";
+          if (kind >= 0.52 && Math.random() < 0.45) piece.style.borderRadius = "50%";
+          piece.style.background = colors[i % colors.length];
+          piece.style.setProperty("--sway", sway.toFixed(1) + "px");
+          piece.style.setProperty("--sway-neg", (-sway).toFixed(1) + "px");
+          piece.style.setProperty("--spin", spin + "deg");
+          piece.style.setProperty("--spin25", (spin * 0.25) + "deg");
+          piece.style.setProperty("--spin50", (spin * 0.5) + "deg");
+          piece.style.setProperty("--spin75", (spin * 0.75) + "deg");
+          piece.style.animationDuration = (2.2 + Math.random() * 1.0) + "s";
+          piece.style.animationDelay = (Math.random() * 0.7) + "s";
+          layer.appendChild(piece);
+        }
+        return 4100;
+      }
+
+      /* Variation 4 — Golden rain: gold-only pieces drifting
+         down slowly, shimmering as they fall. */
+      function buildGoldenRain(layer) {
+        var golds = ["#f0b90b", "#ffd94d", "#d99e06", "#ffe98a", "#c9920a"];
+        var COUNT = 56;
+        for (var i = 0; i < COUNT; i++) {
+          var piece = document.createElement("span");
+          piece.className = "gold-piece";
+          var size = 6 + Math.random() * 6;
+          var round = Math.random() < 0.35;
+          piece.style.left = (Math.random() * 100) + "%";
+          piece.style.width = size + "px";
+          piece.style.height = (round ? size : size * 1.6) + "px";
+          if (round) piece.style.borderRadius = "50%";
+          piece.style.background = golds[i % golds.length];
+          piece.style.setProperty("--drift", (Math.random() * 90 - 45).toFixed(1) + "px");
+          piece.style.setProperty("--spin", (200 + Math.random() * 360) + "deg");
+          piece.style.animationDuration = (3.0 + Math.random() * 1.4) + "s";
+          piece.style.animationDelay = (Math.random() * 0.9) + "s";
+          layer.appendChild(piece);
+        }
+        return 5600;
+      }
+
+      /* Variation 5 — Neon glow: neon pink, cyan and lime pieces
+         with glowing halos, flickering as they fall. */
+      function buildNeonGlow(layer) {
+        var neon = ["#ff2ea6", "#00e5ff", "#a6ff00", "#ffe600", "#ff6a00"];
+        var COUNT = 60;
+        for (var i = 0; i < COUNT; i++) {
+          var piece = document.createElement("span");
+          piece.className = "neon-piece";
+          var size = 6 + Math.random() * 6;
+          var round = Math.random() < 0.35;
+          piece.style.left = (Math.random() * 100) + "%";
+          piece.style.width = size + "px";
+          piece.style.height = (round ? size : size * 1.6) + "px";
+          if (round) piece.style.borderRadius = "50%";
+          piece.style.background = neon[i % neon.length];
+          piece.style.color = neon[i % neon.length];
+          piece.style.setProperty("--drift", (Math.random() * 110 - 55) + "px");
+          piece.style.setProperty("--spin", (320 + Math.random() * 480) + "deg");
+          piece.style.animationDuration = (1.9 + Math.random() * 0.8) + "s";
+          piece.style.animationDelay = (Math.random() * 0.3) + "s";
+          layer.appendChild(piece);
+        }
+        return 3300;
+      }
+
+      function fireConfetti() {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var old = document.querySelector(".confetti-layer");
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+        var layer = document.createElement("div");
+        layer.className = "confetti-layer";
+        layer.setAttribute("aria-hidden", "true");
+        var variant = 1 + Math.floor(Math.random() * 5);
+        var colors = CONFETTI_COLORS;
+        var cleanup = 2900;
+        if (variant === 2) cleanup = buildConfettiFirework(layer, colors);
+        else if (variant === 3) cleanup = buildConfettiRain(layer, colors);
+        else if (variant === 4) cleanup = buildGoldenRain(layer);
+        else if (variant === 5) cleanup = buildNeonGlow(layer);
+        else cleanup = buildConfettiClassic(layer, colors);
         document.body.appendChild(layer);
         setTimeout(function () {
           if (layer.parentNode) layer.parentNode.removeChild(layer);
-        }, 2900);
+        }, cleanup);
       }
 
       function winRace() {
