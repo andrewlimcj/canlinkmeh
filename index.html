@@ -451,8 +451,11 @@
       /* ---------- Header logo animation — lightning (Screen 16) ----------
          On the first home load of the session the wordmark builds
          itself in about two seconds, staged by JS swapping
-         zstage-1 → zstage-4 on #siteLogo (see the driver at the
-         end of the script). The centre link icon fires small
+         zstage-0 → zstage-4 on #siteLogo (see the driver at the
+         end of the script). It opens on stage 0 — Can and Meh
+         apart with the link icon between them, no lightning yet —
+         and holds there for about 0.8 seconds before the bolts
+         fire and the animation proper begins. The centre link icon fires small
          flickering lightning bolts out to "Can" and "Meh"; the
          words hang tilted off the ends of the bolts, vibrating
          gently (a sub-pixel electric-shock shake) while the bolts
@@ -519,6 +522,7 @@
          wide, then shrink as they pull Can and Meh in toward the
          centre icon. */
       .lz-center { margin: 0; }
+      .logo-zap-brand.zstage-0 .lz-center,
       .logo-zap-brand.zstage-1 .lz-center,
       .logo-zap-brand.zstage-2 .lz-center { width: 22px; }
       .logo-zap-brand.zstage-3 .lz-center,
@@ -532,6 +536,12 @@
       .logo-zap-brand.zstage-3 .ll-puff,
       .logo-zap-brand.zstage-4 .ll-puff { animation: ll-puff-drift 1.2s ease-out var(--delay, 0s) both; }
       .lz-bolt-wrap { flex: none; display: flex; align-items: center; overflow: hidden; transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease; }
+      /* Stage 0 — the pre-animation hold: same apart layout as
+         stage 1 (bolt slots at full width, centre icon in place)
+         but the bolts are not there yet — no lightning, no
+         vibration — so the header sits calm for the opening
+         beat before the animation fires. */
+      .logo-zap-brand.zstage-0 .lz-bolt-wrap { width: 36px; opacity: 0; }
       .logo-zap-brand.zstage-1 .lz-bolt-wrap { width: 36px; opacity: 1; }
       .logo-zap-brand.zstage-2 .lz-bolt-wrap { width: 15px; opacity: 1; }
       .logo-zap-brand.zstage-3 .lz-bolt-wrap { width: 2px; opacity: 0; }
@@ -558,6 +568,7 @@
       .lz-meh { --tilt: 3deg; }
       .logo-zap-brand.zstage-1 .lz-word,
       .logo-zap-brand.zstage-2 .lz-word { animation: lz-shock 0.28s linear infinite; }
+      .logo-zap-brand.zstage-0 .lz-word,
       .logo-zap-brand.zstage-3 .lz-word,
       .logo-zap-brand.zstage-4 .lz-word { transform: rotate(0deg) translateY(0); }
       @keyframes lz-shock {
@@ -1208,7 +1219,7 @@
   </head>
   <body>
     <header class="site-header">
-      <span class="site-logo logo-zap-brand zstage-1" id="siteLogo"><span class="ll-icon ll-icon-left" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43" /><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33" /></svg></span><span class="lz-word lz-can">Can</span><span class="lz-bolt-wrap" aria-hidden="true"><svg class="lz-bolt" viewBox="0 0 40 20" preserveAspectRatio="none"><polyline points="0,10 9,4 15,15 23,5 29,12 40,10" fill="none" stroke="#d9940d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,10 9,4 15,15 23,5 29,12 40,10" fill="none" stroke="#f7c948" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ll-center lz-center"><span class="ll-icon ll-icon-mid" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43" /><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33" /></svg></span><span class="ll-puffs" aria-hidden="true"><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span></span><span class="ll-link">Link</span></span><span class="lz-bolt-wrap" aria-hidden="true"><svg class="lz-bolt" viewBox="0 0 40 20" preserveAspectRatio="none"><polyline points="0,10 11,8 17,15 25,5 31,16 40,10" fill="none" stroke="#d9940d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,10 11,8 17,15 25,5 31,16 40,10" fill="none" stroke="#f7c948" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lz-word lz-meh">Meh</span></span>
+      <span class="site-logo logo-zap-brand zstage-0" id="siteLogo"><span class="ll-icon ll-icon-left" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43" /><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33" /></svg></span><span class="lz-word lz-can">Can</span><span class="lz-bolt-wrap" aria-hidden="true"><svg class="lz-bolt" viewBox="0 0 40 20" preserveAspectRatio="none"><polyline points="0,10 9,4 15,15 23,5 29,12 40,10" fill="none" stroke="#d9940d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,10 9,4 15,15 23,5 29,12 40,10" fill="none" stroke="#f7c948" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ll-center lz-center"><span class="ll-icon ll-icon-mid" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43" /><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33" /></svg></span><span class="ll-puffs" aria-hidden="true"><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span></span><span class="ll-link">Link</span></span><span class="lz-bolt-wrap" aria-hidden="true"><svg class="lz-bolt" viewBox="0 0 40 20" preserveAspectRatio="none"><polyline points="0,10 11,8 17,15 25,5 31,16 40,10" fill="none" stroke="#d9940d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,10 11,8 17,15 25,5 31,16 40,10" fill="none" stroke="#f7c948" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lz-word lz-meh">Meh</span></span>
       <button type="button" class="help-btn" id="helpBtn" aria-label="How to Play" aria-haspopup="dialog">?</button>
     </header>
     <main class="wrap">
@@ -6085,32 +6096,39 @@
          visible as possible between the two pinned bars. */
 
       /* ---------- Header logo animation — lightning (Screen 16) ----------
-         Runs exactly once, here at page load: stage 1 (bolts wide,
-         Can and Meh hanging off their ends, vibrating gently) →
-         stage 2 at 550ms (bolts shorten, pulling the words in) →
-         stage 3 at 1250ms (bolts fade to the 2px padding, the
-         centre icon fades out as "Link" pops in at its exact spot,
-         smoke puffs drift up) → stage 4 at 2000ms (settled
-         wordmark, icon back at the left with its small pop).
+         Runs exactly once, here at page load. It opens on stage 0
+         (Can and Meh apart with the centre icon between them, no
+         lightning yet — the state the markup itself starts in) and
+         holds there for 800ms, so the settled header is what the
+         player sees first. Then the animation runs exactly as
+         before, every stage simply shifted by that opening delay:
+         stage 1 at 800ms (bolts fire wide, Can and Meh hanging off
+         their ends, vibrating gently) → stage 2 at 1350ms (bolts
+         shorten, pulling the words in) → stage 3 at 2050ms (bolts
+         fade to the 2px padding, the centre icon fades out as
+         "Link" pops in at its exact spot, smoke puffs drift up) →
+         stage 4 at 2800ms (settled wordmark, icon back at the left
+         with its small pop).
          Nothing hooks this to show("home"), so navigating back
          Home without reloading shows the settled logo straight
          away; a reload runs the script again and replays it.
          Under prefers-reduced-motion it is skipped entirely: the
-         settled stage is set at once (and the CSS media query
-         forces the settled look regardless). */
+         settled stage is set at once, with no opening delay (and
+         the CSS media query forces the settled look regardless). */
       (function () {
         var brand = $("siteLogo");
         if (!brand) return;
         var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         function setStage(n) {
-          brand.classList.remove("zstage-1", "zstage-2", "zstage-3", "zstage-4");
+          brand.classList.remove("zstage-0", "zstage-1", "zstage-2", "zstage-3", "zstage-4");
           brand.classList.add("zstage-" + n);
         }
         if (reduced) { setStage(4); return; }
-        setStage(1);
-        setTimeout(function () { setStage(2); }, 550);
-        setTimeout(function () { setStage(3); }, 1250);
-        setTimeout(function () { setStage(4); }, 2000);
+        setStage(0);
+        setTimeout(function () { setStage(1); }, 800);
+        setTimeout(function () { setStage(2); }, 1350);
+        setTimeout(function () { setStage(3); }, 2050);
+        setTimeout(function () { setStage(4); }, 2800);
       })();
 
       buildHome();
