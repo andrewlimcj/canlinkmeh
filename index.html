@@ -208,6 +208,68 @@
       .home-footer.support-footer { margin-top: 10px; }
       .home-footer .support-link { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
       .home-footer .support-link:hover { color: var(--accent-ink); }
+      /* "View graph" — a quiet centred link directly under the
+         live stats line (the last footer element), in the same
+         muted footer style. Opens the Our journey graph page. */
+      .view-graph-wrap { text-align: center; margin: 8px 0 0; }
+      .view-graph-link {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: none; border: none; padding: 6px 8px; min-height: 36px;
+        font: inherit; font-size: 13px; font-weight: 600; line-height: 1.5;
+        color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px;
+        cursor: pointer;
+      }
+      .view-graph-link:hover { color: var(--accent-ink); }
+      .view-graph-link .icon { width: 15px; height: 15px; vertical-align: 0; }
+
+      /* ---------- Our journey (graph page) ---------- */
+      .graph-eyebrow {
+        font-family: var(--mono); font-size: 12px; font-weight: 700;
+        letter-spacing: .12em; text-transform: uppercase; color: var(--good-dark);
+        margin: 10px 0 6px;
+      }
+      .graph-title { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 8px; }
+      .graph-sub { font-size: 15px; line-height: 1.6; color: var(--ink-soft); margin: 0 0 20px; }
+      .graph-sub b { color: var(--ink); }
+      .graph-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+        box-shadow: var(--card-shadow); padding: 22px 18px 18px; margin: 0 0 18px;
+      }
+      .graph-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin: 0 0 6px; }
+      .graph-legend .gl-item { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+      .graph-legend .gl-swatch { position: relative; display: inline-block; width: 26px; height: 0; flex: none; border-top: 3px solid; border-radius: 2px; }
+      .graph-legend .gl-swatch::after {
+        content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px;
+        border-radius: 50%; background: inherit; transform: translate(-50%, -50%);
+        border: 2px solid var(--surface);
+      }
+      .graph-legend .gl-swatch.plays { border-top-color: var(--accent); background: var(--accent); background-clip: padding-box; }
+      .graph-legend .gl-swatch.unique { border-top-color: var(--good); background: var(--good); background-clip: padding-box; }
+      .graph-legend .gl-swatch.plays::after { background: var(--accent); }
+      .graph-legend .gl-swatch.unique::after { background: var(--good); }
+      .graph-chart { margin: 4px 0 0; }
+      .graph-chart svg { display: block; width: 100%; height: auto; }
+      .graph-chart .g-grid { stroke: var(--divider); stroke-width: 1; }
+      .graph-chart .g-axis { font-family: var(--mono); font-size: 11px; fill: var(--ink-faint); }
+      .graph-chart .g-date { font-family: var(--mono); font-size: 11.5px; font-weight: 700; fill: var(--ink-soft); }
+      .graph-chart .g-val { font-size: 13px; font-weight: 800; }
+      .graph-chart .g-val.plays { fill: var(--accent-ink); }
+      .graph-chart .g-val.unique { fill: var(--good-dark); }
+      .graph-status { text-align: center; color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; padding: 30px 0 22px; margin: 0; }
+      .graph-totals {
+        text-align: center; font-size: 17px; line-height: 1.5; color: var(--ink);
+        border-top: 1px solid var(--divider); padding-top: 16px; margin: 12px 0 0;
+      }
+      .graph-totals .gt-plays { color: var(--accent-ink); }
+      .graph-totals .gt-unique { color: var(--good-dark); }
+      .graph-milestone {
+        display: block; width: fit-content; max-width: 100%; margin: 16px auto 2px;
+        background: var(--mint); color: var(--good-dark); text-align: center;
+        font-size: 14px; font-weight: 800; line-height: 1.45;
+        border-radius: 999px; padding: 9px 16px;
+      }
+      .graph-note { text-align: center; font-size: 12.5px; line-height: 1.55; color: var(--ink-faint); margin: 10px 0 0; }
+      .graph-foot { text-align: center; font-size: 13.5px; line-height: 1.65; color: var(--ink-soft); margin: 4px 6px 0; }
 
       /* ---------- Buttons ---------- */
       .btn {
@@ -824,6 +886,7 @@
         <p class="home-footer">A fresh puzzle every day. Fewer clicks is better — and every puzzle is checked to make sure a route exists.</p>
         <p class="home-footer support-footer">Free to play, ad-free, made in Singapore ❤️<br />if this made your day a little brighter, feel free to<br /><a class="support-link" href="https://ko-fi.com/canlinkmeh" target="_blank" rel="noopener noreferrer">buy me a kaya toast</a></p>
         <p class="live-stats" id="liveStats" hidden></p>
+        <p class="view-graph-wrap"><button type="button" class="view-graph-link" id="viewGraphBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 15l4-5 3 3 5-7" /><circle cx="7" cy="15" r="1.3" fill="currentColor" stroke="none" /><circle cx="11" cy="10" r="1.3" fill="currentColor" stroke="none" /><circle cx="14" cy="13" r="1.3" fill="currentColor" stroke="none" /><circle cx="19" cy="6" r="1.3" fill="currentColor" stroke="none" /></svg>View graph</button></p>
 
       </section>
 
@@ -836,6 +899,28 @@
         <p class="past-page-sub">Newest first. Tap any puzzle to replay it in <b>practice only</b> — it won't change your official result for that day. <b>Future puzzles never appear here</b>, so nothing is spoiled.</p>
         <div class="past-list" id="pastList"></div>
         <p class="past-page-foot">A new row is added each morning, so this page just keeps scrolling as the days add up. Only days that have already been the daily are listed.</p>
+      </section>
+
+      <!-- ============ OUR JOURNEY (GRAPH) ============ -->
+      <section id="graphScreen" hidden>
+        <div class="back-bar">
+          <button class="back-link" type="button" id="graphBackBtn"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> Home</button>
+        </div>
+        <p class="graph-eyebrow">Our journey</p>
+        <h2 class="graph-title">How far we&rsquo;ve come</h2>
+        <p class="graph-sub">From <b>zero on launch day</b> to a little daily ritual — here is every day of CanLinkMeh so far, plays and players side by side.</p>
+        <div class="graph-card">
+          <div class="graph-legend" aria-hidden="true">
+            <span class="gl-item"><span class="gl-swatch plays"></span>Plays per day</span>
+            <span class="gl-item"><span class="gl-swatch unique"></span>Unique players per day</span>
+          </div>
+          <p class="graph-status" id="graphStatus">Loading the latest counts&hellip;</p>
+          <div class="graph-chart" id="graphChart"></div>
+          <p class="graph-totals" id="graphTotals"></p>
+          <span class="graph-milestone" id="graphMilestone" hidden></span>
+          <p class="graph-note" id="graphNote"></p>
+        </div>
+        <p class="graph-foot">Every dot is a day, and every play is one of you showing up to link two unlikely words. Thank you for playing — see you at tomorrow&rsquo;s puzzle.</p>
       </section>
 
       <!-- ============ PLAY ============ -->
@@ -1238,7 +1323,7 @@
       var ICON_TROPHY = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4" /><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4.5A2.5 2.5 0 0 0 7 11M17 6h2.5A2.5 2.5 0 0 1 17 11" /></svg>';
       var ICON_FLAG = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg>';
       var ICON_RESTART = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>';
-      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen");
+      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen"), graphScreen = $("graphScreen");
 
       function fmtDate(d) {
         return d.toLocaleDateString("en-SG", { day: "numeric", month: "short" });
@@ -1555,6 +1640,204 @@
           el.innerHTML = "<strong>" + data.playsToday.toLocaleString() + " plays</strong> from <strong>" + data.uniqueToday.toLocaleString() + " players</strong> today<br><strong>" + data.totalPlays.toLocaleString() + " plays</strong> from <strong>" + data.totalUnique.toLocaleString() + " players</strong> since launch";
           el.hidden = false;
         }).catch(function () { /* leave the stats line hidden on any failure */ });
+      }
+      /* ---------- Our journey — live line graph ----------
+         The graph page fetches fresh numbers from the counter
+         Worker every time it opens: GET /history for the per-day
+         series ({days: [{date, plays, unique}, ...]}, sorted by
+         date, including today) and GET /stats for the since-launch
+         totals shown underneath. Nothing is baked in as the source
+         of truth. If /history is unavailable or returns nothing,
+         the page falls back to the two days already known for
+         certain — launch day, 30 Nov 2026 (58 plays, 17 unique),
+         plus today from /stats — on top of the 0, 0 launch point,
+         so the page always draws something honest. */
+      var JOURNEY_FIRST_DAY = { date: "2026-11-30", plays: 58, unique: 17 };
+      function journeyFetchJson(path) {
+        if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return Promise.resolve(null);
+        return fetch(WORKER_URL + path).then(function (res) {
+          if (!res || !res.ok) return null;
+          return res.json();
+        }).catch(function () { return null; });
+      }
+      function journeyParseHistory(data) {
+        var arr = null;
+        if (Array.isArray(data)) arr = data;
+        else if (data && Array.isArray(data.days)) arr = data.days;
+        else if (data && Array.isArray(data.history)) arr = data.history;
+        if (!arr) return [];
+        var out = [];
+        for (var i = 0; i < arr.length; i++) {
+          var e = arr[i];
+          if (!e || typeof e.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) continue;
+          var plays = Number(e.plays), unique = Number(e.unique);
+          if (!isFinite(plays) || !isFinite(unique) || plays < 0 || unique < 0) continue;
+          out.push({ date: e.date, plays: plays, unique: unique });
+        }
+        out.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+        return out;
+      }
+      function journeyFallbackDays(stats) {
+        var days = [{ date: JOURNEY_FIRST_DAY.date, plays: JOURNEY_FIRST_DAY.plays, unique: JOURNEY_FIRST_DAY.unique }];
+        if (stats && typeof stats.playsToday === "number" && typeof stats.uniqueToday === "number") {
+          var t = (typeof stats.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(stats.date)) ? stats.date : sgTodayKey();
+          if (t === JOURNEY_FIRST_DAY.date) {
+            days[0] = { date: t, plays: stats.playsToday, unique: stats.uniqueToday };
+          } else if (t > JOURNEY_FIRST_DAY.date) {
+            days.push({ date: t, plays: stats.playsToday, unique: stats.uniqueToday });
+          }
+        }
+        return days;
+      }
+      function loadJourney() {
+        var statusEl = $("graphStatus"), chartEl = $("graphChart"),
+            totalsEl = $("graphTotals"), noteEl = $("graphNote"), mileEl = $("graphMilestone");
+        if (!chartEl) return;
+        if (statusEl) { statusEl.hidden = false; statusEl.textContent = "Loading the latest counts…"; }
+        chartEl.innerHTML = "";
+        if (totalsEl) totalsEl.innerHTML = "";
+        if (noteEl) noteEl.textContent = "";
+        if (mileEl) { mileEl.hidden = true; mileEl.textContent = ""; }
+        Promise.all([journeyFetchJson("/history"), journeyFetchJson("/stats")]).then(function (results) {
+          var days = journeyParseHistory(results[0]);
+          var stats = results[1];
+          var usedFallback = false;
+          if (!days.length) {
+            days = journeyFallbackDays(stats);
+            usedFallback = true;
+          } else if (stats && typeof stats.date === "string" && typeof stats.playsToday === "number" && typeof stats.uniqueToday === "number") {
+            // If the history lags a day behind the live totals,
+            // today still belongs on the graph.
+            var hasToday = false;
+            for (var i = 0; i < days.length; i++) { if (days[i].date === stats.date) hasToday = true; }
+            if (!hasToday && stats.date > days[days.length - 1].date) {
+              days.push({ date: stats.date, plays: stats.playsToday, unique: stats.uniqueToday });
+            }
+          }
+          var totalPlays, totalUnique;
+          if (stats && typeof stats.totalPlays === "number" && typeof stats.totalUnique === "number") {
+            totalPlays = stats.totalPlays; totalUnique = stats.totalUnique;
+          } else {
+            totalPlays = 0; totalUnique = 0;
+            for (var j = 0; j < days.length; j++) { totalPlays += days[j].plays; totalUnique += days[j].unique; }
+          }
+          renderJourney(days, totalPlays, totalUnique, usedFallback);
+        });
+      }
+      function renderJourney(days, totalPlays, totalUnique, usedFallback) {
+        var statusEl = $("graphStatus"), chartEl = $("graphChart"),
+            totalsEl = $("graphTotals"), noteEl = $("graphNote"), mileEl = $("graphMilestone");
+        if (!chartEl || !days.length) return;
+        // Points: the 0, 0 launch point sits one day before the
+        // first day with data; x positions use real date spacing,
+        // so a day with no plays would show as a true gap in time.
+        var firstDate = dateFromKey(days[0].date);
+        var launchDate = firstDate ? new Date(firstDate.getFullYear(), firstDate.getMonth(), firstDate.getDate() - 1) : null;
+        var pts = [{ label: "Launch", offset: 0, plays: 0, unique: 0, launch: true }];
+        var maxV = 0, span = 1;
+        for (var i = 0; i < days.length; i++) {
+          var d = dateFromKey(days[i].date);
+          var off = (d && launchDate) ? Math.round((d - launchDate) / 86400000) : i + 1;
+          if (off > span) span = off;
+          if (days[i].plays > maxV) maxV = days[i].plays;
+          if (days[i].unique > maxV) maxV = days[i].unique;
+          pts.push({ label: d ? fmtDate(d) : days[i].date, offset: off, plays: days[i].plays, unique: days[i].unique, launch: false });
+        }
+        // Y domain: zero baseline, rounded up to a clean ceiling,
+        // with the first tick step that divides it evenly.
+        var yMax = maxV <= 10 ? 10 : Math.ceil(maxV / 10) * 10;
+        var divisors = [6, 5, 4, 3, 2], tickStep = yMax / 4;
+        for (var di = 0; di < divisors.length; di++) {
+          if (yMax % divisors[di] === 0) { tickStep = yMax / divisors[di]; break; }
+        }
+        var W = 680, H = 360, padL = 46, padR = 26, padT = 36, padB = 48;
+        var plotW = W - padL - padR, plotH = H - padT - padB;
+        function X(off) { return padL + (off / span) * plotW; }
+        function Y(v) { return padT + plotH - (v / yMax) * plotH; }
+        var baseY = Y(0);
+        var n = pts.length;
+        // With many days, thin the labels out so they never collide;
+        // the first and last points are always labelled.
+        var labelEvery = n <= 9 ? 1 : Math.ceil(n / 9);
+        function labelled(idx) { return idx === 0 || idx === n - 1 || idx % labelEvery === 0; }
+        var s = "";
+        s += '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Line graph of plays and unique players per day since launch. Totals: ' +
+          totalPlays.toLocaleString() + " plays from " + totalUnique.toLocaleString() + ' players since launch.">';
+        // Gridlines + y-axis tick labels.
+        for (var gv = 0; gv <= yMax + 0.001; gv += tickStep) {
+          var gy = Y(gv);
+          s += '<line class="g-grid" x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '"/>';
+          s += '<text class="g-axis" x="' + (padL - 9) + '" y="' + (gy + 4) + '" text-anchor="end">' + Math.round(gv) + "</text>";
+        }
+        // Soft area under the plays line.
+        var area = "M" + X(pts[0].offset).toFixed(1) + "," + Y(pts[0].plays).toFixed(1);
+        for (var a = 1; a < n; a++) area += " L" + X(pts[a].offset).toFixed(1) + "," + Y(pts[a].plays).toFixed(1);
+        area += " L" + X(pts[n - 1].offset).toFixed(1) + "," + baseY + " L" + X(pts[0].offset).toFixed(1) + "," + baseY + " Z";
+        s += '<path d="' + area + '" fill="rgba(30, 99, 200, 0.08)" stroke="none"/>';
+        // The two lines.
+        function linePath(key) {
+          var p = "M" + X(pts[0].offset).toFixed(1) + "," + Y(pts[0][key]).toFixed(1);
+          for (var k = 1; k < n; k++) p += " L" + X(pts[k].offset).toFixed(1) + "," + Y(pts[k][key]).toFixed(1);
+          return p;
+        }
+        s += '<path class="g-line-path" d="' + linePath("unique") + '" fill="none" stroke="#1a9e4b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+        s += '<path class="g-line-path" d="' + linePath("plays") + '" fill="none" stroke="#1e63c8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+        // Points, value labels and date labels.
+        for (var p = 0; p < n; p++) {
+          var pt = pts[p], px = X(pt.offset);
+          var tip = pt.launch ? "Launch — 0 plays, 0 players" : (pt.label + " — " + pt.plays + (pt.plays === 1 ? " play, " : " plays, ") + pt.unique + (pt.unique === 1 ? " unique player" : " unique players"));
+          s += '<circle cx="' + px.toFixed(1) + '" cy="' + Y(pt.plays).toFixed(1) + '" r="5" fill="#ffffff" stroke="#1e63c8" stroke-width="2.5"><title>' + esc(tip) + "</title></circle>";
+          s += '<circle cx="' + px.toFixed(1) + '" cy="' + Y(pt.unique).toFixed(1) + '" r="5" fill="#ffffff" stroke="#1a9e4b" stroke-width="2.5"><title>' + esc(tip) + "</title></circle>";
+          if (labelled(p)) {
+            s += '<text class="g-val plays" x="' + px.toFixed(1) + '" y="' + (Y(pt.plays) - 11).toFixed(1) + '" text-anchor="middle">' + pt.plays.toLocaleString() + "</text>";
+            // At the launch point both series are 0 on the same
+            // spot, so the single "0" above stands for both — a
+            // second "0" below would collide with the date label.
+            if (!pt.launch) {
+              s += '<text class="g-val unique" x="' + px.toFixed(1) + '" y="' + (Y(pt.unique) + 21).toFixed(1) + '" text-anchor="middle">' + pt.unique.toLocaleString() + "</text>";
+            }
+            s += '<text class="g-date" x="' + px.toFixed(1) + '" y="' + (baseY + 26) + '" text-anchor="middle">' + esc(pt.label) + "</text>";
+          }
+        }
+        s += "</svg>";
+        chartEl.innerHTML = s;
+        // A gentle draw-in for the two lines — held still under
+        // reduced-motion, where the lines simply appear complete.
+        var reduceMotion = false;
+        try { reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* draw complete */ }
+        if (!reduceMotion) {
+          var paths = chartEl.querySelectorAll(".g-line-path");
+          for (var q = 0; q < paths.length; q++) {
+            try {
+              var len = paths[q].getTotalLength();
+              paths[q].style.strokeDasharray = String(len);
+              paths[q].style.strokeDashoffset = String(len);
+              paths[q].style.transition = "none";
+              // Force a reflow so the transition below animates
+              // from the hidden state instead of jumping.
+              void paths[q].getBoundingClientRect();
+              paths[q].style.transition = "stroke-dashoffset 1.1s ease-out";
+              paths[q].style.strokeDashoffset = "0";
+            } catch (e) { /* line stays fully drawn */ }
+          }
+        }
+        if (statusEl) statusEl.hidden = true;
+        if (totalsEl) {
+          totalsEl.innerHTML = "<strong class=\"gt-plays\">" + totalPlays.toLocaleString() + " plays</strong> &middot; <strong class=\"gt-unique\">" + totalUnique.toLocaleString() + " players</strong> since launch";
+        }
+        if (mileEl) {
+          var thresholds = [1000, 500, 250, 100, 50, 25, 10], mileText = "";
+          for (var t = 0; t < thresholds.length; t++) {
+            if (totalPlays >= thresholds[t]) { mileText = "Over " + thresholds[t].toLocaleString() + " plays already — thank you, everyone!"; break; }
+          }
+          if (!mileText && totalPlays > 0) mileText = "Our very first days — every single play counts. Thank you!";
+          if (mileText) { mileEl.textContent = mileText; mileEl.hidden = false; }
+        }
+        if (noteEl) {
+          noteEl.textContent = usedFallback
+            ? "Showing the days we have so far, with today's counts live from the counter. Per day, Singapore time."
+            : "Live from the game counter. Per day, Singapore time.";
+        }
       }
       function recordPlay(kind) {
         if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return;
@@ -2159,8 +2442,10 @@
       function show(screen) {
         homeScreen.hidden = screen !== "home";
         pastScreen.hidden = screen !== "past";
+        graphScreen.hidden = screen !== "graph";
         playScreen.hidden = screen !== "play";
         finishScreen.hidden = screen !== "finish";
+        if (screen === "graph") loadJourney();
         // While playing, the site header steps aside: the sticky
         // stats bar sits at the very top of the play screen, with
         // no logo and no back button in it.
@@ -3781,6 +4066,8 @@
       $("playDaily").addEventListener("click", playDailyRace);
       $("pastPuzzlesBtn").addEventListener("click", function () { show("past"); });
       $("pastBackBtn").addEventListener("click", function () { show("home"); });
+      $("viewGraphBtn").addEventListener("click", function () { show("graph"); });
+      $("graphBackBtn").addEventListener("click", function () { show("home"); });
 
       /* ---------- How to Play modal ----------
          Opened only by the header "?" button — never automatically.
