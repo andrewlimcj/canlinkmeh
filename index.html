@@ -606,18 +606,18 @@
          then dots joined by a line: one dot per page visited so
          far, coloured by that page's distance to the target (the
          share-card rule: red far, orange getting closer, yellow
-         very close, green the target), then pale dots ahead and a
-         green target dot last, with a small legend underneath.
+         very close, green the target), followed by three beige
+         placeholder dots, with a small legend underneath.
          Replaces the old grey "your steps so far" box. */
       .steps-trail { padding: 16px 0 4px; }
       .steps-label { font-size: 12.5px; font-weight: 700; margin: 0 0 2px; overflow-wrap: break-word; }
       .steps-dots { display: flex; align-items: center; margin: 6px 0 0; }
       .sdot { width: 11px; height: 11px; border-radius: 50%; background: var(--ink); flex: none; }
-      .sdot.empty { background: #d9d2bd; }
       .sdot.red { background: var(--danger); color: var(--danger); }
       .sdot.orange { background: var(--dot-orange); color: var(--dot-orange); }
       .sdot.yellow { background: var(--yellow); color: var(--yellow); }
       .sdot.green { background: var(--good); color: var(--good); }
+      .sdot.todo { background: #e3dcc6; color: #e3dcc6; }
       /* The dot for the page the player is on pulses gently in
          its own distance colour (color matches background above,
          so the glow ring is the dot's colour) — position only,
@@ -1039,6 +1039,12 @@
       .dot-legend .dot-orange { background: var(--dot-orange); }
       .dot-legend .dot-yellow { background: var(--yellow); }
       .dot-legend .dot-green { background: var(--good); }
+      /* Share nudge — a small, quiet prompt under the share card
+         on the finish screen, just above the share buttons. */
+      .share-nudge {
+        font-size: 13.5px; line-height: 1.55; color: var(--ink-soft);
+        text-align: center; margin: 12px 6px 0;
+      }
       .finish-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
       .finish-actions .btn { width: 100%; font-size: 16px; font-weight: 700; padding: 14px 16px; min-height: 50px; }
       .copied-note { font-size: 13.5px; color: var(--good-dark); margin: 10px 0 0; min-height: 20px; font-weight: 700; }
@@ -1253,6 +1259,7 @@
         <div class="badge-box badge-outline-blue" id="shareCardLabel" hidden><b>Your official result today</b><span class="sub">The card below shows your official result for today — not the practice run you just played. Practice won't change it.</span></div>
         <div class="share-card" id="shareCard"></div>
         <p class="dot-legend" id="dotLegend">Dot colours show how close each step was to the finish — <span class="dot-word"><span class="legend-dot dot-red" aria-hidden="true"></span>red</span> is far away, <span class="dot-word"><span class="legend-dot dot-orange" aria-hidden="true"></span>orange</span> is getting closer, <span class="dot-word"><span class="legend-dot dot-yellow" aria-hidden="true"></span>yellow</span> is very close, <span class="dot-word"><span class="legend-dot dot-green" aria-hidden="true"></span>green</span> is the finish.</p>
+        <p class="share-nudge" id="shareNudge">Know someone who&rsquo;d enjoy this? Share it with them.</p>
         <div class="finish-actions">
           <button class="btn" id="copyBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>Copy share card</button>
           <button class="btn ig-btn" id="igShareBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none" /></svg>Share to Instagram</button>
@@ -1366,7 +1373,7 @@
             <li><strong>Fewer clicks is better.</strong><span class="step-sub">Try to beat the fewest clicks for each puzzle.</span></li>
             <li><strong>Hints can help you find a route.</strong><span class="step-sub">Hints are free — they don't cost clicks or add time — but each hint you use is counted and shown in your result.</span></li>
             <li><strong>Come back daily for a new puzzle.</strong><span class="step-sub">A fresh puzzle arrives every day.</span></li>
-            <li><strong>Practice in any game you want.</strong><span class="step-sub">You can start a practice game any time and it won’t count towards your score.</span></li>
+            <li><strong>Practice anytime — it won’t count.</strong><span class="step-sub">Use the Practice button on a puzzle you’ve already played, or open Past puzzles and tap a past day to play it in practice. Practice runs never change your official result.</span></li>
           </ol>
           <div class="rules-extra">
             <p>All the articles and links in the game come from Wikipedia.</p>
@@ -2899,15 +2906,8 @@
           }
         }
 
-        var excerpt = excerptParts.join(" ");
-        if (excerpt.length > 460) {
-          // Truncate at a word boundary and end with "…", the way
-          // the preview is shown: a short taster of the article,
-          // clearly cut off.
-          var cut = excerpt.slice(0, 460);
-          var lastSpace = cut.lastIndexOf(" ");
-          excerpt = (lastSpace > 180 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:]+$/, "") + "…";
-        }
+        var excerpt = excerptParts.join(" ").replace(/\s+/g, " ").trim();
+        if (excerpt.length > 460) excerpt = excerpt.slice(0, 460).trim() + "…";
         return { groups: groups, excerpt: excerpt };
       }
 
@@ -3105,8 +3105,7 @@
          clickDotIndices; it is asked for one click more than
          the run has so far, because its positional fallback
          paints a finished run's last dot green — mid-run the
-         latest click must not borrow that green (the row's own
-         last dot is the green target), so the extra index is
+         latest click must not borrow that green, so the extra index is
          computed only to keep the real clicks on the fallback
          cycle (red → orange → yellow by position) when a page
          has no dist entry, and is then dropped. The start page
@@ -3130,9 +3129,9 @@
          then dots joined by a line: one dot per page visited so
          far (the start page counts as the first dot), coloured
          by distance per playDotIndices, with the current page's
-         dot pulsing in its own colour; then pale empty dots
-         ahead and a green target dot last. It sits in the page
-         flow under the sticky stats bar, not in a box. */
+         dot pulsing in its own colour, followed by three beige
+         placeholder dots. It sits in the page flow under the
+         sticky stats bar, not in a box. */
       function renderPath() {
         var trail = $("pathTrail");
         if (!trail) return;
@@ -3142,15 +3141,17 @@
           : (state.currentTitle || state.race.start);
         $("pathLabel").textContent = label;
         var filled = Math.max(1, state.path.length);
-        var total = filled + 4;
+        var total = filled + 3;
         var idx = playDotIndices();
         var html = "";
         for (var i = 0; i < total; i++) {
           var cls;
-          if (i < filled) cls = "sdot " + PLAY_DOT_CLASSES[idx[i] != null ? idx[i] : 0];
-          else if (i === total - 1) cls = "sdot green";
-          else cls = "sdot empty";
-          if (i === filled - 1) cls += " current";
+          if (i < filled) {
+            cls = "sdot " + PLAY_DOT_CLASSES[idx[i] != null ? idx[i] : 0];
+            if (i === filled - 1) cls += " current";
+          } else {
+            cls = "sdot todo";
+          }
           html += '<span class="' + cls + '"></span>';
           if (i < total - 1) html += '<span class="sline"></span>';
         }
@@ -3802,6 +3803,8 @@
         $("igShareBtn").hidden = pastPractice;
         var dlEl = $("dotLegend");
         if (dlEl) dlEl.hidden = pastPractice;
+        var snEl = $("shareNudge");
+        if (snEl) snEl.hidden = pastPractice;
         $("againBtn").hidden = tutorial;
         $("tutPlayDailyBtn").hidden = !tutorial;
         // After the daily is locked, "Play again" is practice.
@@ -4128,7 +4131,7 @@
         var datelineEl2 = $("finishDateline");
         datelineEl2.textContent = tutorial ? "PUZZLE OVER · TUTORIAL" : (practice && !loadFailed ? "PUZZLE OVER · PRACTICE · " + practiceDatelineDate(r).toUpperCase() : "PUZZLE OVER · DAILY · " + fmtDate(new Date()).toUpperCase());
         datelineEl2.className = "eyebrow red";
-        $("finishTitle").textContent = loadFailed ? "Couldn't load the article." : "So close — don't give up yet!";
+        $("finishTitle").textContent = loadFailed ? "Couldn't load the article." : (state.clicks === 0 ? "No worries — the puzzle will be here when you're ready." : "So close — don't give up yet!");
         $("finishTrophy").hidden = true;
         $("finishBadge").textContent = loadFailed ? "Couldn't load" : (practice ? "Practice — won't count · Gave up" : "Gave up");
         $("finishBoxGreen").hidden = true;
@@ -4190,6 +4193,10 @@
         // stays hidden there too — and the card is cleared there,
         // so no stale card text sits in the hidden element.
         $("shareCardLabel").hidden = !practice || r.id === "past";
+        // The share nudge is a solved-only prompt — a give-up
+        // finish keeps the card but not the nudge.
+        var snGiveUp = $("shareNudge");
+        if (snGiveUp) snGiveUp.hidden = true;
         setShareCard(r.id === "past" ? "" : (practice ? officialShareText() : giveUpCardText(loadFailed)));
         renderFinishSteps();
         $("copiedNote").textContent = "";
