@@ -364,15 +364,41 @@
       .timer-paused .icon { width: 12px; height: 12px; vertical-align: 0; }
 
       /* Steps trail — the current article word as a small label,
-         then dots joined by a line: one filled dot per page
-         visited so far, then empty dots ahead. Replaces the old
-         grey "your steps so far" box. */
+         then dots joined by a line: one dot per page visited so
+         far, coloured by that page's distance to the target (the
+         share-card rule: red far, orange getting closer, yellow
+         very close, green the target), then pale dots ahead and a
+         green target dot last, with a small legend underneath.
+         Replaces the old grey "your steps so far" box. */
       .steps-trail { padding: 16px 0 4px; }
       .steps-label { font-size: 12.5px; font-weight: 700; margin: 0 0 2px; overflow-wrap: break-word; }
       .steps-dots { display: flex; align-items: center; margin: 6px 0 0; }
       .sdot { width: 11px; height: 11px; border-radius: 50%; background: var(--ink); flex: none; }
       .sdot.empty { background: #d9d2bd; }
+      .sdot.red { background: var(--danger); color: var(--danger); }
+      .sdot.orange { background: var(--dot-orange); color: var(--dot-orange); }
+      .sdot.yellow { background: var(--yellow); color: var(--yellow); }
+      .sdot.green { background: var(--good); color: var(--good); }
+      /* The dot for the page the player is on pulses gently in
+         its own distance colour (color matches background above,
+         so the glow ring is the dot's colour) — position only,
+         the colour itself never changes. */
+      .sdot.current { animation: sdotPulse 1.6s ease-in-out infinite; }
+      @keyframes sdotPulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
+        50% { transform: scale(1.18); box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 30%, transparent); }
+      }
+      @media (prefers-reduced-motion: reduce) { .sdot.current { animation: none; } }
       .sline { flex: 1; border-top: 2px solid #e3dcc6; }
+      /* Progress-dot legend — the small line under the dots row,
+         same dots-and-words style as the share-card legend. */
+      .dots-legend { display: flex; flex-wrap: wrap; gap: 5px 14px; margin: 10px 0 2px; font-size: 12px; color: var(--ink-soft); }
+      .dots-legend .dl-item { display: inline-flex; align-items: center; gap: 5px; }
+      .dots-legend .dl-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+      .dots-legend .dl-dot.red { background: var(--danger); }
+      .dots-legend .dl-dot.orange { background: var(--dot-orange); }
+      .dots-legend .dl-dot.yellow { background: var(--yellow); }
+      .dots-legend .dl-dot.green { background: var(--good); }
 
       /* Target banner — pale blue while hunting for the finish,
          pale green once the finish is on this page. */
@@ -745,7 +771,7 @@
           <p class="history-empty" id="historyEmpty">No games yet — your first win will live here. Play today's puzzle and get your streak going; only your first scored attempt each day counts.</p>
         </section>
 
-        <p class="home-footer">A fresh puzzle every day. Fewer clicks is better — and every puzzle is checked to make sure a route exists.<br />See you tomorrow!</p>
+        <p class="home-footer">A fresh puzzle every day. Fewer clicks is better — and every puzzle is checked to make sure a route exists.</p>
         <p class="home-footer support-footer">Free to play, ad-free, made in Singapore ❤️<br />if this made your day a little brighter, feel free to<br /><a class="support-link" href="https://ko-fi.com/canlinkmeh" target="_blank" rel="noopener noreferrer">buy me a kaya toast</a></p>
         <p class="live-stats" id="liveStats" hidden></p>
 
@@ -766,6 +792,12 @@
         <div class="steps-trail" id="pathTrail" hidden>
           <p class="steps-label" id="pathLabel"></p>
           <div class="steps-dots" id="pathDots"></div>
+          <div class="dots-legend" aria-label="Progress dot colours">
+            <span class="dl-item"><span class="dl-dot red" aria-hidden="true"></span>Far</span>
+            <span class="dl-item"><span class="dl-dot orange" aria-hidden="true"></span>Getting closer</span>
+            <span class="dl-item"><span class="dl-dot yellow" aria-hidden="true"></span>Very close</span>
+            <span class="dl-item"><span class="dl-dot green" aria-hidden="true"></span>Target</span>
+          </div>
         </div>
         <p class="clicks-note" id="clicksNote" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6.8 1.4L9.8 19z" /></svg> Every tap counts, and there's no going back — so choose each tap wisely!</p>
         <p class="practice-note" id="practiceNote" hidden>Practice — won't count<span class="sub" id="practiceNoteSub">Today's scored attempt is already done. This run is just practice — it won't change your official result or share card.</span></p>
@@ -815,7 +847,7 @@
 
         <div class="badge-box badge-outline-blue" id="shareCardLabel" hidden><b>Your official result today</b><span class="sub">The card below shows your official result for today — not the practice run you just played. Practice won't change it.</span></div>
         <div class="share-card" id="shareCard"></div>
-        <p class="dot-legend">Dot colours show how close each step was to the finish — <span class="dot-word"><span class="legend-dot dot-red" aria-hidden="true"></span>red</span> is far away, <span class="dot-word"><span class="legend-dot dot-orange" aria-hidden="true"></span>orange</span> is getting closer, <span class="dot-word"><span class="legend-dot dot-yellow" aria-hidden="true"></span>yellow</span> is one step away, <span class="dot-word"><span class="legend-dot dot-green" aria-hidden="true"></span>green</span> is the finish.</p>
+        <p class="dot-legend">Dot colours show how close each step was to the finish — <span class="dot-word"><span class="legend-dot dot-red" aria-hidden="true"></span>red</span> is far away, <span class="dot-word"><span class="legend-dot dot-orange" aria-hidden="true"></span>orange</span> is getting closer, <span class="dot-word"><span class="legend-dot dot-yellow" aria-hidden="true"></span>yellow</span> is very close, <span class="dot-word"><span class="legend-dot dot-green" aria-hidden="true"></span>green</span> is the finish.</p>
         <div class="finish-actions">
           <button class="btn" id="copyBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>Copy share card</button>
           <button class="btn ig-btn" id="igShareBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none" /></svg>Share to Instagram</button>
@@ -1382,14 +1414,14 @@
         if (official) {
           if (official.outcome === "finished") {
             if (wrap && textEl) {
-              textEl.textContent = "You cracked today's puzzle in " + bestText(official) + " — see you tomorrow for a fresh one.";
+              textEl.textContent = "You cracked today's puzzle in " + bestText(official) + ".";
               wrap.hidden = false;
             }
             if (gaveWrap) gaveWrap.hidden = true;
           } else {
             if (wrap) wrap.hidden = true;
             if (gaveWrap) {
-              if (gaveText) gaveText.textContent = "You gave it a real go today: " + officialResultText(official) + " — see you tomorrow for a fresh one.";
+              if (gaveText) gaveText.textContent = "You gave it a real go today: " + officialResultText(official) + ".";
               gaveWrap.hidden = false;
             }
           }
@@ -1905,7 +1937,9 @@
         // stats bar sits at the very top of the play screen, with
         // no logo and no back button in it.
         document.body.classList.toggle("playing", screen === "play");
-        if (screen === "home") { refreshDailyBest(); refreshHistory(); refreshLiveStats(); }
+        if (screen === "home") {
+          refreshDailyBest(); refreshHistory(); refreshLiveStats();
+        }
         playScreen.classList.remove("is-scrolled");
         window.scrollTo(0, 0);
       }
@@ -2074,11 +2108,44 @@
         setTimeout(function () { chip.classList.remove("located"); }, 2600);
       }
 
+      /* Colour indices for the in-play progress dots — one per
+         page visited so far (the start page counts as the first
+         dot), using exactly the share card's rule (see
+         clickDotIndices): each page's dot takes the colour of
+         its distance to the target from the dist file — 3 or
+         more away red, 2 orange, 1 yellow, the target itself
+         green. The click dots come straight from
+         clickDotIndices; it is asked for one click more than
+         the run has so far, because its positional fallback
+         paints a finished run's last dot green — mid-run the
+         latest click must not borrow that green (the row's own
+         last dot is the green target), so the extra index is
+         computed only to keep the real clicks on the fallback
+         cycle (red → orange → yellow by position) when a page
+         has no dist entry, and is then dropped. The start page
+         is not a click, so its dot is coloured by its own
+         distance via pageDistance, with position 0 of the same
+         fallback cycle (red) when it has no entry. */
+      var PLAY_DOT_CLASSES = ["red", "orange", "yellow", "green"];
+      function playDotIndices() {
+        var n = state.path.length;
+        var out = [];
+        if (!n) return out;
+        var startDist = pageDistance(state.path[0]);
+        out.push(startDist == null ? 0
+          : startDist >= 3 ? 0 : startDist === 2 ? 1 : startDist === 1 ? 2 : 3);
+        var clickIdx = clickDotIndices(state.path, n);
+        for (var i = 0; i < n - 1; i++) out.push(clickIdx[i]);
+        return out;
+      }
+
       /* Steps trail — the current article word as a small label,
-         then dots joined by a line: one filled dot per page
-         visited so far (the start page counts as the first dot),
-         then empty dots ahead. It sits in the page flow under the
-         sticky stats bar, not in a box. */
+         then dots joined by a line: one dot per page visited so
+         far (the start page counts as the first dot), coloured
+         by distance per playDotIndices, with the current page's
+         dot pulsing in its own colour; then pale empty dots
+         ahead and a green target dot last. It sits in the page
+         flow under the sticky stats bar, not in a box. */
       function renderPath() {
         var trail = $("pathTrail");
         if (!trail) return;
@@ -2089,9 +2156,15 @@
         $("pathLabel").textContent = label;
         var filled = Math.max(1, state.path.length);
         var total = filled + 4;
+        var idx = playDotIndices();
         var html = "";
         for (var i = 0; i < total; i++) {
-          html += '<span class="sdot' + (i < filled ? "" : " empty") + '"></span>';
+          var cls;
+          if (i < filled) cls = "sdot " + PLAY_DOT_CLASSES[idx[i] != null ? idx[i] : 0];
+          else if (i === total - 1) cls = "sdot green";
+          else cls = "sdot empty";
+          if (i === filled - 1) cls += " current";
+          html += '<span class="' + cls + '"></span>';
           if (i < total - 1) html += '<span class="sline"></span>';
         }
         $("pathDots").innerHTML = html;
@@ -3199,7 +3272,7 @@
           var legendLines = [
             [{ t: "Dot colours show how close each step was to the finish —" }],
             [{ dot: RED, t: "red" }, { t: " is far away,  " }, { dot: "#e8710a", t: "orange" }, { t: " is getting closer," }],
-            [{ dot: "#f0b90b", t: "yellow" }, { t: " is one step away,  " }, { dot: GREEN, t: "green" }, { t: " is the finish." }]
+            [{ dot: "#f0b90b", t: "yellow" }, { t: " is very close,  " }, { dot: GREEN, t: "green" }, { t: " is the finish." }]
           ];
           ctx.font = "400 27px " + SANS;
           ctx.fillStyle = "#4a5568";
@@ -3840,6 +3913,10 @@
           });
           state.hintDistMap = map;
           state.distFileLoaded = true;
+          // The progress dots colour by these distances — repaint
+          // them now in case an article rendered before the file
+          // arrived and its dots are still on the fallback cycle.
+          renderPath();
         }).catch(function () {
           // No distance file for this puzzle (or it failed to
           // load): hints keep the scoring fallback behaviour.
