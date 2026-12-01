@@ -6,7 +6,19 @@
 //   - POST /play   — record one play (daily or tutorial). Increments
 //                     total plays, today's plays, and today's unique visitors.
 //   - GET  /stats  — read the public totals as JSON. No auth needed to read.
-//   - GET  /       — same as /stats (handy for a quick browser check).
+//   - POST /feedback — submit player feedback (rating 1–5, message,
+//                     optional name). Server-side validation: profanity,
+//                     empty/too-short, link-only/spam, gibberish.
+//                     Rate-limited: max 3 per IP per hour.
+//   - GET  /feedback — public list, newest first, with average rating
+//                     and 5★–1★ counts. No auth needed to read.
+//   - DELETE /feedback?id=<id> — delete one feedback entry. REQUIRES
+//                     admin key: header X-Admin-Key must equal the
+//                     FEEDBACK_ADMIN_KEY secret set in the Worker
+//                     (Settings → Variables and Secrets). Without that
+//                     secret set, deletes are refused (503). Anyone
+//                     without the key cannot delete anything — the
+//                     public game never calls this endpoint.
 //
 //   Unique visitors are APPROXIMATE: the visitor's IP is SHA-256 hashed
 //   together with the current date (Asia/Singapore) and only the hash is stored — raw
@@ -75,10 +87,52 @@ const ALLOWED_ORIGINS = [
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "https://canlinkmeh.fyi",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key",
   "Access-Control-Max-Age": "86400",
 };
+
+// --- Feedback validation (mirrors the game-side checks) ------------------
+// Small profanity list, whole-word matching with light leetspeak folding.
+// This is a first line of defence, not a perfect filter — the maker can
+// delete anything improper that slips through via DELETE /feedback.
+const PROFANITY = [
+  "fuck", "fucking", "fucker", "shit", "bullshit", "bitch", "bastard",
+  "damn", "crap", "asshole", "dick", "pussy", "cunt", "whore", "slut",
+  "wank", "prick", "bollocks", "bloody hell",
+];
+function foldLeet(text) {
+  return text
+    .toLowerCase()
+    .replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e")
+    .replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t")
+    .replace(/@/g, "a").replace(/\$/g, "s").replace(/!/g, "i");
+}
+function containsProfanity(text) {
+  const folded = foldLeet(text);
+  const spaced = folded.replace(/[^a-z]+/g, " ");
+  return PROFANITY.some((w) => spaced.includes(" " + w + " ") || spaced.startsWith(w + " ") || spaced.endsWith(" " + w) || spaced === w);
+}
+function feedbackProblem(rating, message, name) {
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return "rating must be 1–5 stars";
+  if (typeof message !== "string") return "message is required";
+  const msg = message.trim();
+  if (msg.length < 3) return "message is too short — tell us a little more";
+  if (msg.length > 500) return "message is too long — keep it under 500 characters";
+  if (containsProfanity(msg)) return "let's keep it friendly — please reword that";
+  const links = (msg.match(/https?:\/\/|www\.|\.com|\.sg|\.net|\.org/g) || []).length;
+  if (links >= 2 || (links >= 1 && msg.replace(/https?:\/\/\S+|www\.\S+/g, "").trim().length < 10)) {
+    return "that looks like a link, not feedback — tell us what you think of the game";
+  }
+  // Keyboard-mash gibberish: one character repeated, or almost no vowels.
+  if (/(.)\1{5,}/.test(msg)) return "that doesn't look like feedback — tell us what you think";
+  const letters = msg.replace(/[^a-zA-Z]/g, "");
+  if (letters.length >= 12 && !/[aeiouAEIOU]/.test(letters)) return "that doesn't look like feedback — tell us what you think";
+  if (name !== undefined && name !== null && typeof name === "string" && name.trim().length > 50) {
+    return "name is too long — keep it under 50 characters";
+  }
+  return null;
+}
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -270,6 +324,111 @@ export default {
         // 1-write-per-second same-key limit. Fail quietly — the game
         // must never break because counting failed.
         return json({ error: "could not record play, try again later" }, 503);
+      }
+    }
+
+    // --- Feedback ---------------------------------------------------------
+    // POST /feedback — submit rating (1–5) + message + optional name.
+    if (request.method === "POST" && url.pathname === "/feedback") {
+      const origin = request.headers.get("Origin");
+      if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+        return json({ error: "origin not allowed" }, 403);
+      }
+      let body;
+      try {
+        body = await request.json();
+      } catch (e) {
+        return json({ error: "invalid JSON" }, 400);
+      }
+      const rating = body && body.rating;
+      const message = body && typeof body.message === "string" ? body.message.trim() : "";
+      const name = body && typeof body.name === "string" ? body.name.trim() : "";
+      const problem = feedbackProblem(rating, message, name);
+      if (problem) return json({ error: problem }, 400);
+
+      // Rate limit: max 3 feedbacks per IP per hour.
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const fbRlKey = "fb-rl:" + (await sha256Hex(ip)).slice(0, 16) + ":" + Math.floor(Date.now() / 3600000);
+      const fbRlCount = num(await env.COUNTERS.get(fbRlKey));
+      if (fbRlCount >= 3) {
+        return json({ error: "too many — please try again later" }, 429);
+      }
+
+      const id = Date.now().toString(36) + "-" + crypto.randomUUID().slice(0, 8);
+      const entry = {
+        id,
+        rating,
+        message: message.slice(0, 500),
+        name: name.slice(0, 50),
+        date: todayStr(),
+        ts: Date.now(),
+      };
+      try {
+        await Promise.all([
+          env.COUNTERS.put("feedback:" + id, JSON.stringify(entry)),
+          env.COUNTERS.put(fbRlKey, String(fbRlCount + 1), { expirationTtl: 3600 }),
+        ]);
+        return json({ ok: true, id });
+      } catch (e) {
+        return json({ error: "could not save feedback, try again later" }, 503);
+      }
+    }
+
+    // GET /feedback — public list, newest first, with average + counts.
+    if (request.method === "GET" && url.pathname === "/feedback") {
+      try {
+        const listed = await env.COUNTERS.list({ prefix: "feedback:" });
+        const entries = [];
+        for (const key of listed.keys) {
+          const raw = await env.COUNTERS.get(key.name);
+          if (!raw) continue;
+          try {
+            const e = JSON.parse(raw);
+            if (e && Number.isInteger(e.rating) && typeof e.message === "string") entries.push(e);
+          } catch (e) { /* skip a bad entry */ }
+        }
+        entries.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        const total = entries.length;
+        const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        let sum = 0;
+        for (const e of entries) {
+          counts[e.rating] = (counts[e.rating] || 0) + 1;
+          sum += e.rating;
+        }
+        const average = total ? Math.round((sum / total) * 10) / 10 : 0;
+        return json({
+          feedback: entries.slice(0, 100).map((e) => ({
+            id: e.id, rating: e.rating, message: e.message,
+            name: e.name || "", date: e.date || "",
+          })),
+          total, average, counts,
+        });
+      } catch (e) {
+        return json({ error: "feedback unavailable" }, 500);
+      }
+    }
+
+    // DELETE /feedback?id=<id> — admin only. Requires header
+    // X-Admin-Key equal to the FEEDBACK_ADMIN_KEY Worker secret.
+    // Used by the maker (via Muse) to remove improper feedback.
+    if (request.method === "DELETE" && url.pathname === "/feedback") {
+      const adminKey = env.FEEDBACK_ADMIN_KEY;
+      if (!adminKey) {
+        return json({ error: "delete is not configured — set the FEEDBACK_ADMIN_KEY secret in the Worker first" }, 503);
+      }
+      const supplied = request.headers.get("X-Admin-Key") || "";
+      if (supplied !== adminKey) {
+        return json({ error: "not authorized" }, 401);
+      }
+      const id = url.searchParams.get("id") || "";
+      if (!id || !/^[a-z0-9-]+$/i.test(id)) {
+        return json({ error: "a valid feedback id is required" }, 400);
+      }
+      try {
+        await env.COUNTERS.delete("feedback:" + id);
+        return json({ ok: true, id });
+      } catch (e) {
+        return json({ error: "could not delete feedback" }, 503);
       }
     }
 
