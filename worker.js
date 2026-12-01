@@ -202,6 +202,16 @@ export default {
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
       const today = todayStr();
       const visitorHash = await sha256Hex(ip + "|" + today);
+      // Ever identity: hash of IP ALONE (no date) — used only for the
+      // all-time unique count, so a player returning on a later day is
+      // NOT counted as a new unique player. The stored totalUnique is
+      // the baseline (49 at 1 Dec 2026, the sum of daily uniques before
+      // this fix, since the old ever-hash included the date); from here
+      // on, totalUnique only grows for IPs never seen before. Returning
+      // pre-fix players will count once more on their first return —
+      // a small one-time inflation that cannot be backfilled, because
+      // the old seen: keys were daily hashes.
+      const everHash = await sha256Hex(ip);
 
       // Light rate limit: max 10 plays per visitor per minute. The key
       // expires after 2 minutes, so it costs one extra KV write per play
@@ -217,7 +227,7 @@ export default {
           env.COUNTERS.get("total"),
           env.COUNTERS.get("day:" + today),
           env.COUNTERS.get("u:" + today + ":" + visitorHash),
-          env.COUNTERS.get("seen:" + visitorHash),
+          env.COUNTERS.get("seen:" + everHash),
         ]);
         const total = totalRaw ? JSON.parse(totalRaw) : { totalPlays: 0, totalUnique: 0 };
         const day = dayRaw ? JSON.parse(dayRaw) : { plays: 0, unique: 0 };
@@ -242,7 +252,7 @@ export default {
         }
         if (isNewEver) {
           // Kept forever: marks this visitor hash as counted in totalUnique.
-          writes.push(env.COUNTERS.put("seen:" + visitorHash, "1"));
+          writes.push(env.COUNTERS.put("seen:" + everHash, "1"));
         }
         await Promise.all(writes);
 
