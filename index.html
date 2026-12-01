@@ -224,7 +224,7 @@
       .home-footer.support-footer { margin-top: 10px; }
       .home-footer .support-link { color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
       .home-footer .support-link:hover { color: var(--accent-ink); }
-      /* "View graph" — a quiet centred link directly under the
+      /* "Our journey" — a quiet centred link directly under the
          live stats line (the last footer element), in the same
          muted footer style. Opens the Our journey graph page. */
       .view-graph-wrap { text-align: center; margin: 8px 0 0; }
@@ -286,6 +286,127 @@
       }
       .graph-note { text-align: center; font-size: 12.5px; line-height: 1.55; color: var(--ink-faint); margin: 10px 0 0; }
       .graph-foot { text-align: center; font-size: 13.5px; line-height: 1.65; color: var(--ink-soft); margin: 4px 6px 0; }
+
+      /* ---------- Feedback bubble + form (Screen 14, views 1 + 2) ----------
+         A small circular blue bubble with a speech-bubble icon,
+         fixed at the bottom right of every page, floating above
+         the footer and clear of every button. On the play screen
+         it rises above the sticky bottom action bar instead.
+         Tapping it opens the feedback sheet: a tappable 1–5 star
+         rating, a message box, an optional name, and a warm
+         thank-you state once the feedback has been sent. */
+      .fb-bubble {
+        position: fixed; right: max(16px, calc(50% - 342px));
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 90;
+        width: 56px; height: 56px; min-height: 56px; border-radius: 50%; border: none;
+        background: var(--accent); color: #fff; cursor: pointer; padding: 0;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 10px 22px rgba(23, 78, 158, 0.38), 0 3px 8px rgba(23, 78, 158, 0.28);
+      }
+      .fb-bubble:active { background: var(--accent-ink); }
+      .fb-bubble .icon { width: 26px; height: 26px; vertical-align: 0; }
+      body.playing .fb-bubble { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+      .fb-overlay-wrap {
+        position: fixed; inset: 0; z-index: 200;
+        display: flex; align-items: flex-end; justify-content: center;
+        padding: 14px;
+        background: rgba(18, 28, 42, .42);
+      }
+      .fb-sheet {
+        width: min(560px, 100%); max-height: calc(100dvh - 28px);
+        overflow-y: auto; -webkit-overflow-scrolling: touch;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+        box-shadow: 0 18px 40px rgba(10, 20, 35, 0.30);
+        padding: 18px 18px 16px;
+        animation: fbSheetIn .24s ease-out;
+      }
+      @keyframes fbSheetIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+      @media (prefers-reduced-motion: reduce) { .fb-sheet { animation: none; } }
+      .fb-sheet-head { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 6px; }
+      .fb-sheet-head h3 { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; margin: 0; flex: 1; line-height: 1.25; }
+      .fb-x {
+        width: 30px; height: 30px; min-height: 30px; border-radius: 50%; flex: none;
+        background: #fff; border: 1.5px solid var(--btn-line); color: var(--ink-soft);
+        cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
+      }
+      .fb-x .icon { width: 13px; height: 13px; vertical-align: 0; }
+      .fb-sub { font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 14px; }
+      .fb-field-label {
+        display: block; font-family: var(--mono); font-size: 11px; font-weight: 700;
+        letter-spacing: .1em; color: var(--ink-faint); margin: 0 0 6px;
+      }
+      .fb-field-label span { color: var(--ink-soft); font-family: var(--sans); letter-spacing: 0; text-transform: none; font-weight: 600; font-size: 12px; }
+      .fb-stars { display: flex; gap: 4px; margin: 0 0 4px; }
+      .fb-star {
+        width: 44px; height: 44px; min-height: 44px; border: none; background: none; padding: 0;
+        font-size: 34px; line-height: 1; color: #ddd3bd; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .fb-star.filled { color: var(--yellow); text-shadow: 0 1px 0 rgba(160, 110, 0, 0.18); }
+      .fb-rating-hint { font-size: 13px; line-height: 1.45; color: var(--ink-soft); margin: 0 0 14px; min-height: 19px; }
+      .fb-textbox, .fb-input {
+        display: block; width: 100%;
+        background: var(--screen); border: 1.5px solid var(--btn-line); border-radius: 12px;
+        padding: 11px 12px; font: inherit; font-size: 14.5px; line-height: 1.55; color: var(--ink);
+      }
+      .fb-textbox { min-height: 78px; resize: vertical; margin: 0 0 14px; }
+      .fb-input { line-height: 1.4; margin: 0 0 16px; }
+      .fb-textbox:focus-visible, .fb-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .fb-error {
+        background: var(--danger-soft); border: 1px solid #f0c4c4; border-radius: 12px;
+        padding: 10px 12px; font-size: 13.5px; line-height: 1.5; color: #8f2424;
+        margin: 0 0 14px;
+      }
+      .fb-thanks { text-align: center; padding: 10px 4px 6px; }
+      .fb-thanks-icon {
+        width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 12px;
+        background: var(--good-bg); border: 1.5px solid var(--good);
+        color: var(--good-dark); display: flex; align-items: center; justify-content: center;
+      }
+      .fb-thanks-icon .icon { width: 26px; height: 26px; vertical-align: 0; }
+      .fb-thanks h3 { font-size: 20px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.01em; }
+      .fb-thanks p { font-size: 14px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 16px; }
+
+      /* ---------- "What players are saying" (Screen 14, view 4) ----------
+         The public feedback section on the Our journey page,
+         below the graph: a rating overview card (average + the
+         5★–1★ breakdown bars), then the feedback entries newest
+         first — stars, date, name or "Anonymous", and message.
+         Filled in live from the counter Worker's GET /feedback;
+         the whole section stays hidden until real entries load. */
+      .fb-public-eyebrow {
+        font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+        letter-spacing: .09em; text-transform: uppercase; color: var(--good-dark);
+        margin: 26px 0 8px;
+      }
+      .fb-public-title { font-size: 24px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; margin: 0 0 8px; }
+      .fb-public-sub { font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 14px; }
+      .fb-public-sub b { color: var(--ink); }
+      .fb-rating-overview { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 15px 12px; margin: 0 0 14px; }
+      .fb-rating-top { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
+      .fb-rating-avg { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+      .fb-rating-top-meta { flex: 1; min-width: 0; }
+      .fb-rating-top-stars { font-size: 17px; letter-spacing: 2px; line-height: 1; color: #d9940d; margin: 0 0 5px; }
+      .fb-rating-top-stars .fb-star-empty { color: #ddd3bd; }
+      .fb-rating-count { font-size: 13px; line-height: 1.45; color: var(--ink-soft); margin: 0; }
+      .fb-rating-count b { color: var(--ink); }
+      .fb-rating-rows { display: flex; flex-direction: column; gap: 7px; border-top: 1px solid #f0ead6; padding-top: 12px; }
+      .fb-rating-row { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.3; }
+      .fb-rating-label { flex: none; width: 34px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+      .fb-rating-label span { color: #d9940d; }
+      .fb-rating-track { flex: 1; height: 8px; border-radius: 999px; background: #f0ead6; overflow: hidden; }
+      .fb-rating-fill { display: block; height: 100%; border-radius: 999px; background: #d9940d; }
+      .fb-rating-num { flex: none; width: 16px; text-align: right; font-weight: 700; color: var(--ink-soft); }
+      .fb-list { display: flex; flex-direction: column; gap: 10px; }
+      .fb-entry { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; }
+      .fb-entry-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 5px; }
+      .fb-entry-name { font-size: 14.5px; font-weight: 800; overflow-wrap: break-word; min-width: 0; }
+      .fb-entry-name.anon { color: var(--ink-soft); font-weight: 700; }
+      .fb-entry-date { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+      .fb-entry-stars { font-size: 15px; letter-spacing: 2px; line-height: 1; color: #d9940d; margin: 0 0 6px; }
+      .fb-entry-stars .fb-star-empty { color: #ddd3bd; }
+      .fb-entry-msg { font-size: 14.5px; line-height: 1.55; color: var(--ink); margin: 0; overflow-wrap: break-word; }
+      .fb-public-foot { text-align: center; font-size: 13px; line-height: 1.6; color: var(--ink-soft); margin: 16px 0 0; }
 
       /* ---------- Buttons ---------- */
       .btn {
@@ -981,7 +1102,7 @@
         <p class="home-footer">A fresh puzzle every day. Fewer clicks is better — and every puzzle is checked to make sure a route exists.</p>
         <p class="home-footer support-footer">Free to play, ad-free, made in Singapore ❤️<br />if this made your day a little brighter, feel free to<br /><a class="support-link" href="https://ko-fi.com/canlinkmeh" target="_blank" rel="noopener noreferrer">buy me a kaya toast</a></p>
         <p class="live-stats" id="liveStats" hidden></p>
-        <p class="view-graph-wrap"><button type="button" class="view-graph-link" id="viewGraphBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 15l4-5 3 3 5-7" /><circle cx="7" cy="15" r="1.3" fill="currentColor" stroke="none" /><circle cx="11" cy="10" r="1.3" fill="currentColor" stroke="none" /><circle cx="14" cy="13" r="1.3" fill="currentColor" stroke="none" /><circle cx="19" cy="6" r="1.3" fill="currentColor" stroke="none" /></svg>View graph</button></p>
+        <p class="view-graph-wrap"><button type="button" class="view-graph-link" id="viewGraphBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 15l4-5 3 3 5-7" /><circle cx="7" cy="15" r="1.3" fill="currentColor" stroke="none" /><circle cx="11" cy="10" r="1.3" fill="currentColor" stroke="none" /><circle cx="14" cy="13" r="1.3" fill="currentColor" stroke="none" /><circle cx="19" cy="6" r="1.3" fill="currentColor" stroke="none" /></svg>Our journey</button></p>
 
       </section>
 
@@ -1016,6 +1137,30 @@
           <p class="graph-note" id="graphNote"></p>
         </div>
         <p class="graph-foot">Every dot is a day, and every play is one of you showing up to link two unlikely words. Thank you for playing — see you at tomorrow&rsquo;s puzzle.</p>
+
+        <!-- "What players are saying" (Screen 14, view 4) — the
+             public feedback section, below the graph and totals.
+             Filled in live from the counter Worker's GET /feedback
+             by loadFeedbackPublic(); stays hidden until real
+             entries load, so the page never shows placeholder
+             feedback. -->
+        <section id="fbPublicSection" hidden>
+          <p class="fb-public-eyebrow">From the feedback bubble</p>
+          <h3 class="fb-public-title">What players are saying</h3>
+          <p class="fb-public-sub">Kind words, honest notes and bright ideas, shared through the feedback bubble — thank you to everyone who&rsquo;s taken a moment to write in. <b>Yours could be here too:</b> tap the little blue bubble on the home page anytime.</p>
+          <div class="fb-rating-overview" id="fbRatingOverview" hidden>
+            <div class="fb-rating-top">
+              <span class="fb-rating-avg" id="fbRatingAvg"></span>
+              <div class="fb-rating-top-meta">
+                <p class="fb-rating-top-stars" id="fbRatingTopStars"></p>
+                <p class="fb-rating-count" id="fbRatingCount"></p>
+              </div>
+            </div>
+            <div class="fb-rating-rows" id="fbRatingRows" aria-hidden="true"></div>
+          </div>
+          <div class="fb-list" id="fbPublicList"></div>
+          <p class="fb-public-foot">Newest first — and thank you, every one of you, for playing and for writing in.</p>
+        </section>
       </section>
 
       <!-- ============ SHARE FROM HISTORY (Screen 13) ============ -->
@@ -1124,6 +1269,49 @@
       </section>
 
     </main>
+
+    <!-- ============ FEEDBACK BUBBLE + FORM (Screen 14, views 1 + 2) ============
+         The bubble floats at the bottom right of every page,
+         above the footer and clear of every button. Tapping it
+         opens the feedback sheet: a tappable 1–5 star rating, a
+         message box and an optional name; sending POSTs to the
+         counter Worker's /feedback endpoint and swaps the form
+         for a warm thank-you. -->
+    <button type="button" class="fb-bubble" id="fbBubble" aria-label="Give feedback"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z" /><path d="M8.2 10.8h7.6M8.2 13.8h4.6" /></svg></button>
+    <div class="fb-overlay-wrap" id="fbOverlay" hidden>
+      <div class="fb-sheet" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+        <div id="fbFormState">
+          <div class="fb-sheet-head">
+            <h3 id="fbTitle">We&rsquo;d love to hear from you!</h3>
+            <button type="button" class="fb-x" id="fbClose" aria-label="Close feedback form"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+          </div>
+          <p class="fb-sub">Tell us what you loved, what confused you, or an idea you&rsquo;ve been sitting on — every note helps make CanLinkMeh better, and we read them all.</p>
+          <p class="fb-field-label" id="fbRatingLabel">HOW ARE YOU ENJOYING IT? <span>· tap a star</span></p>
+          <div class="fb-stars" role="radiogroup" aria-labelledby="fbRatingLabel">
+            <button class="fb-star" type="button" data-rating="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
+            <button class="fb-star" type="button" data-rating="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
+            <button class="fb-star" type="button" data-rating="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
+            <button class="fb-star" type="button" data-rating="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
+            <button class="fb-star" type="button" data-rating="5" role="radio" aria-checked="false" aria-label="5 stars">★</button>
+          </div>
+          <p class="fb-rating-hint" id="fbRatingHint"></p>
+          <label class="fb-field-label" for="fbMessage">YOUR MESSAGE</label>
+          <textarea class="fb-textbox" id="fbMessage" rows="4" maxlength="500" placeholder="What did you love? What confused you? Got an idea to share?"></textarea>
+          <label class="fb-field-label" for="fbName">YOUR NAME <span>· optional</span></label>
+          <input class="fb-input" id="fbName" type="text" maxlength="60" autocomplete="name" placeholder="Your name — only if you&rsquo;d like to share" />
+          <p class="fb-error" id="fbError" role="alert" hidden></p>
+          <button type="button" class="btn primary block" id="fbSend">Send feedback — thank you!</button>
+        </div>
+        <div id="fbThanksState" hidden>
+          <div class="fb-thanks">
+            <div class="fb-thanks-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" /></svg></div>
+            <h3>Thank you — we got it!</h3>
+            <p>Thank you for helping make CanLinkMeh better. We read every message — kind words, tricky bugs and big ideas all help. The bubble will be right here whenever something else comes to mind.</p>
+            <button type="button" class="btn primary block" id="fbBackBtn">Back to playing</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- ============ HOW TO PLAY (modal, opened from the header "?" button) ============ -->
     <div class="howto-overlay" id="howtoOverlay" hidden>
@@ -2731,7 +2919,7 @@
         historyShareScreen.hidden = screen !== "historyShare";
         playScreen.hidden = screen !== "play";
         finishScreen.hidden = screen !== "finish";
-        if (screen === "graph") loadJourney();
+        if (screen === "graph") { loadJourney(); loadFeedbackPublic(); }
         // While playing, the site header steps aside: the sticky
         // stats bar sits at the very top of the play screen, with
         // no logo and no back button in it.
@@ -4610,6 +4798,310 @@
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") closeHowto();
       });
+
+      /* ---------- Feedback bubble + form (Screen 14, views 1 + 2) ----------
+         The bubble sits on every page; tapping it opens the
+         feedback sheet. Sending POSTs { rating, message, name }
+         to the counter Worker's POST /feedback endpoint and
+         swaps the form for the warm thank-you state. A failed
+         send keeps the form and says so kindly — the thank-you
+         only ever shows after the Worker has accepted the
+         feedback. */
+      var fbRating = 0;
+      var fbLastFocus = null;
+      var FB_RATING_HINTS = {
+        1: "Oh no — please tell us what went wrong below, so we can fix it.",
+        2: "Thanks for being honest — tell us what could be better below.",
+        3: "Thanks — tell us what’s working, and what isn’t, below.",
+        4: "Lovely — glad you’re enjoying it!",
+        5: "Wonderful — thank you! Tell us what you loved most below."
+      };
+      function fbSetRating(rating) {
+        fbRating = rating;
+        var stars = document.querySelectorAll(".fb-star");
+        for (var i = 0; i < stars.length; i++) {
+          var value = parseInt(stars[i].getAttribute("data-rating"), 10);
+          stars[i].classList.toggle("filled", value <= rating);
+          stars[i].setAttribute("aria-checked", value === rating ? "true" : "false");
+        }
+        $("fbRatingHint").textContent = FB_RATING_HINTS[rating] || "";
+      }
+      function fbShowError(text) {
+        var errEl = $("fbError");
+        if (!errEl) return;
+        errEl.textContent = text || "";
+        errEl.hidden = !text;
+      }
+      function fbResetForm() {
+        fbSetRating(0);
+        $("fbRatingHint").textContent = "";
+        $("fbMessage").value = "";
+        $("fbName").value = "";
+        fbShowError("");
+        var sendBtn = $("fbSend");
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Send feedback — thank you!";
+        $("fbFormState").hidden = false;
+        $("fbThanksState").hidden = true;
+      }
+      function openFeedback() {
+        var overlay = $("fbOverlay");
+        if (!overlay || !overlay.hidden) return;
+        // A form already sent starts fresh next time it opens.
+        if (!$("fbThanksState").hidden) fbResetForm();
+        fbLastFocus = document.activeElement;
+        overlay.hidden = false;
+        document.body.classList.add("modal-open");
+        var closeBtn = $("fbClose");
+        if (closeBtn) closeBtn.focus();
+      }
+      function closeFeedback() {
+        var overlay = $("fbOverlay");
+        if (!overlay || overlay.hidden) return;
+        overlay.hidden = true;
+        document.body.classList.remove("modal-open");
+        if (fbLastFocus && document.contains(fbLastFocus)) {
+          try { fbLastFocus.focus(); } catch (e) { /* focus is a nicety only */ }
+        }
+        fbLastFocus = null;
+      }
+
+      /* ---------- Feedback validation ----------
+         Friendly checks on the game side, before anything is
+         sent, so a player whose note can't go through hears why
+         in warm words and can fix it on the spot — never an
+         error dump. These same checks MUST also run server-side
+         in the counter Worker's POST /feedback endpoint (the
+         Worker step that follows this build): client-side checks
+         are a kindness for honest players, not a guard, and the
+         Worker is the real gatekeeper for profanity, link-only
+         spam and gibberish. */
+      var FB_PROFANITY = [
+        "fuck", "fucking", "fucked", "motherfucker", "shit", "shitty", "bullshit",
+        "bitch", "bitches", "bastard", "asshole", "arsehole",
+        "dick", "dickhead", "cock", "pussy", "whore", "slut", "cunt", "wank",
+        "bollocks", "nigger", "nigga", "faggot", "retard",
+        "lan jiao", "lanjiao", "cheebye", "chi bai", "chibai",
+        "kanina", "knn", "fuck you"
+      ];
+      function fbContainsProfanity(text) {
+        // Light leetspeak folding, then whole-word matching, so
+        // innocent words that merely contain a rude string
+        // ("class", "scunthorpe") never trip the check.
+        var norm = " " + String(text).toLowerCase()
+          .replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e")
+          .replace(/4/g, "a").replace(/@/g, "a").replace(/\$/g, "s")
+          .replace(/[^a-z]+/g, " ") + " ";
+        for (var i = 0; i < FB_PROFANITY.length; i++) {
+          if (norm.indexOf(" " + FB_PROFANITY[i] + " ") !== -1) return true;
+        }
+        // Spaced-out or run-together evasions ("f u c k",
+        // "fuckyou") — checked on the letters-only string, and
+        // only for "fuck", which no innocent word contains.
+        if (norm.replace(/ /g, "").indexOf("fuck") !== -1) return true;
+        return false;
+      }
+      /* Returns "" when the message is fine to send, otherwise
+         the warm, friendly reason it can't go yet. */
+      function fbValidateMessage(rawMessage) {
+        var msg = String(rawMessage || "").trim();
+        if (!msg) {
+          return "Oops — the message box is still empty. Tell us what you loved, what confused you, or an idea you’ve been sitting on — anything at all, we’d love to read it.";
+        }
+        if (msg.length < 4) {
+          return "That’s a wee bit short — a few more words would really help us understand what you mean.";
+        }
+        // Link-only / mostly-links messages read as spam, not feedback.
+        var links = msg.match(/https?:\/\/\S+|www\.\S+/gi) || [];
+        var linkChars = 0;
+        for (var i = 0; i < links.length; i++) linkChars += links[i].length;
+        if (links.length >= 3 || (links.length > 0 && linkChars / msg.length > 0.5)) {
+          return "That looks like mostly links — we’d much rather hear it in your own words. Tell us what you think, and we’ll happily read every word.";
+        }
+        // Gibberish: one character hammered over and over, or a
+        // long run of letters with no vowels at all (a keyboard mash).
+        var squashed = msg.replace(/\s+/g, "");
+        if (/(.)\1{5,}/.test(msg) || (squashed.length >= 13 && !/[aeiou]/i.test(squashed))) {
+          return "Hmm — that looks like a bit of a keyboard mash. Type a real sentence or two and we promise we’ll read it properly.";
+        }
+        if (fbContainsProfanity(msg)) {
+          return "Let’s keep it friendly — could you reword that a little? We’d still love to hear what you think, honest notes and all.";
+        }
+        return "";
+      }
+      function fbSendFeedback() {
+        var msgEl = $("fbMessage"), nameEl = $("fbName"), sendBtn = $("fbSend");
+        var problem = fbValidateMessage(msgEl.value);
+        if (problem) {
+          fbShowError(problem);
+          try { msgEl.focus(); } catch (e) { /* focus is a nicety only */ }
+          return;
+        }
+        fbShowError("");
+        sendBtn.disabled = true;
+        sendBtn.textContent = "Sending…";
+        var payload = {
+          rating: fbRating > 0 ? fbRating : null,
+          message: msgEl.value.trim(),
+          name: nameEl.value.trim()
+        };
+        fetch(WORKER_URL + "/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).then(function (res) {
+          if (!res || !res.ok) throw new Error("feedback HTTP " + (res ? res.status : "none"));
+          $("fbFormState").hidden = true;
+          $("fbThanksState").hidden = false;
+          sendBtn.disabled = false;
+          sendBtn.textContent = "Send feedback — thank you!";
+          var backBtn = $("fbBackBtn");
+          if (backBtn) backBtn.focus();
+        }).catch(function () {
+          sendBtn.disabled = false;
+          sendBtn.textContent = "Send feedback — thank you!";
+          fbShowError("Hmm — that didn’t go through just now. Please check your connection and tap Send once more — your words are still here, safe and sound.");
+        });
+      }
+      $("fbBubble").addEventListener("click", openFeedback);
+      $("fbClose").addEventListener("click", closeFeedback);
+      $("fbBackBtn").addEventListener("click", closeFeedback);
+      $("fbSend").addEventListener("click", fbSendFeedback);
+      $("fbOverlay").addEventListener("click", function (e) {
+        if (e.target === this) closeFeedback();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeFeedback();
+      });
+      var fbStarBtns = document.querySelectorAll(".fb-star");
+      for (var fs = 0; fs < fbStarBtns.length; fs++) {
+        fbStarBtns[fs].addEventListener("click", function () {
+          fbSetRating(parseInt(this.getAttribute("data-rating"), 10));
+          fbShowError("");
+        });
+      }
+
+      /* ---------- "What players are saying" (Screen 14, view 4) ----------
+         The public feedback section on the Our journey page,
+         fetched live from the counter Worker's GET /feedback
+         every time the page opens — nothing is baked in. The
+         Worker is expected to answer with the entries newest
+         first ({ feedback: [...] }, { entries: [...] } or a bare
+         array are all accepted); entries are re-sorted newest
+         first here whenever they carry a timestamp. If the
+         endpoint is unavailable or there is no feedback yet,
+         the whole section simply stays hidden. */
+      function fbParseTs(value) {
+        if (typeof value === "number" && isFinite(value)) {
+          return value < 1e12 ? value * 1000 : value;
+        }
+        if (typeof value === "string" && value) {
+          var parsed = Date.parse(value);
+          if (!isNaN(parsed)) return parsed;
+          var asNum = Number(value);
+          if (isFinite(asNum) && asNum > 0) return asNum < 1e12 ? asNum * 1000 : asNum;
+        }
+        return 0;
+      }
+      function fbParseEntries(data) {
+        var arr = null;
+        if (Array.isArray(data)) arr = data;
+        else if (data && Array.isArray(data.feedback)) arr = data.feedback;
+        else if (data && Array.isArray(data.entries)) arr = data.entries;
+        else if (data && Array.isArray(data.items)) arr = data.items;
+        if (!arr) return [];
+        var out = [];
+        for (var i = 0; i < arr.length; i++) {
+          var e = arr[i];
+          if (!e || typeof e !== "object") continue;
+          var message = typeof e.message === "string" ? e.message : (typeof e.text === "string" ? e.text : "");
+          if (!message.trim()) continue;
+          var rating = Number(e.rating != null ? e.rating : e.stars);
+          rating = (isFinite(rating) && rating >= 1 && rating <= 5) ? Math.round(rating) : 0;
+          var name = typeof e.name === "string" ? e.name.trim() : "";
+          var rawTs = e.ts != null ? e.ts : (e.createdAt != null ? e.createdAt : (e.at != null ? e.at : (e.date != null ? e.date : e.time)));
+          out.push({ rating: rating, name: name, message: message.trim(), ts: fbParseTs(rawTs), order: i });
+        }
+        out.sort(function (a, b) {
+          if (a.ts !== b.ts) return b.ts - a.ts;
+          return a.order - b.order;
+        });
+        return out;
+      }
+      function fbStarsHtml(rating) {
+        var s = "";
+        for (var i = 1; i <= 5; i++) {
+          s += i <= rating ? "★" : '<span class="fb-star-empty">★</span>';
+        }
+        return s;
+      }
+      /* "1 DEC · 4:12 PM" — Singapore time, like everything else
+         in the game. A date with no time just shows the date. */
+      function fbDateLabel(ts) {
+        if (!ts) return "";
+        var d = new Date(ts);
+        if (isNaN(d.getTime())) return "";
+        var day = "";
+        var time = "";
+        try {
+          day = d.toLocaleDateString("en-SG", { timeZone: "Asia/Singapore", day: "numeric", month: "short" }).toUpperCase();
+          time = d.toLocaleTimeString("en-SG", { timeZone: "Asia/Singapore", hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
+        } catch (e) { return ""; }
+        return time ? day + " · " + time : day;
+      }
+      function loadFeedbackPublic() {
+        var section = $("fbPublicSection");
+        if (!section) return;
+        journeyFetchJson("/feedback").then(function (data) {
+          var entries = fbParseEntries(data);
+          if (!entries.length) { section.hidden = true; return; }
+          // Rating overview: average + the 5★–1★ breakdown,
+          // counted from the rated entries only.
+          var counts = [0, 0, 0, 0, 0, 0], sum = 0, rated = 0;
+          for (var i = 0; i < entries.length; i++) {
+            if (entries[i].rating >= 1) { counts[entries[i].rating] += 1; sum += entries[i].rating; rated += 1; }
+          }
+          var overviewEl = $("fbRatingOverview");
+          if (rated > 0 && overviewEl) {
+            var avg = sum / rated;
+            var avgText = (Math.round(avg * 10) / 10).toFixed(1);
+            $("fbRatingAvg").textContent = avgText;
+            var topStars = $("fbRatingTopStars");
+            topStars.innerHTML = fbStarsHtml(Math.round(avg));
+            topStars.setAttribute("role", "img");
+            topStars.setAttribute("aria-label", "Rated " + avgText + " out of 5 stars");
+            $("fbRatingCount").innerHTML = "<b>" + avgText + " out of 5 stars</b> · " + rated + (rated === 1 ? " rating" : " ratings");
+            var rowsHtml = "";
+            for (var r = 5; r >= 1; r--) {
+              var pct = Math.round((counts[r] / rated) * 100);
+              rowsHtml += '<div class="fb-rating-row"><span class="fb-rating-label">' + r + ' <span>★</span></span>' +
+                '<span class="fb-rating-track"><span class="fb-rating-fill" style="width:' + pct + '%;"></span></span>' +
+                '<span class="fb-rating-num">' + counts[r] + "</span></div>";
+            }
+            $("fbRatingRows").innerHTML = rowsHtml;
+            overviewEl.hidden = false;
+          } else if (overviewEl) {
+            overviewEl.hidden = true;
+          }
+          var listHtml = "";
+          for (var j = 0; j < entries.length; j++) {
+            var en = entries[j];
+            var dateLabel = fbDateLabel(en.ts);
+            listHtml += '<article class="fb-entry"><div class="fb-entry-top">' +
+              (en.name
+                ? '<span class="fb-entry-name">' + esc(en.name) + "</span>"
+                : '<span class="fb-entry-name anon">Anonymous</span>') +
+              (dateLabel ? '<span class="fb-entry-date">' + esc(dateLabel) + "</span>" : "") +
+              "</div>" +
+              (en.rating >= 1
+                ? '<p class="fb-entry-stars" role="img" aria-label="Rated ' + en.rating + ' out of 5 stars">' + fbStarsHtml(en.rating) + "</p>"
+                : "") +
+              '<p class="fb-entry-msg">' + esc(en.message) + "</p></article>";
+          }
+          $("fbPublicList").innerHTML = listHtml;
+          section.hidden = false;
+        });
+      }
 
       /* ---------- Tutorial ----------
          The tutorial is not a separate flow: it runs on the exact same
