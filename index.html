@@ -442,11 +442,148 @@
         background: var(--screen); border-bottom: 1px solid var(--divider);
       }
       .site-logo {
-        display: inline-flex; align-items: center; gap: 8px;
-        color: var(--accent); font-weight: 800; font-size: 19px;
+        display: inline-flex; align-items: center; gap: 0;
+        color: var(--ink); font-weight: 800; font-size: 19px;
         letter-spacing: -0.01em; line-height: 1; white-space: nowrap;
       }
       .site-logo .icon { width: 22px; height: 22px; vertical-align: 0; }
+
+      /* ---------- Header logo animation — lightning (Screen 16) ----------
+         On the first home load of the session the wordmark builds
+         itself in about two seconds, staged by JS swapping
+         zstage-1 → zstage-4 on #siteLogo (see the driver at the
+         end of the script). The centre link icon fires small
+         flickering lightning bolts out to "Can" and "Meh"; the
+         words hang tilted off the ends of the bolts, vibrating
+         gently (a sub-pixel electric-shock shake) while the bolts
+         are live, and are pulled together as the bolts shorten.
+         The bolts then fade — stopping at 2px wide in stage 3, so
+         "Link" sits with about 2px of padding either side — and
+         "Link" appears at the icon's exact spot: both share the
+         same centre point, the icon fading out gently in place as
+         "Link" scales up in place with its small pop (a single
+         subtle bounce), with small soft smoke puffs drifting up
+         around the centre. It settles as Can in dark ink, "Link"
+         in the icon's blue, Meh in dark ink, the link icon fading
+         back in at the left with its own small pop. No sparks.
+         Navigating back Home never replays it (the driver runs
+         once, at page load), and under prefers-reduced-motion it
+         is skipped entirely — the settled logo shows straight
+         away, forced by the media query at the end of this block. */
+      .ll-icon { display: flex; align-items: center; justify-content: center; flex: none; color: var(--accent); }
+      .ll-icon-left { width: 0; opacity: 0; overflow: hidden; margin-right: 0; transform: scale(0.82); transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), margin 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+      /* Centre stage: the mid icon and "Link" share the exact same
+         centre point. "Link" starts hidden directly behind the
+         icon, centred on it; in stage 3 the icon fades out in
+         place while "Link" scales up in place — a crossfade at
+         the same spot, with no sideways slide. */
+      .ll-center { position: relative; flex: none; width: 22px; height: 24px; margin: 0 32px; display: flex; align-items: center; justify-content: center; transition: margin 0.85s cubic-bezier(0.22, 1, 0.36, 1), width 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+      .ll-icon-mid { position: absolute; left: 50%; top: 50%; margin: 0; z-index: 2; opacity: 1; transform: translate(-50%, -50%) scale(1); transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+      /* Link keeps its single subtle bounce on landing
+         (cubic-bezier 1.45). The left icon gets a separate small
+         pop on its return in the final frame (ll-icon-pop below);
+         the wordmark itself has no bounce. */
+      .ll-link { color: var(--accent); display: inline-block; opacity: 0; white-space: nowrap; position: absolute; left: 50%; top: 50%; z-index: 1; transform: translate(-50%, -50%) scale(0.2); transform-origin: center center; transition: opacity 0.45s ease, transform 0.65s cubic-bezier(0.34, 1.45, 0.64, 1); }
+      @keyframes ll-icon-pop {
+        0% { transform: scale(0.82); }
+        55% { transform: scale(1.14); }
+        100% { transform: scale(1); }
+      }
+      /* Smoke puffs — a few small, soft puffs around the centre
+         spot in stage 3, as the icon disappears and "Link"
+         appears in its place. They drift up gently and fade out.
+         Kept deliberately subtle: small, blurred, and never more
+         than half opacity, so they never distract from the
+         wordmark. The animation is also listed under stage 4
+         with identical values so the last puffs finish fading
+         smoothly as the wordmark settles, instead of being cut
+         off when the stage class changes. */
+      .ll-puffs { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 3; pointer-events: none; }
+      .ll-puff {
+        position: absolute; left: 0; top: 0; border-radius: 50%; opacity: 0;
+        background: radial-gradient(circle at 50% 50%, rgba(148, 163, 184, 0.55) 0%, rgba(148, 163, 184, 0.26) 45%, rgba(148, 163, 184, 0) 72%);
+        filter: blur(1.5px);
+        transform: translate(-50%, -50%) scale(0.45);
+      }
+      .ll-puff:nth-child(1) { --dx: -13px; --dy: -23px; --delay: 0s; width: 11px; height: 11px; }
+      .ll-puff:nth-child(2) { --dx: 2px; --dy: -30px; --delay: 0.06s; width: 14px; height: 14px; }
+      .ll-puff:nth-child(3) { --dx: 14px; --dy: -22px; --delay: 0.13s; width: 10px; height: 10px; }
+      .ll-puff:nth-child(4) { --dx: -6px; --dy: -34px; --delay: 0.19s; width: 9px; height: 9px; }
+      .ll-puff:nth-child(5) { --dx: 9px; --dy: -37px; --delay: 0.26s; width: 8px; height: 8px; }
+      @keyframes ll-puff-drift {
+        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45); }
+        22% { opacity: 0.5; }
+        100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -26px))) scale(1.55); }
+      }
+      /* Live lightning brand — the bolts are the gap: they start
+         wide, then shrink as they pull Can and Meh in toward the
+         centre icon. */
+      .lz-center { margin: 0; }
+      .logo-zap-brand.zstage-1 .lz-center,
+      .logo-zap-brand.zstage-2 .lz-center { width: 22px; }
+      .logo-zap-brand.zstage-3 .lz-center,
+      .logo-zap-brand.zstage-4 .lz-center { width: 41px; }
+      .logo-zap-brand.zstage-2 .ll-icon-mid { transform: translate(-50%, -50%) scale(1.18); }
+      .logo-zap-brand.zstage-3 .ll-icon-mid { transform: translate(-50%, -50%) scale(0.94); opacity: 0; }
+      .logo-zap-brand.zstage-3 .ll-link,
+      .logo-zap-brand.zstage-4 .ll-link { opacity: 1; transform: translate(-50%, -50%) scale(1); color: var(--accent); }
+      .logo-zap-brand.zstage-4 .ll-icon-mid { opacity: 0; transform: translate(-50%, -50%) scale(0.82); }
+      .logo-zap-brand.zstage-4 .ll-icon-left { width: 22px; opacity: 1; margin-right: 8px; transform: scale(1); animation: ll-icon-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .logo-zap-brand.zstage-3 .ll-puff,
+      .logo-zap-brand.zstage-4 .ll-puff { animation: ll-puff-drift 1.2s ease-out var(--delay, 0s) both; }
+      .lz-bolt-wrap { flex: none; display: flex; align-items: center; overflow: hidden; transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease; }
+      .logo-zap-brand.zstage-1 .lz-bolt-wrap { width: 36px; opacity: 1; }
+      .logo-zap-brand.zstage-2 .lz-bolt-wrap { width: 15px; opacity: 1; }
+      .logo-zap-brand.zstage-3 .lz-bolt-wrap { width: 2px; opacity: 0; }
+      .logo-zap-brand.zstage-4 .lz-bolt-wrap { width: 0; opacity: 0; }
+      .lz-bolt { width: 100%; height: 18px; display: block; flex: none; }
+      .logo-zap-brand.zstage-1 .lz-bolt,
+      .logo-zap-brand.zstage-2 .lz-bolt { animation: lz-flicker 0.45s linear infinite; }
+      @keyframes lz-flicker {
+        0%, 100% { opacity: 1; }
+        22% { opacity: 0.35; }
+        44% { opacity: 1; }
+        63% { opacity: 0.55; }
+        82% { opacity: 0.95; }
+      }
+      /* Can and Meh hang off the ends of the bolts: tilted,
+         dangling from the top. While the lightning is active
+         (stages 1–2) they also vibrate gently — a small, rapid
+         electric-shock shake of well under a pixel, not a wild
+         jitter — and the tilt is kept via --tilt so the shake
+         never throws them around. The vibration stops the moment
+         the bolts fade in stage 3. */
+      .lz-word { position: relative; display: inline-block; transform-origin: 50% 0; transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+      .lz-can { --tilt: -3deg; }
+      .lz-meh { --tilt: 3deg; }
+      .logo-zap-brand.zstage-1 .lz-word,
+      .logo-zap-brand.zstage-2 .lz-word { animation: lz-shock 0.28s linear infinite; }
+      .logo-zap-brand.zstage-3 .lz-word,
+      .logo-zap-brand.zstage-4 .lz-word { transform: rotate(0deg) translateY(0); }
+      @keyframes lz-shock {
+        0% { transform: rotate(var(--tilt, 0deg)) translate(0, 1px); }
+        20% { transform: rotate(var(--tilt, 0deg)) translate(0.7px, 0.4px); }
+        40% { transform: rotate(calc(var(--tilt, 0deg) + 0.4deg)) translate(-0.6px, 1.3px); }
+        60% { transform: rotate(var(--tilt, 0deg)) translate(0.5px, 0.5px); }
+        80% { transform: rotate(calc(var(--tilt, 0deg) - 0.4deg)) translate(-0.5px, 1.1px); }
+        100% { transform: rotate(var(--tilt, 0deg)) translate(0, 1px); }
+      }
+      /* Reduced motion: no lightning, vibration, smoke or pop —
+         the settled wordmark shows straight away, whatever stage
+         the driver has set. */
+      @media (prefers-reduced-motion: reduce) {
+        .ll-icon-left, .ll-center, .ll-icon-mid, .ll-link, .ll-puff, .lz-bolt-wrap, .lz-word, .lz-center { transition: none; animation: none; }
+        .lz-bolt, .logo-zap-brand .lz-bolt { animation: none; }
+        .logo-zap-brand.zstage-1 .lz-word,
+        .logo-zap-brand.zstage-2 .lz-word { animation: none; }
+        .lz-bolt-wrap { display: none; }
+        .ll-puff { display: none; }
+        .logo-zap-brand .ll-icon-left { width: 22px; opacity: 1; margin-right: 8px; transform: scale(1); animation: none; }
+        .logo-zap-brand .lz-center { width: 41px; margin: 0; }
+        .logo-zap-brand .ll-icon-mid { opacity: 0; }
+        .logo-zap-brand .ll-link { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .logo-zap-brand .lz-word { transform: rotate(0deg) translateY(0); }
+      }
       .help-btn {
         width: 36px; height: 36px; min-height: 36px; padding: 0;
         display: inline-flex; align-items: center; justify-content: center;
@@ -1071,7 +1208,7 @@
   </head>
   <body>
     <header class="site-header">
-      <span class="site-logo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43" /><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33" /></svg>CanLinkMeh</span>
+      <span class="site-logo logo-zap-brand zstage-1" id="siteLogo"><span class="ll-icon ll-icon-left" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43" /><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33" /></svg></span><span class="lz-word lz-can">Can</span><span class="lz-bolt-wrap" aria-hidden="true"><svg class="lz-bolt" viewBox="0 0 40 20" preserveAspectRatio="none"><polyline points="0,10 9,4 15,15 23,5 29,12 40,10" fill="none" stroke="#d9940d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,10 9,4 15,15 23,5 29,12 40,10" fill="none" stroke="#f7c948" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ll-center lz-center"><span class="ll-icon ll-icon-mid" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43" /><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33" /></svg></span><span class="ll-puffs" aria-hidden="true"><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span></span><span class="ll-link">Link</span></span><span class="lz-bolt-wrap" aria-hidden="true"><svg class="lz-bolt" viewBox="0 0 40 20" preserveAspectRatio="none"><polyline points="0,10 11,8 17,15 25,5 31,16 40,10" fill="none" stroke="#d9940d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,10 11,8 17,15 25,5 31,16 40,10" fill="none" stroke="#f7c948" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lz-word lz-meh">Meh</span></span>
       <button type="button" class="help-btn" id="helpBtn" aria-label="How to Play" aria-haspopup="dialog">?</button>
     </header>
     <main class="wrap">
@@ -5946,6 +6083,35 @@
          and everything else scroll away with the page. Compact
          sizing in the CSS is what keeps as many link chips
          visible as possible between the two pinned bars. */
+
+      /* ---------- Header logo animation — lightning (Screen 16) ----------
+         Runs exactly once, here at page load: stage 1 (bolts wide,
+         Can and Meh hanging off their ends, vibrating gently) →
+         stage 2 at 550ms (bolts shorten, pulling the words in) →
+         stage 3 at 1250ms (bolts fade to the 2px padding, the
+         centre icon fades out as "Link" pops in at its exact spot,
+         smoke puffs drift up) → stage 4 at 2000ms (settled
+         wordmark, icon back at the left with its small pop).
+         Nothing hooks this to show("home"), so navigating back
+         Home without reloading shows the settled logo straight
+         away; a reload runs the script again and replays it.
+         Under prefers-reduced-motion it is skipped entirely: the
+         settled stage is set at once (and the CSS media query
+         forces the settled look regardless). */
+      (function () {
+        var brand = $("siteLogo");
+        if (!brand) return;
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function setStage(n) {
+          brand.classList.remove("zstage-1", "zstage-2", "zstage-3", "zstage-4");
+          brand.classList.add("zstage-" + n);
+        }
+        if (reduced) { setStage(4); return; }
+        setStage(1);
+        setTimeout(function () { setStage(2); }, 550);
+        setTimeout(function () { setStage(3); }, 1250);
+        setTimeout(function () { setStage(4); }, 2000);
+      })();
 
       buildHome();
       show("home");
