@@ -12,8 +12,8 @@
     "hintWhys": {
       "Public housing in Singapore": "Queenstown is one of Singapore's oldest HDB estates.",
       "Queenstown, Singapore": "Haw Par Villa sits in Queenstown, in Pasir Panjang.",
-      "Singapore": "Most Singaporeans live in HDB flats — public housing is the way into the heartlands.",
-      "Teh tarik": "Teh tarik is a Singapore kopitiam staple — start wide, Singapore is the hub."
+      "Singapore": "Most Singaporeans live in HDB flats \u2014 public housing is the way into the heartlands.",
+      "Teh tarik": "Teh tarik is a Singapore kopitiam staple \u2014 start wide, Singapore is the hub."
     },
     "route": [
       "Teh tarik",
@@ -35,9 +35,9 @@
     "startBlurb": "The fresh spring roll wrapped in a soft skin.",
     "endBlurb": "The waterfront garden with giant supertrees.",
     "hintWhys": {
-      "Popiah": "Popiah is a Teochew spring roll — zoom out to the cuisine.",
+      "Popiah": "Popiah is a Teochew spring roll \u2014 zoom out to the cuisine.",
       "Singapore": "Gardens by the Bay is one of Singapore's big attractions, listed right on the Singapore page.",
-      "Teochew cuisine": "Teochew food is part of Singapore's food story — go to Singapore."
+      "Teochew cuisine": "Teochew food is part of Singapore's food story \u2014 go to Singapore."
     },
     "route": [
       "Popiah",
@@ -48,25 +48,27 @@
     "start": "Popiah"
   },
   {
-    "canFinishIn": 3,
+    "canFinishIn": 4,
     "clues": {
-      "end": "The historic hilltop park in the city centre.",
+      "end": "The major road in the Downtown Core, from Eu Tong Sen Street to Stamford Road.",
       "start": "The spicy coconut noodle soup."
     },
     "date": "2026-12-02",
-    "end": "Fort Canning Park",
+    "end": "Hill Street, Singapore",
     "startBlurb": "The spicy coconut noodle soup.",
-    "endBlurb": "The historic hilltop park in the city centre.",
+    "endBlurb": "The major road in the Downtown Core, from Eu Tong Sen Street to Stamford Road.",
     "hintWhys": {
-      "Fort Canning Hill": "The park sits on the hill — same place, different name.",
-      "Laksa": "Laksa is a Singapore dish — start wide with Singapore.",
-      "Singapore": "Fort Canning Hill is a historic hill right in the city centre."
+      "Laksa": "Laksa is a Singapore dish \u2014 start wide with Singapore.",
+      "Singapore": "Fort Canning Hill is a historic hill right in the city centre.",
+      "Fort Canning Hill": "The Armenian Church sits near Fort Canning Hill \u2014 an old landmark on the way.",
+      "Armenian Church, Singapore": "Hill Street runs right by the Armenian Church."
     },
     "route": [
       "Laksa",
       "Singapore",
       "Fort Canning Hill",
-      "Fort Canning Park"
+      "Armenian Church, Singapore",
+      "Hill Street, Singapore"
     ],
     "start": "Laksa"
   },
@@ -82,8 +84,8 @@
     "endBlurb": "The old housing estate known for its art deco flats and cafes.",
     "hintWhys": {
       "Housing and Development Board": "Tiong Bahru is one of Singapore's oldest HDB estates.",
-      "Satay": "Satay is a Singapore hawker favourite — start wide.",
-      "Singapore": "Tiong Bahru is an HDB estate — go through the housing board."
+      "Satay": "Satay is a Singapore hawker favourite \u2014 start wide.",
+      "Singapore": "Tiong Bahru is an HDB estate \u2014 go through the housing board."
     },
     "route": [
       "Satay",
@@ -104,9 +106,9 @@
     "startBlurb": "The poached chicken served with fragrant rice.",
     "endBlurb": "The North East Line station in Punggol.",
     "hintWhys": {
-      "Hainanese chicken rice": "Chicken rice is Singapore's national dish — start wide.",
+      "Hainanese chicken rice": "Chicken rice is Singapore's national dish \u2014 start wide.",
       "North East Line": "Punggol station is on the North East Line.",
-      "Singapore": "Punggol is on the North East Line — go to the MRT line."
+      "Singapore": "Punggol is on the North East Line \u2014 go to the MRT line."
     },
     "route": [
       "Hainanese chicken rice",
@@ -127,10 +129,10 @@
     "startBlurb": "The half-lion, half-fish statue by the bay.",
     "endBlurb": "The sweet and savoury mixed salad with prawn paste.",
     "hintWhys": {
-      "Hainanese chicken rice": "Chicken rice is part of Singaporean cuisine — zoom out to the cuisine.",
-      "Merlion": "The Merlion is Singapore's icon — start wide with Singapore.",
-      "Singapore": "Chicken rice is Singapore's national dish — a way into the food story.",
-      "Singaporean cuisine": "Rojak is a classic Singapore dish — listed on the cuisine page."
+      "Hainanese chicken rice": "Chicken rice is part of Singaporean cuisine \u2014 zoom out to the cuisine.",
+      "Merlion": "The Merlion is Singapore's icon \u2014 start wide with Singapore.",
+      "Singapore": "Chicken rice is Singapore's national dish \u2014 a way into the food story.",
+      "Singaporean cuisine": "Rojak is a classic Singapore dish \u2014 listed on the cuisine page."
     },
     "route": [
       "Merlion",
