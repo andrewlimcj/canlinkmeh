@@ -155,13 +155,28 @@
       .history-row {
         background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
         padding: 13px 15px; margin: 0 0 10px;
+        display: flex; align-items: center; gap: 10px;
       }
-      .history-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-      .history-date { font-family: var(--mono); font-size: 13.5px; font-weight: 700; color: var(--accent); white-space: nowrap; }
-      .history-stats { font-size: 14px; font-weight: 800; white-space: nowrap; color: var(--ink); }
+      .history-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+      .history-date { display: block; font-family: var(--mono); font-size: 13.5px; font-weight: 700; color: var(--accent); }
+      .history-route { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.45; color: var(--ink); margin: 2px 0 0; overflow-wrap: break-word; }
+      .history-route .history-arrow { color: var(--ink-soft); font-weight: 400; }
+      .history-route .history-finish { color: var(--good-dark); font-weight: 800; }
+      .history-route.is-empty-note { font-size: 14px; font-weight: 400; color: var(--ink-soft); }
+      .history-stats { display: block; font-size: 13.5px; font-weight: 800; line-height: 1.45; color: var(--ink); margin: 2px 0 0; overflow-wrap: break-word; }
       .history-stats.is-gaveup { color: var(--danger); }
       .history-stats.is-empty { color: var(--ink-faint); font-weight: 600; }
-      .history-route { text-align: right; font-size: 13.5px; color: var(--ink-soft); margin: 3px 0 0; overflow-wrap: break-word; }
+      /* Share icon (Screen 13) — a small, quiet button on the far
+         right of every history row that has a result. Tapping it
+         opens that day's share card page; rows with no result
+         ("Not played") get no button at all. */
+      .history-share-btn {
+        flex: none; width: 40px; height: 40px; min-height: 40px; padding: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 50%; border: none; background: transparent; color: var(--accent);
+      }
+      .history-share-btn:active { background: var(--accent-soft); }
+      .history-share-btn .icon { width: 19px; height: 19px; vertical-align: 0; }
       .history-empty { color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; margin: 0; }
 
       /* Past puzzles (Screen 12 of the design mockups): no list
@@ -923,7 +938,6 @@
       /* ---------- Small screens ---------- */
       @media (max-width: 400px) {
         .stat .lab { font-size: 10px; letter-spacing: .04em; }
-        .history-top { flex-wrap: wrap; }
       }
     </style>
   </head>
@@ -1001,6 +1015,24 @@
           <p class="graph-note" id="graphNote"></p>
         </div>
         <p class="graph-foot">Every dot is a day, and every play is one of you showing up to link two unlikely words. Thank you for playing — see you at tomorrow&rsquo;s puzzle.</p>
+      </section>
+
+      <!-- ============ SHARE FROM HISTORY (Screen 13) ============ -->
+      <section id="historyShareScreen" hidden>
+        <div class="back-bar">
+          <button class="back-link" type="button" id="historyShareBackBtn"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> Home</button>
+        </div>
+        <div class="share-card" id="historyShareCard"></div>
+        <div class="finish-actions">
+          <button class="btn" id="historyCopyBtn" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>Copy</button>
+          <button class="btn primary" id="historyShareBtn" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7l4-3 4 3" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>Share</button>
+        </div>
+        <p class="copied-note" id="historyCopiedNote"></p>
+        <div class="ig-preview" id="historyIgPreview" hidden>
+          <p class="ig-preview-lab">Your share image — preview</p>
+          <img id="historyIgPreviewImg" alt="Preview of your CanLinkMeh share image" />
+          <p class="ig-preview-meta" id="historyIgPreviewMeta"></p>
+        </div>
       </section>
 
       <!-- ============ PLAY ============ -->
@@ -1143,7 +1175,7 @@
             <li><strong>Your clicks are counted.</strong><span class="step-sub">Every link you tap adds one click to your count.</span></li>
             <li><strong>Your timer is counted.</strong><span class="step-sub">The clock keeps running from your first click.</span></li>
             <li><strong>Fewer clicks is better.</strong><span class="step-sub">Try to beat the fewest clicks for each puzzle.</span></li>
-            <li><strong>Hints can help you find a route.</strong><span class="step-sub">Hints cost time and clicks — use them sparingly.</span></li>
+            <li><strong>Hints can help you find a route.</strong><span class="step-sub">Hints are free — they don't cost clicks or add time — but each hint you use is counted and shown in your result.</span></li>
             <li><strong>Come back daily for a new puzzle.</strong><span class="step-sub">A fresh puzzle arrives every day.</span></li>
             <li><strong>Practice in any game you want.</strong><span class="step-sub">You can start a practice game any time and it won’t count towards your score.</span></li>
           </ol>
@@ -1403,7 +1435,8 @@
       var ICON_TROPHY = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4" /><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4.5A2.5 2.5 0 0 0 7 11M17 6h2.5A2.5 2.5 0 0 1 17 11" /></svg>';
       var ICON_FLAG = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg>';
       var ICON_RESTART = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>';
-      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen"), graphScreen = $("graphScreen");
+      var ICON_SHARE = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7l4-3 4 3" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>';
+      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen"), graphScreen = $("graphScreen"), historyShareScreen = $("historyShareScreen");
 
       function fmtDate(d) {
         return d.toLocaleDateString("en-SG", { day: "numeric", month: "short" });
@@ -1956,7 +1989,14 @@
               timeMs: typeof e.timeMs === "number" ? e.timeMs : 0,
               hints: typeof e.hints === "number" ? e.hints : 0,
               outcome: e.outcome,
-              hasStats: e.hasStats !== false && typeof e.clicks === "number"
+              hasStats: e.hasStats !== false && typeof e.clicks === "number",
+              // The run's landed pages, kept only so this day's
+              // share card (Screen 13) can rebuild its coloured
+              // dots later. Internal only — the card itself still
+              // shows dots, never the route. Entries saved before
+              // this was kept have no path: their dots fall back
+              // to the positional colours.
+              path: Array.isArray(e.path) ? e.path : null
             });
           }
           out.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
@@ -1986,6 +2026,7 @@
             hints: result.hints,
             outcome: result.outcome,
             hasStats: true,
+            path: result.path || null,
             savedAt: Date.now()
           });
           list.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
@@ -2014,6 +2055,7 @@
           hints: official.hints,
           outcome: official.outcome,
           hasStats: !!official.hasStats,
+          path: official.path || null,
           savedAt: Date.now()
         });
         list.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
@@ -2080,18 +2122,180 @@
           if (key < puzzleBankStartKey) break;
           var entry = byDate[key] || null;
           var label = d === 0 ? "Today · " + fmtDateWithYear(day) : fmtDateWithYear(day);
-          html += '<li class="history-row"><div class="history-top"><span class="history-date">' + esc(label) + '</span>';
+          // Screen 13: every row is the same three lines — the
+          // date alone on line 1, the start → end words on line 2
+          // underneath, and the stats on line 3 underneath that.
+          // Rows with a result also get a small share icon on the
+          // far right, which opens that day's share card page;
+          // "Not played" rows get no icon — there is nothing to
+          // share yet. Tapping anywhere else on a row does
+          // nothing, exactly as before.
+          html += '<li class="history-row"><div class="history-main"><span class="history-date">' + esc(label) + "</span>";
           if (entry) {
-            html += '<span class="history-stats' + (entry.outcome === "gaveup" ? " is-gaveup" : "") + '">' + esc(historyResultText(entry)) + "</span></div>";
             if (entry.start && entry.target) {
-              html += '<p class="history-route">' + esc(entry.start) + " → " + esc(entry.target) + "</p>";
+              html += '<span class="history-route">' + esc(entry.start) + ' <span class="history-arrow" aria-hidden="true">&rarr;</span> <span class="history-finish">' + esc(entry.target) + "</span></span>";
             }
+            html += '<span class="history-stats' + (entry.outcome === "gaveup" ? " is-gaveup" : "") + '">' + esc(historyResultText(entry)) + "</span></div>";
+            html += '<button type="button" class="history-share-btn" data-history-share="' + esc(key) + '" aria-label="Share your result for ' + esc(label) + '">' + ICON_SHARE + "</button>";
           } else {
+            html += '<span class="history-route is-empty-note">No result for this day yet.</span>';
             html += '<span class="history-stats is-empty">Not played</span></div>';
           }
           html += "</li>";
         }
         listEl.innerHTML = html;
+        var shareBtns = listEl.querySelectorAll("[data-history-share]");
+        for (var sb = 0; sb < shareBtns.length; sb++) {
+          shareBtns[sb].addEventListener("click", function (ev) {
+            if (ev) ev.stopPropagation();
+            openHistoryShare(this.getAttribute("data-history-share"));
+          });
+        }
+      }
+
+      /* ---------- Share from history (Screen 13) ----------
+         Tapping a history row's share icon opens that day's
+         share card page: the card is rebuilt from that day's
+         stored history entry — its own date (never today, unless
+         the day IS today), its start → end pair, and its clicks,
+         time and hints — with the same wording as the
+         finish-screen card, plus Copy and Share buttons
+         underneath and a "‹ Home" back arrow. The route itself
+         is never shown. Unlike the finish screen's card, this
+         card shows NO coloured dots: for a past day the true
+         distance colours were never stored, and the positional
+         colours (red → orange → yellow cycling by click
+         position) could misrepresent how close that day's steps
+         actually were — so the dots row is dropped entirely
+         here, in both the text card and the share image. The
+         finish screen's card keeps its dots, unchanged. */
+      var historyShareTextCache = "";
+      /* The puzzle's known fewest clicks for a history entry's
+         day, from the banked puzzles — used only to pick the
+         card's challenge line, exactly as the finish card does.
+         Null when the day's puzzle isn't in the bank. */
+      function historyParFor(entry) {
+        if (!entry) return null;
+        for (var i = 0; i < allPuzzles.length; i++) {
+          var p = allPuzzles[i];
+          if (p.date === entry.date && p.start === entry.start && p.end === entry.target) return p.canFinishIn;
+        }
+        if (DAILY && entry.date === DAILY.date && entry.start === DAILY.start && entry.target === DAILY.target) return DAILY.par;
+        return null;
+      }
+      /* The history share card's text — deliberately WITHOUT
+         any coloured dots (see the section comment above):
+         date header, start → end, clicks • time • hints, the
+         challenge line, and the footer. Nothing else changes:
+         the wording matches the finish-screen card line for
+         line, minus the dots that used to prefix the stats. */
+      function historyShareText(entry) {
+        var d = dateFromKey(entry.date);
+        var dateLabel = d ? fmtDateWithYear(d) : entry.date;
+        var head = "CanLinkMeh — " + dateLabel + "\n" + entry.start + " → " + entry.target + "\n";
+        var foot = "Play today's puzzle · canlinkmeh.fyi";
+        if (entry.outcome === "gaveup") {
+          if (!entry.hasStats) return head + "Gave up" + "\n" + foot;
+          return head + "Gave up after " + entry.clicks + (entry.clicks === 1 ? " click" : " clicks") + " • " +
+            fmtTime(entry.timeMs) + " • " + entry.hints + (entry.hints === 1 ? " hint" : " hints") + "\n" + foot;
+        }
+        var time = fmtTime(entry.timeMs);
+        var hints = entry.hints + (entry.hints === 1 ? " hint" : " hints");
+        var par = historyParFor(entry);
+        var challenge;
+        if (par != null && entry.clicks === par) {
+          challenge = "You matched the fewest clicks we know. Can you do it faster?";
+        } else if (par != null && entry.clicks < par) {
+          challenge = "You beat the fewest clicks we know — can you do it faster?";
+        } else {
+          challenge = "Can you beat " + entry.clicks + (entry.clicks === 1 ? " click" : " clicks") + " in " + time + "?";
+        }
+        return head +
+          entry.clicks + (entry.clicks === 1 ? " click" : " clicks") + " • " + time + " • " + hints + "\n" +
+          challenge + "\n" + foot;
+      }
+      /* The day currently open on the history share page —
+         kept so the page's Share button can build that day's
+         share image through the exact same code path as the
+         finish screen's Share button (see shareImageCard),
+         instead of the live race's state, which belongs to a
+         different day. */
+      var historyShareEntry = null;
+      /* Everything the share image needs for a history entry —
+         the same shape and wording as shareImageData() gives
+         the finish screen, but for THIS day: its own date, its
+         start → end, its clicks • time • hints and its
+         challenge line. noDots drops the dots row (and the
+         dot-colour legend) from this image too, exactly as the
+         text card drops them — the finish screen's image keeps
+         its dots. */
+      function historyShareImageData(entry) {
+        var d = dateFromKey(entry.date);
+        var dateLabel = d ? fmtDateWithYear(d) : entry.date;
+        var time = fmtTime(entry.timeMs);
+        var hints = entry.hints + (entry.hints === 1 ? " hint" : " hints");
+        var clicks = entry.clicks + (entry.clicks === 1 ? " click" : " clicks");
+        var giveUp = entry.outcome === "gaveup";
+        var out = {
+          tutorial: false,
+          giveUp: giveUp,
+          loadFailed: false,
+          noDots: true,
+          header: "CanLinkMeh — " + dateLabel,
+          kicker: "Daily puzzle · " + dateLabel,
+          dateLabel: dateLabel,
+          start: entry.start,
+          target: entry.target,
+          clicks: (giveUp && !entry.hasStats) ? 0 : entry.clicks,
+          path: null,
+          stats: "",
+          challenge: ""
+        };
+        if (giveUp) {
+          out.stats = !entry.hasStats ? "Gave up" : "Gave up after " + clicks + " • " + time + " • " + hints;
+        } else {
+          out.stats = clicks + " • " + time + " • " + hints;
+          var par = historyParFor(entry);
+          if (par != null && entry.clicks === par) {
+            out.challenge = "You matched the fewest clicks we know. Can you do it faster?";
+          } else if (par != null && entry.clicks < par) {
+            out.challenge = "You beat the fewest clicks we know — can you do it faster?";
+          } else {
+            out.challenge = "Can you beat " + clicks + " in " + time + "?";
+          }
+        }
+        return out;
+      }
+      /* Render a share card into the history share page's card
+         element, with the same quiet .share-foot footer styling
+         as the finish-screen card (see setShareCard) — the span
+         adds no characters, so the card's textContent, which
+         Copy and Share use, stays exactly the plain card text. */
+      function setHistoryShareCard(text) {
+        var el = $("historyShareCard");
+        if (!el) return;
+        var nl = text.lastIndexOf("\n");
+        if (nl >= 0 && text.slice(nl + 1) === "Play today's puzzle · canlinkmeh.fyi") {
+          el.innerHTML = esc(text.slice(0, nl)) + "\n" +
+            '<span class="share-foot">' + esc(text.slice(nl + 1)) + "</span>";
+        } else {
+          el.textContent = text;
+        }
+      }
+      function openHistoryShare(dateKey) {
+        var list = loadHistory();
+        var entry = null;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].date === dateKey) { entry = list[i]; break; }
+        }
+        if (!entry) return;
+        historyShareEntry = entry;
+        hideHistoryIgPreview();
+        historyShareTextCache = historyShareText(entry);
+        setHistoryShareCard(historyShareTextCache);
+        var note = $("historyCopiedNote");
+        if (note) note.textContent = "";
+        show("historyShare");
       }
 
       /* ---------- Past puzzles archive — button + page ----------
@@ -2523,6 +2727,7 @@
         homeScreen.hidden = screen !== "home";
         pastScreen.hidden = screen !== "past";
         graphScreen.hidden = screen !== "graph";
+        historyShareScreen.hidden = screen !== "historyShare";
         playScreen.hidden = screen !== "play";
         finishScreen.hidden = screen !== "finish";
         if (screen === "graph") loadJourney();
@@ -3623,7 +3828,7 @@
           if (isNewBest) saveBest(r, thisResult);
           // This first finish is the day's official scored attempt.
           saveOfficial(r, { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, path: state.path.slice() });
-          recordHistory(r, { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints });
+          recordHistory(r, { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, path: state.path.slice() });
           state.practiceOfficial = { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, hasStats: true, path: state.path.slice() };
           // A finish supersedes an earlier gave-up today (only
           // reachable via legacy records — a scored give-up now
@@ -3762,7 +3967,7 @@
         if (!tutorial && !loadFailed && !practice) {
           saveGaveUp(r);
           saveOfficial(r, { outcome: "gaveup", clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed, path: state.path.slice() });
-          recordHistory(r, { outcome: "gaveup", clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed });
+          recordHistory(r, { outcome: "gaveup", clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed, path: state.path.slice() });
           state.practiceOfficial = { outcome: "gaveup", clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed, hasStats: true, path: state.path.slice() };
         }
         // Best / official comparison on the give-up screen.
@@ -3834,7 +4039,6 @@
         for (var i = 0; i < idx.length; i++) out.push(hex[idx[i]]);
         return out;
       }
-
       /* Everything the image needs, derived from the same state
          and wording as the text share card (shareText /
          giveUpCardText), so the two cards can never disagree. */
@@ -3862,6 +4066,7 @@
           loadFailed: effLoadFailed,
           header: "CanLinkMeh — " + (tutorial ? "Tutorial" : fmtDateWithYear(new Date())),
           kicker: tutorial ? "Tutorial · " + fmtDateWithYear(new Date()) : "Daily puzzle · " + fmtDateWithYear(new Date()),
+          dateLabel: fmtDateWithYear(new Date()),
           start: r.start,
           target: r.target,
           clicks: (effGiveUp && official && !official.hasStats) ? 0 : effClicks,
@@ -3943,8 +4148,8 @@
       /* Draw the 1080×1080 share image and resolve with its PNG
          Blob. Fixed light palette (not the page's dark mode) so
          the picture looks the same wherever it is posted. */
-      function renderShareImageBlob() {
-        var d = shareImageData();
+      function renderShareImageBlob(dataOverride) {
+        var d = dataOverride || shareImageData();
         var S = 1080, PAD = 80, W = S - PAD * 2;
         var canvas = document.createElement("canvas");
         canvas.width = S; canvas.height = S;
@@ -3974,7 +4179,7 @@
         // Date line — small blue mono, with a thin divider under it.
         ctx.fillStyle = BLUE;
         ctx.font = "700 32px " + MONO;
-        ctx.fillText((d.tutorial ? "TUTORIAL · " : "DAILY PUZZLE · ") + fmtDateWithYear(new Date()).toUpperCase(), PAD, 184);
+        ctx.fillText((d.tutorial ? "TUTORIAL · " : "DAILY PUZZLE · ") + (d.dateLabel || fmtDateWithYear(new Date())).toUpperCase(), PAD, 184);
         if (d.giveUp) {
           var badge = d.loadFailed ? "COULDN'T LOAD" : "GAVE UP";
           ctx.font = "700 26px " + MONO;
@@ -4018,8 +4223,11 @@
         ctx.fillText(d.target, PAD + 24, pillY + pillH - 24);
 
         // Coloured dots — one per click, in the share palette.
+        // A history entry's image (d.noDots) drops the dots row
+        // entirely, exactly as its text card does; the finish
+        // screen's image keeps them, coloured as before.
         var dotsY = pillY + pillH + 46;
-        var colors = clickDotColors(d.clicks, d.path);
+        var colors = d.noDots ? [] : clickDotColors(d.clicks, d.path);
         if (colors.length) {
           var gap = 18;
           var radius = Math.min(21, (W - (colors.length - 1) * gap) / (colors.length * 2));
@@ -4170,7 +4378,7 @@
          they are about to share or upload — branding, date,
          start → end, dots, clicks • time • hints, footer link —
          instead of trusting a blind download. */
-      function showIgPreview(blob, filename) {
+      function showIgPreview(blob, filename, dataOverride) {
         var wrap = $("igPreview");
         var img = $("igPreviewImg");
         var meta = $("igPreviewMeta");
@@ -4181,8 +4389,41 @@
         // Alt text describes THIS image, not a generic win card:
         // a give-up after one click shows a single green dot, not
         // coloured dots, and a load failure shows no dots at all.
-        var pd = shareImageData();
-        var dotsDesc = pd.loadFailed ? "no dots"
+        var pd = dataOverride || shareImageData();
+        var dotsDesc = (pd.loadFailed || pd.noDots) ? "no dots"
+          : pd.clicks > 1 ? "coloured dots, one per click"
+          : pd.clicks === 1 ? "a single green dot for the one click taken"
+          : "no dots";
+        img.alt = "Preview of your CanLinkMeh share image: branding, the date, " +
+          pd.start + " to " + pd.target + ", " + dotsDesc + ", " + pd.stats;
+        var kb = Math.max(1, Math.round(blob.size / 1024));
+        meta.textContent = filename + " · PNG · 1080 × 1080 · " + kb + " KB";
+        wrap.hidden = false;
+      }
+      /* The history share page's own preview, mirroring the
+         finish screen's: same markup, same alt-text rule, its
+         own object URL so the two previews never clobber each
+         other. */
+      var historyIgPreviewUrl = null;
+      function hideHistoryIgPreview() {
+        var wrap = $("historyIgPreview");
+        if (wrap) wrap.hidden = true;
+        var img = $("historyIgPreviewImg");
+        if (img) img.removeAttribute("src");
+        var meta = $("historyIgPreviewMeta");
+        if (meta) meta.textContent = "";
+        if (historyIgPreviewUrl) { URL.revokeObjectURL(historyIgPreviewUrl); historyIgPreviewUrl = null; }
+      }
+      function showHistoryIgPreview(blob, filename, dataOverride) {
+        var wrap = $("historyIgPreview");
+        var img = $("historyIgPreviewImg");
+        var meta = $("historyIgPreviewMeta");
+        if (!wrap || !img || !meta) return;
+        if (historyIgPreviewUrl) URL.revokeObjectURL(historyIgPreviewUrl);
+        historyIgPreviewUrl = URL.createObjectURL(blob);
+        img.src = historyIgPreviewUrl;
+        var pd = dataOverride || shareImageData();
+        var dotsDesc = (pd.loadFailed || pd.noDots) ? "no dots"
           : pd.clicks > 1 ? "coloured dots, one per click"
           : pd.clicks === 1 ? "a single green dot for the one click taken"
           : "no dots";
@@ -4193,24 +4434,30 @@
         wrap.hidden = false;
       }
 
-      /* Tap handler: render the 1080×1080 PNG and show it in the
-         preview, then — where the browser can share files — open
-         the native share sheet with the image attached (Instagram
-         Feed / Story appears there on phones when available).
-         Everywhere else, download the PNG for a manual upload.
-         Either way the note states the file name and size.
-         Nothing is posted by the page itself, ever. */
-      function shareToInstagram() {
-        var btn = $("igShareBtn");
-        var note = $("copiedNote");
+      /* The ONE image-share code path, shared verbatim by the
+         finish screen's "Share to Instagram" button and the
+         history share page's "Share" button: render the
+         1080×1080 PNG and show it in the preview, then — where
+         the browser can share files — open the native share
+         sheet with the image attached (Instagram Feed / Story
+         appears there on phones when available). Everywhere
+         else, download the PNG for a manual upload. Either way
+         the note states the file name and size. Nothing is
+         posted by the page itself, ever.
+         opts: { btn, note, filename, data (null = the finish
+         screen's live shareImageData()), showPreview(blob,
+         filename) }. */
+      function shareImageCard(opts) {
+        var btn = opts.btn;
+        var note = opts.note;
         btn.disabled = true;
         note.textContent = "Making your share image…";
         var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-        fontsReady.then(function () { return renderShareImageBlob(); }).then(function (blob) {
-          var filename = "canlinkmeh-" + todayKey() + ".png";
+        fontsReady.then(function () { return renderShareImageBlob(opts.data || null); }).then(function (blob) {
+          var filename = opts.filename;
           var kb = Math.max(1, Math.round(blob.size / 1024));
           var fileDesc = filename + " (" + kb + " KB)";
-          showIgPreview(blob, filename);
+          if (opts.showPreview) opts.showPreview(blob, filename);
           var file = null;
           try { file = new File([blob], filename, { type: "image/png" }); } catch (e) { file = null; }
           // Attempt the native share sheet wherever it is
@@ -4248,6 +4495,27 @@
           btn.disabled = false;
         });
       }
+      /* Finish screen tap handler — the daily card's image,
+         through the shared code path above. */
+      function shareToInstagram() {
+        shareImageCard({
+          btn: $("igShareBtn"),
+          note: $("copiedNote"),
+          filename: "canlinkmeh-" + todayKey() + ".png",
+          data: null,
+          showPreview: function (blob, filename) { showIgPreview(blob, filename); }
+        });
+      }
+      /* The ONE text-copy code path, shared verbatim by the
+         finish screen's Copy button and the history share
+         page's Copy button: clipboard API first, the textarea
+         fallback second, the same confirmation note either way. */
+      function copyCardText(text, noteEl) {
+        function done() { noteEl.textContent = "Copied — paste it anywhere you like. No route included, so no spoilers for anyone."; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
+      }
 
       /* ---------- Wiring ---------- */
       function buildHome() {
@@ -4276,6 +4544,33 @@
       $("pastBackBtn").addEventListener("click", function () { show("home"); });
       $("viewGraphBtn").addEventListener("click", function () { show("graph"); });
       $("graphBackBtn").addEventListener("click", function () { show("home"); });
+      /* Share from history (Screen 13): the share card page's
+         back arrow returns home. Copy and Share go through the
+         EXACT same code paths as the finish screen's buttons —
+         Copy via copyCardText (that day's text card, same
+         clipboard handling and note as the daily Copy), Share
+         via shareImageCard (that day's share image, same
+         navigator.share({ files }) handling, same preview and
+         same download fallback as the daily Share to
+         Instagram) — so a past day's card shares exactly the
+         way today's does, instead of the old text-only share
+         that fell back to copying when the sheet didn't open. */
+      $("historyShareBackBtn").addEventListener("click", function () { show("home"); });
+      $("historyCopyBtn").addEventListener("click", function () {
+        var text = historyShareTextCache || $("historyShareCard").textContent;
+        copyCardText(text, $("historyCopiedNote"));
+      });
+      $("historyShareBtn").addEventListener("click", function () {
+        if (!historyShareEntry) return;
+        var data = historyShareImageData(historyShareEntry);
+        shareImageCard({
+          btn: $("historyShareBtn"),
+          note: $("historyCopiedNote"),
+          filename: "canlinkmeh-" + historyShareEntry.date + ".png",
+          data: data,
+          showPreview: function (blob, filename) { showHistoryIgPreview(blob, filename, data); }
+        });
+      });
 
       /* ---------- How to Play modal ----------
          Opened only by the header "?" button — never automatically.
@@ -5081,11 +5376,7 @@
 
       $("igShareBtn").addEventListener("click", shareToInstagram);
       $("copyBtn").addEventListener("click", function () {
-        var text = $("shareCard").textContent;
-        function done() { $("copiedNote").textContent = "Copied — paste it anywhere you like. No route included, so no spoilers for anyone."; }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
-        } else { fallbackCopy(text); done(); }
+        copyCardText($("shareCard").textContent, $("copiedNote"));
       });
       function fallbackCopy(text) {
         var ta = document.createElement("textarea");
