@@ -4996,6 +4996,12 @@
           return value < 1e12 ? value * 1000 : value;
         }
         if (typeof value === "string" && value) {
+          // A bare date ("2026-12-01") carries no time of day.
+          // Date.parse would read it as midnight UTC, which then
+          // displays as a made-up "8:00 AM" in Singapore — refuse
+          // it as a timestamp; the date itself is kept separately
+          // (see fbParseEntries) and shown without a time.
+          if (/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) return 0;
           var parsed = Date.parse(value);
           if (!isNaN(parsed)) return parsed;
           var asNum = Number(value);
@@ -5019,8 +5025,18 @@
           var rating = Number(e.rating != null ? e.rating : e.stars);
           rating = (isFinite(rating) && rating >= 1 && rating <= 5) ? Math.round(rating) : 0;
           var name = typeof e.name === "string" ? e.name.trim() : "";
-          var rawTs = e.ts != null ? e.ts : (e.createdAt != null ? e.createdAt : (e.at != null ? e.at : (e.date != null ? e.date : e.time)));
-          out.push({ rating: rating, name: name, message: message.trim(), ts: fbParseTs(rawTs), order: i });
+          // The true submission time: an explicit timestamp field
+          // when the Worker sends one. Its public list currently
+          // sends only a calendar date, but every entry id is built
+          // from Date.now() in base 36 ("<base36 ms>-<random>"), so
+          // the true time is recovered from the id instead. The
+          // bare date is never used as a time — it is kept apart
+          // (dateOnly) so a timeless entry shows just its date.
+          var rawTs = e.ts != null ? e.ts : (e.createdAt != null ? e.createdAt : (e.at != null ? e.at : e.time));
+          var ts = fbParseTs(rawTs);
+          if (!ts) ts = fbTsFromId(e.id);
+          var dateOnly = !ts && typeof e.date === "string" ? e.date.trim() : "";
+          out.push({ rating: rating, name: name, message: message.trim(), ts: ts, dateOnly: dateOnly, order: i });
         }
         out.sort(function (a, b) {
           if (a.ts !== b.ts) return b.ts - a.ts;
@@ -5035,19 +5051,42 @@
         }
         return s;
       }
-      /* "1 DEC · 4:12 PM" — Singapore time, like everything else
-         in the game. A date with no time just shows the date. */
-      function fbDateLabel(ts) {
-        if (!ts) return "";
-        var d = new Date(ts);
-        if (isNaN(d.getTime())) return "";
-        var day = "";
-        var time = "";
-        try {
-          day = d.toLocaleDateString("en-SG", { timeZone: "Asia/Singapore", day: "numeric", month: "short" }).toUpperCase();
-          time = d.toLocaleTimeString("en-SG", { timeZone: "Asia/Singapore", hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
-        } catch (e) { return ""; }
-        return time ? day + " · " + time : day;
+      /* The submission time hidden in a feedback id: the Worker
+         builds each id as Date.now().toString(36) + "-" + random,
+         so the part before the dash is the exact millisecond the
+         feedback was sent. Only a value inside a plausible
+         ms-epoch window (2020–2100) is trusted, so an unrelated
+         id can never turn into an invented time. */
+      function fbTsFromId(id) {
+        if (typeof id !== "string") return 0;
+        var prefix = id.split("-")[0];
+        if (!/^[0-9a-z]+$/i.test(prefix)) return 0;
+        var n = parseInt(prefix, 36);
+        if (isFinite(n) && n > 1577836800000 && n < 4102444800000) return n;
+        return 0;
+      }
+      /* "1 Dec 2026 · 6:02 PM" — the true submission time in
+         Singapore time, year included. An entry with no timestamp
+         at all shows just its date with the year ("1 Dec 2026")
+         and no made-up time. */
+      function fbDateLabel(ts, dateOnly) {
+        if (ts) {
+          var d = new Date(ts);
+          if (isNaN(d.getTime())) return "";
+          try {
+            var day = d.toLocaleDateString("en-SG", { timeZone: "Asia/Singapore", day: "numeric", month: "short", year: "numeric" });
+            var time = d.toLocaleTimeString("en-SG", { timeZone: "Asia/Singapore", hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
+            return time ? day + " · " + time : day;
+          } catch (e) { return ""; }
+        }
+        if (dateOnly) {
+          var parsed = Date.parse(dateOnly);
+          if (isNaN(parsed)) return "";
+          try {
+            return new Date(parsed).toLocaleDateString("en-SG", { timeZone: "Asia/Singapore", day: "numeric", month: "short", year: "numeric" });
+          } catch (e2) { return ""; }
+        }
+        return "";
       }
       function loadFeedbackPublic() {
         var section = $("fbPublicSection");
@@ -5086,7 +5125,7 @@
           var listHtml = "";
           for (var j = 0; j < entries.length; j++) {
             var en = entries[j];
-            var dateLabel = fbDateLabel(en.ts);
+            var dateLabel = fbDateLabel(en.ts, en.dateOnly);
             listHtml += '<article class="fb-entry"><div class="fb-entry-top">' +
               (en.name
                 ? '<span class="fb-entry-name">' + esc(en.name) + "</span>"
