@@ -3,27 +3,37 @@
 A daily Wikipedia link game. Link two unrelated Singapore words — a start and a finish — by clicking only links inside Wikipedia articles, in as few clicks as possible.
 
 **Live:** https://canlinkmeh.fyi/
-**Repo:** `andrewlimcj/canlinkmeh`
+**Repo:** https://github.com/andrewlimcj/canlinkmeh
 
-There is no minimum-click gate for the player. The joy is finishing at all, even in 20 clicks. Ideal (shortest) counts exist only for verification and hints, and are never shown.
+There is no minimum-click gate for the player. The joy is finishing at all, even in 20 clicks. Shortest counts (`canFinishIn`) exist only for verification and hints, and are never shown as a "Can finish in N" target in the UI.
 
 ## Architecture
 
-Static single-page app. No backend, no build step, no framework.
+Static single-page app. No build step, no framework, and no score backend.
 
 - One file: `index.html` — markup, CSS, and JS.
 - Hosting: GitHub Pages from `main`, custom domain `canlinkmeh.fyi` with **Enforce HTTPS** enabled.
-- Runtime data: Wikipedia API (live) + two static JSON assets (`puzzles.json`, per-date `dist-*.json`).
-- Analytics is the only non-static piece, and it is optional: a separate Cloudflare Worker (see [Analytics](#analytics)). If it is down, the game is unaffected.
+- Runtime data: Wikipedia API (live) + two static JSON assets (`assets/puzzles.json`, per-date `assets/dist-*.json`).
+- Analytics, history and feedback are the only non-static pieces, and they are optional: a separate Cloudflare Worker (see [Analytics and feedback](#analytics-and-feedback)). If it is down, the game is unaffected.
+
+### Header and design
+
+- Header: a slim sticky bar with a blue link icon and the "CanLinkMeh" wordmark on the left, and a circular "?" button on the right that opens the How to Play modal. The modal does not auto-open.
+- Logo animation: a lightning animation on the wordmark plays once per page load, after an 800 ms calm hold, and takes about 2.8 s in total. It is skipped under `prefers-reduced-motion`. The settled wordmark is Can (dark) / Link (blue) / Meh (dark).
+- Favicon: an inline SVG blue link icon.
+- Design: warm beige `#f7f2e7`, system fonts, stacked home cards, light-only. There is no dark mode. Keep the current clean look; polish only, no redesign.
+- Footer: an MRTle-style "buy me a kaya toast" link to Ko-fi (https://ko-fi.com/canlinkmeh), the live plays lines (see [Analytics and feedback](#analytics-and-feedback)), an "Our journey" link, and a GitHub icon next to "Our journey" linking to https://github.com/andrewlimcj/canlinkmeh.
+- The Wikipedia credit — "All the articles and links in the game come from Wikipedia." — appears only in How to Play. There is no credit line in the home footer.
 
 ## Repo layout
 
 ```text
 .
 ├── index.html                  # the entire game
-├── worker.js                   # Cloudflare Worker source for the plays counter
+├── worker.js                   # Cloudflare Worker: counter, history and feedback
+├── README.md
 └── assets/
-    ├── puzzles.json            # daily puzzles + tutorial
+    ├── puzzles.json            # plain array of daily puzzles (see below)
     └── dist-YYYY-MM-DD.json    # per-puzzle BFS distance map, e.g. dist-2026-11-30.json
 ```
 
@@ -31,28 +41,54 @@ Static single-page app. No backend, no build step, no framework.
 
 ### Puzzles
 
-`assets/puzzles.json` is looked up by puzzle date, not by index. Blurbs are baked in as full sentences and rendered as the first two sentences under the daily card.
+`assets/puzzles.json` is a plain JSON array — not an object wrapping the list — looked up by puzzle date, not by index. It currently holds 10 entries, 30 Nov–9 Dec 2026:
+
+| Date | Start | Finish | Clicks |
+| --- | --- | --- | --- |
+| 2026-11-30 | Teh tarik | Haw Par Villa | 4 |
+| 2026-12-01 | Popiah | Gardens by the Bay | 3 |
+| 2026-12-02 | Laksa | Hill Street, Singapore | 4 |
+| 2026-12-03 | Satay | Tiong Bahru | 3 |
+| 2026-12-04 | Hainanese chicken rice | Punggol MRT station | 3 |
+| 2026-12-05 | Merlion | Rojak | 4 |
+| 2026-12-06 | Kiasu | Karung guni | 4 |
+| 2026-12-07 | Void deck | Singpass | 4 |
+| 2026-12-08 | Pulau Ubin | Count On Me, Singapore | 4 |
+| 2026-12-09 | Kopitiam | Yellow Ribbon Project | 4 |
+
+Each entry has these fields:
 
 ```json
 {
-  "puzzles": [
-    {
-      "date": "2026-11-30",
-      "start": "Teh tarik",
-      "end": "Haw Par Villa",
-      "ideal": 4,
-      "blurb": "..."
-    }
-  ],
-  "tutorial": {
-    "start": "Kaya toast",
-    "end": "Bubble tea",
-    "ideal": 3
-  }
+  "date": "2026-11-30",
+  "start": "Teh tarik",
+  "end": "Haw Par Villa",
+  "canFinishIn": 4,
+  "startBlurb": "The frothy pulled tea you order at the kopitiam.",
+  "endBlurb": "The colourful theme park in Pasir Panjang full of statues and old Chinese stories.",
+  "clues": { "start": "...", "end": "..." },
+  "route": ["Teh tarik", "Singapore", "Public housing in Singapore", "Queenstown, Singapore", "Haw Par Villa"],
+  "hintWhys": { "Singapore": "...", "Public housing in Singapore": "..." }
 }
 ```
 
-`ideal` is internal only. It is not rendered, and there is no "Can finish in N" copy in the UI.
+- `canFinishIn` is the verified shortest count. It is internal only: it is not rendered, and there is no "Can finish in N" copy in the UI.
+- `startBlurb` and `endBlurb` are baked in as full sentences and shown as the first two sentences under the daily card.
+- `route` is the verified shortest route, for verification only. It is never shown on a share card.
+- `hintWhys` holds per-step hint wording for pages on the route.
+
+The tutorial is not an entry in `puzzles.json`; it is defined in `index.html`. It is Kaya toast → Bubble tea, exactly 3 clicks via Singaporean cuisine → Grass jelly, verified main-body only, with no 1- or 2-click shortcut. The tutorial is free exploration on the real puzzle screen: every chip navigates and counts.
+
+#### Difficulty rules for new puzzles
+
+- New puzzles must be 4+ clicks. (The banked 1, 3 and 4 Dec puzzles at 3 clicks predate this rule.)
+- The finish must **not** be a direct main-body link from the `Singapore` article. That check kills the most common 2-click shortcut.
+- Start and finish should be unrelated, so a bridge is forced, and the pair should span different Singapore categories across days — hawker food, Singlish, HDB life, islands, MRT/transport, National Day, film and TV, festivals, history, institutions, neighbourhoods, and everyday life.
+- Food starts and place/street finishes are allowed only occasionally, for variety — not every day.
+
+#### The 2 Dec puzzle swap
+
+The original 2 Dec puzzle, Laksa → Fort Canning Park, was replaced mid-day on 2 Dec 2026 with Laksa → Hill Street, Singapore (still 4 clicks). A one-time migration in `index.html` deletes v1 records for that date — official results, best, history entries and share cards that name the old finish — so a result recorded against Fort Canning Park does not survive as a result for the new puzzle. The dist-target guard described under [Hint system](#hint-system) is the other half of this fix.
 
 ### Article fetching
 
@@ -68,7 +104,7 @@ GET https://en.wikipedia.org/w/api.php?action=parse&page=<Title>
     &prop=text&format=json&origin=*
 ```
 
-Parsed HTML is kept in an in-memory cache for the session, and likely next pages are prefetched so navigation feels instant. A failed load does not count as a click and does not advance the timer (see [Scoring](#scoring-and-state)).
+Parsed HTML is kept in an in-memory cache for the session, and likely next pages are prefetched so navigation feels instant. A failed load does not count as a click and does not advance the timer (see [Scoring and state](#scoring-and-state)).
 
 ### Link extraction — main body only
 
@@ -87,28 +123,59 @@ Two simpler approaches were tried and rejected:
 
 The extractor walks the parsed DOM and filters by ancestor/container type. If you change it, re-verify the tutorial: Kaya toast → Bubble tea must be exactly 3 clicks via Singaporean cuisine → Grass jelly, with no 1- or 2-click shortcut.
 
-The target, when present on the current page, is rendered as a large green `FINISH` chip rather than a normal link.
+The target, when present on the current page, is rendered as a large green `FINISH` chip rather than a normal link. A green "— FINISH" chip also appears in the sticky gameplay bar, which is a three-column CLICKS | TIME | HINT bar with large bold numbers and small grey labels.
 
 ## Hint system
 
-Hints are not computed at runtime. Each puzzle ships a precomputed distance map, built offline by reverse breadth-first search (BFS) from the target over Singapore-related main-body links only.
+Hints are not computed at runtime. Each puzzle ships a precomputed distance map, built offline by reverse breadth-first search (BFS) from the target over Singapore-related main-body links only. Reverse BFS is used because it gives the distance **to the target** for every page in the map — exactly what a hint or a dot colour needs for a player who has wandered off-route — and because targets typically have few inbound links, so the layers stay small.
+
+One file per puzzle date:
 
 ```text
 assets/dist-2026-11-30.json
+assets/dist-2026-12-01.json
+...
+assets/dist-2026-12-09.json
 ```
+
+File format — a wrapper with the puzzle date, the target it was built for, and the map itself:
 
 ```json
 {
-  "Singaporean cuisine": [2, "Grass jelly", "Grass jelly is a classic Singapore dessert..."],
-  "Grass jelly":         [1, "Bubble tea", "..."]
+  "date": "2026-11-30",
+  "target": "Haw Par Villa",
+  "dist": {
+    "Teh tarik": [4, "Singapore", "Pulled milk tea, frothed by pouring it between cups..."],
+    "Queenstown, Singapore": [1, "Haw Par Villa", "One of the island's oldest housing towns..."]
+  }
 }
 ```
 
-Format per page:
+Format per page inside `dist`:
 
 ```text
 { "<Page title>": [<distance>, <nextPage>, <rationale>] }
 ```
+
+Page counts in the shipped files:
+
+| Date | Pages |
+| --- | --- |
+| 2026-11-30 | 59 |
+| 2026-12-01 | 138 |
+| 2026-12-02 | 84 |
+| 2026-12-03 | 48 |
+| 2026-12-04 | 50 |
+| 2026-12-05 | 50 |
+| 2026-12-06 | 67 |
+| 2026-12-07 | 77 |
+| 2026-12-08 | 48 |
+| 2026-12-09 | 79 |
+
+Dist lookup and the target guard:
+
+- The file is looked up by puzzle date: `assets/dist-<date>.json`. A 404 falls back gracefully — hints become generic and dots use the positional gradient.
+- **Dist-target guard:** the loaded map is used only if its `target` exactly matches the current puzzle's `end`. This was added for the 2 Dec puzzle swap, so a stale dist file built for Fort Canning Park can never serve hints or dot colours for the Hill Street, Singapore puzzle.
 
 Hint behaviour:
 
@@ -116,17 +183,18 @@ Hint behaviour:
 - Pick the unvisited link with the smallest `distance`.
 - Print its `rationale` verbatim from the file. Do not paraphrase it in code.
 - If the current page is not in the map (off-map / no dist file for that date), fall back to a generic hint.
+- Hints are free: no click or time penalty. They are counted, and the count is a tie-breaker in best-result ordering and is shown on the share card.
 
-Distances and ideal counts are never exposed to the player. They are used internally for hints and for share-card dot colours:
+Hint rationales — the warmer rule:
 
-| Distance to target | Dot |
-| --- | --- |
-| 3 or more | Red |
-| 2 | Orange |
-| 1 | Yellow |
-| 0 (target) | Green |
+- Every non-target entry has two sentences. Sentence 1 is the entry's original description of that page. Sentence 2 is one generic "warmer" sentence, tiered by distance:
+  - Far (4+): start wide — look for the big, broad pages.
+  - 3: narrow in — look for smaller, more specific pages.
+  - 2: getting warmer / think smaller.
+  - 1: very close.
+- Sentence 2 teaches the move only. It never names the target, the next step, or a place, and it never states a distance or a click count.
 
-Off-map pages fall back to a positional gradient. The last dot is always green.
+Distances and shortest counts are never exposed to the player as numbers. They are used internally for hints and for dot colours (see [Sharing](#sharing)).
 
 ## Scoring and state
 
@@ -135,10 +203,13 @@ All state is client-side, in per-origin `localStorage`. There is no account and 
 Rules:
 
 - One scored attempt per day. The first finish **or** give-up locks the day.
-- Replays after locking are practice only. They never update the official result, history, or share card.
+- Replays after locking are practice only. They never update the official result, best, history, streak, or share card.
 - Best result ordering: fewest clicks → fewest hints → fastest time.
 - History and streak count official attempts only. A give-up counts toward the streak.
 - History is clamped to the first puzzle date, 30 Nov 2026. No "Not played" rows are generated for earlier dates.
+- Hints are free but counted (see above).
+
+Known loophole, left open on purpose: using Hint and then Restart can leak route knowledge into a fresh attempt on an unlocked day. This is accepted; do not "fix" it by locking hints or restarts without a deliberate design decision.
 
 Timer fairness:
 
@@ -146,12 +217,36 @@ Timer fairness:
 - Pauses during article loads.
 - A failed load does not count as a click.
 
+### Past puzzles
+
+- A white "Past puzzles · N" button sits under the blue Play daily button on the daily card. `N` is the number of past dates.
+- Tapping it opens a separate, scrollable Past puzzles page: "‹ Home" back, rows newest first, each row showing the date, start → end, the official status, and "Play in practice ›".
+- Past dates only — never future dates.
+- Tapping a row plays that day's puzzle as **practice only**. It is labelled practice on the play and finish screens (the finish eyebrow is all caps, e.g. `SOLVED · PRACTICE · 30 NOV`), it never updates the official result, best, history, streak, or share card, and no share card is produced on a past-practice finish — any hidden share card is cleared.
+
 ## Sharing
 
 Two outputs, generated in `index.html`:
 
-- On-page share card: start → end, one coloured dot per click (colours per the table above), clicks, time, and hints. It deliberately does **not** include the route taken.
-- Instagram image: a 1080×1080 PNG rendered on a `<canvas>`, with the same summary.
+- On-page share card (daily finish): start → end, one distance-coloured dot per click, clicks, time, and hints. It deliberately does **not** include the route taken.
+- Instagram image: a 1080×1080 PNG rendered on a `<canvas>`, with the same summary. On the Instagram image the finish word keeps its green box.
+- Share cards opened from history show **no dots at all** — not the distance dots and not the fallback gradient.
+
+Dot colours, by the landed page's distance to the target:
+
+| Distance to target | Colour | Legend label |
+| --- | --- | --- |
+| 3 or more | Red `#d92b2b` | Far |
+| 2 | Orange `#e8710a` | Getting closer |
+| 1 | Yellow `#f0b90b` | Very close |
+| 0 (target) | Green `#1a9e4b` | Target |
+
+Notes on dots:
+
+- Yellow is framed as "Very close" in every legend — share card, Instagram image, and in-play — not "One step away".
+- The same distance colours are used for the in-play progress dots. The current page's dot pulses gently in its own colour (solid under reduced motion), and a Far / Getting closer / Very close / Target legend sits under the dots.
+- Three beige placeholder dots follow the filled dots in play.
+- Off-map pages (no dist entry, or no dist file) fall back to a positional gradient. The last dot is always green.
 
 Sharing uses the Web Share API where available, with a download fallback on desktop:
 
@@ -163,9 +258,9 @@ await navigator.share({ files: [pngFile] }); // OS share sheet
 > [!NOTE]
 > The OS share sheet cannot be filtered to Instagram only. On Android and iOS the sheet lists every app that accepts images (Telegram, WhatsApp, Instagram, Mail, and so on), and a website has no API to whitelist one app or share directly into Instagram. The button therefore hands the PNG to the OS; posting in Instagram is a manual step from there.
 
-## Analytics
+## Analytics and feedback
 
-The site itself stays static. Counts come from a Cloudflare Worker backed by KV.
+The site itself stays static. Counts, history and feedback come from a Cloudflare Worker backed by KV.
 
 ```text
 Worker:  canlinkmeh-counter
@@ -175,19 +270,47 @@ Binding: COUNTERS (KV namespace: canlinkmeh-counters)
 ```
 
 ```http
-GET  /stats   -> { "total": <plays all-time>, "today": <unique players today> }
-POST /play    -> records one play, returns updated stats
+GET    /stats     -> { totalPlays, totalUnique, playsToday, uniqueToday, date }
+GET    /history   -> { days: [{ date, plays, unique }, ...] }
+POST   /play      -> records one play, returns updated stats
+POST   /feedback  -> submit feedback
+GET    /feedback  -> public feedback list
+DELETE /feedback  -> admin only, X-Admin-Key header
 ```
 
-Semantics:
+Play counting semantics:
 
 - One play is counted per game start.
-- `total` is all-time plays. The counter started at 1 (a test play on launch day, 30 Nov 2026).
-- Unique players today = `SHA-256(IP + UTC date)`. Raw IPs are never stored.
-- The footer renders this as: `X plays since launch · Y players today`.
-- Failure mode: if the Worker is unreachable, the stats line stays hidden and gameplay is unaffected.
+- "Today" is a Singapore day (`Asia/Singapore`), not a UTC day.
+- Daily unique player = `SHA-256(IP + Singapore date)`.
+- All-time unique player = `SHA-256(IP alone)`. This is the 1 Dec 2026 dedup fix: previously the all-time hash also included the date, so a returning player was counted as a new unique player every day. Raw IPs are never stored in either case.
+- The footer renders two centred lines, with all four counts bold:
 
-Free-tier headroom: roughly 3 KV writes per play against a 1,000 writes/day cap, so about 200–300 plays/day. Move to Workers Paid ($5/mo) if it goes viral.
+```text
+X plays from Y players today
+X plays from Y players since launch
+```
+
+- Failure mode: if the Worker is unreachable, the stats lines stay hidden and gameplay is unaffected.
+
+### Our journey
+
+The footer "Our journey" link opens a live graph page fed by `GET /history`: plays and unique players per Singapore day. A milestone pill is shown at 100 / 200 / 250 / 500 / 1000 / 2000 / 5000 / 10000 plays. The public feedback section below (see next section) also lives on this page.
+
+### Feedback
+
+- Entry point: a floating feedback bubble, opening a sheet with a 1–5 star rating, a message, and an optional name.
+- `POST /feedback` — rate-limited to 3 submissions per IP per hour. Server-side validation rejects empty or too-short messages, link spam, gibberish, and profanity; messages are capped at 500 characters and names at 50.
+- `GET /feedback` — public list, newest first, up to 100 entries, with the average rating and the 5★–1★ counts. The stored timestamp (`ts`) is stripped from the public response; entries expose `id`, `rating`, `message`, `name`, and `date`.
+- `DELETE /feedback?id=<id>` — requires the `X-Admin-Key` header to match the Worker secret `FEEDBACK_ADMIN_KEY`. If the secret is not set, deletes are refused with 503. The secret value is never stored in this repo.
+- Public display: a "What players are saying" section on the Our journey page renders the `GET /feedback` list.
+
+Free-tier headroom:
+
+- Workers free tier: 100,000 requests/day.
+- KV free tier: 100,000 reads/day but only 1,000 writes/day.
+- Each play costs roughly 3–4 KV writes (totals, today's counts, rate-limit key, plus first-seen keys), so the free tier covers roughly 200–300 plays/day.
+- Move to Workers Paid ($5/mo) if it goes viral. No game code change is needed.
 
 ## Deployment
 
@@ -231,12 +354,13 @@ The Worker is deployed separately from the Pages site (`worker.js` + the `COUNTE
 
 ## Adding a new puzzle
 
-1. Add an entry to `assets/puzzles.json` with `date`, `start`, `end`, `ideal`, and `blurb`. Start and end should be unrelated, so a bridge is forced, and the shortest path should be at least 3 clicks.
-2. Verify a path exists with a Singapore-only BFS over main-body links (same extraction rules as the game). Record the shortest count as `ideal`.
-3. Generate the distance map for that date and save it as `assets/dist-YYYY-MM-DD.json` in the `{ page: [distance, nextPage, rationale] }` format above. Every puzzle needs its own dist file; a missing file degrades hints to the generic fallback and dots to the positional gradient, with a 404 handled gracefully.
-4. Play it end to end, check the hint on the start page points along a shortest path, and confirm the share dots colour correctly.
-5. Commit `puzzles.json` and the new dist file together and push.
+1. Add an entry to the `assets/puzzles.json` array with `date`, `start`, `end`, `canFinishIn`, `startBlurb`, `endBlurb`, `clues` (`{start, end}`), `route`, and `hintWhys`. Start and end should be unrelated, so a bridge is forced.
+2. Check the difficulty rules: the shortest path must be **4+ clicks**, and the finish must not be a direct main-body link from `Singapore`. Keep food starts and place/street finishes occasional, for variety.
+3. Verify a path exists with a Singapore-only reverse BFS over main-body links (same extraction rules as the game), starting from the finish until the start is found. Record the shortest count as `canFinishIn` and the verified path as `route`.
+4. Generate the distance map for that date and save it as `assets/dist-YYYY-MM-DD.json`, in the wrapper format above: `{ date, target, dist: { page: [distance, nextPage, rationale] } }`, with `target` exactly equal to the puzzle's `end` — the game discards a map whose target does not match. Apply the warmer rule to every non-target rationale: original description as sentence 1, plus one generic tiered warmer sentence as sentence 2, naming no target, next step, place, distance, or click count. Every puzzle needs its own dist file; a missing file degrades hints to the generic fallback and dots to the positional gradient, with a 404 handled gracefully.
+5. Play it end to end, check the hint on the start page points along a shortest path, and confirm the share dots colour correctly.
+6. Commit `puzzles.json` and the new dist file together and push.
 
 ## Credit
 
-All articles and links in the game come from Wikipedia.
+All articles and links in the game come from Wikipedia. This credit appears in the game only in How to Play.
