@@ -142,5 +142,105 @@
       "Rojak"
     ],
     "start": "Merlion"
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The rag-and-bone man who buys your old newspapers and unwanted things.",
+      "start": "The fear of losing out that has you queuing before the doors open."
+    },
+    "date": "2026-12-06",
+    "end": "Karung guni",
+    "startBlurb": "The fear of losing out that has you queuing before the doors open.",
+    "endBlurb": "The rag-and-bone man who buys your old newspapers and unwanted things.",
+    "hintWhys": {
+      "Kiasu": "Kiasu is a Singlish word Mediacorp helped make famous \u2014 start with the broadcaster.",
+      "Mediacorp": "Raintree Pictures was Mediacorp's film arm \u2014 look for the film company.",
+      "Raintree Pictures": "Homerun was a Raintree Pictures film \u2014 look for the film.",
+      "Homerun (film)": "The karung guni man features in Homerun \u2014 look for the rag-and-bone man."
+    },
+    "route": [
+      "Kiasu",
+      "Mediacorp",
+      "Raintree Pictures",
+      "Homerun (film)",
+      "Karung guni"
+    ],
+    "start": "Kiasu"
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The app Singaporeans use to log in to government services and show their identity documents.",
+      "start": "The open ground floor of an HDB block where neighbours gather, play and hold weddings."
+    },
+    "date": "2026-12-07",
+    "end": "Singpass",
+    "startBlurb": "The open ground floor of an HDB block where neighbours gather, play and hold weddings.",
+    "endBlurb": "The app Singaporeans use to log in to government services and show their identity documents.",
+    "hintWhys": {
+      "Void deck": "The pandemic changed how void decks were used \u2014 start with COVID-19.",
+      "COVID-19 pandemic": "The circuit breaker measures came out of the pandemic \u2014 look for Singapore's 2020 measures.",
+      "2020 Singapore circuit breaker measures": "TraceTogether was the app behind the circuit breaker \u2014 look for the contact-tracing app.",
+      "TraceTogether": "Singpass is the national login app TraceTogether links to for identity \u2014 look for it."
+    },
+    "route": [
+      "Void deck",
+      "COVID-19 pandemic",
+      "2020 Singapore circuit breaker measures",
+      "TraceTogether",
+      "Singpass"
+    ],
+    "start": "Void deck"
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The National Day song about standing together as one people.",
+      "start": "The rustic island off Changi, reached by bumboat."
+    },
+    "date": "2026-12-08",
+    "end": "Count On Me, Singapore",
+    "startBlurb": "The rustic island off Changi, reached by bumboat.",
+    "endBlurb": "The National Day song about standing together as one people.",
+    "hintWhys": {
+      "Pulau Ubin": "Pulau Ubin is part of Singapore \u2014 start wide with Singapore.",
+      "Singapore": "National Day is Singapore's big day \u2014 look for the National Day page.",
+      "National Day (Singapore)": "The patriotic songs are listed on the National Day page \u2014 look for the list.",
+      "List of Singaporean patriotic songs": "Count On Me, Singapore is on the list of patriotic songs."
+    },
+    "route": [
+      "Pulau Ubin",
+      "Singapore",
+      "National Day (Singapore)",
+      "List of Singaporean patriotic songs",
+      "Count On Me, Singapore"
+    ],
+    "start": "Pulau Ubin"
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The campaign giving ex-offenders a second chance.",
+      "start": "The traditional coffee shop where you order kopi and kaya toast."
+    },
+    "date": "2026-12-09",
+    "end": "Yellow Ribbon Project",
+    "startBlurb": "The traditional coffee shop where you order kopi and kaya toast.",
+    "endBlurb": "The campaign giving ex-offenders a second chance.",
+    "hintWhys": {
+      "Kopitiam": "A kopitiam is a Singapore institution \u2014 start wide with Singapore.",
+      "Singapore": "Gardens by the Bay is one of Singapore's big attractions \u2014 look for the garden.",
+      "Gardens by the Bay": "The National Day Parade has been held at Gardens by the Bay \u2014 look for the parade.",
+      "National Day Parade": "The Yellow Ribbon Project is part of the National Day Parade \u2014 look for the campaign."
+    },
+    "route": [
+      "Kopitiam",
+      "Singapore",
+      "Gardens by the Bay",
+      "National Day Parade",
+      "Yellow Ribbon Project"
+    ],
+    "start": "Kopitiam"
   }
 ]

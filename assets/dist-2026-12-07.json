@@ -1,0 +1,191 @@
+{
+  "date": "2026-12-07",
+  "dist": {
+    "14th Parliament of Singapore": [
+      4,
+      "2020 Singaporean general election",
+      "The parliament elected in 2020 — its members and its term."
+    ],
+    "1966 in Singapore": [
+      2,
+      "National Registration Identity Card",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "1968 Singaporean general election": [
+      6,
+      "Public housing in Singapore",
+      "An early general election — the vote that shaped the young nation."
+    ],
+    "1991 in Singapore": [
+      2,
+      "National Registration Identity Card",
+      "A year page — the local events and milestones of that year."
+    ],
+    "1994 in Singapore": [
+      2,
+      "National Registration Identity Card",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "1997 Singaporean general election": [
+      6,
+      "Public housing in Singapore",
+      "A general election from the late nineties — parties and the result."
+    ],
+    "2020 Singapore Premier League": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "The local football season of 2020 — clubs, matches and the league table."
+    ],
+    "2020 Singapore circuit breaker measures": [
+      2,
+      "TraceTogether",
+      "The stay-home rules of 2020 — when daily life moved indoors for a few weeks."
+    ],
+    "2020 Singaporean general election": [
+      3,
+      "2020 Singapore circuit breaker measures",
+      "The general election of 2020 — parties, candidates and the result."
+    ],
+    "2020 in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A year page — the local events and milestones of that year."
+    ],
+    "2021 in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "2022 in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A year page — the local events and milestones of that year."
+    ],
+    "2023 Singaporean presidential election": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "The presidential election of 2023 — candidates and the vote."
+    ],
+    "2023 in Singapore": [
+      2,
+      "TraceTogether",
+      "A year page — the local events and milestones of that year."
+    ],
+    "COVID-19 pandemic": [
+      3,
+      "2020 Singapore circuit breaker measures",
+      "The global pandemic — how it spread and how the world responded."
+    ],
+    "COVID-19 pandemic in Singapore": [
+      2,
+      "TraceTogether",
+      "How the pandemic played out on the island — cases, rules and everyday changes."
+    ],
+    "Chinatown": [
+      4,
+      "COVID-19 pandemic",
+      "The historic district of shophouses and temples — food, markets and old streets."
+    ],
+    "Community gardening in Singapore": [
+      5,
+      "Void deck",
+      "Shared garden plots in the neighbourhoods — residents growing vegetables together."
+    ],
+    "Economy of Singapore": [
+      4,
+      "COVID-19 pandemic",
+      "How the island earns its living — trade, finance and tourism."
+    ],
+    "FirstDate": [
+      1,
+      "Singpass",
+      "A dating app built by a government tech agency — matching singles with a little help from the state."
+    ],
+    "Great Singapore Sale": [
+      3,
+      "2020 Singapore circuit breaker measures",
+      "The island's big annual shopping sale — discounts across malls and shops."
+    ],
+    "Mass Rapid Transit (Singapore)": [
+      3,
+      "2020 Singapore circuit breaker measures",
+      "The island's train network — the MRT lines that carry millions every day."
+    ],
+    "National Registration Identity Card": [
+      1,
+      "Singpass",
+      "The identity card every citizen and resident carries — the physical counterpart to the digital login."
+    ],
+    "Prince Edward Road MRT station": [
+      3,
+      "2020 Singapore circuit breaker measures",
+      "A station on the Circle Line — part of the island's train network."
+    ],
+    "Public housing in Singapore": [
+      5,
+      "Void deck",
+      "The public flats most Singaporeans live in — blocks, estates and home life."
+    ],
+    "Punggol Field murder": [
+      2,
+      "TraceTogether",
+      "A 2019 murder case in Punggol — a crime story that made the local news."
+    ],
+    "SafeEntry": [
+      1,
+      "Singpass",
+      "The check-in system used at shops and offices during the pandemic — quick scans at the door."
+    ],
+    "Singapore": [
+      4,
+      "COVID-19 pandemic",
+      "The hub page for everything local — the natural ground to head for."
+    ],
+    "Singapore English": [
+      5,
+      "Void deck",
+      "The English spoken here — its sounds, words and everyday expressions."
+    ],
+    "Singpass": [
+      0,
+      null,
+      null
+    ],
+    "Smoking in Singapore": [
+      2,
+      "TraceTogether",
+      "The rules and habits around smoking here — where you can light up and where you cannot."
+    ],
+    "The President's Pleasure (Singapore)": [
+      5,
+      "Void deck",
+      "A film set on the island — a local story on screen."
+    ],
+    "Thomson–East Coast Line": [
+      3,
+      "2020 Singapore circuit breaker measures",
+      "A train line running from the north to the east coast — one of the newer MRT lines."
+    ],
+    "Timeline of the COVID-19 pandemic in Singapore (2020)": [
+      2,
+      "TraceTogether",
+      "A month-by-month account of the pandemic year — how events unfolded on the island."
+    ],
+    "Timeline of the COVID-19 pandemic in Singapore (2023)": [
+      2,
+      "TraceTogether",
+      "A month-by-month account of the later pandemic year — how events unfolded on the island."
+    ],
+    "TraceTogether": [
+      1,
+      "Singpass",
+      "The contact-tracing app from the pandemic years — it worked hand in hand with the national digital identity."
+    ],
+    "Void deck": [
+      4,
+      "COVID-19 pandemic",
+      "The open ground floor of a housing block — where neighbours gather and life happens."
+    ]
+  },
+  "target": "Singpass"
+}
