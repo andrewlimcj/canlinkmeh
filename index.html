@@ -2495,45 +2495,6 @@
           }
         } catch (e) { /* storage unavailable — nothing to migrate */ }
       }
-      function migrateDec3PuzzleSwap() {
-        var DATE = "2026-12-03", OLD_END = "Tiong Bahru";
-        try {
-          // Per-day records (best / official / gave-up) embed the
-          // date and the start->target pair in their key, and the
-          // pair again in the stored value. Collect the doomed
-          // keys first — removing while iterating localStorage
-          // shifts the indices.
-          var doomed = [];
-          for (var i = 0; i < window.localStorage.length; i++) {
-            var k = window.localStorage.key(i);
-            if (!k || k.indexOf("canlinkmeh:") !== 0 || k === HISTORY_KEY) continue;
-            var hit = k.indexOf(DATE) !== -1 && k.indexOf(OLD_END) !== -1;
-            if (!hit) {
-              try {
-                var d = JSON.parse(window.localStorage.getItem(k) || "null");
-                if (d && d.date === DATE && (d.target === OLD_END || d.end === OLD_END)) hit = true;
-              } catch (e) { /* not JSON — the key check above is enough */ }
-            }
-            if (hit) doomed.push(k);
-          }
-          for (var j = 0; j < doomed.length; j++) window.localStorage.removeItem(doomed[j]);
-          // History is one shared list: drop only the 2026-12-03
-          // entries recorded against the old end.
-          var raw = window.localStorage.getItem(HISTORY_KEY);
-          if (raw) {
-            var list = JSON.parse(raw);
-            if (Array.isArray(list)) {
-              var kept = [];
-              for (var h = 0; h < list.length; h++) {
-                var e = list[h];
-                if (e && e.date === DATE && e.target === OLD_END) continue;
-                kept.push(e);
-              }
-              if (kept.length !== list.length) window.localStorage.setItem(HISTORY_KEY, JSON.stringify(kept));
-            }
-          }
-        } catch (e) { /* storage unavailable — nothing to migrate */ }
-      }
       function recordHistory(race, result) {
         if (!race || race.id !== "daily" || !result) return;
         try {
@@ -5050,7 +5011,6 @@
         applyPuzzle(currentPuzzle);
         sanitiseStoredBests();
         migrateDec2PuzzleSwap();
-        migrateDec3PuzzleSwap();
         refreshDailyBest();
         refreshHistory();
         loadPuzzles().then(function () {
