@@ -663,15 +663,20 @@
 
       .howto-intro { font-size: 14px; line-height: 1.55; margin: 0 0 14px; }
 
-      /* How to Play illustrations — static examples shown before
-         the steps text, matching Screen 7 of the design mockups exactly:
+      /* How to Play illustrations — examples shown before the
+         steps text, matching Screen 7 of the design mockups:
          a bordered section panel holding a numbered label, the
          tutorial route as a chip strip, a second label, then a
          mini share card. Plain spans throughout, never buttons
          or links, so nothing here is tappable or navigates. The
-         mockup's review-only eyebrow and title ("MOCKUP · FOR
-         REVIEW" / "New illustrations — mockup") are not carried
-         over — they label the mockup itself, not the game. */
+         chip strip is animated by the driver near openHowto():
+         each chip gets a visible tap (ripple + pulse, and the
+         beige chips flash the game's blue highlight) BEFORE the
+         next chip smoothly reveals, through all three taps to
+         the green FINISH, then it loops gently while the modal
+         is open and replays from the start on every open. With
+         no JS, or under prefers-reduced-motion, every chip is
+         simply shown at once, exactly as the static strip was. */
       .illus-section {
         border: 1px solid #eee5cf; background: #fff; border-radius: 16px;
         padding: 22px 18px 20px; margin: 0 0 18px;
@@ -683,26 +688,98 @@
       .illus-strip {
         display: flex; align-items: center; justify-content: center; gap: 7px;
         flex-wrap: wrap;
-        padding: 10px 2px 6px; margin: 0 0 26px;
+        padding: 10px 2px 6px; margin: 0 0 8px;
+      }
+      /* One-line caption under the strip naming the tap that is
+         happening (or the finished route, when the animation is
+         not running). Fixed height so the panel never jumps as
+         the wording changes. */
+      .illus-caption {
+        font-family: var(--mono); font-size: 11px; font-weight: 700;
+        letter-spacing: .05em; color: var(--ink-faint);
+        text-align: center; margin: 0 0 20px; min-height: 17px;
       }
       .illus-step { display: flex; align-items: center; justify-content: center; text-align: center; min-width: 0; }
       .illus-step-start { flex: 0 0 auto; }
       .illus-step-link { flex: 0 0 auto; }
       .illus-step-mid { flex: 0 0 auto; }
       .illus-step-finish { flex: 0 0 auto; }
+      /* Reveal motion: steps and arrows fade / rise / settle in
+         when the driver adds .is-shown. While the strip carries
+         .anim-on, anything not yet shown is held invisible —
+         the tap on the current chip always lands first, and only
+         then does the next chip get .is-shown. */
+      .illus-step, .illus-arrow {
+        transition: opacity .45s ease, transform .45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+      }
+      .illus-strip.anim-on .illus-step:not(.is-shown),
+      .illus-strip.anim-on .illus-arrow:not(.is-shown) {
+        opacity: 0; transform: translateY(7px) scale(0.9); visibility: hidden;
+        transition: opacity .3s ease, transform .3s ease, visibility 0s .3s;
+      }
       .illus-chip {
+        position: relative; overflow: hidden;
         display: inline-flex; align-items: center; justify-content: center;
         border-radius: 999px; font-size: 12.5px; font-weight: 600; line-height: 1.25;
         padding: 8px 12px; min-height: 34px; text-align: center;
+        transition: background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .25s ease;
       }
       .illus-chip-start { background: var(--chip); border: 1px solid #e6dab9; color: var(--ink); }
       /* The start chip — highlighted the way the game highlights
          a chip: solid blue with the strong blue glow ring of
-         .chip.tut-next / .chip.hinted, held static (no pulse)
-         since this is a still illustration. */
+         .chip.tut-next / .chip.hinted. */
       .illus-chip-highlight {
         background: var(--accent); border: 1.5px solid var(--accent); color: #fff; font-weight: 700;
         box-shadow: 0 0 0 3px rgba(30, 99, 200, 0.55), 0 0 20px 6px rgba(30, 99, 200, 0.5);
+      }
+      /* The tap itself: the tapped chip dips and rebounds while
+         a ripple spreads across it, and a beige chip flashes the
+         game's blue highlight for the duration of its tap, so
+         the tap is unmistakable before the next word appears. */
+      .illus-step.is-tapping .illus-chip { animation: illusTap .68s ease-out both; }
+      .illus-step.is-tapping .illus-chip-start {
+        background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700;
+        box-shadow: 0 0 0 3px rgba(30, 99, 200, 0.45), 0 0 18px 5px rgba(30, 99, 200, 0.4);
+      }
+      .illus-step.is-tapping .illus-chip-highlight {
+        box-shadow: 0 0 0 5px rgba(30, 99, 200, 0.5), 0 0 26px 9px rgba(30, 99, 200, 0.55);
+      }
+      @keyframes illusTap {
+        0% { transform: scale(1); }
+        30% { transform: scale(0.93); }
+        55% { transform: scale(1.04); }
+        100% { transform: scale(1); }
+      }
+      .illus-ripple {
+        position: absolute; left: 50%; top: 50%; width: 14px; height: 14px;
+        border-radius: 50%; background: rgba(255, 255, 255, 0.75);
+        transform: translate(-50%, -50%) scale(0); opacity: 0; pointer-events: none;
+      }
+      .illus-step.is-tapping .illus-ripple { animation: illusRipple .68s ease-out both; }
+      @keyframes illusRipple {
+        0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.3); }
+        100% { opacity: 0; transform: translate(-50%, -50%) scale(10); }
+      }
+      /* The finish chip lands with one small pop as it reveals. */
+      .illus-strip.anim-on .illus-step-finish.is-shown .illus-chip-finish {
+        animation: illusFinishIn .55s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+      }
+      @keyframes illusFinishIn {
+        0% { transform: scale(0.85); }
+        60% { transform: scale(1.06); }
+        100% { transform: scale(1); }
+      }
+      /* Reduced motion: no taps, ripples, pops or reveals — the
+         whole route is shown at once, as the static strip was. */
+      @media (prefers-reduced-motion: reduce) {
+        .illus-step, .illus-arrow, .illus-chip { transition: none; animation: none; }
+        .illus-step.is-tapping .illus-chip,
+        .illus-strip.anim-on .illus-step-finish.is-shown .illus-chip-finish { animation: none; }
+        .illus-strip.anim-on .illus-step:not(.is-shown),
+        .illus-strip.anim-on .illus-arrow:not(.is-shown) {
+          opacity: 1; transform: none; visibility: visible;
+        }
+        .illus-ripple { display: none; }
       }
       .illus-chip-finish {
         background: var(--good-bg); border: 1.5px solid var(--good-dark);
@@ -1488,23 +1565,24 @@
         <div class="howto-body rules">
           <div class="illus-section">
             <p class="illus-label">1 · THE GAME IN THREE TAPS</p>
-            <div class="illus-strip" role="img" aria-label="Example route: Kaya toast, tap Singaporean cuisine, then Grass jelly, then Bubble tea — finish, in three taps">
-              <span class="illus-step illus-step-start">
-                <span class="illus-chip illus-chip-highlight">Kaya toast</span>
+            <div class="illus-strip" id="illusStrip" role="img" aria-label="Example route: Kaya toast, tap Singaporean cuisine, then Grass jelly, then Bubble tea — finish, in three taps">
+              <span class="illus-step illus-step-start is-shown" data-step="0">
+                <span class="illus-chip illus-chip-highlight">Kaya toast<span class="illus-ripple" aria-hidden="true"></span></span>
               </span>
-              <span class="illus-arrow" aria-hidden="true">&rarr;</span>
-              <span class="illus-step illus-step-link">
-                <span class="illus-chip illus-chip-start">Singaporean cuisine</span>
+              <span class="illus-arrow is-shown" data-arrow="0" aria-hidden="true">&rarr;</span>
+              <span class="illus-step illus-step-link is-shown" data-step="1">
+                <span class="illus-chip illus-chip-start">Singaporean cuisine<span class="illus-ripple" aria-hidden="true"></span></span>
               </span>
-              <span class="illus-arrow" aria-hidden="true">&rarr;</span>
-              <span class="illus-step illus-step-mid">
-                <span class="illus-chip illus-chip-start">Grass jelly</span>
+              <span class="illus-arrow is-shown" data-arrow="1" aria-hidden="true">&rarr;</span>
+              <span class="illus-step illus-step-mid is-shown" data-step="2">
+                <span class="illus-chip illus-chip-start">Grass jelly<span class="illus-ripple" aria-hidden="true"></span></span>
               </span>
-              <span class="illus-arrow" aria-hidden="true">&rarr;</span>
-              <span class="illus-step illus-step-finish">
+              <span class="illus-arrow is-shown" data-arrow="2" aria-hidden="true">&rarr;</span>
+              <span class="illus-step illus-step-finish is-shown" data-step="3">
                 <span class="illus-chip illus-chip-finish">Bubble tea — FINISH</span>
               </span>
             </div>
+            <p class="illus-caption" id="illusCaption" aria-hidden="true">Kaya toast → Singaporean cuisine → Grass jelly → Bubble tea · 3 taps</p>
 
             <p class="illus-label">2 · WHAT YOU GET TO SHARE</p>
             <div class="mini-share" role="img" aria-label="Example share card: Kaya toast to Bubble tea, 3 clicks, 1 minute 9 seconds, 0 hints">
@@ -4989,6 +5067,85 @@
          to the "?" button when it closes. It lives outside the
          screens, so it works the same on home, past puzzles, play
          and finish. */
+      /* ---------- How to Play illustration animation ----------
+         The chip strip in the illustrations panel plays the
+         tutorial route as three real taps. The sequence is a
+         small timed script, restarted from the top every time
+         the modal opens and looping gently while it stays open:
+         Kaya toast is tapped (ripple + pulse) BEFORE Singaporean
+         cuisine reveals; that chip is tapped before Grass jelly
+         reveals; Grass jelly is tapped before Bubble tea reveals
+         with its green FINISH. Closing the modal stops the
+         timers, so nothing runs behind the page. Under
+         prefers-reduced-motion the driver never hides a chip —
+         the whole route simply stays on show, and the CSS media
+         query kills the tap/reveal motion as a second guard. */
+      var illusTimers = [];
+      function illusLater(ms, fn) { illusTimers.push(setTimeout(fn, ms)); }
+      function stopIllusAnim() {
+        for (var i = 0; i < illusTimers.length; i++) clearTimeout(illusTimers[i]);
+        illusTimers = [];
+        var strip = $("illusStrip");
+        if (strip) {
+          strip.classList.remove("anim-on");
+          var tapped = strip.querySelectorAll(".is-tapping");
+          for (var j = 0; j < tapped.length; j++) tapped[j].classList.remove("is-tapping");
+        }
+      }
+      function illusSetCaption(text) {
+        var cap = $("illusCaption");
+        if (cap) cap.textContent = text;
+      }
+      function illusTap(step, caption) {
+        if (!step) return;
+        step.classList.remove("is-tapping");
+        void step.offsetWidth; /* restart the ripple/pulse if re-tapped */
+        step.classList.add("is-tapping");
+        illusSetCaption(caption);
+        illusLater(720, function () { step.classList.remove("is-tapping"); });
+      }
+      function startIllusAnim() {
+        var strip = $("illusStrip");
+        if (!strip) return;
+        stopIllusAnim();
+        var reduced = false;
+        try { reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { /* play the animation */ }
+        var steps = strip.querySelectorAll(".illus-step");
+        var arrows = strip.querySelectorAll(".illus-arrow");
+        if (reduced || steps.length < 4) {
+          for (var i = 0; i < steps.length; i++) steps[i].classList.add("is-shown");
+          for (var a = 0; a < arrows.length; a++) arrows[a].classList.add("is-shown");
+          illusSetCaption("Kaya toast → Singaporean cuisine → Grass jelly → Bubble tea · 3 taps");
+          return;
+        }
+        /* Reset: only Kaya toast on show; the rest reveal in turn. */
+        strip.classList.add("anim-on");
+        for (var s = 0; s < steps.length; s++) {
+          if (s === 0) steps[s].classList.add("is-shown"); else steps[s].classList.remove("is-shown");
+        }
+        for (var r = 0; r < arrows.length; r++) arrows[r].classList.remove("is-shown");
+        illusSetCaption("Start · Kaya toast");
+        /* Tap first, reveal after — every step of the route. */
+        illusLater(550, function () { illusTap(steps[0], "Tap 1 of 3 · Kaya toast"); });
+        illusLater(1400, function () {
+          if (arrows[0]) arrows[0].classList.add("is-shown");
+          steps[1].classList.add("is-shown");
+        });
+        illusLater(2050, function () { illusTap(steps[1], "Tap 2 of 3 · Singaporean cuisine"); });
+        illusLater(2900, function () {
+          if (arrows[1]) arrows[1].classList.add("is-shown");
+          steps[2].classList.add("is-shown");
+        });
+        illusLater(3550, function () { illusTap(steps[2], "Tap 3 of 3 · Grass jelly"); });
+        illusLater(4400, function () {
+          if (arrows[2]) arrows[2].classList.add("is-shown");
+          steps[3].classList.add("is-shown");
+          illusSetCaption("Bubble tea — finished in 3 taps");
+        });
+        /* Hold the finished route, then loop gently. */
+        illusLater(7300, function () { startIllusAnim(); });
+      }
+
       var howtoLastFocus = null;
       function openHowto() {
         var overlay = $("howtoOverlay");
@@ -4996,12 +5153,14 @@
         howtoLastFocus = document.activeElement;
         overlay.hidden = false;
         document.body.classList.add("modal-open");
+        startIllusAnim();
         var closeBtn = $("howtoClose");
         if (closeBtn) closeBtn.focus();
       }
       function closeHowto() {
         var overlay = $("howtoOverlay");
         if (!overlay || overlay.hidden) return;
+        stopIllusAnim();
         overlay.hidden = true;
         document.body.classList.remove("modal-open");
         if (howtoLastFocus && document.contains(howtoLastFocus)) {
