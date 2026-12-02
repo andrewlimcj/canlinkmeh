@@ -12,8 +12,8 @@
     "hintWhys": {
       "Public housing in Singapore": "Queenstown is one of Singapore's oldest HDB estates.",
       "Queenstown, Singapore": "Haw Par Villa sits in Queenstown, in Pasir Panjang.",
-      "Singapore": "Most Singaporeans live in HDB flats \u2014 public housing is the way into the heartlands.",
-      "Teh tarik": "Teh tarik is a Singapore kopitiam staple \u2014 start wide, Singapore is the hub."
+      "Singapore": "Most Singaporeans live in HDB flats — public housing is the way into the heartlands.",
+      "Teh tarik": "Teh tarik is a Singapore kopitiam staple — start wide, Singapore is the hub."
     },
     "route": [
       "Teh tarik",
@@ -35,9 +35,9 @@
     "startBlurb": "The fresh spring roll wrapped in a soft skin.",
     "endBlurb": "The waterfront garden with giant supertrees.",
     "hintWhys": {
-      "Popiah": "Popiah is a Teochew spring roll \u2014 zoom out to the cuisine.",
+      "Popiah": "Popiah is a Teochew spring roll — zoom out to the cuisine.",
       "Singapore": "Gardens by the Bay is one of Singapore's big attractions, listed right on the Singapore page.",
-      "Teochew cuisine": "Teochew food is part of Singapore's food story \u2014 go to Singapore."
+      "Teochew cuisine": "Teochew food is part of Singapore's food story — go to Singapore."
     },
     "route": [
       "Popiah",
@@ -58,9 +58,9 @@
     "startBlurb": "The spicy coconut noodle soup.",
     "endBlurb": "The major road in the Downtown Core, from Eu Tong Sen Street to Stamford Road.",
     "hintWhys": {
-      "Laksa": "Laksa is a Singapore dish \u2014 start wide with Singapore.",
+      "Laksa": "Laksa is a Singapore dish — start wide with Singapore.",
       "Singapore": "Fort Canning Hill is a historic hill right in the city centre.",
-      "Fort Canning Hill": "The Armenian Church sits near Fort Canning Hill \u2014 an old landmark on the way.",
+      "Fort Canning Hill": "The Armenian Church sits near Fort Canning Hill — an old landmark on the way.",
       "Armenian Church, Singapore": "Hill Street runs right by the Armenian Church."
     },
     "route": [
@@ -73,27 +73,29 @@
     "start": "Laksa"
   },
   {
-    "canFinishIn": 3,
+    "canFinishIn": 4,
     "clues": {
-      "end": "The old housing estate known for its art deco flats and cafes.",
-      "start": "The grilled meat skewers with peanut sauce."
+      "end": "The identity card every Singapore citizen and permanent resident carries — proof of who you are.",
+      "start": "The contagious disease that caused the pandemic — a virus that changed daily life around the world."
     },
     "date": "2026-12-03",
-    "end": "Tiong Bahru",
-    "startBlurb": "The grilled meat skewers with peanut sauce.",
-    "endBlurb": "The old housing estate known for its art deco flats and cafes.",
+    "end": "National Registration Identity Card",
+    "startBlurb": "The contagious disease that caused the pandemic — a virus that changed daily life around the world.",
+    "endBlurb": "The identity card every Singapore citizen and permanent resident carries — proof of who you are.",
     "hintWhys": {
-      "Housing and Development Board": "Tiong Bahru is one of Singapore's oldest HDB estates.",
-      "Satay": "Satay is a Singapore hawker favourite \u2014 start wide.",
-      "Singapore": "Tiong Bahru is an HDB estate \u2014 go through the housing board."
+      "COVID-19": "COVID-19 testing is how the virus was tracked — look for the testing page.",
+      "COVID-19 testing": "The Singapore outbreak page follows from testing — look for the local pandemic page.",
+      "COVID-19 pandemic in Singapore": "TraceTogether was the app behind the pandemic response — look for the contact-tracing app.",
+      "TraceTogether": "TraceTogether links to the national identity card for verification — look for it."
     },
     "route": [
-      "Satay",
-      "Singapore",
-      "Housing and Development Board",
-      "Tiong Bahru"
+      "COVID-19",
+      "COVID-19 testing",
+      "COVID-19 pandemic in Singapore",
+      "TraceTogether",
+      "National Registration Identity Card"
     ],
-    "start": "Satay"
+    "start": "COVID-19"
   },
   {
     "canFinishIn": 3,
@@ -106,9 +108,9 @@
     "startBlurb": "The poached chicken served with fragrant rice.",
     "endBlurb": "The North East Line station in Punggol.",
     "hintWhys": {
-      "Hainanese chicken rice": "Chicken rice is Singapore's national dish \u2014 start wide.",
+      "Hainanese chicken rice": "Chicken rice is Singapore's national dish — start wide.",
       "North East Line": "Punggol station is on the North East Line.",
-      "Singapore": "Punggol is on the North East Line \u2014 go to the MRT line."
+      "Singapore": "Punggol is on the North East Line — go to the MRT line."
     },
     "route": [
       "Hainanese chicken rice",
@@ -129,10 +131,10 @@
     "startBlurb": "The half-lion, half-fish statue by the bay.",
     "endBlurb": "The sweet and savoury mixed salad with prawn paste.",
     "hintWhys": {
-      "Hainanese chicken rice": "Chicken rice is part of Singaporean cuisine \u2014 zoom out to the cuisine.",
-      "Merlion": "The Merlion is Singapore's icon \u2014 start wide with Singapore.",
-      "Singapore": "Chicken rice is Singapore's national dish \u2014 a way into the food story.",
-      "Singaporean cuisine": "Rojak is a classic Singapore dish \u2014 listed on the cuisine page."
+      "Hainanese chicken rice": "Chicken rice is part of Singaporean cuisine — zoom out to the cuisine.",
+      "Merlion": "The Merlion is Singapore's icon — start wide with Singapore.",
+      "Singapore": "Chicken rice is Singapore's national dish — a way into the food story.",
+      "Singaporean cuisine": "Rojak is a classic Singapore dish — listed on the cuisine page."
     },
     "route": [
       "Merlion",
@@ -154,10 +156,10 @@
     "startBlurb": "The fear of losing out that has you queuing before the doors open.",
     "endBlurb": "The rag-and-bone man who buys your old newspapers and unwanted things.",
     "hintWhys": {
-      "Kiasu": "Kiasu is a Singlish word Mediacorp helped make famous \u2014 start with the broadcaster.",
-      "Mediacorp": "Raintree Pictures was Mediacorp's film arm \u2014 look for the film company.",
-      "Raintree Pictures": "Homerun was a Raintree Pictures film \u2014 look for the film.",
-      "Homerun (film)": "The karung guni man features in Homerun \u2014 look for the rag-and-bone man."
+      "Kiasu": "Kiasu is a Singlish word Mediacorp helped make famous — start with the broadcaster.",
+      "Mediacorp": "Raintree Pictures was Mediacorp's film arm — look for the film company.",
+      "Raintree Pictures": "Homerun was a Raintree Pictures film — look for the film.",
+      "Homerun (film)": "The karung guni man features in Homerun — look for the rag-and-bone man."
     },
     "route": [
       "Kiasu",
@@ -179,10 +181,10 @@
     "startBlurb": "The open ground floor of an HDB block where neighbours gather, play and hold weddings.",
     "endBlurb": "The app Singaporeans use to log in to government services and show their identity documents.",
     "hintWhys": {
-      "Void deck": "The pandemic changed how void decks were used \u2014 start with COVID-19.",
-      "COVID-19 pandemic": "The circuit breaker measures came out of the pandemic \u2014 look for Singapore's 2020 measures.",
-      "2020 Singapore circuit breaker measures": "TraceTogether was the app behind the circuit breaker \u2014 look for the contact-tracing app.",
-      "TraceTogether": "Singpass is the national login app TraceTogether links to for identity \u2014 look for it."
+      "Void deck": "The pandemic changed how void decks were used — start with COVID-19.",
+      "COVID-19 pandemic": "The circuit breaker measures came out of the pandemic — look for Singapore's 2020 measures.",
+      "2020 Singapore circuit breaker measures": "TraceTogether was the app behind the circuit breaker — look for the contact-tracing app.",
+      "TraceTogether": "Singpass is the national login app TraceTogether links to for identity — look for it."
     },
     "route": [
       "Void deck",
@@ -204,9 +206,9 @@
     "startBlurb": "The rustic island off Changi, reached by bumboat.",
     "endBlurb": "The National Day song about standing together as one people.",
     "hintWhys": {
-      "Pulau Ubin": "Pulau Ubin is part of Singapore \u2014 start wide with Singapore.",
-      "Singapore": "National Day is Singapore's big day \u2014 look for the National Day page.",
-      "National Day (Singapore)": "The patriotic songs are listed on the National Day page \u2014 look for the list.",
+      "Pulau Ubin": "Pulau Ubin is part of Singapore — start wide with Singapore.",
+      "Singapore": "National Day is Singapore's big day — look for the National Day page.",
+      "National Day (Singapore)": "The patriotic songs are listed on the National Day page — look for the list.",
       "List of Singaporean patriotic songs": "Count On Me, Singapore is on the list of patriotic songs."
     },
     "route": [
@@ -229,10 +231,10 @@
     "startBlurb": "The traditional coffee shop where you order kopi and kaya toast.",
     "endBlurb": "The campaign giving ex-offenders a second chance.",
     "hintWhys": {
-      "Kopitiam": "A kopitiam is a Singapore institution \u2014 start wide with Singapore.",
-      "Singapore": "Gardens by the Bay is one of Singapore's big attractions \u2014 look for the garden.",
-      "Gardens by the Bay": "The National Day Parade has been held at Gardens by the Bay \u2014 look for the parade.",
-      "National Day Parade": "The Yellow Ribbon Project is part of the National Day Parade \u2014 look for the campaign."
+      "Kopitiam": "A kopitiam is a Singapore institution — start wide with Singapore.",
+      "Singapore": "Gardens by the Bay is one of Singapore's big attractions — look for the garden.",
+      "Gardens by the Bay": "The National Day Parade has been held at Gardens by the Bay — look for the parade.",
+      "National Day Parade": "The Yellow Ribbon Project is part of the National Day Parade — look for the campaign."
     },
     "route": [
       "Kopitiam",

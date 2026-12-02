@@ -1,246 +1,431 @@
 {
   "date": "2026-12-03",
+  "target": "National Registration Identity Card",
   "dist": {
-    "1960 in Singapore": [
+    "1953 in Singapore": [
       2,
-      "Housing and Development Board",
-      "A year page \u2014 it gathers the local happenings of that year. You're getting warmer \u2014 think smaller from here."
+      "1996 in Singapore",
+      "A year page — it gathers the local happenings of that year. You're getting warmer — think smaller from here."
     ],
-    "1964 in Singapore": [
-      2,
-      "Housing and Development Board",
-      "A year page \u2014 the local events and milestones of that year, gathered in one place. Getting warmer now \u2014 smaller, closer pages are the way forward."
+    "1966 in Singapore": [
+      1,
+      "National Registration Identity Card",
+      "A year page — it gathers the local happenings of that year. Almost there — the finish is just around the corner."
     ],
-    "1987 in Singapore": [
-      2,
-      "Housing and Development Board",
-      "A year page \u2014 what happened locally during that year. Close in from here \u2014 think of pages nearer the heart of things."
+    "1968 Singaporean general election": [
+      6,
+      "Economy of Singapore",
+      "A general election year — the campaign, the results and the new parliament. Plenty of ground to cover — begin broad and work your way in."
     ],
-    "1995 in Singapore": [
-      2,
-      "Housing and Development Board",
-      "A year page \u2014 a round-up of the year's local happenings. You're on the right track \u2014 keep going smaller and more specific."
+    "1991 in Singapore": [
+      1,
+      "National Registration Identity Card",
+      "A year page — the local events and milestones of that year. So close now — the finish is nearer than it seems."
+    ],
+    "1994 in Singapore": [
+      1,
+      "National Registration Identity Card",
+      "A year page — it gathers the local happenings of that year. Nearly home — the finish is within easy reach now."
+    ],
+    "1996 in Singapore": [
+      1,
+      "National Registration Identity Card",
+      "A year page — the local events and milestones of that year. Very close — the end is nearer than it looks."
     ],
     "2002 in Singapore": [
-      2,
-      "Housing and Development Board",
-      "A year page \u2014 the local stories and events of that year. Warmer still \u2014 the next step is a smaller, tighter page."
-    ],
-    "2009 in Singapore": [
-      6,
-      "APEC Singapore 2009",
-      "A year page \u2014 the local happenings of that year, from events to milestones. A long way out still \u2014 start wide and look for the big, broad pages."
-    ],
-    "2011 Singaporean presidential election": [
       1,
-      "Tiong Bahru",
-      "A presidential election held in 2011 \u2014 candidates, campaigning and the result. Very close now \u2014 the finish is nearer than you think."
+      "National Registration Identity Card",
+      "A year page — the local stories and events of that year. Very close now — the finish is nearer than you think."
     ],
-    "APEC Singapore 2009": [
+    "2016 in Singapore": [
+      1,
+      "National Registration Identity Card",
+      "A year page — it gathers the local happenings of that year. Almost there — the finish is just around the corner."
+    ],
+    "2017 in Singapore": [
+      1,
+      "National Registration Identity Card",
+      "A year page — it gathers the local happenings of that year. Right on the doorstep — the finish is very near now."
+    ],
+    "2018 in Singapore": [
+      1,
+      "National Registration Identity Card",
+      "A year page — it gathers the local happenings of that year. So close now — the finish is nearer than it seems."
+    ],
+    "2019 in Singapore": [
+      1,
+      "National Registration Identity Card",
+      "A year page — it gathers the local happenings of that year. Nearly home — the finish is within easy reach now."
+    ],
+    "2019-20 Wuhan coronavirus outbreak in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "An early name for the local outbreak — the first months of the virus here. From here, go narrower — tighter, more specific pages are the way forward."
+    ],
+    "2019–20 Wuhan coronavirus outbreak in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "Another early name for the outbreak here — the first wave of cases on the island. From here, narrow in — look for older, smaller topics."
+    ],
+    "2020 Singapore Premier League": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "The local football season of 2020 — clubs, matches and the league table. Time to narrow down — smaller, more specific pages are the way in."
+    ],
+    "2020 Singapore circuit breaker measures": [
+      2,
+      "TraceTogether",
+      "The stay-home rules of 2020 — when daily life moved indoors for a few weeks. Close in from here — think of pages nearer the heart of things."
+    ],
+    "2020 Singaporean general election": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A general election year — the campaign, the results and the new parliament. From here, trade broad for specific — smaller topics are the way in."
+    ],
+    "2020 Wuhan coronavirus outbreak in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "An early name for the outbreak here — the first cases and the first measures. Start closing in — pick pages that are a little more specific."
+    ],
+    "2020 coronavirus outbreak in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "An early name for the local outbreak — cases, clusters and the first response. From here, go narrower — tighter, more specific pages are the way forward."
+    ],
+    "2020 coronavirus pandemic in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "An early name for the pandemic here — the outbreak and how the island responded. From here, narrow in — look for older, smaller topics."
+    ],
+    "2023 Singaporean presidential election": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "An election page — the campaign, the candidates and the result. Time to narrow down — smaller, more specific pages are the way in."
+    ],
+    "2023 in Singapore": [
+      2,
+      "TraceTogether",
+      "A year page — it gathers the local happenings of that year. Close in from here — think of pages nearer the heart of things."
+    ],
+    "Agriculture in Singapore": [
+      6,
+      "Economy of Singapore",
+      "A year page — it gathers the local happenings of that year. You're a long way out — the big, general pages are the place to start."
+    ],
+    "Armenian Church, Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "The oldest church on the island — a small Armenian chapel in the city centre. Start closing in — pick pages that are a little more specific."
+    ],
+    "British government response to the COVID-19 pandemic": [
+      4,
+      "COVID-19 testing",
+      "In response to the COVID-19 pandemic in the United Kingdom, the British government introduced various public health and economic measures to mitigate its impact, many of which applied only in England. A long road ahead — start wide and let the broad pages guide you."
+    ],
+    "COVID 19 Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A page about the virus in Singapore — cases, measures and the local outbreak. From here, narrow in — look for older, smaller topics."
+    ],
+    "COVID 19 testing": [
+      4,
+      "COVID-19 testing",
+      "A page about checking for the virus — swabs, labs and results. Still far from the finish — start with the widest pages you can find."
+    ],
+    "COVID Alert": [
+      2,
+      "TraceTogether",
+      "COVID Alert (French: Alerte COVID) was the Exposure Notification service app for the country of Canada. Close in from here — think of pages nearer the heart of things."
+    ],
+    "COVID Tracker Ireland": [
+      4,
+      "COVID-19 testing",
+      "COVID Tracker Ireland is a digital contact tracing app released by the Irish Government and the Health Service Executive on 7 July 2020 to prevent the spread of COVID-19 in Ireland. You're a long way out — the big, general pages are the place to start."
+    ],
+    "COVID test": [
+      4,
+      "COVID-19 testing",
+      "A quick check for the virus — a swab or a kit that looks for infection. Early days — cast a wide net and follow the broadest links."
+    ],
+    "COVID testing": [
+      4,
+      "COVID-19 testing",
+      "Checking for the virus — swabs, labs and the results that follow. A long road ahead — start wide and let the broad pages guide you."
+    ],
+    "COVID-19": [
+      4,
+      "COVID-19 testing",
+      "Coronavirus disease 2019 (COVID-19) is a contagious disease caused by the coronavirus SARS-CoV-2. A long way out still — start wide and look for the big, broad pages."
+    ],
+    "COVID-19 apps": [
+      2,
+      "TraceTogether",
+      "Mobile apps built for the pandemic — check-ins, tracing and health updates. Getting warmer now — smaller, closer pages are the way forward."
+    ],
+    "COVID-19 pandemic": [
+      4,
+      "COVID-19 testing",
+      "The global pandemic — how it spread and how the world responded. Plenty of ground to cover — begin broad and work your way in."
+    ],
+    "COVID-19 pandemic in Singapore": [
+      2,
+      "TraceTogether",
+      "A page about the pandemic years here — the outbreak, the measures and the recovery. You're on the right track — keep going smaller and more specific."
+    ],
+    "COVID-19 testing": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "COVID-19 testing involves analyzing samples to assess the current or past presence of SARS-CoV-2. Start closing in — pick pages that are a little more specific."
+    ],
+    "COVID-19 vaccination in Ukraine": [
       5,
-      "Esplanade, Singapore",
-      "A big Asia-Pacific leaders' summit held here in 2009 \u2014 trade talks and world leaders. Still far from the finish \u2014 start with the widest pages you can find."
+      "COVID test",
+      "The COVID-19 vaccination campaign in Ukraine is an ongoing mass immunization campaign for the COVID-19 pandemic in Ukraine. A long road ahead — start wide and let the broad pages guide you."
     ],
-    "Administrative divisions of Singapore": [
-      2,
-      "Queenstown, Singapore",
-      "How the island is divided into regions, towns and subzones for planning and administration. Nearly there in feel \u2014 look for pages that sit closer in."
-    ],
-    "Alexandra, Singapore": [
-      2,
-      "Queenstown, Singapore",
-      "A neighbourhood in the west, with early public housing, markets and hawker food nearby. You're getting warmer \u2014 think smaller from here."
-    ],
-    "Arab Indonesian cuisine": [
-      4,
-      "Satay",
-      "A cuisine blending Arab and Indonesian influences \u2014 spiced rice dishes, grilled meats and rich sauces. Start wide: the big hub pages are your best friends early on."
-    ],
-    "Architecture of Singapore": [
-      1,
-      "Tiong Bahru",
-      "A page about the island's buildings and design \u2014 old shophouses, towers and landmarks. Almost there \u2014 the finish is just around the corner."
-    ],
-    "Bishan, Singapore": [
-      3,
-      "Singapore",
-      "A heartland town in the central region \u2014 housing estates, parks and a busy interchange. From here, narrow in \u2014 look for older, smaller topics."
-    ],
-    "Canada\u2013Singapore relations": [
-      6,
-      "APEC Singapore 2009",
-      "The diplomatic ties between Canada and the island \u2014 trade, visits and cooperation. Plenty of ground to cover \u2014 begin broad and work your way in."
-    ],
-    "Central Region, Singapore": [
-      3,
-      "Singapore",
-      "The central part of the island \u2014 the downtown districts and the towns around them. Time to narrow down \u2014 smaller, more specific pages are the way in."
-    ],
-    "Centralised institutes (Singapore)": [
-      2,
-      "Queenstown, Singapore",
-      "Post-secondary schools offering three-year pre-university courses \u2014 a distinctive part of the local education system. Getting warmer now \u2014 smaller, closer pages are the way forward."
-    ],
-    "Chinatown, Singapore": [
-      3,
-      "Singapore",
-      "The historic district of shophouses, temples and hawker streets in the city centre. From here, trade broad for specific \u2014 smaller topics are the way in."
-    ],
-    "Church of Our Saviour, Singapore": [
-      2,
-      "Queenstown, Singapore",
-      "A church in the west \u2014 a local place of worship with its own congregation and history. Close in from here \u2014 think of pages nearer the heart of things."
-    ],
-    "Church of the Blessed Sacrament (Singapore)": [
-      2,
-      "Queenstown, Singapore",
-      "A Catholic church serving its neighbourhood \u2014 Mass, community life and a long local history. You're on the right track \u2014 keep going smaller and more specific."
-    ],
-    "Clarke Quay": [
-      4,
-      "Satay",
-      "A riverside nightlife district \u2014 old warehouses turned into bars, restaurants and clubs along the water. Begin with the broad pages \u2014 the big hubs will point you inward."
-    ],
-    "Clementi, Singapore": [
-      3,
-      "Singapore",
-      "A heartland town in the west \u2014 housing, a mall, schools and plenty of local food. Narrow your focus now \u2014 the more specific pages lead onwards."
-    ],
-    "Commonwealth, Singapore": [
-      2,
-      "Queenstown, Singapore",
-      "A residential area in the west \u2014 flats, a market and hawker stalls. Warmer still \u2014 the next step is a smaller, tighter page."
-    ],
-    "Dancing Girl (Singapore sculpture)": [
-      1,
-      "Tiong Bahru",
-      "A bronze sculpture of a dancing girl \u2014 a public artwork with a story behind it. Right on the doorstep \u2014 the finish is very near now."
-    ],
-    "Demographics of Singapore": [
-      3,
-      "Singapore",
-      "A page about who lives here \u2014 the island's communities and how the population is made up. Start closing in \u2014 pick pages that are a little more specific."
-    ],
-    "East\u2013West Line (Singapore)": [
-      3,
-      "Singapore",
-      "One of the island's train lines \u2014 it runs from the east coast to the west, through the city centre. From here, go narrower \u2014 tighter, more specific pages are the way forward."
+    "Chinatown": [
+      5,
+      "COVID-19 pandemic",
+      "The historic district of shophouses and temples — food, markets and old streets. A long way out still — start wide and look for the big, broad pages."
     ],
     "Economy of Singapore": [
-      3,
-      "Singapore",
-      "A page about how the island earns its living \u2014 trade, finance and tourism. From here, narrow in \u2014 look for older, smaller topics."
-    ],
-    "Education in Singapore": [
-      3,
-      "Singapore",
-      "Schools and learning here \u2014 the system from primary school to university. Time to narrow down \u2014 smaller, more specific pages are the way in."
-    ],
-    "Esplanade Park, Singapore": [
       5,
-      "Esplanade, Singapore",
-      "A park by the bay \u2014 greenery, open views and a war memorial. You're a long way out \u2014 the big, general pages are the place to start."
+      "COVID-19 pandemic",
+      "A page about how the island earns its living — trade, finance and tourism. Still far from the finish — start with the widest pages you can find."
     ],
-    "Esplanade, Singapore": [
-      4,
-      "Satay",
-      "A waterfront arts centre with twin domed roofs \u2014 theatre, concerts and festivals by the bay. Start wide and work inwards \u2014 the general pages are your best opening."
-    ],
-    "Expressways of Singapore": [
-      3,
-      "Singapore",
-      "The island's highways \u2014 the expressways that tie the towns together. From here, trade broad for specific \u2014 smaller topics are the way in."
-    ],
-    "Fall of Singapore": [
-      3,
-      "Singapore",
-      "The wartime fall of the island in 1942 \u2014 the invasion, the surrender and its aftermath. Narrow your focus now \u2014 the more specific pages lead onwards."
-    ],
-    "Housing and Development Board": [
-      1,
-      "Tiong Bahru",
-      "The board behind public housing \u2014 it plans, builds and manages the flats most people live in. Very close \u2014 the end is nearer than it looks."
-    ],
-    "Illegal immigration to Singapore": [
-      1,
-      "Tiong Bahru",
-      "A page about unauthorised entry and overstaying \u2014 the law, enforcement and the debate around it. Nearly home \u2014 the finish is within easy reach now."
-    ],
-    "Jamiyah Singapore": [
-      1,
-      "Tiong Bahru",
-      "A Muslim welfare organisation \u2014 charity work, community services and religious life. So close now \u2014 the finish is nearer than it seems."
-    ],
-    "Jubilee Bridge, Singapore": [
-      5,
-      "Esplanade, Singapore",
-      "A pedestrian bridge by the bay \u2014 a walkway linking the waterfront promenades. Early days \u2014 cast a wide net and follow the broadest links."
-    ],
-    "Public housing in Singapore": [
-      1,
-      "Tiong Bahru",
-      "Public flats and the towns built around them \u2014 how most residents here live. Very close now \u2014 the finish is nearer than you think."
-    ],
-    "Queenstown, Singapore": [
-      1,
-      "Tiong Bahru",
-      "The island's earliest satellite town \u2014 low-rise blocks, a famous market and a strong local identity. Almost there \u2014 the finish is just around the corner."
-    ],
-    "Roxy Cinema (Singapore)": [
-      4,
-      "Satay",
-      "An old cinema in Katong \u2014 a piece of local film history. From far out, the widest pages are the safest first step."
-    ],
-    "Satay": [
-      3,
-      "Singapore",
-      "Skewered meat grilled over charcoal and served with peanut sauce \u2014 a hawker favourite. Start closing in \u2014 pick pages that are a little more specific."
-    ],
-    "Singapore": [
-      2,
-      "Housing and Development Board",
-      "The island city-state itself \u2014 its food, neighbourhoods, transport and history, all in one place. Nearly there in feel \u2014 look for pages that sit closer in."
-    ],
-    "Singapore Airlines": [
-      4,
-      "Satay",
-      "The national carrier \u2014 flights, service and the story of the airline. Open wide first \u2014 the big, broad pages set the direction."
-    ],
-    "Singapore Improvement Trust": [
-      1,
-      "Tiong Bahru",
-      "The colonial-era body that built early public housing \u2014 flats, estates and town planning before the war. Right on the doorstep \u2014 the finish is very near now."
-    ],
-    "Singapore dollar": [
-      5,
-      "Esplanade, Singapore",
-      "The local currency \u2014 coins, notes and how money works here. A long road ahead \u2014 start wide and let the broad pages guide you."
-    ],
-    "Singaporean Hokkien": [
-      1,
-      "Tiong Bahru",
-      "The Hokkien dialect as spoken here \u2014 everyday words with a local twist. Very close \u2014 the end is nearer than it looks."
-    ],
-    "Singaporean Mandarin": [
-      4,
-      "Satay",
-      "The form of Mandarin spoken here \u2014 the language of school, work and everyday talk. Start with the broadest pages and narrow down from there."
-    ],
-    "Singaporean cuisine": [
-      4,
-      "Satay",
-      "A round-up of the island's food \u2014 hawker dishes, family recipes and local favourites. Start wide: the big hub pages are your best friends early on."
-    ],
-    "Subzones of Singapore": [
-      1,
-      "Tiong Bahru",
-      "The smaller planning areas within towns \u2014 how neighbourhoods are divided for administration. Nearly home \u2014 the finish is within easy reach now."
-    ],
-    "Tiong Bahru": [
+    "National Registration Identity Card": [
       0,
       null,
       null
+    ],
+    "Singapore": [
+      5,
+      "COVID-19 pandemic",
+      "The hub page for everything local — the natural ground to head for. You're a long way out — the big, general pages are the place to start."
+    ],
+    "Singpass": [
+      2,
+      "TraceTogether",
+      "Singpass is an application developed by the Government Technology Agency of Singapore (GovTech). Warmer still — the next step is a smaller, tighter page."
+    ],
+    "Smoking in Singapore": [
+      2,
+      "TraceTogether",
+      "The rules and habits around smoking here — where you can light up and where you cannot. Nearly there in feel — look for pages that sit closer in."
+    ],
+    "Timeline of the COVID-19 pandemic in Singapore (2020)": [
+      2,
+      "TraceTogether",
+      "A month-by-month account of the pandemic year — how events unfolded on the island. You're getting warmer — think smaller from here."
+    ],
+    "Timeline of the COVID-19 pandemic in Singapore (2023)": [
+      2,
+      "TraceTogether",
+      "A month-by-month account of the later pandemic year — how events unfolded on the island. Getting warmer now — smaller, closer pages are the way forward."
+    ],
+    "TraceTogether": [
+      1,
+      "National Registration Identity Card",
+      "The contact-tracing app from the pandemic years — it worked hand in hand with the national digital identity. Right on the doorstep — the finish is very near now."
+    ],
+    "2022 in Singapore": [
+      1,
+      "National Registration Identity Card",
+      "A year page — it gathers the local happenings of that year. Very close — the finish is nearer than it looks."
+    ],
+    "2024 in Singapore": [
+      1,
+      "National Registration Identity Card",
+      "A year page — the local events and milestones of that year. Almost there — the finish is just around the corner."
+    ],
+    "2025 in Singapore": [
+      1,
+      "National Registration Identity Card",
+      "A year page — the local stories and events of that year. So close now — the finish is nearer than it seems."
+    ],
+    "Demographics of Singapore": [
+      1,
+      "National Registration Identity Card",
+      "A page about who lives here — the island's communities and how the population is made up. Nearly home — the finish is within easy reach now."
+    ],
+    "History of the Mass Rapid Transit (Singapore)": [
+      1,
+      "National Registration Identity Card",
+      "The story of the island's train network — how it grew line by line over the decades. Right on the doorstep — the finish is very near now."
+    ],
+    "Immigration to Singapore": [
+      1,
+      "National Registration Identity Card",
+      "A page about people moving here to live and work — who comes, and under what rules. Very close now — the finish is nearer than you think."
+    ],
+    "Punggol Field murder": [
+      2,
+      "TraceTogether",
+      "A page about a murder case in a Punggol field — a crime story that made the news. Close in from here — think of pages nearer the heart of things."
+    ],
+    "1950 in Singapore": [
+      2,
+      "2022 in Singapore",
+      "A year page — it gathers the local happenings of that year. You're getting warmer — think smaller from here."
+    ],
+    "1969 in Singapore": [
+      2,
+      "2025 in Singapore",
+      "A year page — the local events and milestones of that year. Warmer still — the next step is a smaller, tighter page."
+    ],
+    "1951 Singaporean general election": [
+      2,
+      "Demographics of Singapore",
+      "A general election year — the campaign, the results and the new parliament. Getting warmer now — smaller, closer pages are the way forward."
+    ],
+    "1970 Singaporean presidential election": [
+      2,
+      "Demographics of Singapore",
+      "A presidential election year — the candidates, the campaign and the result. Close in from here — think of pages nearer the heart of things."
+    ],
+    "1988 Singaporean general election": [
+      2,
+      "Demographics of Singapore",
+      "A general election year — the campaign, the results and the new parliament. You're on the right track — keep going smaller and more specific."
+    ],
+    "2013 in Singapore": [
+      2,
+      "Demographics of Singapore",
+      "A year page — the local stories and events of that year. Getting warmer — look for pages that are more specific than this one."
+    ],
+    "Abortion in Singapore": [
+      2,
+      "Demographics of Singapore",
+      "A page about the law and debate around ending a pregnancy here. You're getting warmer — think smaller from here."
+    ],
+    "Art and architecture on the Mass Rapid Transit (Singapore)": [
+      2,
+      "Demographics of Singapore",
+      "A page about the art and design found in and around the island's train stations. Getting warmer now — smaller, closer pages are the way forward."
+    ],
+    "China–Singapore relations": [
+      2,
+      "Demographics of Singapore",
+      "A page about the ties between the island and China — trade, diplomacy and visits. Warmer still — the next step is a smaller, tighter page."
+    ],
+    "Thomson–East Coast Line": [
+      3,
+      "2020 Singapore circuit breaker measures",
+      "One of the island's train lines — it runs from the north through the east coast. Time to narrow down — smaller, more specific pages are the way in."
+    ],
+    "Prince Edward Road MRT station": [
+      3,
+      "2020 Singapore circuit breaker measures",
+      "A train station on the island's newest line — a stop in the downtown area. From here, narrow in — look for older, smaller topics."
+    ],
+    "2020 in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A year page — it gathers the local happenings of that year. From here, go narrower — tighter, more specific pages are the way forward."
+    ],
+    "2021 in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A year page — the local events and milestones of that year. From here, narrow in — look for older, smaller topics."
+    ],
+    "COVID-19 vaccination in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A page about the vaccination rollout here — doses, queues and the national programme. Time to narrow down — smaller, more specific pages are the way in."
+    ],
+    "Capital punishment in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A page about the death penalty here — the law, the cases and the debate. Narrow your focus now — the more specific pages lead onwards."
+    ],
+    "Children's Museum Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A museum made for children — hands-on exhibits and play-based learning. Start closing in — pick pages that are a little more specific."
+    ],
+    "Circle Line (Singapore)": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "One of the island's train lines — it loops around the city, linking the other lines. From here, trade broad for specific — smaller topics are the way in."
+    ],
+    "Employment in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A page about work here — jobs, wages and the labour market. From here, go narrower — tighter, more specific pages are the way forward."
+    ],
+    "2020 Albirex Niigata Singapore FC season": [
+      4,
+      "2020 Singapore Premier League",
+      "A football club season — matches, results and the league campaign. From far out, the widest pages are the safest first step."
+    ],
+    "2020 Singapore Community Shield": [
+      4,
+      "2020 Singapore Premier League",
+      "A football curtain-raiser — the season-opening match between the champions and the cup winners. Still far from the finish — start with the widest pages you can find."
+    ],
+    "Singapore Premier League": [
+      4,
+      "2020 Singapore Premier League",
+      "The island's top football league — clubs, fixtures and the title race. From far out, the widest pages are the safest first step."
+    ],
+    "Singapore Premier League Awards Night": [
+      4,
+      "2020 Singapore Premier League",
+      "A football awards night — prizes for the season's best players and clubs. A long way out still — start wide and look for the big, broad pages."
+    ],
+    "14th Parliament of Singapore": [
+      4,
+      "2020 Singaporean general election",
+      "A parliament term — the elected members who sat in that session. Plenty of ground to cover — begin broad and work your way in."
+    ],
+    "1966 Singaporean by-elections": [
+      4,
+      "2020 Singaporean general election",
+      "A by-election year — contests to fill vacant seats in parliament. Begin with the broad pages — the big hubs will point you inward."
+    ],
+    "Architecture of Singapore": [
+      4,
+      "Armenian Church, Singapore",
+      "A page about the island's buildings — styles, landmarks and how the skyline took shape. A long way out still — start wide and look for the big, broad pages."
+    ],
+    "Singapore Community Shield": [
+      5,
+      "2020 Singapore Community Shield",
+      "A football trophy match — the season opener between the league champions and the cup winners. Begin with the broad pages — the big hubs will point you inward."
+    ],
+    "Tampines Rovers FC": [
+      5,
+      "2020 Singapore Community Shield",
+      "A football club from Tampines — one of the island's long-running teams. Plenty of ground to cover — begin broad and work your way in."
+    ],
+    "Singapore Premier League 2": [
+      5,
+      "Singapore Premier League Awards Night",
+      "The second tier of the island's football league — the clubs chasing promotion. Still far from the finish — start with the widest pages you can find."
+    ],
+    "15th Parliament of Singapore": [
+      5,
+      "14th Parliament of Singapore",
+      "A parliament term — the elected members who sat in the following session. Start wide: the big hub pages are your best friends early on."
+    ],
+    "Politics of Singapore": [
+      6,
+      "Singapore",
+      "A page about how the island is governed — parties, elections and public life. Plenty of ground to cover — begin broad and work your way in."
+    ],
+    "Transport in Singapore": [
+      6,
+      "Singapore",
+      "How people get around the island — trains, buses, roads and the harbour. Begin with the broad pages — the big hubs will point you inward."
+    ],
+    "Teochew cuisine": [
+      6,
+      "Singapore",
+      "The food of one of the island's Chinese communities — steamed fish, porridge and light, delicate flavours. Start wide: the big hub pages are your best friends early on."
+    ],
+    "Rafflesia": [
+      6,
+      "Singapore",
+      "A giant flower with no stem or leaves — famous for its size and its smell. Start wide: the big hub pages are your best friends early on."
     ]
-  },
-  "target": "Tiong Bahru"
+  }
 }
