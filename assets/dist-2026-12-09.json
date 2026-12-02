@@ -1,10 +1,41 @@
 {
   "date": "2026-12-09",
+  "target": "Yellow Ribbon Project",
   "dist": {
+    "120 Squadron, Republic of Singapore Air Force": [
+      3,
+      "127 Squadron, Republic of Singapore Air Force",
+      "An air force squadron — its aircraft and its role in the local air force."
+    ],
     "127 Squadron, Republic of Singapore Air Force": [
       2,
       "National Day Parade",
       "An air force squadron — helicopters and their role in the local air force."
+    ],
+    "1950 in Singapore": [
+      3,
+      "2022 in Singapore",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "1951 Singaporean general election": [
+      5,
+      "Demographics of Singapore",
+      "An early general election — candidates, parties and results from 1951."
+    ],
+    "1953 in Singapore": [
+      3,
+      "2019 in Singapore",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "1970 Singaporean presidential election": [
+      5,
+      "Demographics of Singapore",
+      "A presidential election from 1970 — the candidates and the result."
+    ],
+    "1988 Singaporean general election": [
+      5,
+      "Demographics of Singapore",
+      "A general election from 1988 — parties, candidates and results."
     ],
     "2004 in Singapore": [
       1,
@@ -26,15 +57,30 @@
       "Gardens by the Bay",
       "A year page — it gathers the local happenings of that year."
     ],
+    "2013 in Singapore": [
+      5,
+      "Demographics of Singapore",
+      "A year page — it gathers the local happenings of that year."
+    ],
     "2016 Geylang stabbing death": [
       5,
       "Kopitiam",
       "A 2016 crime case in Geylang — a news story from the neighbourhood."
     ],
+    "2016 in Singapore": [
+      6,
+      "2016 Geylang stabbing death",
+      "A year page — it gathers the local happenings of that year."
+    ],
     "2018 North Korea–United States Singapore Summit": [
       3,
       "Gardens by the Bay",
       "A summit held here — the leaders of North Korea and the United States met in the city."
+    ],
+    "2018 in Singapore": [
+      4,
+      "2018 North Korea–United States Singapore Summit",
+      "A year page — it gathers the local happenings of that year."
     ],
     "2019 in Singapore": [
       2,
@@ -51,6 +97,11 @@
       "National Day Parade",
       "A year page — it gathers the local happenings of that year."
     ],
+    "Administrative divisions of Singapore": [
+      4,
+      "Future developments in Singapore",
+      "How the island is divided up — regions, towns and planning areas."
+    ],
     "Administrative law in Singapore": [
       2,
       "Singapore Academy of Law",
@@ -66,20 +117,50 @@
       "Singapore Academy of Law",
       "A constitutional article — equality before the law."
     ],
+    "Article 15 of the Constitution of Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "A constitutional article — freedom of religion and its protections."
+    ],
+    "Article 9 of the Constitution of Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "A constitutional article — liberty of the person and its protections."
+    ],
+    "By-elections in Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "A page about by-elections here — when seats fall vacant and how they are filled."
+    ],
     "COVID-19 pandemic in Singapore": [
       2,
       "National Day Parade",
       "A page about the pandemic here — how it spread and how it was handled."
+    ],
+    "Capella Resort, Singapore": [
+      4,
+      "2018 North Korea–United States Singapore Summit",
+      "A resort on Sentosa — a luxury stay among the island's greenery."
     ],
     "Central Area, Singapore": [
       2,
       "National Day Parade",
       "The city-centre area — it covers the downtown districts around the bay."
     ],
+    "Constituencies of Singapore": [
+      4,
+      "Future developments in Singapore",
+      "A page about the island's electoral divisions — constituencies and their boundaries."
+    ],
     "Demographics of Singapore": [
       4,
       "Singapore",
       "A page about who lives here — the island's communities and how the population is made up."
+    ],
+    "Doctrine of bias in Singapore law": [
+      3,
+      "Administrative law in Singapore",
+      "A legal doctrine — when a decision-maker is seen as biased."
     ],
     "Dover, Singapore": [
       6,
@@ -95,6 +176,16 @@
       3,
       "Gardens by the Bay",
       "The island's embassy in Tokyo — its diplomatic post in Japan."
+    ],
+    "Exclusion of judicial review in Singapore law": [
+      3,
+      "Administrative law in Singapore",
+      "A page about when court review of public decisions is limited."
+    ],
+    "Fettering of discretion in Singapore administrative law": [
+      3,
+      "Administrative law in Singapore",
+      "A legal doctrine — when officials tie their own hands on a decision."
     ],
     "Floods in Singapore": [
       6,
@@ -121,10 +212,40 @@
       "National Day Parade",
       "The bayfront gardens — supertrees, domes and waterfront walks."
     ],
+    "High Court of Singapore": [
+      3,
+      "Administrative law in Singapore",
+      "The island's High Court — trials and appeals in the local courts."
+    ],
+    "Holland Road, Singapore": [
+      6,
+      "Holland Village, Singapore",
+      "A road in the west — shops, homes and eateries along it."
+    ],
     "Holland Village, Singapore": [
       5,
       "Kopitiam",
       "A laid-back neighbourhood in the west — cafes, shops and a village feel."
+    ],
+    "Illegality in Singapore administrative law": [
+      3,
+      "Administrative law in Singapore",
+      "A legal doctrine — when a public decision goes beyond its lawful power."
+    ],
+    "Internal Security Act (Singapore)": [
+      3,
+      "Administrative law in Singapore",
+      "A law about internal security — detention powers and their history here."
+    ],
+    "Jalan Besar Stadium": [
+      2,
+      "National Day Parade",
+      "A stadium in the city — football matches and community events."
+    ],
+    "Japan–Singapore relations": [
+      4,
+      "Embassy of Singapore, Tokyo",
+      "The island's ties with Japan — diplomacy, trade and shared history."
     ],
     "Kopitiam": [
       4,
@@ -156,15 +277,45 @@
       "Yellow Ribbon Project",
       "The island's birthday parade — marching, flypasts and fireworks."
     ],
+    "Outline of Singapore": [
+      4,
+      "Flora of Singapore",
+      "An overview page — a structured guide to the island's topics."
+    ],
+    "Police Tactical Unit (Singapore)": [
+      6,
+      "Holland Village, Singapore",
+      "The police tactical unit — specialist officers for high-risk operations."
+    ],
     "Politics of Singapore": [
       4,
       "Singapore",
       "A page about how the island is governed — parties, elections and public life."
     ],
+    "Queenstown Stadium": [
+      2,
+      "National Day Parade",
+      "A stadium in Queenstown — sports and local events in the neighbourhood."
+    ],
+    "Queenstown, Singapore": [
+      6,
+      "Holland Village, Singapore",
+      "A neighbourhood in the west — one of the island's oldest housing estates."
+    ],
     "Radio Singapore International": [
       2,
       "National Day Parade",
       "The island's old international radio service — broadcasts to the region."
+    ],
+    "Republic of Singapore Air Force": [
+      3,
+      "127 Squadron, Republic of Singapore Air Force",
+      "The island's air force — aircraft, bases and its role in defence."
+    ],
+    "Shangri-La Hotel, Singapore": [
+      4,
+      "2018 North Korea–United States Singapore Summit",
+      "A hotel in the city — a well-known stay near Orchard Road."
     ],
     "Singapore": [
       3,
@@ -176,15 +327,45 @@
       "Yellow Ribbon Project",
       "The island's legal academy — it supports the local legal profession."
     ],
+    "Singapore Armed Forces Best Unit Competition": [
+      3,
+      "127 Squadron, Republic of Singapore Air Force",
+      "An armed forces competition — units judged on readiness and performance."
+    ],
+    "Singapore Armed Forces Parachute Team": [
+      2,
+      "National Day Parade",
+      "The armed forces' parachute display team — free-fall jumps at national events."
+    ],
     "Singapore Arts Street": [
       1,
       "Yellow Ribbon Project",
       "A street-art event — murals and public art along the streets."
     ],
+    "Singapore Police Force Band": [
+      2,
+      "National Day Parade",
+      "The police force's band — music at parades and public ceremonies."
+    ],
     "Singapore Prison Service": [
       1,
       "Yellow Ribbon Project",
       "The island's prison service — it runs the prisons and rehabilitation programmes."
+    ],
+    "Song for Singapore": [
+      2,
+      "National Day Parade",
+      "A song for the island — written for a national celebration."
+    ],
+    "Taman Jurong": [
+      2,
+      "National Day Parade",
+      "A neighbourhood in Jurong — homes and community spaces in the west."
+    ],
+    "Tanjong Katong MRT station": [
+      2,
+      "National Day Parade",
+      "A station in the east — trains serving the Katong area."
     ],
     "Teh tarik": [
       5,
@@ -195,6 +376,11 @@
       4,
       "Singapore",
       "A page about the food of one of the island's Chinese communities — hawker dishes and family recipes."
+    ],
+    "The Float @ Marina Bay": [
+      2,
+      "National Day Parade",
+      "A floating stage on the bay — parades and performances on the water."
     ],
     "Transport in Singapore": [
       4,
@@ -211,6 +397,5 @@
       "Yellow Ribbon Project",
       "The organisation behind the Yellow Ribbon campaign — it helps ex-offenders return to work."
     ]
-  },
-  "target": "Yellow Ribbon Project"
+  }
 }

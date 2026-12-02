@@ -1,10 +1,26 @@
 {
   "date": "2026-12-07",
+  "target": "Singpass",
   "dist": {
     "14th Parliament of Singapore": [
       4,
       "2020 Singaporean general election",
       "The parliament elected in 2020 — its members and its term."
+    ],
+    "15th Parliament of Singapore": [
+      5,
+      "14th Parliament of Singapore",
+      "The parliament elected in 2025 — its members and its term."
+    ],
+    "1950 in Singapore": [
+      4,
+      "2022 in Singapore",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "1966 Singaporean by-elections": [
+      4,
+      "2020 Singaporean general election",
+      "By-elections from 1966 — the candidates and the contests."
     ],
     "1966 in Singapore": [
       2,
@@ -16,6 +32,16 @@
       "Public housing in Singapore",
       "An early general election — the vote that shaped the young nation."
     ],
+    "1969 in Singapore": [
+      4,
+      "2021 in Singapore",
+      "A year page — the local events and milestones of that year."
+    ],
+    "1970 in Singapore": [
+      5,
+      "14th Parliament of Singapore",
+      "A year page — it gathers the local happenings of that year."
+    ],
     "1991 in Singapore": [
       2,
       "National Registration Identity Card",
@@ -26,10 +52,60 @@
       "National Registration Identity Card",
       "A year page — it gathers the local happenings of that year."
     ],
+    "1995 in Singapore": [
+      6,
+      "Singapore English",
+      "A year page — the local events and milestones of that year."
+    ],
+    "1996 in Singapore": [
+      2,
+      "National Registration Identity Card",
+      "A year page — the local events and milestones of that year."
+    ],
     "1997 Singaporean general election": [
       6,
       "Public housing in Singapore",
       "A general election from the late nineties — parties and the result."
+    ],
+    "2002 in Singapore": [
+      2,
+      "National Registration Identity Card",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "2014 in Singapore": [
+      6,
+      "Singapore English",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "2016 in Singapore": [
+      2,
+      "National Registration Identity Card",
+      "A year page — the local events and milestones of that year."
+    ],
+    "2017 in Singapore": [
+      2,
+      "National Registration Identity Card",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "2018 in Singapore": [
+      2,
+      "National Registration Identity Card",
+      "A year page — the local events and milestones of that year."
+    ],
+    "2019 in Singapore": [
+      2,
+      "National Registration Identity Card",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "2020 Albirex Niigata Singapore FC season": [
+      4,
+      "2020 Singapore Premier League",
+      "A football club's 2020 season — matches, players and the league campaign."
+    ],
+    "2020 Singapore Community Shield": [
+      4,
+      "2020 Singapore Premier League",
+      "The season's curtain-raiser — the champions against the cup winners."
     ],
     "2020 Singapore Premier League": [
       3,
@@ -45,6 +121,21 @@
       3,
       "2020 Singapore circuit breaker measures",
       "The general election of 2020 — parties, candidates and the result."
+    ],
+    "2020 Tampines Rovers FC season": [
+      4,
+      "2020 Singapore Premier League",
+      "A football club's 2020 season — matches, players and the title chase."
+    ],
+    "2020 Tanjong Pagar United FC season": [
+      4,
+      "2020 Singapore Premier League",
+      "A football club's 2020 season — matches, players and the road back to the top flight."
+    ],
+    "2020 dengue outbreak in Singapore": [
+      6,
+      "Public housing in Singapore",
+      "A dengue outbreak from 2020 — cases, clusters and the fight against mosquitoes."
     ],
     "2020 in Singapore": [
       3,
@@ -71,6 +162,26 @@
       "TraceTogether",
       "A year page — the local events and milestones of that year."
     ],
+    "2024 in Singapore": [
+      2,
+      "National Registration Identity Card",
+      "A year page — the local events and milestones of that year."
+    ],
+    "2025 Singaporean general election": [
+      5,
+      "14th Parliament of Singapore",
+      "The general election of 2025 — parties, candidates and the result."
+    ],
+    "2025 in Singapore": [
+      2,
+      "National Registration Identity Card",
+      "A year page — it gathers the local happenings of that year."
+    ],
+    "Armenian Church, Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "The island's oldest church — a small Armenian chapel in the city centre."
+    ],
     "COVID-19 pandemic": [
       3,
       "2020 Singapore circuit breaker measures",
@@ -81,30 +192,110 @@
       "TraceTogether",
       "How the pandemic played out on the island — cases, rules and everyday changes."
     ],
+    "COVID-19 vaccination in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "How the island rolled out its vaccines — jabs, boosters and the national programme."
+    ],
+    "Capital punishment in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "The island's death penalty — the laws, the cases and the debate around it."
+    ],
+    "Children's Museum Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A museum made for children — hands-on exhibits and play in the city centre."
+    ],
     "Chinatown": [
       4,
       "COVID-19 pandemic",
       "The historic district of shophouses and temples — food, markets and old streets."
+    ],
+    "Circle Line (Singapore)": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A train line looping around the city — stations, interchanges and the ring route."
+    ],
+    "Clementi, Singapore": [
+      6,
+      "Public housing in Singapore",
+      "A town in the west — homes, hawker centres and the neighbourhoods around it."
     ],
     "Community gardening in Singapore": [
       5,
       "Void deck",
       "Shared garden plots in the neighbourhoods — residents growing vegetables together."
     ],
+    "Demographics of Singapore": [
+      2,
+      "National Registration Identity Card",
+      "A look at the island's population — who lives here and how it has changed."
+    ],
+    "Desmond Lee (Singaporean politician)": [
+      5,
+      "14th Parliament of Singapore",
+      "A cabinet minister — housing, national development and his career in politics."
+    ],
     "Economy of Singapore": [
       4,
       "COVID-19 pandemic",
       "How the island earns its living — trade, finance and tourism."
+    ],
+    "Electoral boundary changes of the 2020 Singaporean general election": [
+      5,
+      "14th Parliament of Singapore",
+      "How the electoral map was redrawn before the 2020 vote — new boundaries and wards."
+    ],
+    "Employment in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A look at work on the island — jobs, wages and the labour market."
     ],
     "FirstDate": [
       1,
       "Singpass",
       "A dating app built by a government tech agency — matching singles with a little help from the state."
     ],
+    "Flag of Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "The island's flag — the crescent, the stars and what they stand for."
+    ],
+    "Future developments in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "What is planned next for the island — new towns, lines and big projects."
+    ],
+    "Goods and Services Tax (Singapore)": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "The tax on goods and services — rates, rebates and how it works here."
+    ],
     "Great Singapore Sale": [
       3,
       "2020 Singapore circuit breaker measures",
       "The island's big annual shopping sale — discounts across malls and shops."
+    ],
+    "Healthcare in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "How healthcare works here — hospitals, clinics and the national system."
+    ],
+    "History of Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "The island's story from early settlement to today — traders, colonists and independence."
+    ],
+    "History of the Mass Rapid Transit (Singapore)": [
+      2,
+      "National Registration Identity Card",
+      "The story of the island's train network — from the first lines to today."
+    ],
+    "Leader of the House (Singapore)": [
+      5,
+      "14th Parliament of Singapore",
+      "The minister who runs parliament's daily business — scheduling debates and guiding bills."
     ],
     "Mass Rapid Transit (Singapore)": [
       3,
@@ -146,6 +337,16 @@
       "Void deck",
       "The English spoken here — its sounds, words and everyday expressions."
     ],
+    "Singapore Premier League": [
+      4,
+      "2020 Singapore Premier League",
+      "The island's top football league — clubs, matches and the title race."
+    ],
+    "Singapore Premier League Awards Night": [
+      4,
+      "2020 Singapore Premier League",
+      "A night honouring the league's best — players, goals and awards."
+    ],
     "Singpass": [
       0,
       null,
@@ -186,6 +387,5 @@
       "COVID-19 pandemic",
       "The open ground floor of a housing block — where neighbours gather and life happens."
     ]
-  },
-  "target": "Singpass"
+  }
 }

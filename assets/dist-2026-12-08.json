@@ -1,9 +1,69 @@
 {
   "date": "2026-12-08",
   "dist": {
+    "127 Squadron, Republic of Singapore Air Force": [
+      3,
+      "Flag of Singapore",
+      "A squadron of the island's air force — its aircraft, its base and its role."
+    ],
+    "15th Parliament of Singapore": [
+      4,
+      "2025 Singaporean general election",
+      "The island's current parliament — its members, its sittings and the laws it passes."
+    ],
+    "1951 Singaporean general election": [
+      5,
+      "Demographics of Singapore",
+      "A general election from the early 1950s — the parties, the results and what followed."
+    ],
+    "1955 Singaporean general election": [
+      4,
+      "2025 Singaporean general election",
+      "An early general election on the island — the parties, the results and what followed."
+    ],
+    "1959 in Singapore": [
+      3,
+      "Flag of Singapore",
+      "A year page — it gathers the island's happenings from that year."
+    ],
+    "1963 Singaporean general election": [
+      4,
+      "2025 Singaporean general election",
+      "A general election from the island's early years — the parties, the results and what followed."
+    ],
+    "1970 Singaporean presidential election": [
+      5,
+      "Demographics of Singapore",
+      "A presidential election from 1970 — the candidates and how the island's head of state was chosen."
+    ],
+    "1972 Singaporean general election": [
+      4,
+      "2025 Singaporean general election",
+      "A general election from the 1970s — the parties, the results and what followed."
+    ],
+    "1988 Singaporean general election": [
+      5,
+      "Demographics of Singapore",
+      "A general election from the late 1980s — the parties, the results and what followed."
+    ],
+    "1992–93 Singapore construction site murders": [
+      6,
+      "Capital punishment in Singapore",
+      "A notorious murder case from the early 1990s — the crime, the trial and the sentence."
+    ],
     "1999 in Singapore": [
       5,
       "Pulau Ubin",
+      "A year page — it gathers the island's happenings from that year."
+    ],
+    "2012 in Singapore": [
+      6,
+      "Capital punishment in Singapore",
+      "A year page — it gathers the island's happenings from that year."
+    ],
+    "2013 in Singapore": [
+      5,
+      "Demographics of Singapore",
       "A year page — it gathers the island's happenings from that year."
     ],
     "2024 Singapore oil spill": [
@@ -26,6 +86,11 @@
       "National Day (Singapore)",
       "A street in the city centre — old shophouses, offices and places to eat."
     ],
+    "Boon Tat Street": [
+      4,
+      "Amoy Street, Singapore",
+      "A short street in the city centre — old shophouses, offices and places to eat."
+    ],
     "Capital punishment in Singapore": [
       5,
       "Pulau Ubin",
@@ -36,6 +101,11 @@
       "Pulau Ubin",
       "A page about the island's beaches and coastal spots — where visitors go by the sea."
     ],
+    "Coat of arms of Singapore": [
+      3,
+      "Flag of Singapore",
+      "The island's coat of arms — its shield, its supporters and what they stand for."
+    ],
     "Constitution and Malaysia (Singapore Amendment) Act 1965": [
       3,
       "National Day (Singapore)",
@@ -45,6 +115,11 @@
       0,
       null,
       null
+    ],
+    "Culture of Singapore": [
+      3,
+      "Flag of Singapore",
+      "A page about the island's way of life — its food, festivals, arts and everyday customs."
     ],
     "Demographics of Singapore": [
       4,
@@ -106,10 +181,30 @@
       "National Day (Singapore)",
       "The island's big stadium — home to major matches, concerts and big occasions."
     ],
+    "Orders, decorations, and medals of Singapore": [
+      3,
+      "National Day (Singapore)",
+      "The island's honours system — the medals and awards given for service and bravery."
+    ],
+    "Otters in Singapore": [
+      3,
+      "National Day (Singapore)",
+      "A page about the island's smooth-coated otters — where they live and how they became local favourites."
+    ],
     "Politics of Singapore": [
       4,
       "Singapore",
       "A page about how the island is governed — parties, elections and public life."
+    ],
+    "Pre-election day events of the 2020 Singaporean general election": [
+      3,
+      "National Day (Singapore)",
+      "The run-up to the island's 2020 general election — the rallies, the manifestos and the campaign trail."
+    ],
+    "Public holidays in Singapore": [
+      3,
+      "National Day (Singapore)",
+      "A page about the island's public holidays — the festivals and observances marked each year."
     ],
     "Pulau Ubin": [
       4,
@@ -120,6 +215,11 @@
       3,
       "National Day (Singapore)",
       "The hub page for everything local — the natural ground to head for."
+    ],
+    "Singapore Badminton Stadium": [
+      3,
+      "National Day (Singapore)",
+      "An indoor stadium in the island's east — home to badminton, concerts and big indoor events."
     ],
     "Teochew cuisine": [
       4,
@@ -135,6 +235,11 @@
       4,
       "Singapore",
       "A page about getting around the island — trains, buses, roads and the harbour."
+    ],
+    "Visual art of Singapore": [
+      4,
+      "Amoy Street, Singapore",
+      "A page about the island's visual arts — its painters, sculptors and galleries."
     ]
   },
   "target": "Count On Me, Singapore"
