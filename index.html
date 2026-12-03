@@ -885,11 +885,17 @@
          pale green once the finish is on this page. */
       .banner {
         border-radius: 14px; padding: 13px 15px; font-size: 14.5px; line-height: 1.5;
-        display: flex; gap: 9px; margin: 14px 0 18px; color: var(--ink);
+        display: flex; flex-wrap: wrap; gap: 9px; margin: 14px 0 18px; color: var(--ink);
       }
       .banner-blue { background: var(--accent-soft); border: 1.5px solid var(--accent); }
       .banner-green { background: var(--good-bg); border: 1.5px solid var(--good-dark); }
       .banner p { margin: 0; }
+      /* "Show link" in the green finish banner — the same
+         royal-blue pill as the hint popup's (class
+         .hint-show-link), full width below the banner text.
+         Shown only while the finish is on this page; tapping it
+         is the only thing that scrolls to the FINISH chip. */
+      .banner .banner-show-link { flex: 1 1 100%; margin-top: 3px; }
       .banner .banner-icon { flex: none; margin-top: 2px; color: var(--accent); }
       .banner .banner-icon .icon { width: 19px; height: 19px; vertical-align: 0; }
       .banner-green .banner-icon { color: var(--good-dark); }
@@ -2067,6 +2073,7 @@
         <div class="banner banner-blue" id="targetBanner">
           <span class="banner-icon" id="targetBannerIcon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4" /><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.7.6 1.1 1.4 1.1 2.3h5.6c0-.9.4-1.7 1.1-2.3A6.5 6.5 0 0 0 12 2.5z" /></svg></span>
           <p id="targetBannerText"></p>
+          <button type="button" class="hint-show-link banner-show-link" id="targetBannerShowBtn" hidden>Show link<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v13M12 17l-5.5-5.5M12 17l5.5-5.5" /></svg></button>
         </div>
         <div class="coach-box" id="coachBox" hidden>
           <span class="coach-lab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4" /><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.7.6 1.1 1.4 1.1 2.3h5.6c0-.9.4-1.7 1.1-2.3A6.5 6.5 0 0 0 12 2.5z" /></svg>Tutorial tip</span>
@@ -4198,20 +4205,28 @@
         var banner = $("targetBanner");
         var txt = $("targetBannerText");
         var icon = $("targetBannerIcon");
+        var showBtn = $("targetBannerShowBtn");
         if (!banner || !txt || !state.race) return;
         var target = state.race.target;
         if (targetOnPage) {
           banner.className = "banner banner-green";
           if (icon) icon.style.display = "none";
+          /* The "Show link" button appears only here, on the
+             green banner. It never scrolls on its own — only a
+             tap on it does (see its handler, next to the hint
+             popup's "Show link" handler). */
+          if (showBtn) showBtn.hidden = false;
           txt.innerHTML = 'The finish is on this page! Tap the big green&nbsp;<b>' + esc(target) + ' — FINISH</b>&nbsp;link below to win.';
         } else if (state.path.length <= 1) {
           banner.className = "banner banner-blue";
           if (icon) icon.style.display = "";
+          if (showBtn) showBtn.hidden = true;
           txt.innerHTML = 'You\'re at the start line! Your target is&nbsp;<b>' + esc(target) + '</b> — every link you tap counts as a click.' +
             (state.race.id === "daily" ? ' Off you go — follow your nose, trust your instincts, and enjoy the hunt. Good luck!' : '');
         } else {
           banner.className = "banner banner-blue";
           if (icon) icon.style.display = "";
+          if (showBtn) showBtn.hidden = true;
           var dist = pageDistance(current);
           if (dist === 1) {
             txt.innerHTML = 'You\'re at&nbsp;<b>' + esc(current || "") + '</b> — so close you can almost taste it!&nbsp;<b>' + esc(target) + '</b>&nbsp;is one step away from here. One good tap could do it!';
@@ -7243,6 +7258,25 @@ function btsInit(btsData) {
         var chipToShow = findHintedChip();
         hideHintToast();
         if (chipToShow) scrollToHintedChip(chipToShow);
+      });
+
+      /* "Show link" in the green finish banner: the one deliberate
+         scroll in the banner flow. The banner itself never scrolls
+         on load or on render — only a tap on this button does.
+         It finds the big green FINISH chip the same way the
+         finish-now hint does (the first chip whose title is the
+         race target, see isTargetTitle) and scrolls to it with
+         the same routine the hint popup uses
+         (scrollToHintedChip), so the chip is unhidden if capped
+         and keeps its highlight plus a brief pulse. */
+      $("targetBannerShowBtn").addEventListener("click", function () {
+        var finishChip = null;
+        var all = $("articleArea").querySelectorAll(".chip");
+        for (var i = 0; i < all.length; i++) {
+          var t = all[i].getAttribute("data-title");
+          if (t && isTargetTitle(t)) { finishChip = all[i]; break; }
+        }
+        if (finishChip) scrollToHintedChip(finishChip);
       });
 
       $("hintCloseBtn").addEventListener("click", function () {
