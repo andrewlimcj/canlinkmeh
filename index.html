@@ -1373,8 +1373,12 @@
       #btsScreen .bts-route-swatch { width: 22px; height: 0; border-top: 4px solid var(--accent); border-radius: 2px; display: inline-block; }
       #btsScreen .bts-live-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--card-shadow); padding: 18px; margin: 0 0 28px; scroll-margin-top: 64px; }
       @media (max-width: 520px) { #btsScreen .bts-live-card { padding: 16px; } }
-      #btsScreen .bts-live-card.is-playing .bts-map-wrap { width: min(100%, max(280px, calc(100vh - 290px))); margin-left: auto; margin-right: auto; }
-      @media (max-width: 560px) { #btsScreen .bts-live-card.is-playing .bts-map-wrap { width: min(100%, max(240px, calc(100vh - 360px))); } }
+      /* While playing, the map is sized once in JS (setPlayingCard) and
+         stored in --bts-play-size as a fixed pixel value. It must NOT
+         use calc(100vh - …): on mobile the vh unit changes as the
+         browser toolbar collapses while scrolling, so the map would
+         keep resizing mid-scroll and fight the smooth scroll. */
+      #btsScreen .bts-live-card.is-playing .bts-map-wrap { width: min(100%, var(--bts-play-size, 100%)); margin-left: auto; margin-right: auto; }
       #btsScreen .anim-bar {
         display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
         background: none; border: 0; box-shadow: none; padding: 0; margin: 0 0 12px;
@@ -6341,20 +6345,58 @@ function btsInit(btsData) {
       /* ---------- manual pinch / wheel / drag + auto-scroll ---------- */
       function setPlayingCard(on){
         var card = document.getElementById("btsLiveCard");
-        if (card) card.classList.toggle("is-playing", !!on);
+        if (!card) return;
+        if (on){
+          // Size the map ONCE, now, in fixed pixels: viewport height
+          // minus the space the Play bar + caption + dots need above
+          // the map (360px on phones, 290px on wider screens), clamped
+          // to a sensible minimum. Measuring once means the size cannot
+          // drift while the page scrolls (a vh-based size would grow
+          // as the mobile toolbar collapses, resizing the map under
+          // the smooth scroll and making it jump).
+          var allowance = (window.innerWidth <= 560) ? 360 : 290;
+          var minSize = (window.innerWidth <= 560) ? 240 : 280;
+          var size = Math.max(minSize, window.innerHeight - allowance);
+          card.style.setProperty("--bts-play-size", size + "px");
+        } else {
+          card.style.removeProperty("--bts-play-size");
+        }
+        card.classList.toggle("is-playing", !!on);
       }
+      var scrollRaf = null;
+      function cancelSmoothScroll(){ if (scrollRaf) cancelAnimationFrame(scrollRaf); scrollRaf = null; }
       function scrollMapIntoView(){
         // Scroll the WHOLE merged card (Play bar + caption + progress
-        // dots + map) into view; scroll-margin-top on the card keeps
-        // it under the sticky header so the text above the map stays
-        // visible while the animation plays.
+        // dots + map) into view under the sticky header, in ONE smooth
+        // motion. The playing size must already be applied (startAnim
+        // runs first), so the layout is final before we measure.
+        // A hand-rolled ease-in-out scroll (650ms) is used instead of
+        // the browser's smooth scrollTo: on short distances the
+        // browser's easing snaps through the middle too fast and
+        // starts after a dead pause, which read as janky. The target
+        // is measured once, synchronously, so nothing can move it
+        // mid-scroll. A touch or wheel cancels it, so the user is
+        // never fighting the animation.
         var card = document.getElementById("btsLiveCard");
-        var targetEl = card || btsRingsViewEl;
-        if (!targetEl || !targetEl.scrollIntoView) return;
-        // Defer a tick so the tap/click finishes before the page moves.
-        setTimeout(function(){
-          targetEl.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
-        }, 30);
+        if (!card) return;
+        cancelSmoothScroll();
+        var top = window.scrollY + card.getBoundingClientRect().top - 64; // sticky header
+        if (top < 0) top = 0;
+        var from = window.scrollY;
+        if (REDUCED || Math.abs(top - from) < 2){ window.scrollTo(0, top); return; }
+        var dur = 650, t0 = null;
+        var stop = function(){ cancelSmoothScroll(); window.removeEventListener("touchstart", stop, true); window.removeEventListener("wheel", stop, true); };
+        window.addEventListener("touchstart", stop, true);
+        window.addEventListener("wheel", stop, true);
+        function frame(ts){
+          if (!t0) t0 = ts;
+          var p = Math.min(1, (ts - t0) / dur);
+          var e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+          window.scrollTo(0, from + (top - from) * e);
+          if (p < 1) scrollRaf = requestAnimationFrame(frame);
+          else stop();
+        }
+        scrollRaf = requestAnimationFrame(frame);
       }
       function pauseForManual(){
         cancelCam();
@@ -6485,18 +6527,21 @@ function btsInit(btsData) {
           cancelCam();
           updatePlayBtn();
         } else if (animStep >= 0 && !animDone){
-          scrollMapIntoView();
+          // Resume: apply the playing size/state FIRST, then scroll
+          // once against the final layout — scrolling before the
+          // layout settles is what made the motion jump.
           setPlayingCard(true);
           animPlaying = true;
           updatePlayBtn();
           startCameraForState();
           schedule();
-        } else {
           scrollMapIntoView();
+        } else {
           startAnim();
+          scrollMapIntoView();
         }
       });
-      restartBtn.addEventListener("click", function(){ scrollMapIntoView(); startAnim(); });
+      restartBtn.addEventListener("click", function(){ startAnim(); scrollMapIntoView(); });
       updatePlayBtn();
 
       updatePlayBtn();
