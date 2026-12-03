@@ -98,27 +98,29 @@
     "start": "COVID-19"
   },
   {
-    "canFinishIn": 3,
+    "canFinishIn": 4,
     "clues": {
-      "end": "The North East Line station in Punggol.",
-      "start": "The poached chicken served with fragrant rice."
+      "end": "Singapore's recycled drinking water, cleaned and purified from treated wastewater.",
+      "start": "The small neighbourhood provision shop where you buy daily essentials."
     },
     "date": "2026-12-04",
-    "end": "Punggol MRT station",
-    "startBlurb": "The poached chicken served with fragrant rice.",
-    "endBlurb": "The North East Line station in Punggol.",
+    "end": "NEWater",
+    "startBlurb": "The small neighbourhood provision shop where you buy daily essentials.",
+    "endBlurb": "Singapore's recycled drinking water, cleaned and purified from treated wastewater.",
     "hintWhys": {
-      "Hainanese chicken rice": "Chicken rice is Singapore's national dish — start wide.",
-      "North East Line": "Punggol station is on the North East Line.",
-      "Singapore": "Punggol is on the North East Line — go to the MRT line."
+      "Mama shop": "A mama shop is a Singapore institution — start wide with Singapore.",
+      "Singapore": "Singapore's water story is part of its economy — look for the economy page.",
+      "Economy of Singapore": "Desalination is part of the water economy — look for the desalination page.",
+      "Desalination": "The recycled drinking water is made this way — look for the purified water."
     },
     "route": [
-      "Hainanese chicken rice",
+      "Mama shop",
       "Singapore",
-      "North East Line",
-      "Punggol MRT station"
+      "Economy of Singapore",
+      "Desalination",
+      "NEWater"
     ],
-    "start": "Hainanese chicken rice"
+    "start": "Mama shop"
   },
   {
     "canFinishIn": 4,

@@ -48,8 +48,8 @@ Static single-page app. No build step, no framework, and no score backend.
 | 2026-11-30 | Teh tarik | Haw Par Villa | 4 |
 | 2026-12-01 | Popiah | Gardens by the Bay | 3 |
 | 2026-12-02 | Laksa | Hill Street, Singapore | 4 |
-| 2026-12-03 | Satay | Tiong Bahru | 3 |
-| 2026-12-04 | Hainanese chicken rice | Punggol MRT station | 3 |
+| 2026-12-03 | COVID-19 | National Registration Identity Card | 4 |
+| 2026-12-04 | Mama shop | NEWater | 4 |
 | 2026-12-05 | Merlion | Rojak | 4 |
 | 2026-12-06 | Kiasu | Karung guni | 4 |
 | 2026-12-07 | Void deck | Singpass | 4 |
@@ -164,8 +164,8 @@ Page counts in the shipped files:
 | 2026-11-30 | 59 |
 | 2026-12-01 | 138 |
 | 2026-12-02 | 84 |
-| 2026-12-03 | 48 |
-| 2026-12-04 | 50 |
+| 2026-12-03 | 85 |
+| 2026-12-04 | 67 |
 | 2026-12-05 | 50 |
 | 2026-12-06 | 67 |
 | 2026-12-07 | 77 |
