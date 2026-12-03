@@ -1427,6 +1427,27 @@
       .changelog-body li { margin: 0 0 8px; }
       .changelog-body li::marker { color: var(--accent); }
       .changelog-body li strong { color: var(--ink); }
+      /* ---------- What's new popup — rankings launch (Screen 21) ----------
+         One-time popup on the first home visit on or after 4 Dec 2026.
+         Same modal shell as How to Play; rank card and board reuse the
+         live ranking styles. No preview button or preview bar here —
+         those live in the preview app only. */
+      .wn-overlay { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(18, 28, 42, .55); }
+      .wn-modal { width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--surface); border-radius: 20px; box-shadow: 0 18px 40px rgba(10, 20, 35, 0.32); }
+      .wn-spark { width: 30px; height: 30px; border-radius: 50%; flex: none; background: #fff; color: var(--accent); font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+      .wn-body { padding: 16px 18px 18px; }
+      .wn-title { font-size: 24px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; margin: 0 0 6px; }
+      .wn-title .blue { color: var(--accent); }
+      .wn-lede { font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 14px; }
+      .wn-lede b { color: var(--ink); }
+      .wn-foot { font-size: 13px; line-height: 1.5; color: var(--ink-soft); text-align: center; margin: 14px 4px 2px; }
+      .wn-foot b { color: var(--ink); }
+      .wn-illus { border: 1px solid var(--divider); background: var(--screen); border-radius: 16px; padding: 12px 12px 10px; margin: 0 0 12px; }
+      .wn-illus:last-child { margin-bottom: 0; }
+      .wn-illus .rank-list-card { margin: 0; }
+      .wn-illus .rank-card { margin: 0; }
+      .wn-illus .rank-icon { color: var(--accent); display: flex; flex: none; }
+      .wn-illus .pill-chev { color: var(--accent); font-size: 22px; }
       #btsScreen .graph-sub { max-width: 62ch; }
       #btsScreen .bts-explain {
         background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
@@ -2406,6 +2427,37 @@
             <li><strong>How to Play illustrations</strong> — the tutorial's three taps, shown step by step.</li>
             <li><strong>Warmer copy throughout</strong> — friendlier mid-route nudges and tips.</li>
           </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ WHAT'S NEW POPUP — rankings launch (Screen 21, view 2) ============
+         Shows once per user on the first home visit on or after 4 Dec 2026;
+         never before 4 Dec. Dismissing (✕, overlay tap, Escape) sets a
+         localStorage flag and it never shows again. No Got it button, no
+         date badge, no third illustration. -->
+    <div class="wn-overlay" id="wnOverlay" hidden>
+      <div class="wn-modal" role="dialog" aria-modal="true" aria-labelledby="wnTitle">
+        <div class="modal-head">
+          <span class="wn-spark" aria-hidden="true">✦</span>
+          <h2>What&rsquo;s new</h2>
+          <button type="button" class="howto-close" id="wnClose" aria-label="Close What's new popup"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        </div>
+        <div class="wn-body">
+          <h3 class="wn-title" id="wnTitle">Anonymous rankings are <span class="blue">here!</span></h3>
+          <p class="wn-lede">From <b>today</b>, finishing the daily puzzle doesn&rsquo;t just give you a score — it gives you an <b>anonymous rank</b>. No names are shown anywhere.</p>
+          <div class="wn-illus">
+            <div class="rank-card" role="img" aria-label="Example finish card: Your anonymous rank is number 8 of 79 players, live for now"><span class="rank-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span><span class="rank-card-main"><span class="rank-big">You&rsquo;re <span class="rank-num-big">#8</span> of 79 players</span><span class="rank-sub"><span class="finish-rank-live"><span class="rank-live-dot" aria-hidden="true"></span>Live</span> — for now, your anonymous rank can still move as more people finish today.</span></span><span class="pill-chev" aria-hidden="true">&rsaquo;</span></div>
+          </div>
+          <div class="wn-illus">
+            <div class="rank-list-card">
+              <div class="rank-row top"><span class="rank-pos">#1</span><span class="rank-score">3 clicks · 0 hints</span><span class="rank-time">0:41</span></div>
+              <div class="rank-row top"><span class="rank-pos">#2</span><span class="rank-score">4 clicks · 0 hints</span><span class="rank-time">0:58</span></div>
+              <div class="rank-row top"><span class="rank-pos">#3</span><span class="rank-score">4 clicks · 0 hints</span><span class="rank-time">1:03</span></div>
+              <div class="rank-row you"><span class="rank-pos">#8</span><span class="rank-score">4 clicks · 0 hints</span><span class="rank-time">1:12</span><span class="rank-you-tag">YOU</span></div>
+            </div>
+          </div>
+          <p class="wn-foot">Your <b>anonymous rank</b> is decided by <b>fewest clicks</b> first, then <b>fewest hints</b>, then <b>fastest time</b>.</p>
         </div>
       </div>
     </div>
@@ -7338,6 +7390,55 @@ function btsInit(btsData) {
         if (e.key === "Escape") closeChangelog();
       });
 
+      /* ---------- What's New popup — rankings launch (Screen 21) ----------
+         Shows once per user on the first home visit on or after
+         RANK_LAUNCH_DATE (4 Dec 2026), never before. The flag is set
+         on every dismissal path (✕, overlay tap, Escape) and the
+         popup never shows again. No preview button here — the preview
+         app re-opens it on demand, the live game never does. */
+      var WN_SEEN_KEY = "canlinkmeh:whatsnew-rankings:v1";
+      var wnLastFocus = null;
+      function wnSeen() {
+        try { return !!window.localStorage.getItem(WN_SEEN_KEY); } catch (e) { return false; }
+      }
+      function wnMarkSeen() {
+        try { window.localStorage.setItem(WN_SEEN_KEY, "1"); } catch (e) { /* storage unavailable — the popup may show again next visit */ }
+      }
+      function openWhatsNew() {
+        var overlay = $("wnOverlay");
+        if (!overlay || !overlay.hidden) return;
+        wnLastFocus = document.activeElement;
+        overlay.hidden = false;
+        document.body.classList.add("modal-open");
+        var closeBtn = $("wnClose");
+        if (closeBtn) closeBtn.focus();
+      }
+      function closeWhatsNew() {
+        var overlay = $("wnOverlay");
+        if (!overlay || overlay.hidden) return;
+        overlay.hidden = true;
+        document.body.classList.remove("modal-open");
+        wnMarkSeen();
+        if (wnLastFocus && document.contains(wnLastFocus)) {
+          try { wnLastFocus.focus(); } catch (e) { /* focus is a nicety only */ }
+        }
+        wnLastFocus = null;
+      }
+      function maybeShowWhatsNew() {
+        if (sgTodayKey() < RANK_LAUNCH_DATE) return;
+        if (wnSeen()) return;
+        var home = $("homeScreen");
+        if (home && home.hidden) return;
+        openWhatsNew();
+      }
+      $("wnClose").addEventListener("click", closeWhatsNew);
+      $("wnOverlay").addEventListener("click", function (e) {
+        if (e.target === this) closeWhatsNew();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeWhatsNew();
+      });
+
       /* ---------- Feedback bubble + form (Screen 14, views 1 + 2) ----------
          The bubble sits on every page; tapping it opens the
          feedback sheet. Sending POSTs { rating, message, name }
@@ -8553,6 +8654,10 @@ function btsInit(btsData) {
       // canlinkmeh.fyi/#our-journey open straight on those pages.
       if (location.hash === "#behind-the-scenes") show("bts");
       else if (location.hash === "#our-journey") show("graph");
+      // First home visit on or after 4 Dec gets the rankings popup once;
+      // a deep-link landing on another page doesn't fire it (Home isn't
+      // on screen), so the next plain home load does.
+      maybeShowWhatsNew();
     </script>
   </body>
 </html>
