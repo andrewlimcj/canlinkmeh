@@ -156,6 +156,11 @@
       "Aiyu jelly",
       "Chinese desserts (simplified Chinese: 中式甜点; traditional Chinese: 中式甜點; pinyin: Zhōngshì tiándiǎn) are sweet foods and dishes that are served with tea, along with meals or at the end of meals in Chinese cuisine. From here, narrow in — look for older, smaller topics."
     ],
+    "Contemporary architecture": [
+      2,
+      "Taiwan",
+      "Contemporary architecture is the architecture of the 21st century. Close in from here — think of pages nearer the heart of things."
+    ],
     "Filipino cuisine": [
       2,
       "Chatime",
@@ -180,6 +185,11 @@
       1,
       "Bubble tea",
       "Grass jelly is a jelly-like dessert made from a plant in the mint family, usually served chilled. Very close — the end is nearer than it looks."
+    ],
+    "Housing and Development Board": [
+      3,
+      "Singapore",
+      "The Housing and Development Board is a statutory board that plans and builds public housing estates. From here, trade broad for specific — smaller topics are the way in."
     ],
     "Ice jelly": [
       3,
@@ -226,10 +236,25 @@
       "Filipino cuisine",
       "A spring roll from the hawker scene — a local favourite, and a good food page to start from. Narrow your focus now — the more specific pages lead onwards."
     ],
+    "Public housing": [
+      2,
+      "Taiwan",
+      "Public housing, also known as social housing, is subsidized or affordable housing provided in buildings that are usually owned and managed by local government, central government, nonprofit organizations or a combination thereof. Getting warmer now — smaller, closer pages are the way forward."
+    ],
     "Sharetea": [
       2,
       "Milk tea",
       "Sharetea is a Taiwanese drinks chain founded in Taipei, Taiwan, in 1992. You're on the right track — keep going smaller and more specific."
+    ],
+    "Shophouse": [
+      2,
+      "Taiwan",
+      "A shophouse is a building type serving both as a residence and a commercial business. You're on the right track — keep going smaller and more specific."
+    ],
+    "Singapore": [
+      2,
+      "Taiwan",
+      "Singapore, officially the Republic of Singapore, is an island country and city-state in Southeast Asia. You're getting warmer — think smaller from here."
     ],
     "Singapore English": [
       3,
@@ -245,6 +270,11 @@
       4,
       "Kaya toast",
       "A page about the island's people — who they are and how they live. A long way out still — start wide and look for the big, broad pages."
+    ],
+    "Taiwan": [
+      1,
+      "Bubble tea",
+      "Taiwan, officially the Republic of China (ROC), is a country in East Asia. Right on the doorstep — the finish is very near now."
     ],
     "Taiwanese cuisine": [
       1,
@@ -285,6 +315,11 @@
       4,
       "Kaya toast",
       "A round-up of the island's sights and places to visit — the big garden attraction is one of the headline stops. Plenty of ground to cover — begin broad and work your way in."
+    ],
+    "Urban renewal": [
+      2,
+      "Taiwan",
+      "Urban renewal, also known as urban regeneration or urban redevelopment, is a set of government or private initiatives aimed at addressing urban decay, upgrading infrastructure, and revitalizing city neighborhoods. Warmer still — a smaller, tighter page is the way forward."
     ]
   },
   "target": "Bubble tea"
