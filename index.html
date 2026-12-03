@@ -6116,12 +6116,14 @@ function btsInit(btsData) {
         spotRing.setAttribute("cx", p.x); spotRing.setAttribute("cy", p.y);
         var cos = Math.cos(p.th), sin = Math.sin(p.th);
         var lx = p.x, ly = p.y - 40;
-        // Keep the label inside the zoom window and clear of the dot:
-        // above the dot for the lower half, below for the upper half.
-        // The offset is deliberately generous (75–85 units): layer-1
-        // dots sit only 118 units from the centre, so a tight label
-        // lands on top of the target name and the other route labels.
-        if (sin > .35) ly = p.y - 75; else if (sin < -.35) ly = p.y + 85; else ly = p.y - 75;
+        // Label sits OUTWARD from the centre, along the radial
+        // direction from the target through the dot, so it stays
+        // attached to its own dot and clear of the green target.
+        // (The old code put it inward — above a lower dot / below an
+        // upper dot — which dropped it right on top of the target
+        // name: "Armenian Church, Singapore" rendered under the green
+        // Hill Street dot, "St Andrew's Cathedral" above it.)
+        lx = p.x + cos * 80; ly = p.y + sin * 80 + 5;
         spotLabel.setAttribute("x", lx); spotLabel.setAttribute("y", ly);
         spotLabel.textContent = name;
         spotSub.setAttribute("x", lx); spotSub.setAttribute("y", ly + 20);
@@ -6205,12 +6207,14 @@ function btsInit(btsData) {
         // Camera moves last exactly as long as the step they belong to
         // (spotlights 1750ms, reveal/pull-back 900/1000ms): the glide
         // finishes just as the next step fires, so no move is ever
-        // cancelled mid-flight and no move dwells then jumps. The zoom
-        // is also gentler than before (720/660, was 540/580) — inner
-        // rings sit close to the centre, so a deep zoom made the
-        // centre cluster fill the screen and the labels crowd.
-        if (animSub === 1 && spots[0]){ showSpotlight(spots[0]); camToNode(spots[0], animStep <= 2 ? 720 : 660, 1750); }
-        else if (animSub === 2 && spots[1]){ showSpotlight(spots[1]); camToNode(spots[1], animStep <= 2 ? 720 : 660, 1750); }
+        // cancelled mid-flight and no move dwells then jumps.
+        // Spotlights zoom in CLOSE (540 inner rings, 600 outer) and
+        // centre on the spotlighted page, so the dot and its neighbours
+        // fill the map on a phone instead of sitting as a tiny cluster
+        // in a wide view — the tour should feel like zooming in, not
+        // watching from far away.
+        if (animSub === 1 && spots[0]){ showSpotlight(spots[0]); camToNode(spots[0], animStep <= 2 ? 540 : 600, 1750); }
+        else if (animSub === 2 && spots[1]){ showSpotlight(spots[1]); camToNode(spots[1], animStep <= 2 ? 540 : 600, 1750); }
         else { hideSpotlight(); camFull(animSub === 0 ? 900 : 1000); }
       }
       var ICON_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4c0 .8.9 1.3 1.6.9l8.4-5.7c.6-.4.6-1.4 0-1.8L5.6 1.4C4.9 1 4 1.5 4 2.3z" fill="currentColor"/></svg>';
@@ -6341,6 +6345,7 @@ function btsInit(btsData) {
       function startAnim(){
         clearTimeout(animTimer);
         cancelCam();
+        cancelPendingStart();
         // No instant viewBox snap: the Layer 0 camera move glides
         // from wherever the map currently is, so Play never teleports.
         clearSelection();
@@ -6351,14 +6356,17 @@ function btsInit(btsData) {
         animPlaying = true;
         restartBtn.disabled = false;
         applyAnim();
-        startCameraForState();
         updatePlayBtn();
-        schedule();
+        // Scroll FIRST, then a short beat, then the animation: the
+        // scroll and the camera used to start together and fight each
+        // other (page moving while the map zoomed), which read as jank.
+        beginAfterScroll(function(){ startCameraForState(); schedule(); });
       }
       function stopAnimIfRunning(){
         if (animStep < 0) return;
         clearTimeout(animTimer);
         cancelCam();
+        cancelPendingStart();
         setPlayingCard(false);
         animPlaying = false;
         animDone = false;
@@ -6393,27 +6401,53 @@ function btsInit(btsData) {
       }
       var scrollRaf = null;
       function cancelSmoothScroll(){ if (scrollRaf) cancelAnimationFrame(scrollRaf); scrollRaf = null; }
-      function scrollMapIntoView(){
+      // A start queued behind the scroll + beat (cleared if the player
+      // pauses before the animation begins).
+      var btsPendingStart = null;
+      function cancelPendingStart(){ if (btsPendingStart){ clearTimeout(btsPendingStart); btsPendingStart = null; } }
+      function beginAfterScroll(beginFn){
+        // Sequence: smooth scroll → short beat so the card settles →
+        // animation starts. The beat (350ms) is deliberate: starting
+        // the camera the instant the scroll lands still reads as one
+        // continuous judder; a breath between them reads as two clean
+        // motions.
+        scrollMapIntoView(function(){
+          cancelPendingStart();
+          btsPendingStart = setTimeout(function(){ btsPendingStart = null; beginFn(); }, 350);
+        });
+      }
+      function scrollMapIntoView(done){
         // Scroll the WHOLE merged card (Play bar + caption + progress
         // dots + map) into view under the sticky header, in ONE smooth
-        // motion. The playing size must already be applied (startAnim
-        // runs first), so the layout is final before we measure.
-        // A hand-rolled ease-in-out scroll (650ms) is used instead of
-        // the browser's smooth scrollTo: on short distances the
-        // browser's easing snaps through the middle too fast and
-        // starts after a dead pause, which read as janky. The target
-        // is measured once, synchronously, so nothing can move it
-        // mid-scroll. A touch or wheel cancels it, so the user is
-        // never fighting the animation.
+        // motion. The playing size must already be applied before we
+        // measure, so the layout is final. A hand-rolled ease-in-out
+        // scroll (650ms) is used instead of the browser's smooth
+        // scrollTo: on short distances the browser's easing snaps
+        // through the middle too fast and starts after a dead pause,
+        // which read as janky. The target is measured once,
+        // synchronously, so nothing can move it mid-scroll. A touch
+        // or wheel cancels the scroll — the animation still starts
+        // afterwards (via done), so a user who grabs the page mid-
+        // scroll is never left with a dead Play button.
+        // done fires exactly once, when the scroll finishes or is
+        // interrupted (or immediately when there is nothing to scroll).
         var card = document.getElementById("btsLiveCard");
-        if (!card) return;
+        if (!card){ if (done) done(); return; }
         cancelSmoothScroll();
         var top = window.scrollY + card.getBoundingClientRect().top - 64; // sticky header
         if (top < 0) top = 0;
         var from = window.scrollY;
-        if (REDUCED || Math.abs(top - from) < 2){ window.scrollTo(0, top); return; }
-        var dur = 650, t0 = null;
-        var stop = function(){ cancelSmoothScroll(); window.removeEventListener("touchstart", stop, true); window.removeEventListener("wheel", stop, true); };
+        if (REDUCED || Math.abs(top - from) < 2){ window.scrollTo(0, top); if (done) done(); return; }
+        var dur = 650, t0 = null, finished = false;
+        function finish(){
+          if (finished) return;
+          finished = true;
+          cancelSmoothScroll();
+          window.removeEventListener("touchstart", stop, true);
+          window.removeEventListener("wheel", stop, true);
+          if (done) done();
+        }
+        var stop = function(){ finish(); };
         window.addEventListener("touchstart", stop, true);
         window.addEventListener("wheel", stop, true);
         function frame(ts){
@@ -6422,12 +6456,13 @@ function btsInit(btsData) {
           var e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
           window.scrollTo(0, from + (top - from) * e);
           if (p < 1) scrollRaf = requestAnimationFrame(frame);
-          else stop();
+          else finish();
         }
         scrollRaf = requestAnimationFrame(frame);
       }
       function pauseForManual(){
         cancelCam();
+        cancelPendingStart();
         if (animPlaying){
           animPlaying = false;
           clearTimeout(animTimer);
@@ -6553,23 +6588,21 @@ function btsInit(btsData) {
           animPlaying = false;
           clearTimeout(animTimer);
           cancelCam();
+          cancelPendingStart();
           updatePlayBtn();
         } else if (animStep >= 0 && !animDone){
-          // Resume: apply the playing size/state FIRST, then scroll
-          // once against the final layout — scrolling before the
-          // layout settles is what made the motion jump.
+          // Resume: apply the playing size/state FIRST, then scroll,
+          // then a short beat, then the camera resumes — the animation
+          // never runs while the page is still scrolling.
           setPlayingCard(true);
           animPlaying = true;
           updatePlayBtn();
-          startCameraForState();
-          schedule();
-          scrollMapIntoView();
+          beginAfterScroll(function(){ startCameraForState(); schedule(); });
         } else {
           startAnim();
-          scrollMapIntoView();
         }
       });
-      restartBtn.addEventListener("click", function(){ startAnim(); scrollMapIntoView(); });
+      restartBtn.addEventListener("click", function(){ startAnim(); });
       updatePlayBtn();
 
       updatePlayBtn();
