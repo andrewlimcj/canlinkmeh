@@ -1322,8 +1322,42 @@
       #btsScreen .graph-sub { max-width: 62ch; }
       #btsScreen .bts-explain {
         background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
-        box-shadow: var(--card-shadow); padding: 18px; margin: 0 0 18px;
+        box-shadow: var(--card-shadow); padding: 18px; margin: 0 0 28px;
       }
+      /* Illustrations inside the explainer (ported from the mockup). */
+      #btsScreen .bts-split { display: grid; gap: 14px; grid-template-columns: 1fr; margin-top: 0; }
+      @media (min-width: 700px) { #btsScreen .bts-split { grid-template-columns: minmax(0, 1fr) 290px; align-items: start; } }
+      #btsScreen .bts-dist-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; }
+      #btsScreen .bts-dist-card-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 4px; }
+      #btsScreen .bts-dist-card-name { font-size: 18px; font-weight: 800; margin: 0 0 10px; }
+      #btsScreen .bts-dist-card dl { margin: 0; display: grid; gap: 8px; }
+      #btsScreen .bts-dist-card dl div { display: grid; gap: 1px; }
+      #btsScreen .bts-dist-card dt { font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-faint); }
+      #btsScreen .bts-dist-card dd { margin: 0; font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+      #btsScreen .bts-dist-card dd b { color: var(--ink); }
+      #btsScreen .bts-fwd { display: grid; gap: 12px; grid-template-columns: 1fr; margin: 4px 0 10px; }
+      @media (min-width: 700px) { #btsScreen .bts-fwd { grid-template-columns: 1fr 1fr; } }
+      #btsScreen .bts-fwd figure { margin: 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+      #btsScreen .bts-fwd figcaption { font-size: 13px; font-weight: 800; margin: 0 0 8px; }
+      #btsScreen .bts-fwd figcaption span { display: block; font-weight: 600; color: var(--ink-soft); font-size: 12.5px; margin-top: 2px; }
+      #btsScreen .bts-fwd svg { display: block; width: 100%; height: auto; }
+      #btsScreen .bts-six-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; }
+      #btsScreen .bts-six-strip .six-node { display: inline-flex; align-items: center; gap: 7px; background: var(--accent-soft); border: 2px solid var(--accent); border-radius: 10px; padding: 7px 11px; font-size: 14px; font-weight: 700; }
+      #btsScreen .bts-six-strip .six-node small { font-size: 11px; font-weight: 700; color: var(--accent-ink); text-transform: uppercase; letter-spacing: .03em; }
+      #btsScreen .bts-six-strip .six-arrow { color: var(--accent); font-weight: 800; }
+      #btsScreen .bts-six-strip .six-net { display: inline-flex; align-items: center; gap: 7px; border: 2px dashed #c9bb9c; border-radius: 10px; padding: 7px 11px; font-size: 13px; font-weight: 700; color: var(--ink-faint); background: transparent; }
+      #btsScreen .bts-legend-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 4px; }
+      #btsScreen .bts-legend-card .bts-legend { margin: 0; }
+      #btsScreen .bts-ladder { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--card-shadow); padding: 18px; margin: 0 0 28px; }
+      #btsScreen .bts-ladder h3 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+      #btsScreen .bts-ladder > p { margin: 0 0 14px; font-size: 14px; color: var(--ink-soft); line-height: 1.55; }
+      #btsScreen .bts-ladder ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      #btsScreen .bts-ladder li { margin-left: calc(var(--i) * 30px); width: calc(100% - var(--i) * 30px); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; background: var(--surface-2); border: 1px solid var(--line); border-left: 5px solid var(--lc, #d92b2b); border-radius: 10px; padding: 9px 12px; }
+      #btsScreen .bts-ladder li .lad-layer { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-faint); }
+      #btsScreen .bts-ladder li .lad-name { font-size: 14.5px; font-weight: 800; }
+      #btsScreen .bts-ladder li .lad-count { font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-left: auto; }
+      #btsScreen .bts-ladder li.lad-net { border-style: dashed; background: transparent; }
+      @media (max-width: 520px) { #btsScreen .bts-ladder li { margin-left: calc(var(--i) * 18px); width: calc(100% - var(--i) * 18px); } }
       #btsScreen .bts-explain h3 { font-size: 17px; font-weight: 800; margin: 0 0 8px; letter-spacing: -0.01em; }
       #btsScreen .bts-explain p { font-size: 14.5px; line-height: 1.6; color: var(--ink-soft); margin: 0 0 10px; }
       #btsScreen .bts-explain p:last-child { margin-bottom: 0; }
@@ -1337,55 +1371,13 @@
       #btsScreen .bts-dist-dot.d2 { background: var(--dot-orange); }
       #btsScreen .bts-dist-dot.d3 { background: var(--danger); }
       #btsScreen .bts-route-swatch { width: 22px; height: 0; border-top: 4px solid var(--accent); border-radius: 2px; display: inline-block; }
-      #btsScreen .bts-route-strip {
-        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-        box-shadow: var(--card-shadow); padding: 14px 16px; margin: 0 0 18px;
-      }
-      #btsScreen .bts-route-strip h3 { margin: 0 0 4px; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--accent-ink); }
-      #btsScreen .bts-route-strip p { margin: 0 0 12px; font-size: 14px; color: var(--ink-soft); }
-      #btsScreen .route-chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
-      #btsScreen .route-node {
-        display: inline-flex; align-items: center; gap: 8px; text-align: left; cursor: pointer;
-        background: var(--accent-soft); border: 2px solid var(--accent); color: var(--ink);
-        border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 700; min-height: 44px;
-      }
-      #btsScreen .route-node:hover { background: #dbe9fb; }
-      #btsScreen .route-node small { display: block; font-weight: 600; color: var(--accent-ink); font-size: 11px; letter-spacing: .03em; text-transform: uppercase; }
-      #btsScreen .route-node.route-lit { background: #cfe2fa; box-shadow: 0 0 0 3px rgba(30,99,200,.35); }
-      #btsScreen .route-arrow { align-self: center; color: var(--accent); font-weight: 800; font-size: 18px; padding: 0 2px; }
-      #btsScreen .bts-bar { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; justify-content: space-between; margin: 0 0 14px; }
-      #btsScreen .bts-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-      #btsScreen .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; }
-      #btsScreen .seg button {
-        border: 0; background: transparent; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink-soft);
-        padding: 6px 12px; border-radius: 7px; cursor: pointer; min-height: 36px;
-      }
-      #btsScreen .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-      #btsScreen .find { display: flex; align-items: center; gap: 8px; }
-      #btsScreen .find label { font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
-      #btsScreen .find input {
-        font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line);
-        background: var(--surface); color: var(--ink); width: 210px; max-width: 56vw; min-height: 40px;
-      }
-      #btsScreen .find input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
-      #btsScreen .layers-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0 0 18px; }
-      @media (min-width: 640px) { #btsScreen .layers-summary { grid-template-columns: repeat(4, 1fr); } }
-      #btsScreen .layer-chip {
-        text-align: left; cursor: pointer; font: inherit; background: var(--surface); border: 1px solid var(--line);
-        border-radius: 12px; padding: 10px 12px; box-shadow: var(--card-shadow); min-height: 64px; color: var(--ink);
-      }
-      #btsScreen .layer-chip:hover { border-color: #c9bb9c; }
-      #btsScreen .layer-chip[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
-      #btsScreen .layer-chip .lc-top { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-faint); }
-      #btsScreen .layer-chip .lc-count { font-size: 24px; font-weight: 800; line-height: 1.15; }
-      #btsScreen .layer-chip .lc-count span { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
-      #btsScreen .layer-chip .lc-bar { height: 5px; border-radius: 3px; background: #efe7d3; margin-top: 7px; overflow: hidden; }
-      #btsScreen .layer-chip .lc-bar i { display: block; height: 100%; border-radius: 3px; }
-      #btsScreen .layer-chip.anim-current { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+      #btsScreen .bts-live-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--card-shadow); padding: 18px; margin: 0 0 28px; scroll-margin-top: 64px; }
+      @media (max-width: 520px) { #btsScreen .bts-live-card { padding: 16px; } }
+      #btsScreen .bts-live-card.is-playing .bts-map-wrap { width: min(100%, max(280px, calc(100vh - 290px))); margin-left: auto; margin-right: auto; }
+      @media (max-width: 560px) { #btsScreen .bts-live-card.is-playing .bts-map-wrap { width: min(100%, max(240px, calc(100vh - 360px))); } }
       #btsScreen .anim-bar {
         display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
-        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-        box-shadow: var(--card-shadow); padding: 14px 16px; margin: 0 0 18px;
+        background: none; border: 0; box-shadow: none; padding: 0; margin: 0 0 12px;
       }
       #btsScreen .anim-controls { display: flex; gap: 10px; align-items: center; flex: none; }
       #btsScreen .play-btn {
@@ -1406,18 +1398,10 @@
       #btsScreen .anim-progress .ap-route { width: 26px; height: 11px; border-radius: 6px; background: #fff; border: 2px solid var(--line); transition: background .3s, border-color .3s; }
       #btsScreen .anim-progress .ap-route.partial { background: #bcd2f2; border-color: var(--accent); }
       #btsScreen .anim-progress .ap-route.on { background: var(--accent); border-color: var(--accent); }
-      #btsScreen .bts-layout { display: grid; gap: 18px; grid-template-columns: 1fr; }
-      @media (min-width: 1120px) { #btsScreen .bts-layout { grid-template-columns: minmax(0, 1fr) 330px; align-items: start; } }
-      #btsScreen .bts-map-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--card-shadow); padding: 16px 14px 18px; }
-      @media (min-width: 760px) { #btsScreen .bts-map-card { padding: 20px 20px 22px; } }
-      #btsScreen .map-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
-      #btsScreen .map-head h3 { margin: 0; font-size: 19px; font-weight: 800; }
-      #btsScreen .map-head p { margin: 0; font-size: 13.5px; color: var(--accent-ink); font-weight: 700; }
-      #btsScreen .map-sub { margin: 2px 0 4px; font-size: 13.5px; color: var(--ink-soft); }
-      #btsScreen .bts-map-wrap { position: relative; margin-top: 10px; }
+      #btsScreen .bts-map-wrap { position: relative; margin-top: 0; }
       #btsScreen #btsRingsView { overflow: hidden; border-radius: 10px; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
       #btsScreen #btsRingsView.is-dragging { cursor: grabbing; }
-      #btsScreen #btsRingsSvg { touch-action: none; display: block; width: 100%; height: auto; background: var(--bg); }
+      #btsScreen #btsRingsSvg { touch-action: none; display: block; width: 100%; height: auto; background: #f0e7d0; }
       #btsScreen #btsRingsSvg path.ring-edge { fill: none; stroke: #c4b998; stroke-width: 1.2; opacity: .5; transition: opacity .45s ease; }
       #btsScreen #btsRingsSvg path.ring-edge.route-edge { stroke: var(--accent); stroke-width: 2.6; opacity: .95; }
       #btsScreen #btsRingsSvg path.ring-edge.path-edge { stroke: var(--accent); stroke-width: 3; opacity: 1; }
@@ -1455,7 +1439,7 @@
       #btsScreen .spot-label { font-size: 22px; font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
       #btsScreen .spot-sub { font-size: 13px; font-weight: 700; fill: var(--accent-ink); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
       @keyframes btsSpotPulse { 0% { opacity: .55; } 50% { opacity: .15; } 100% { opacity: .55; } }
-      #btsScreen .map-tools { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; gap: 8px; align-items: center; }
+      #btsScreen .map-tools { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin: 0 0 8px; }
       #btsScreen .reset-view-btn {
         font: inherit; font-size: 13px; font-weight: 700; color: var(--accent-ink); background: var(--surface);
         border: 1.5px solid var(--accent); border-radius: 999px; padding: 7px 13px; cursor: pointer; min-height: 36px;
@@ -1469,45 +1453,7 @@
         max-width: calc(100% - 20px);
       }
       @media (max-width: 560px) { #btsScreen .map-hint { font-size: 12px; } }
-      #btsScreen .bts-panel {
-        background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--card-shadow);
-        padding: 18px; order: -1;
-      }
-      @media (min-width: 1120px) { #btsScreen .bts-panel { order: 0; position: sticky; top: 16px; } }
-      #btsScreen .bts-panel .p-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint); margin: 0 0 6px; }
-      #btsScreen .bts-panel h3 { margin: 0 0 10px; font-size: 21px; line-height: 1.25; font-weight: 800; overflow-wrap: anywhere; }
-      #btsScreen .bts-panel .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
-      #btsScreen .bts-panel .badge {
-        display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700;
-        border-radius: 999px; padding: 4px 11px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); min-height: 28px;
-      }
-      #btsScreen .bts-panel .badge.b-route { background: var(--accent); border-color: var(--accent); color: #fff; }
-      #btsScreen .bts-panel .badge.b-target { background: var(--good); border-color: var(--good); color: #fff; }
-      #btsScreen .bts-panel .p-field { margin: 0 0 13px; }
-      #btsScreen .bts-panel .f-label { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 3px; }
-      #btsScreen .bts-panel .f-value { font-size: 15px; }
-      #btsScreen .bts-panel .next-btn {
-        display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 700; color: var(--accent-ink);
-        background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 10px; padding: 8px 13px; cursor: pointer; min-height: 44px;
-      }
-      #btsScreen .bts-panel .next-btn:hover { background: #dbe9fb; }
-      #btsScreen .bts-panel .rationale { font-size: 15px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; }
-      #btsScreen .bts-panel .path-chain { display: flex; flex-direction: column; gap: 0; }
-      #btsScreen .bts-panel .path-step { display: flex; gap: 10px; align-items: flex-start; }
-      #btsScreen .bts-panel .p-dot-col { display: flex; flex-direction: column; align-items: center; flex: none; width: 14px; }
-      #btsScreen .bts-panel .p-line { width: 2px; flex: 1; min-height: 10px; background: #c9d9f2; }
-      #btsScreen .bts-panel .path-step button {
-        font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: none; border: 0; cursor: pointer;
-        text-align: left; padding: 2px 4px 8px; border-radius: 6px; min-height: 36px;
-      }
-      #btsScreen .bts-panel .path-step button:hover { color: var(--accent-ink); text-decoration: underline; }
-      #btsScreen .bts-panel .p-meta { font-size: 12px; color: var(--ink-soft); font-weight: 600; white-space: nowrap; padding-top: 4px; }
-      #btsScreen .bts-panel .reset {
-        margin-top: 6px; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); background: none;
-        border: 1px solid var(--line); border-radius: 9px; padding: 7px 13px; cursor: pointer; min-height: 38px;
-      }
-      #btsScreen .bts-panel .reset:hover { color: var(--ink); border-color: #c9bb9c; }
-      #btsScreen .bts-how { margin-top: 26px; }
+      #btsScreen .bts-how { margin-top: 0; margin-bottom: 28px; }
       #btsScreen .bts-how h3 { font-size: 21px; font-weight: 800; margin: 0 0 4px; }
       #btsScreen .bts-how > p { margin: 0 0 16px; color: var(--ink-soft); max-width: 72ch; font-size: 14.5px; line-height: 1.6; }
       #btsScreen .bts-steps { display: grid; gap: 12px; grid-template-columns: 1fr; }
@@ -1647,49 +1593,80 @@
         <p class="graph-sub">Every puzzle comes with a hidden map of Wikipedia pages around the finish word. That map is what powers your hints and the coloured dots.</p>
 
         <div class="bts-explain">
-          <h3>What is a dist file?</h3>
-          <p>Short for <b>distance file</b>, it is a list of Wikipedia pages near the finish word. Every page in the list records three things: its <span class="bts-term">distance</span> — how many clicks it sits from the finish; its <b>next step</b> — one link that takes you a click closer; and a short <b>hint rationale</b> — the words the game shows when it offers you a hint. The game never shows you the distance number. It only uses it behind the scenes to pick a helpful hint and to colour your dots.</p>
-          <h3>How is it built? Breadth-First Search, in plain English</h3>
+          <div class="bts-split">
+            <div>
+              <h3>What is a dist file?</h3>
+              <p>Short for <b>distance file</b>, it is a list of Wikipedia pages near the finish word. Every page in the list records three things: its <span class="bts-term">distance</span> — how many clicks it sits from the finish; its <b>next step</b> — one link that takes you a click closer; and a short <b>hint rationale</b> — the words the game shows when it offers you a hint. The game never shows you the distance number. It only uses it behind the scenes to pick a helpful hint and to colour your dots.</p>
+            </div>
+            <aside class="bts-dist-card" aria-label="One entry from the dist file">
+              <p class="bts-dist-card-eyebrow">One entry from the file</p>
+              <p class="bts-dist-card-name">Laksa</p>
+              <dl>
+                <div><dt>Distance</dt><dd><b>4</b> — four clicks from the target</dd></div>
+                <div><dt>Next step</dt><dd><b>Singapore</b></dd></div>
+                <div><dt>Hint rationale</dt><dd>“A spicy coconut noodle soup — a hawker favourite, rich and warming.”</dd></div>
+              </dl>
+            </aside>
+          </div>
+          <h3>How is it built? Breadth-First Search</h3>
           <p><span class="bts-term">BFS</span> stands for <b>Breadth-First Search</b>. It is a way of exploring a map one ring at a time: start somewhere, visit everything one step away, then everything two steps away, and so on — finishing each whole ring before moving to the next. The game runs BFS <b>backwards</b> (a <b>reverse BFS</b>): it starts at the <b>finish word</b> and works outward, one link at a time. A page that links to the finish goes in the first ring; a page that links to a first-ring page goes in the second ring; and so on. By the time the search reaches the start word, every page on the way already knows the quickest route home. That is why the rings below grow outward from the finish, not from the start.</p>
           <h3>Why not search forwards from the start?</h3>
           <p>It sounds like the obvious way — start where the player starts and work towards the finish. But a forward search explodes: a start page can have hundreds of links, each of those has hundreds more, and within two or three clicks you are looking at millions of pages. Worse, it would only tell you how far each page is <i>from the start</i> — which is not what a hint needs. A hint has to know how far you are <i>from the finish</i>. Searching backwards from the finish gives exactly that, for every page on the map, and stays small enough to build.</p>
+          <div class="bts-fwd">
+            <figure>
+              <figcaption>Forwards — from the start<span>One page fans out into hundreds, then thousands, then millions.</span></figcaption>
+              <svg viewBox="0 0 300 170" role="img" aria-label="Forward search fan-out: Laksa branches into many pages">
+                <circle cx="28" cy="85" r="10" fill="#1e63c8" />
+                <text x="28" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#1c2430">Laksa</text>
+                <g fill="#c9bb9c"><circle cx="95" cy="25" r="5" /><circle cx="95" cy="65" r="5" /><circle cx="95" cy="105" r="5" /><circle cx="95" cy="145" r="5" /></g>
+                <g stroke="#c9bb9c" stroke-width="1.5"><line x1="38" y1="85" x2="90" y2="25" /><line x1="38" y1="85" x2="90" y2="65" /><line x1="38" y1="85" x2="90" y2="105" /><line x1="38" y1="85" x2="90" y2="145" /></g>
+                <g fill="#d8cfb8"><circle cx="165" cy="12" r="4" /><circle cx="165" cy="32" r="4" /><circle cx="165" cy="52" r="4" /><circle cx="165" cy="72" r="4" /><circle cx="165" cy="92" r="4" /><circle cx="165" cy="112" r="4" /><circle cx="165" cy="132" r="4" /><circle cx="165" cy="152" r="4" /></g>
+                <g stroke="#d8cfb8" stroke-width="1"><line x1="100" y1="25" x2="161" y2="12" /><line x1="100" y1="65" x2="161" y2="72" /><line x1="100" y1="105" x2="161" y2="112" /><line x1="100" y1="145" x2="161" y2="152" /></g>
+                <g fill="#e5ddc8"><circle cx="235" cy="20" r="3.5" /><circle cx="235" cy="45" r="3.5" /><circle cx="235" cy="70" r="3.5" /><circle cx="235" cy="95" r="3.5" /><circle cx="235" cy="120" r="3.5" /><circle cx="235" cy="145" r="3.5" /></g>
+                <text x="278" y="90" text-anchor="middle" font-size="20" font-weight="800" fill="#d92b2b">×…</text>
+              </svg>
+            </figure>
+            <figure>
+              <figcaption>Backwards — from the finish<span>Start small at the target, grow one ring at a time.</span></figcaption>
+              <svg viewBox="0 0 300 170" role="img" aria-label="Backward search rings: target at the centre, rings growing outward">
+                <circle cx="150" cy="85" r="72" fill="#f8f3e6" />
+                <circle cx="150" cy="85" r="50" fill="#fdfaf1" stroke="#ddd0b2" stroke-width="1" stroke-dasharray="3 5" />
+                <circle cx="150" cy="85" r="28" fill="#fffdf7" stroke="#ddd0b2" stroke-width="1" stroke-dasharray="3 5" />
+                <circle cx="150" cy="85" r="10" fill="#1a9e4b" />
+                <circle cx="150" cy="45" r="5" fill="#f0b90b" /><circle cx="185" cy="105" r="5" fill="#f0b90b" />
+                <circle cx="115" cy="110" r="5" fill="#e8710a" /><circle cx="195" cy="55" r="5" fill="#e8710a" />
+                <circle cx="95" cy="60" r="5" fill="#d92b2b" /><circle cx="205" cy="125" r="5" fill="#d92b2b" />
+                <text x="150" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#1c2430">Hill Street, Singapore</text>
+              </svg>
+            </figure>
+          </div>
           <h3>Why six layers?</h3>
           <p>The shortest route for this puzzle is 4 clicks, so you might expect 4 rings. But players wander — they click around, take detours, and end up further from the finish than the start word was. <b>Layers 5 and 6 are a safety net</b> for exactly that: they cover the pages players drift onto beyond the start, so the hints and the coloured dots still work out there. A page further than 6 clicks away simply is not in the file — and when you land on one, the game falls back to a neutral hint and the plain dot colours instead of a true distance.</p>
+          <div class="bts-six-strip" aria-label="The four-click route plus the two safety-net layers">
+            <span class="six-node"><span class="bts-dist-dot d3"></span><small>4 · Start</small> Laksa</span><span class="six-arrow" aria-hidden="true">→</span>
+            <span class="six-node"><span class="bts-dist-dot d3"></span><small>3</small> Singapore</span><span class="six-arrow" aria-hidden="true">→</span>
+            <span class="six-node"><span class="bts-dist-dot d2"></span><small>2</small> Fort Canning Hill</span><span class="six-arrow" aria-hidden="true">→</span>
+            <span class="six-node"><span class="bts-dist-dot d1"></span><small>1</small> Armenian Church, Singapore</span><span class="six-arrow" aria-hidden="true">→</span>
+            <span class="six-node"><span class="bts-dist-dot d0"></span><small>0 · Target</small> Hill Street, Singapore</span>
+            <span class="six-net">Layer 5 · safety net</span>
+            <span class="six-net">Layer 6 · safety net</span>
+          </div>
           <h3>What the rings mean</h3>
           <p>The finish word sits at the centre. Each ring out is one more click away from it, and the colours are the same ones you see on the dots while you play: <b>green</b> is the target, <b>yellow</b> is one click away (very close), <b>orange</b> is two away, and <b>red</b> is three or more away (far). The blue branch is the puzzle&rsquo;s shortest route. Press Play below to watch the map grow, one ring at a time.</p>
-        </div>
-
-        <div class="bts-route-strip">
-          <h3>The puzzle route, running through the layers</h3>
-          <p>The 4-click solution for the 2 Dec 2026 puzzle. Each stop sits exactly one layer closer to the target than the one before — tap any stop to inspect it.</p>
-          <div class="route-chain" id="btsRouteChain"></div>
-        </div>
-
-        <div class="bts-bar">
-          <div class="bts-legend" aria-label="Colour legend">
-            <span class="item"><span class="bts-dist-dot d3"></span> 3+ away · far</span>
-            <span class="item"><span class="bts-dist-dot d2"></span> 2 away</span>
-            <span class="item"><span class="bts-dist-dot d1"></span> 1 away · very close</span>
-            <span class="item"><span class="bts-dist-dot d0"></span> Target</span>
-            <span class="item"><span class="bts-route-swatch"></span> Puzzle route</span>
-          </div>
-          <div class="bts-controls">
-            <div class="seg" role="group" aria-label="Connector lines">
-              <button type="button" data-lines="all" aria-pressed="true">All links</button>
-              <button type="button" data-lines="route" aria-pressed="false">Route only</button>
-              <button type="button" data-lines="off" aria-pressed="false">Off</button>
-            </div>
-            <div class="find">
-              <label for="btsFindInput">Find a page</label>
-              <input id="btsFindInput" list="btsPageList" type="text" autocomplete="off" placeholder="Start typing a page name…" />
-              <datalist id="btsPageList"></datalist>
+          <div class="bts-legend-card">
+            <div class="bts-legend" aria-label="Colour legend">
+              <span class="item"><span class="bts-dist-dot d3"></span> 3+ away · far</span>
+              <span class="item"><span class="bts-dist-dot d2"></span> 2 away</span>
+              <span class="item"><span class="bts-dist-dot d1"></span> 1 away · very close</span>
+              <span class="item"><span class="bts-dist-dot d0"></span> Target</span>
+              <span class="item"><span class="bts-route-swatch"></span> Puzzle route</span>
             </div>
           </div>
         </div>
 
         <p class="bts-status" id="btsStatus">Loading the 2 Dec map…</p>
-        <div class="layers-summary" id="btsLayersSummary"></div>
 
+        <section class="bts-live-card" id="btsLiveCard">
         <section class="anim-bar" aria-label="Animate the build">
           <div class="anim-controls">
             <button type="button" id="btsPlayBtn" class="play-btn" disabled></button>
@@ -1701,15 +1678,8 @@
           </div>
         </section>
 
-        <div class="bts-layout">
-          <section class="bts-map-card" aria-labelledby="btsMapH">
-            <div class="map-head">
-              <h3 id="btsMapH">The map — Rings</h3>
-              <p>Target at the centre · rings = distance</p>
-            </div>
-            <p class="map-sub" id="btsMapSub">Hill Street, Singapore sits at the centre; each ring out is one more click away from it, and the blue branch is the puzzle route. During Play, each new ring appears and the camera spotlights a few of its pages, then pulls back; at the end the whole optimal path lights up at once. Tap any dot to inspect that page. You can explore freely at any time: pinch or scroll to zoom, drag to pan.</p>
+          <div class="map-tools"><button type="button" id="btsResetViewBtn" class="reset-view-btn">Reset view</button></div>
             <div class="bts-map-wrap" id="btsMapWrap">
-              <div class="map-tools"><button type="button" id="btsResetViewBtn" class="reset-view-btn">Reset view</button></div>
               <div class="map-hint" aria-hidden="true">Pinch / scroll to zoom · Drag to pan · Double-tap to reset</div>
               <div id="btsRingsView">
                 <svg id="btsRingsSvg" viewBox="0 0 1040 1040" role="group" aria-label="Radial map of the dist file: Hill Street, Singapore at the centre, rings of pages around it by distance">
@@ -1724,10 +1694,21 @@
                 </svg>
               </div>
             </div>
-          </section>
+        </section>
 
-          <aside class="bts-panel" id="btsPanel" aria-live="polite" aria-label="Selected page details"></aside>
-        </div>
+        <section class="bts-ladder" aria-label="The build as a staircase">
+          <h3>The build as a staircase</h3>
+          <p>The same map, one layer at a time — the target goes in first, then each ring out. Layers 5 and 6 are the safety net for players who wander further than the start.</p>
+          <ol>
+            <li style="--i:0; --lc:#1a9e4b"><span class="lad-layer">Layer 0 · Target</span><span class="lad-name">Hill Street, Singapore</span><span class="lad-count">1 page</span></li>
+            <li style="--i:1; --lc:#f0b90b"><span class="lad-layer">Layer 1</span><span class="lad-name">Armenian Church, Singapore</span><span class="lad-count">13 pages</span></li>
+            <li style="--i:2; --lc:#e8710a"><span class="lad-layer">Layer 2</span><span class="lad-name">Fort Canning Hill</span><span class="lad-count">20 pages</span></li>
+            <li style="--i:3; --lc:#d92b2b"><span class="lad-layer">Layer 3</span><span class="lad-name">Singapore</span><span class="lad-count">20 pages</span></li>
+            <li style="--i:4; --lc:#d92b2b"><span class="lad-layer">Layer 4</span><span class="lad-name">Laksa</span><span class="lad-count">14 pages</span></li>
+            <li class="lad-net" style="--i:5; --lc:#d92b2b"><span class="lad-layer">Layer 5 · safety net</span><span class="lad-name">Pages further out</span><span class="lad-count">10 pages</span></li>
+            <li class="lad-net" style="--i:6; --lc:#d92b2b"><span class="lad-layer">Layer 6 · safety net</span><span class="lad-name">Pages further out still</span><span class="lad-count">6 pages</span></li>
+          </ol>
+        </section>
 
         <section class="bts-how" aria-labelledby="btsHowH">
           <h3 id="btsHowH">How the file was built</h3>
@@ -5643,8 +5624,6 @@ function btsInit(btsData) {
         }
       })();
 
-      var selected = null;
-      var layerFilter = null;
 
       function el(tag, cls, text){
         var e = document.createElement(tag);
@@ -5653,72 +5632,8 @@ function btsInit(btsData) {
         return e;
       }
 
-      /* ---------- route strip ---------- */
-      (function buildRoute(){
-        var host = document.getElementById("btsRouteChain");
-        ROUTE.forEach(function(name, i){
-          if (i > 0){
-            var arr = el("span", "route-arrow", "→");
-            arr.setAttribute("aria-hidden", "true");
-            host.appendChild(arr);
-          }
-          var b = el("button", "route-node");
-          b.type = "button";
-          var dot = el("span", "dist-dot " + dotClass(distOf(name)));
-          b.appendChild(dot);
-          var txt = el("span");
-          var small = el("small", null, i === 0 ? "Start · distance " + distOf(name) : i === ROUTE.length - 1 ? "Target · distance 0" : "Distance " + distOf(name));
-          txt.appendChild(small);
-          txt.appendChild(document.createTextNode(name));
-          b.appendChild(txt);
-          b.addEventListener("click", function(){ select(name, true); });
-          host.appendChild(b);
-        });
-      })();
 
-      /* ---------- layer summary chips ---------- */
-      (function buildSummary(){
-        var host = document.getElementById("btsLayersSummary");
-        var maxCount = Math.max.apply(null, LAYERS.map(function(l){ return l.length; }));
-        LAYERS.forEach(function(names, d){
-          var chip = el("button", "layer-chip");
-          chip.type = "button";
-          chip.setAttribute("aria-pressed", "false");
-          chip.dataset.layer = d;
-          var top = el("div", "lc-top");
-          top.appendChild(el("span", "dist-dot " + dotClass(d)));
-          top.appendChild(document.createTextNode(d === 0 ? "Layer 0 · target" : "Layer " + d));
-          var count = el("div", "lc-count");
-          count.appendChild(document.createTextNode(names.length));
-          count.appendChild(el("span", null, names.length === 1 ? " page" : " pages"));
-          var bar = el("div", "lc-bar");
-          var fill = el("i");
-          fill.style.width = Math.round(names.length / maxCount * 100) + "%";
-          fill.style.background = dotColor(d);
-          bar.appendChild(fill);
-          chip.appendChild(top); chip.appendChild(count); chip.appendChild(bar);
-          chip.addEventListener("click", function(){
-            stopAnimIfRunning();
-            if (layerFilter === d){
-              setLayerFilter(null);
-            } else {
-              setLayerFilter(d);
-              document.getElementById("btsMapWrap").scrollIntoView({ block: "nearest", behavior: "smooth" });
-            }
-          });
-          host.appendChild(chip);
-        });
-      })();
 
-      function setLayerFilter(d){
-        layerFilter = d;
-        document.querySelectorAll(".layer-chip").forEach(function(c){
-          c.setAttribute("aria-pressed", String(Number(c.dataset.layer) === d));
-        });
-        Object.keys(ringsLayerEls).forEach(function(k){
-          ringsLayerEls[k].classList.toggle("dim", d !== null && Number(k) !== d);
-        });
-      }
 
       /* ---------- rings (radial) view: target at the centre ---------- */
       var btsRingsSvg = document.getElementById("btsRingsSvg");
@@ -5931,31 +5846,7 @@ function btsInit(btsData) {
       }
       function hideSpotlight(){ if (spotGroup) spotGroup.style.display = "none"; }
 
-      /* ---------- lines toggle ---------- */
-      document.querySelectorAll(".seg button").forEach(function(btn){
-        btn.addEventListener("click", function(){
-          document.querySelectorAll(".seg button").forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
-          btn.setAttribute("aria-pressed", "true");
-          btsRingsSvg.classList.toggle("hide-all", btn.dataset.lines === "off");
-          btsRingsSvg.classList.toggle("route-only", btn.dataset.lines === "route");
-        });
-      });
 
-      /* ---------- find a page ---------- */
-      (function buildFind(){
-        var dl = document.getElementById("btsPageList");
-        NAMES.slice().sort().forEach(function(n){
-          var o = document.createElement("option");
-          o.value = n;
-          dl.appendChild(o);
-        });
-        var input = document.getElementById("btsFindInput");
-        input.addEventListener("change", function(){
-          var v = input.value.trim();
-          var match = NAMES.filter(function(n){ return n.toLowerCase() === v.toLowerCase(); })[0];
-          if (match) select(match, true);
-        });
-      })();
 
       /* ---------- selection + detail panel ---------- */
       function select(name, scroll){
@@ -5983,7 +5874,6 @@ function btsInit(btsData) {
             sl.style.display = "none";
           }
         }
-        renderPanel(name, chain);
         if (scroll){
           var activeEl = ringsNodeEls[name];
           if (activeEl) activeEl.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -6000,101 +5890,8 @@ function btsInit(btsData) {
         });
         var sl2 = document.getElementById("selLabel");
         if (sl2) sl2.style.display = "none";
-        renderPanelDefault();
       }
 
-      function field(label, valueNode){
-        var f = el("div", "p-field");
-        f.appendChild(el("div", "f-label", label));
-        f.appendChild(valueNode);
-        return f;
-      }
-
-      function renderPanel(name, chain){
-        var panel = document.getElementById("btsPanel");
-        panel.innerHTML = "";
-        var d = distOf(name);
-        panel.appendChild(el("p", "p-eyebrow", d === 0 ? "Layer 0 · the target" : "Layer " + d + " · distance " + d + " from target"));
-        panel.appendChild(el("h3", null, name));
-
-        var badges = el("div", "badges");
-        var db = el("span", "badge");
-        db.appendChild(el("span", "dist-dot " + dotClass(d)));
-        db.appendChild(document.createTextNode(d === 0 ? "Target" : d === 1 ? "1 click away" : d + " clicks away"));
-        badges.appendChild(db);
-        if (ROUTE_SET[name]) badges.appendChild(el("span", "badge b-route", "On the puzzle route"));
-        if (d === 0) badges.appendChild(el("span", "badge b-target", "Finish"));
-        panel.appendChild(badges);
-
-        if (d > 0){
-          var nb = el("button", "next-btn");
-          nb.type = "button";
-          nb.appendChild(document.createTextNode("Next step → " + nextOf(name)));
-          (function(nxt){
-            nb.addEventListener("click", function(){ select(nxt, true); });
-          })(nextOf(name));
-          var nv = el("div", "f-value");
-          nv.appendChild(nb);
-          panel.appendChild(field("Next step toward the target", nv));
-
-          var rv = el("div", "rationale", whyOf(name));
-          panel.appendChild(field("Hint rationale (as stored in the file)", rv));
-        } else {
-          var tv = el("div", "rationale", "This is where every path in the file ends. The BFS started here and grew outward, layer by layer.");
-          panel.appendChild(field("The target", tv));
-        }
-
-        var kids = CHILDREN[name] || 0;
-        panel.appendChild(field("Pages that route through here",
-          el("div", "f-value", kids === 0 ? "None — nothing points to this page as its next step." :
-            kids + (kids === 1 ? " page" : " pages") + " in the file name this page as their next step.")));
-
-        // Full path in
-        var pf = el("div", "p-field");
-        pf.appendChild(el("div", "f-label", "Path from here to the target · " + (chain.length - 1) + (chain.length - 1 === 1 ? " click" : " clicks")));
-        var chainHost = el("div", "path-chain");
-        chain.forEach(function(stepName, i){
-          var row = el("div", "path-step");
-          var colDots = el("div", "p-dot-col");
-          colDots.appendChild(el("span", "dist-dot " + dotClass(distOf(stepName))));
-          if (i < chain.length - 1) colDots.appendChild(el("span", "p-line"));
-          row.appendChild(colDots);
-          var btn = el("button", null, stepName);
-          btn.type = "button";
-          (function(n){
-            btn.addEventListener("click", function(){ select(n, true); });
-          })(stepName);
-          row.appendChild(btn);
-          row.appendChild(el("span", "p-meta", "dist " + distOf(stepName)));
-          chainHost.appendChild(row);
-        });
-        pf.appendChild(chainHost);
-        panel.appendChild(pf);
-
-        var reset = el("button", "reset", "Clear selection");
-        reset.type = "button";
-        reset.addEventListener("click", clearSelection);
-        panel.appendChild(reset);
-      }
-
-      function renderPanelDefault(){
-        var panel = document.getElementById("btsPanel");
-        panel.innerHTML = "";
-        panel.appendChild(el("p", "p-eyebrow", "Page details"));
-        panel.appendChild(el("h3", null, "Tap any page"));
-        var p = el("p", null, "Pick a page on the map to see its distance from Hill Street, Singapore, the next step the file stores for it, and the hint rationale that goes with it. Its full path to the target lights up in blue.");
-        p.style.color = "#4c463c";
-        p.style.fontSize = "15px";
-        panel.appendChild(p);
-        var p2 = el("p", null, "A good place to start: Laksa, the puzzle's start word, out on layer 4.");
-        p2.style.color = "#4c463c";
-        p2.style.fontSize = "15px";
-        panel.appendChild(p2);
-        var b = el("button", "next-btn", "Show Laksa");
-        b.type = "button";
-        b.addEventListener("click", function(){ select("Laksa", true); });
-        panel.appendChild(b);
-      }
 
       /* ---------- build animation: reverse BFS with camera tour ---------- */
       var LAST_STEP = MAXD + 1; // BFS steps 0..MAXD, then one finale step that lights the whole route at once
@@ -6134,7 +5931,6 @@ function btsInit(btsData) {
       var playBtn = document.getElementById("btsPlayBtn");
       var restartBtn = document.getElementById("btsRestartBtn");
       var animCaption = document.getElementById("btsAnimCaption");
-      var routeStripBtns = document.querySelectorAll("#routeChain .route-node");
       var routeLabels = btsRingsSvg.querySelectorAll(".route-label");
       var routePill = null;
       var progressDots = [];
@@ -6196,9 +5992,8 @@ function btsInit(btsData) {
           if (ringsNodeEls[n]) ringsNodeEls[n].classList.toggle("anim-hide", hide);
           if (d > 0 && ringsEdgeEls[n]) ringsEdgeEls[n].classList.toggle("anim-shown", !active || d <= bfs);
         });
-        ROUTE.forEach(function(n, i){
+        ROUTE.forEach(function(n){
           if (ringsNodeEls[n]) ringsNodeEls[n].classList.toggle("route-lit", finale);
-          if (routeStripBtns[i]) routeStripBtns[i].classList.toggle("route-lit", finale);
         });
         for (var ri2 = 1; ri2 < ROUTE.length; ri2++){
           if (ringsEdgeEls[ROUTE[ri2]]) ringsEdgeEls[ROUTE[ri2]].classList.toggle("path-edge", finale);
@@ -6206,9 +6001,6 @@ function btsInit(btsData) {
         for (var li = 0; li < routeLabels.length; li++){
           routeLabels[li].classList.toggle("anim-shown", finale);
         }
-        document.querySelectorAll(".layer-chip").forEach(function(c){
-          c.classList.toggle("anim-current", active && animStep <= MAXD && Number(c.dataset.layer) === animStep);
-        });
         progressDots.forEach(function(dotEl, d){
           var on = active && bfs >= d;
           dotEl.style.background = on ? dotColor(d) : "";
@@ -6254,7 +6046,7 @@ function btsInit(btsData) {
         clearTimeout(animTimer);
         cancelCam(); applyVB({ x: 0, y: 0, w: 1040, h: 1040 });
         clearSelection();
-        setLayerFilter(null);
+        setPlayingCard(true);
         animDone = false;
         animStep = 0;
         animSub = 0;
@@ -6269,6 +6061,7 @@ function btsInit(btsData) {
         if (animStep < 0) return;
         clearTimeout(animTimer);
         cancelCam();
+        setPlayingCard(false);
         animPlaying = false;
         animDone = false;
         animStep = -1;
@@ -6280,8 +6073,16 @@ function btsInit(btsData) {
         updatePlayBtn();
       }
       /* ---------- manual pinch / wheel / drag + auto-scroll ---------- */
+      function setPlayingCard(on){
+        var card = document.getElementById("btsLiveCard");
+        if (card) card.classList.toggle("is-playing", !!on);
+      }
       function scrollMapIntoView(){
-        var card = document.querySelector(".bts-map-card");
+        // Scroll the WHOLE merged card (Play bar + caption + progress
+        // dots + map) into view; scroll-margin-top on the card keeps
+        // it under the sticky header so the text above the map stays
+        // visible while the animation plays.
+        var card = document.getElementById("btsLiveCard");
         var targetEl = card || btsRingsViewEl;
         if (!targetEl || !targetEl.scrollIntoView) return;
         // Defer a tick so the tap/click finishes before the page moves.
@@ -6419,6 +6220,7 @@ function btsInit(btsData) {
           updatePlayBtn();
         } else if (animStep >= 0 && !animDone){
           scrollMapIntoView();
+          setPlayingCard(true);
           animPlaying = true;
           updatePlayBtn();
           startCameraForState();
@@ -6431,7 +6233,6 @@ function btsInit(btsData) {
       restartBtn.addEventListener("click", function(){ scrollMapIntoView(); startAnim(); });
       updatePlayBtn();
 
-      renderPanelDefault();
       updatePlayBtn();
 }
 
