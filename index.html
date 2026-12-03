@@ -3784,8 +3784,12 @@
       }
       /* The on-device rank cache: date -> {rank, total}. A date
          lands here the first time a page containing it is
-         fetched, and is never fetched again — the frozen copy is
-         what every later render uses. */
+         fetched, and — for past days, whose boards are closed
+         and final — is never fetched again: the frozen copy is
+         what every later render uses. Today is the exception:
+         today's board is still open and keeps growing, so its
+         rank is re-fetched on every history refresh (see
+         ensureRanksForDates). */
       var rankCache = (function () {
         try {
           var raw = window.localStorage.getItem(RANK_CACHE_KEY);
@@ -3821,18 +3825,38 @@
          dates of the history page on show. Dates already cached,
          already in flight, or before rankings launched are
          skipped, so a page that has been seen before costs no
-         call at all. */
+         call at all. EXCEPTION: today is never skipped on
+         cache grounds. Today's board is still open and keeps
+         growing, so its rank is re-fetched on every history
+         refresh even when a cached copy exists. One guard
+         against waste: a fetch for today is skipped only if
+         one started less than 30 seconds ago — boot refreshes
+         history twice in quick succession, and that second
+         call must not fire a duplicate. Any home load more
+         than 30 seconds after the last fetch re-fetches today
+         as normal, and a fetch still in flight after 30 seconds
+         is superseded by a fresh one. */
+      var rankTodayFetchedAt = 0;
       function ensureRanksForDates(dates) {
         if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return;
+        var today = sgTodayKey();
         var need = [];
         for (var i = 0; i < dates.length; i++) {
           var k = dates[i];
           if (!k || k < RANK_LAUNCH_DATE) continue;
+          if (k === today) {
+            if (Date.now() - rankTodayFetchedAt < 30000) continue;
+            need.push(k);
+            continue;
+          }
           if (rankCache[k] || rankInFlight[k]) continue;
           need.push(k);
         }
         if (!need.length) return;
-        for (var n = 0; n < need.length; n++) rankInFlight[need[n]] = true;
+        for (var n = 0; n < need.length; n++) {
+          rankInFlight[need[n]] = true;
+          if (need[n] === today) rankTodayFetchedAt = Date.now();
+        }
         fetchRankPage(need).then(function (res) {
           for (var j = 0; j < need.length; j++) {
             delete rankInFlight[need[j]];
