@@ -1420,7 +1420,8 @@
         background: #fff; color: var(--ink-soft); cursor: pointer;
       }
       .changelog-btn:active { background: var(--surface-2); }
-      .changelog-btn span { font-size: 17px; font-weight: 700; line-height: 1; color: var(--ink-soft); }
+      .changelog-btn .icon { width: 20px; height: 20px; vertical-align: 0; }
+      .modal-q .icon { width: 18px; height: 18px; }
       .changelog-body h3 { font-size: 15px; font-weight: 800; line-height: 1.3; margin: 18px 0 8px; color: var(--ink); }
       .changelog-body h3:first-child { margin-top: 0; }
       .changelog-body ul { margin: 0 0 4px; padding-left: 20px; color: var(--ink-soft); font-size: 13.5px; line-height: 1.55; }
@@ -1798,7 +1799,7 @@
   <body>
     <header class="site-header">
       <span class="site-logo logo-zap-brand zstage-0" id="siteLogo"><span class="ll-icon ll-icon-left" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43" /><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33" /></svg></span><span class="lz-word lz-can">Can</span><span class="lz-bolt-wrap" aria-hidden="true"><svg class="lz-bolt" viewBox="0 0 40 20" preserveAspectRatio="none"><polyline points="0,10 9,4 15,15 23,5 29,12 40,10" fill="none" stroke="#d9940d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,10 9,4 15,15 23,5 29,12 40,10" fill="none" stroke="#f7c948" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ll-center lz-center"><span class="ll-icon ll-icon-mid" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43" /><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33" /></svg></span><span class="ll-puffs" aria-hidden="true"><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span></span><span class="ll-link">Link</span></span><span class="lz-bolt-wrap" aria-hidden="true"><svg class="lz-bolt" viewBox="0 0 40 20" preserveAspectRatio="none"><polyline points="0,10 11,8 17,15 25,5 31,16 40,10" fill="none" stroke="#d9940d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,10 11,8 17,15 25,5 31,16 40,10" fill="none" stroke="#f7c948" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lz-word lz-meh">Meh</span></span>
-      <span class="header-actions"><button type="button" class="changelog-btn" id="changelogBtn" aria-label="What's new" aria-haspopup="dialog"><span aria-hidden="true">✦</span></button><button type="button" class="bts-btn" id="btsBtn" aria-label="Behind the scenes"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /><path d="M3 17.5l9 5 9-5" /></svg></button>
+      <span class="header-actions"><button type="button" class="changelog-btn" id="changelogBtn" aria-label="What's new" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M17 8h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M7 9h7M7 13h7M7 17h4" /></svg></button><button type="button" class="bts-btn" id="btsBtn" aria-label="Behind the scenes"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /><path d="M3 17.5l9 5 9-5" /></svg></button>
       <button type="button" class="help-btn" id="helpBtn" aria-label="How to Play" aria-haspopup="dialog">?</button></span>
     </header>
     <main class="wrap">
@@ -2390,7 +2391,7 @@
     <div class="howto-overlay" id="changelogOverlay" hidden>
       <div class="howto-modal" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
         <div class="modal-head">
-          <span class="modal-q" aria-hidden="true">✦</span>
+          <span class="modal-q" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M17 8h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M7 9h7M7 13h7M7 17h4" /></svg></span>
           <h2 id="changelogTitle">What's new</h2>
           <button type="button" class="howto-close" id="changelogClose" aria-label="Close What's new"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         </div>
