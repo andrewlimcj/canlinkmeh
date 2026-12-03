@@ -1872,7 +1872,7 @@
             <button type="button" id="btsRestartBtn" class="restart-btn" disabled>↺ Restart</button>
           </div>
           <div class="anim-info">
-            <p class="anim-caption" id="btsAnimCaption" aria-live="polite">Press Play: the reverse BFS starts at the target and grows one ring at a time, spotlighting a few pages in each new ring — then the optimal path from Laksa lights up all at once.</p>
+            <p class="anim-caption" id="btsAnimCaption" aria-live="polite">Press Play: the reverse BFS starts at the target and grows one ring at a time, spotlighting a few pages in each new ring — then the light flows along the optimal path from Laksa, one stop at a time.</p>
             <div class="anim-progress" id="btsAnimProgress" aria-hidden="true"></div>
           </div>
         </section>
@@ -6181,13 +6181,19 @@ function btsInit(btsData) {
 
 
       /* ---------- build animation: reverse BFS with camera tour ---------- */
-      var LAST_STEP = MAXD + 1; // BFS steps 0..MAXD, then one finale step that lights the whole route at once
+      var LAST_STEP = MAXD + 1; // BFS steps 0..MAXD, then the finale: the route lights up one stop at a time, Laksa → … → Hill Street
       var CUM = [], runTotal = 0;
       LAYERS.forEach(function(l){ runTotal += l.length; CUM.push(runTotal); });
-      var INTRO_TEXT = "Press Play: the reverse BFS starts at the target and grows one ring at a time, spotlighting a few pages in each new ring — then the optimal path from Laksa lights up all at once.";
-      var animSub = 0; // 0 reveal/full ring · 1 spotlight A · 2 spotlight B · 3 pull back
+      var INTRO_TEXT = "Press Play: the reverse BFS starts at the target and grows one ring at a time, spotlighting a few pages in each new ring — then the light flows along the optimal path from Laksa, one stop at a time.";
+      // Finale: how many route stops have lit so far (0 before the
+      // finale, 1..ROUTE.length while the light travels the route).
+      function finaleLitCount(){
+        if (animStep <= MAXD) return 0;
+        return Math.min(animSub + 1, ROUTE.length);
+      }
+      var animSub = 0; // 0 reveal/full ring · 1 spotlight A · 2 spotlight B · 3 pull back; in the finale, the index of the stop the light has reached
       function subDuration(){
-        if (animStep > MAXD) return 2600; // hold on the lit optimal path
+        if (animStep > MAXD) return 750; // one stop of the flowing route per step
         if (animStep === 0) return 1300;
         if (animSub === 0) return 900;
         if (animSub === 1 || animSub === 2) return 1750;
@@ -6197,9 +6203,12 @@ function btsInit(btsData) {
         if (animStep < 0){ camFull(700); hideSpotlight(); return; }
         if (animDone){ camFull(900); hideSpotlight(); return; }
         if (animStep > MAXD){
-          // Finale: pull back and light the whole optimal path at once.
+          // Finale: pull back to the full map on the first flow step
+          // and stay there, so the whole route is in view while the
+          // light travels along it one stop at a time. Later flow
+          // steps leave the camera alone — no re-aiming mid-flow.
           hideSpotlight();
-          camFull(1000);
+          if (animSub === 0) camFull(750);
           return;
         }
         if (animStep === 0){ hideSpotlight(); animateCamTo(RC, RC, 780, 1300); return; }
@@ -6272,7 +6281,15 @@ function btsInit(btsData) {
             t = "Layer " + animStep + " — " + LAYERS[animStep].length + " pages that link to layer " + (animStep - 1) + " join the file. " + CUM[animStep] + " of " + NAMES.length + " pages so far.";
           }
         } else {
-          t = "The optimal path lights up — " + ROUTE.join(" → ") + ". " + (ROUTE.length - 1) + " clicks, each stop one layer closer.";
+          // Finale: the light flows along the route one stop at a
+          // time — the caption follows it, naming each stop as it
+          // lights, and only shows the full route once it is all lit.
+          var lit = finaleLitCount();
+          if (lit >= ROUTE.length){
+            t = "The optimal path lights up — " + ROUTE.join(" → ") + ". " + (ROUTE.length - 1) + " clicks, each stop one layer closer.";
+          } else {
+            t = "The light flows along the optimal path — " + ROUTE.slice(0, lit).join(" → ") + " → …";
+          }
         }
         animCaption.textContent = t;
       }
@@ -6280,26 +6297,31 @@ function btsInit(btsData) {
       function applyAnim(){
         var active = animStep >= 0;
         var bfs = active ? Math.min(animStep, MAXD) : MAXD;
-        var finale = active && animStep > MAXD; // optimal path lit all at once
+        var litCount = finaleLitCount(); // route stops lit so far in the finale; 0 outside it
         btsRingsSvg.classList.toggle("anim", active);
         // During a spotlight, only the spotlighted page is labelled
         // (see the .spotlighting CSS): hide the target/ring captions
-        // that would pile on top of the spotlight label.
-        btsRingsSvg.classList.toggle("spotlighting", active && (animSub === 1 || animSub === 2));
+        // that would pile on top of the spotlight label. (BFS layers
+        // only — the finale has its own per-stop labels.)
+        btsRingsSvg.classList.toggle("spotlighting", active && animStep <= MAXD && (animSub === 1 || animSub === 2));
         NAMES.forEach(function(n){
           var d = distOf(n);
           var hide = active && d > bfs;
           if (ringsNodeEls[n]) ringsNodeEls[n].classList.toggle("anim-hide", hide);
           if (d > 0 && ringsEdgeEls[n]) ringsEdgeEls[n].classList.toggle("anim-shown", !active || d <= bfs);
         });
-        ROUTE.forEach(function(n){
-          if (ringsNodeEls[n]) ringsNodeEls[n].classList.toggle("route-lit", finale);
+        // Finale: light the route one stop at a time, Laksa first,
+        // each edge lighting with the stop it leads to — so the light
+        // visibly flows along the route instead of appearing at once.
+        ROUTE.forEach(function(n, i){
+          if (ringsNodeEls[n]) ringsNodeEls[n].classList.toggle("route-lit", i < litCount);
         });
         for (var ri2 = 1; ri2 < ROUTE.length; ri2++){
-          if (ringsEdgeEls[ROUTE[ri2]]) ringsEdgeEls[ROUTE[ri2]].classList.toggle("path-edge", finale);
+          if (ringsEdgeEls[ROUTE[ri2]]) ringsEdgeEls[ROUTE[ri2]].classList.toggle("path-edge", ri2 < litCount);
         }
         for (var li = 0; li < routeLabels.length; li++){
-          routeLabels[li].classList.toggle("anim-shown", finale);
+          // routeLabels are built in ROUTE order (target has no label).
+          routeLabels[li].classList.toggle("anim-shown", li < litCount);
         }
         progressDots.forEach(function(dotEl, d){
           var on = active && bfs >= d;
@@ -6307,8 +6329,8 @@ function btsInit(btsData) {
           dotEl.style.borderColor = on ? dotColor(d) : "";
         });
         if (routePill){
-          routePill.classList.remove("partial");
-          routePill.classList.toggle("on", finale);
+          routePill.classList.toggle("partial", litCount > 0 && litCount < ROUTE.length);
+          routePill.classList.toggle("on", litCount >= ROUTE.length);
         }
         updateCaption();
       }
@@ -6318,9 +6340,11 @@ function btsInit(btsData) {
         animTimer = setTimeout(advance, subDuration());
       }
       function advance(){
-        // Finale: one step past the last layer. BFS phase: cycle sub-steps within a layer first.
+        // Finale: one flow step per route stop — the light reaches
+        // the next stop, then the step past the last stop finishes.
         if (animStep > MAXD){
-          animStep++;
+          if (animSub < ROUTE.length - 1){ animSub++; }
+          else { animStep++; }
         } else if (animStep === 0){
           animStep = 1; animSub = 0;
         } else if (animSub < 3){
