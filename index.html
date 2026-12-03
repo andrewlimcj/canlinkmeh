@@ -249,6 +249,11 @@
       .card-rank-pill:active { background: var(--accent-soft); }
       .card-rank-pill .rank-icon { color: var(--accent); }
       .card-rank-pill[hidden] { display: none; }
+      /* Daily-card pill sits on the header line, right end (same pill,
+         only the position): the header is one flex line, the pill is
+         pushed to the right end and never wraps below it. */
+      #dailyCard .card-tag { flex-wrap: nowrap; }
+      #dailyCard #dailyRankPill { margin: 0 0 0 auto; }
       .rank-slot { display: block; }
       .rank-slot:empty { display: none; }
       .history-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; }
@@ -1816,14 +1821,13 @@
           <button class="btn primary block" id="tutStartBtn"><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Start tutorial</button>
         </div>
 
-        <div class="card">
-          <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyDate"></span></p>
+        <div class="card" id="dailyCard">
+          <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyDate"></span><button class="card-rank-pill" id="dailyRankPill" type="button" hidden></button></p>
           <p class="pair"><span class="pair-start-lab">Start at</span><span class="from" id="dailyStartWord">Teh tarik</span><span class="pair-finish-lab">Finish at</span><span class="to finish-word-card" id="dailyEndWord">Haw Par Villa</span></p>
           <p class="blurb" id="dailyBlurb">The frothy pulled tea you order at the kopitiam. The colourful theme park in Pasir Panjang full of statues and old Chinese stories. On the surface they have nothing in common — your mission is to prove otherwise, one link at a time. The target word always appears in&nbsp;<strong>bold green</strong>, so it's easy to spot.</p>
           <p class="daily-best" id="dailyBest" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4" /><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4.5A2.5 2.5 0 0 0 7 11M17 6h2.5A2.5 2.5 0 0 1 17 11" /></svg><span id="dailyBestText"></span></p>
           <p class="daily-gaveup" id="dailyGaveUp" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg><span id="dailyGaveUpText">You gave up on today's puzzle — but it's not over yet: you're welcome to try again.</span></p>
           <button class="btn primary block" id="playDaily"><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today's puzzle</button>
-          <button class="card-rank-pill" id="dailyRankPill" type="button" hidden></button>
           <button class="btn block btn-past" id="pastPuzzlesBtn" type="button" hidden>Past puzzles <span class="past-count" id="pastCount" aria-hidden="true"></span><span class="past-chev" aria-hidden="true">&rsaquo;</span></button>
         </div>
 
@@ -2459,7 +2463,7 @@
               <div class="rank-row you"><span class="rank-pos">#8</span><span class="rank-score">4 clicks · 0 hints</span><span class="rank-time">1:12</span><span class="rank-you-tag">YOU</span></div>
             </div>
           </div>
-          <p class="wn-foot">Your <b>anonymous rank</b> is decided by <b>fewest clicks</b> first, then <b>fewest hints</b>, then <b>fastest time</b>.</p>
+          <p class="wn-foot">Your <b>anonymous rank</b> is decided by your <b>combined score</b> — clicks plus hints — then <b>fewest clicks</b>, then <b>fastest time</b>.</p>
         </div>
       </div>
     </div>
@@ -3625,9 +3629,13 @@
           timeSeconds: rankSecondsFrom(e)
         };
       }
+      /* Rank order, identical to the Worker's rankCompare:
+         combined score (clicks + hints, lowest wins), then fewest
+         clicks, then fastest time. */
       function rankCompare(a, b) {
+        var sa = a.clicks + a.hints, sb = b.clicks + b.hints;
+        if (sa !== sb) return sa - sb;
         if (a.clicks !== b.clicks) return a.clicks - b.clicks;
-        if (a.hints !== b.hints) return a.hints - b.hints;
         return a.timeSeconds - b.timeSeconds;
       }
       function parseRankResponse(data) {
@@ -3727,7 +3735,7 @@
       /* Compute this finish's rank locally from the cached board
          with a plain for loop: count how many cached entries rank
          strictly ahead of this score (existing rankCompare:
-         clicks, then hints, then time), and the local rank is
+         combined score, then clicks, then time), and the local rank is
          that count + 1. The cached board holds at most the top
          10, so a linear scan is trivial — no binary search. */
       function paintOptimisticRank(dateKey, clicks, hints, timeMs) {
@@ -4005,8 +4013,9 @@
         });
       }
       /* ---------- The ranking board page ----------
-         One day's board: the anonymous top 10, ranked by fewest
-         clicks, then fewest hints, then fastest time, with your
+         One day's board: the anonymous top 10, ranked by combined
+         score (clicks + hints), then fewest clicks, then fastest
+         time, with your
          own row highlighted in place if you made the top 10, or
          pinned below it if you didn't. No names anywhere. When
          this load's finish left a snapshot behind (the submit
@@ -4199,9 +4208,9 @@
           html += '<p class="rank-gap" aria-hidden="true">···</p>';
           html += '<p class="rank-you-label">YOUR RANK' + (isToday ? " · TODAY" : " · " + esc(dayLabel.toUpperCase())) + "</p>";
           html += '<div class="rank-you-card">' + rankRowHtml(own, true) + "</div>";
-          html += '<p class="rank-order">Ranked by <b>fewest clicks</b>, then <b>fewest hints</b>, then <b>fastest time</b>.</p>';
+          html += '<p class="rank-order">Ranked by your <b>combined score</b> (clicks + hints), then <b>fewest clicks</b>, then <b>fastest time</b>.</p>';
         } else {
-          html += '<p class="rank-order">Ranked by <b>fewest clicks</b>, then <b>fewest hints</b>, then <b>fastest time</b>.</p>';
+          html += '<p class="rank-order">Ranked by your <b>combined score</b> (clicks + hints), then <b>fewest clicks</b>, then <b>fastest time</b>.</p>';
         }
         bodyEl.innerHTML = html;
       }
@@ -4226,7 +4235,7 @@
         if (board.total <= 10) {
           html += '<p class="rank-order">With so few finishers, the board shows <b>everyone</b> — the top-10 list grows as the day goes on.</p>';
         } else {
-          html += '<p class="rank-order">Ranked by <b>fewest clicks</b>, then <b>fewest hints</b>, then <b>fastest time</b>.</p>';
+          html += '<p class="rank-order">Ranked by your <b>combined score</b> (clicks + hints), then <b>fewest clicks</b>, then <b>fastest time</b>.</p>';
         }
         bodyEl.innerHTML = html;
       }
