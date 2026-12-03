@@ -1433,15 +1433,26 @@
       #btsScreen .ring-node.route-lit .selring { display: block; }
       #btsScreen .ring-node.route-lit .dot { animation: btsDotGlow 1.5s ease-in-out infinite; filter: drop-shadow(0 0 6px rgba(30,99,200,.9)); }
       @keyframes btsDotGlow { 0%, 100% { filter: drop-shadow(0 0 3px rgba(30,99,200,.5)); } 50% { filter: drop-shadow(0 0 9px rgba(30,99,200,.95)); } }
-      #btsScreen .ring-cap { font-size: 14.5px; font-weight: 700; letter-spacing: .06em; fill: #8a7f68; }
-      #btsScreen .target-cap { font-size: 13px; font-weight: 800; letter-spacing: .06em; fill: var(--ink-faint); }
-      #btsScreen .target-name { font-size: 22px; font-weight: 800; fill: var(--ink); }
+      #btsScreen .ring-cap { font-size: 14.5px; font-weight: 700; letter-spacing: .06em; fill: #8a7f68; transition: opacity .3s ease; }
+      #btsScreen .target-cap { font-size: 13px; font-weight: 800; letter-spacing: .06em; fill: var(--ink-faint); transition: opacity .3s ease; }
+      #btsScreen .target-name { font-size: 22px; font-weight: 800; fill: var(--ink); transition: opacity .3s ease; }
       #btsScreen .route-label { font-size: 15px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
       #btsScreen .sel-label { font-size: 15px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
       #btsScreen .spot-ring-outer { fill: none; stroke: var(--accent); stroke-width: 2; opacity: .35; animation: btsSpotPulse 1.6s ease-in-out infinite; }
       #btsScreen .spot-ring { fill: none; stroke: var(--accent); stroke-width: 4; }
       #btsScreen .spot-label { font-size: 22px; font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
       #btsScreen .spot-sub { font-size: 13px; font-weight: 700; fill: var(--accent-ink); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+      /* While a spotlight is shown, only the spotlighted page's name
+         is labelled on the map: the target name/cap and the layer caps
+         sit within ~60 units of every layer-1 dot, so at phone zoom
+         they pile on top of the spotlight label (and the spot-sub,
+         which duplicates the caption above the map anyway, is never
+         shown). The caption above the map carries the distance/next
+         step, so nothing is lost. */
+      #btsScreen #btsRingsSvg .spot-sub { display: none; }
+      #btsScreen #btsRingsSvg.spotlighting .target-cap,
+      #btsScreen #btsRingsSvg.spotlighting .target-name,
+      #btsScreen #btsRingsSvg.spotlighting .ring-cap { opacity: 0; }
       @keyframes btsSpotPulse { 0% { opacity: .55; } 50% { opacity: .15; } 100% { opacity: .55; } }
       #btsScreen .map-tools { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin: 0 0 8px; }
       #btsScreen .reset-view-btn {
@@ -6105,8 +6116,12 @@ function btsInit(btsData) {
         spotRing.setAttribute("cx", p.x); spotRing.setAttribute("cy", p.y);
         var cos = Math.cos(p.th), sin = Math.sin(p.th);
         var lx = p.x, ly = p.y - 40;
-        // Keep the label inside the zoom window: above the dot for lower half, below for upper half
-        if (sin > .35) ly = p.y - 40; else if (sin < -.35) ly = p.y + 60; else ly = p.y - 40;
+        // Keep the label inside the zoom window and clear of the dot:
+        // above the dot for the lower half, below for the upper half.
+        // The offset is deliberately generous (75–85 units): layer-1
+        // dots sit only 118 units from the centre, so a tight label
+        // lands on top of the target name and the other route labels.
+        if (sin > .35) ly = p.y - 75; else if (sin < -.35) ly = p.y + 85; else ly = p.y - 75;
         spotLabel.setAttribute("x", lx); spotLabel.setAttribute("y", ly);
         spotLabel.textContent = name;
         spotSub.setAttribute("x", lx); spotSub.setAttribute("y", ly + 20);
@@ -6185,11 +6200,18 @@ function btsInit(btsData) {
           camFull(1000);
           return;
         }
-        if (animStep === 0){ hideSpotlight(); animateCamTo(RC, RC, 780, 900); return; }
+        if (animStep === 0){ hideSpotlight(); animateCamTo(RC, RC, 780, 1300); return; }
         var spots = SPOTLIGHTS[animStep] || [];
-        if (animSub === 1 && spots[0]){ showSpotlight(spots[0]); camToNode(spots[0], animStep <= 2 ? 540 : 580, 950); }
-        else if (animSub === 2 && spots[1]){ showSpotlight(spots[1]); camToNode(spots[1], animStep <= 2 ? 540 : 580, 950); }
-        else { hideSpotlight(); camFull(950); }
+        // Camera moves last exactly as long as the step they belong to
+        // (spotlights 1750ms, reveal/pull-back 900/1000ms): the glide
+        // finishes just as the next step fires, so no move is ever
+        // cancelled mid-flight and no move dwells then jumps. The zoom
+        // is also gentler than before (720/660, was 540/580) — inner
+        // rings sit close to the centre, so a deep zoom made the
+        // centre cluster fill the screen and the labels crowd.
+        if (animSub === 1 && spots[0]){ showSpotlight(spots[0]); camToNode(spots[0], animStep <= 2 ? 720 : 660, 1750); }
+        else if (animSub === 2 && spots[1]){ showSpotlight(spots[1]); camToNode(spots[1], animStep <= 2 ? 720 : 660, 1750); }
+        else { hideSpotlight(); camFull(animSub === 0 ? 900 : 1000); }
       }
       var ICON_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.3v11.4c0 .8.9 1.3 1.6.9l8.4-5.7c.6-.4.6-1.4 0-1.8L5.6 1.4C4.9 1 4 1.5 4 2.3z" fill="currentColor"/></svg>';
       var ICON_PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2.5" width="3.6" height="11" rx="1" fill="currentColor"/><rect x="9.4" y="2.5" width="3.6" height="11" rx="1" fill="currentColor"/></svg>';
@@ -6256,6 +6278,10 @@ function btsInit(btsData) {
         var bfs = active ? Math.min(animStep, MAXD) : MAXD;
         var finale = active && animStep > MAXD; // optimal path lit all at once
         btsRingsSvg.classList.toggle("anim", active);
+        // During a spotlight, only the spotlighted page is labelled
+        // (see the .spotlighting CSS): hide the target/ring captions
+        // that would pile on top of the spotlight label.
+        btsRingsSvg.classList.toggle("spotlighting", active && (animSub === 1 || animSub === 2));
         NAMES.forEach(function(n){
           var d = distOf(n);
           var hide = active && d > bfs;
@@ -6314,7 +6340,9 @@ function btsInit(btsData) {
       }
       function startAnim(){
         clearTimeout(animTimer);
-        cancelCam(); applyVB({ x: 0, y: 0, w: 1040, h: 1040 });
+        cancelCam();
+        // No instant viewBox snap: the Layer 0 camera move glides
+        // from wherever the map currently is, so Play never teleports.
         clearSelection();
         setPlayingCard(true);
         animDone = false;
