@@ -180,6 +180,79 @@
       .history-share-btn .icon { width: 19px; height: 19px; vertical-align: 0; }
       .history-empty { color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; margin: 0; }
 
+      .history-rank-note { font-size: 13px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 12px; }
+      .history-rank-note b { color: var(--ink); }
+
+      /* ---------- Anonymous ranking (Screens 18 + 19) ----------
+         Rank card on the finish screen, the top-10 board page and
+         the rank snapshot pills on history rows. Colours and copy
+         follow the mockups exactly; blue is the default card,
+         green only when the player is #1. */
+      .rank-card {
+        display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+        background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 14px;
+        padding: 13px 15px; margin: 0 0 4px; cursor: pointer; font: inherit; color: inherit;
+      }
+      .rank-card[hidden] { display: none; }
+      .rank-card.rank-card-static { cursor: default; }
+      .rank-card-first { background: var(--good-bg); border-color: var(--good); }
+      .rank-trophy { font-size: 26px; line-height: 1; flex: none; }
+      .rank-card-main { flex: 1; min-width: 0; }
+      .rank-big { display: block; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+      .rank-big .rank-num-big { color: var(--accent-ink); }
+      .rank-card-first .rank-big .rank-num-big { color: var(--good-dark); }
+      .rank-sub { display: block; font-size: 13px; line-height: 1.45; color: var(--ink-soft); margin-top: 2px; }
+      .rank-chev { font-size: 20px; line-height: 1; color: var(--accent); flex: none; }
+      .rank-card-first .rank-chev { color: var(--good-dark); }
+      .rank-fine { font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); margin: 8px 2px 0; }
+      .rank-fine b { color: var(--ink); }
+      .rank-unavailable { font-size: 13px; line-height: 1.55; color: var(--ink-soft); margin: 8px 2px 0; }
+      .rank-list-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 6px 8px; margin: 0 0 12px; }
+      .rank-row { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; }
+      .rank-row + .rank-row { border-top: 1px solid #f0ead6; }
+      .rank-pos { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--ink-soft); width: 36px; flex: none; }
+      .rank-row.top .rank-pos { color: var(--accent-ink); }
+      .rank-score { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; }
+      .rank-time { font-family: var(--mono); font-size: 13.5px; font-weight: 700; color: var(--ink-soft); flex: none; }
+      .rank-row.you { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+      .rank-row.you .rank-pos { color: var(--accent-ink); }
+      .rank-row.you .rank-time { color: var(--accent-ink); }
+      .rank-you-tag { flex: none; background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; border-radius: 999px; padding: 3px 8px; }
+      .rank-gap { text-align: center; font-size: 14px; letter-spacing: 3px; color: #b9ac8a; padding: 4px 0 2px; line-height: 1; margin: 0; }
+      .rank-you-label { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--ink-faint); margin: 0 2px 6px; }
+      .rank-you-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 6px 8px; margin: 0 0 12px; }
+      .rank-you-card .rank-row + .rank-row { border-top: none; }
+      .rank-note-box { background: var(--chip); border: 1px solid #e0d3ae; border-radius: 12px; padding: 11px 13px; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 10px; }
+      .rank-note-box b { color: var(--ink); }
+      .rank-note-box.blue { background: var(--accent-soft); border-color: #c9daf5; }
+      .rank-order { font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); text-align: center; margin: 0 4px 12px; }
+      .rank-how { background: var(--accent-soft); border: 1px solid #c9daf5; border-radius: 12px; padding: 12px 13px 4px; margin: 0 0 12px; }
+      .rank-how-title { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--accent-ink); margin: 0 0 8px; }
+      .rank-how p { font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 8px; }
+      .rank-how p b { color: var(--ink); }
+      .rank-snap-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 7px 0 0; }
+      .rank-snap-pill {
+        display: inline-flex; align-items: center; gap: 5px;
+        background: var(--accent-soft); border: 1px solid #c9daf5; color: var(--accent-ink);
+        border-radius: 999px; padding: 3px 10px;
+        font-size: 12.5px; font-weight: 800; line-height: 1.35; white-space: nowrap;
+      }
+      .rank-snap-note { font-size: 12px; line-height: 1.4; color: var(--ink-soft); }
+      .rank-na-pill {
+        display: inline-flex; align-items: center; gap: 5px;
+        background: var(--chip); border: 1px solid #e0d3ae; color: var(--ink-soft);
+        border-radius: 999px; padding: 3px 10px;
+        font-size: 12.5px; font-weight: 700; line-height: 1.35; white-space: nowrap;
+      }
+      .hist-rank-chev { font-size: 20px; line-height: 1; color: #b9ac8a; flex: none; }
+      .history-rank-btn {
+        flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
+        background: none; border: none; padding: 0; min-height: 0;
+        text-align: left; font: inherit; color: inherit; cursor: pointer;
+      }
+      .history-rank-btn:active { opacity: 0.7; }
+      .history-rank-btn .history-main { flex: 1; min-width: 0; }
+
       /* Past puzzles (Screen 12 of the design mockups): no list
          on the home page — a white "Past puzzles · N" button sits
          directly under the blue daily button, and tapping it
@@ -1707,6 +1780,7 @@
         <section class="history" id="historyCard">
           <h2 class="history-title">Your streak so far</h2>
           <p class="history-summary" id="historySummary">No games played yet</p>
+          <p class="history-rank-note" id="historyRankNote" hidden>Rankings began on <b>4 Dec</b> &mdash; tap a ranked day to see that day&rsquo;s ranking. Earlier days were played before rankings launched.</p>
           <ul class="history-list" id="historyList"></ul>
           <p class="history-empty" id="historyEmpty">No games yet — your first win will live here. Play today's puzzle and get your streak going; only your first scored attempt each day counts.</p>
         </section>
@@ -2044,6 +2118,20 @@
         </div>
       </section>
 
+      <!-- ============ RANKING (Screens 18 + 19) ============
+           One page for every board: today's board from the finish
+           screen, and a frozen past day's board from a history row.
+           Filled in by renderRankBoard(); nothing here is static. -->
+      <section id="rankScreen" hidden>
+        <div class="back-bar">
+          <button class="back-link" type="button" id="rankBackBtn"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> <span id="rankBackLabel">Your result</span></button>
+        </div>
+        <h2 class="past-page-title" id="rankTitle">Today&rsquo;s ranking</h2>
+        <p class="past-page-sub" id="rankSub"></p>
+        <div id="rankContent"></div>
+        <button class="btn btn-white" type="button" id="rankBackBtnBottom" style="margin-top:6px;">Back to your result</button>
+      </section>
+
       <!-- ============ PLAY ============ -->
       <section id="playScreen" hidden>
         <div class="play-top" id="playTop">
@@ -2105,6 +2193,13 @@
           <div class="stat-col"><b id="finishTime">0:00</b><span>Time</span></div>
           <div class="stat-col"><b id="finishHints">0</b><span>Hints</span></div>
         </div>
+        <button class="rank-card" id="rankCard" type="button" hidden>
+          <span class="rank-trophy" id="rankTrophy" aria-hidden="true" hidden>&#129351;</span>
+          <span class="rank-card-main"><span class="rank-big" id="rankBig"></span><span class="rank-sub" id="rankSub"></span></span>
+          <span class="rank-chev" aria-hidden="true">&rsaquo;</span>
+        </button>
+        <p class="rank-fine" id="rankFine" hidden></p>
+        <p class="rank-unavailable" id="rankUnavailable" hidden>Rankings unavailable right now</p>
         <div class="badge-box badge-blue" id="bestCompare" hidden></div>
         <div class="badge-box badge-green" id="finishBoxGreen" hidden><b>Share card ready</b>Your share card is below — it keeps your route private until you share it.</div>
 
@@ -2491,7 +2586,7 @@
       var ICON_FLAG = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg>';
       var ICON_RESTART = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>';
       var ICON_SHARE = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7l4-3 4 3" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>';
-      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen"), graphScreen = $("graphScreen"), historyShareScreen = $("historyShareScreen"), btsScreen = $("btsScreen");
+      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen"), graphScreen = $("graphScreen"), historyShareScreen = $("historyShareScreen"), btsScreen = $("btsScreen"), rankScreen = $("rankScreen");
 
       function fmtDate(d) {
         return d.toLocaleDateString("en-SG", { day: "numeric", month: "short" });
@@ -3150,6 +3245,14 @@
               hints: typeof e.hints === "number" ? e.hints : 0,
               outcome: e.outcome,
               hasStats: e.hasStats !== false && typeof e.clicks === "number",
+              // Rank snapshot (Screens 18 + 19): {rank, total,
+              // top: [{rank, clicks, hints, timeSeconds}], clicks,
+              // hints, timeSeconds, date} — written at finish time
+              // and never changed afterwards, so a day's rank never
+              // drifts as more players finish. Entries saved before
+              // rankings launched (or when the Worker was
+              // unreachable) have no rank: null, not a guess.
+              rank: (e.rank && typeof e.rank === "object" && typeof e.rank.rank === "number" && typeof e.rank.total === "number") ? e.rank : null,
               // The run's landed pages, kept only so this day's
               // share card (Screen 13) can rebuild its coloured
               // dots later. Internal only — the card itself still
@@ -3345,12 +3448,37 @@
           // "Not played" rows get no icon — there is nothing to
           // share yet. Tapping anywhere else on a row does
           // nothing, exactly as before.
-          html += '<li class="history-row"><div class="history-main"><span class="history-date">' + esc(label) + "</span>";
+          // Rank snapshot (Screens 18 + 19): a finished day on or
+          // after the 4 Dec launch shows its frozen "#N of M" pill
+          // and the whole row is tappable to open that day's board.
+          // A day before launch shows "Rankings not available" and
+          // is NOT tappable — no scores were ever sent for it. A
+          // gave-up day has no rank at all, and a ranked day whose
+          // snapshot never arrived (Worker unreachable at finish)
+          // shows "Rank not saved" and is not tappable either.
+          var rankable = !!(entry && entry.outcome === "finished" && entry.date >= RANK_LAUNCH_DATE && entry.rank && typeof entry.rank.rank === "number" && typeof entry.rank.total === "number");
+          var rankLine = "";
+          if (entry && entry.outcome === "finished" && entry.date >= RANK_LAUNCH_DATE) {
+            rankLine = rankable
+              ? '<span class="rank-snap-line"><span class="rank-snap-pill">#' + entry.rank.rank + " of " + entry.rank.total + '</span><span class="rank-snap-note">your rank when you finished</span></span>'
+              : '<span class="rank-snap-line"><span class="rank-na-pill">Rank not saved</span><span class="rank-snap-note">rankings were unavailable when you finished</span></span>';
+          } else if (entry && entry.date < RANK_LAUNCH_DATE) {
+            rankLine = '<span class="rank-snap-line"><span class="rank-na-pill">Rankings not available</span><span class="rank-snap-note">&mdash; played before rankings launched</span></span>';
+          }
+          html += '<li class="history-row">';
+          if (rankable) {
+            html += '<button type="button" class="history-rank-btn" data-rank-date="' + esc(key) + '" aria-label="See the ' + esc(label) + ' ranking: ' + esc(entry.start) + " to " + esc(entry.target) + ", you finished number " + entry.rank.rank + " of " + entry.rank.total + '"><div class="history-main"><span class="history-date">' + esc(label) + "</span>";
+          } else {
+            html += '<div class="history-main"><span class="history-date">' + esc(label) + "</span>";
+          }
           if (entry) {
             if (entry.start && entry.target) {
               html += '<span class="history-route">' + esc(entry.start) + ' <span class="history-arrow" aria-hidden="true">&rarr;</span> <span class="history-finish">' + esc(entry.target) + "</span></span>";
             }
-            html += '<span class="history-stats' + (entry.outcome === "gaveup" ? " is-gaveup" : "") + '">' + esc(historyResultText(entry)) + "</span></div>";
+            html += '<span class="history-stats' + (entry.outcome === "gaveup" ? " is-gaveup" : "") + '">' + esc(historyResultText(entry)) + "</span>";
+            if (rankLine) html += rankLine;
+            html += "</div>";
+            if (rankable) html += '<span class="hist-rank-chev" aria-hidden="true">&rsaquo;</span></button>';
             html += '<button type="button" class="history-share-btn" data-history-share="' + esc(key) + '" aria-label="Share your result for ' + esc(label) + '">' + ICON_SHARE + "</button>";
           } else {
             html += '<span class="history-route is-empty-note">No result for this day yet.</span>';
@@ -3359,6 +3487,12 @@
           html += "</li>";
         }
         listEl.innerHTML = html;
+        var noteEl = $("historyRankNote");
+        if (noteEl) {
+          var anyRankedDay = false;
+          for (var rd = 0; rd < history.length; rd++) { if (history[rd].date >= RANK_LAUNCH_DATE) anyRankedDay = true; }
+          noteEl.hidden = !anyRankedDay;
+        }
         var shareBtns = listEl.querySelectorAll("[data-history-share]");
         for (var sb = 0; sb < shareBtns.length; sb++) {
           shareBtns[sb].addEventListener("click", function (ev) {
@@ -3366,6 +3500,326 @@
             openHistoryShare(this.getAttribute("data-history-share"));
           });
         }
+        var rankBtns = listEl.querySelectorAll("[data-rank-date]");
+        for (var rb = 0; rb < rankBtns.length; rb++) {
+          rankBtns[rb].addEventListener("click", function (ev) {
+            if (ev) ev.stopPropagation();
+            openRankFromHistory(this.getAttribute("data-rank-date"));
+          });
+        }
+      }
+
+      /* ---------- Anonymous ranking (Screens 18 + 19) ----------
+         Game side only. The Worker (POST /rank) keeps the board;
+         the game only ever sends one score per day and keeps the
+         snapshot it gets back, next to that day's history entry.
+         - Device ID: one fixed random ID, generated once and kept
+           in localStorage (canlinkmeh:device-id:v1). Never an IP:
+           an IP changes between wifi and mobile data, so it is
+           never used to say who a player is.
+         - Only an OFFICIAL daily finish counts: the first scored
+           attempt of the day, finished (never a give-up, never
+           practice, never a past-puzzle practice run, never the
+           tutorial, never a replay). Ranked days start at midnight
+           at the start of 4 Dec 2026 (RANK_LAUNCH_DATE); 4 Dec is
+           the first ranked day and 30 Nov-3 Dec have no board.
+         - Request: POST WORKER_URL + "/rank" with
+           {date: "YYYY-MM-DD", deviceId, clicks, hints, timeSeconds}
+           (timeSeconds = active time, whole seconds).
+           Expected response: {rank, total, top: [{rank, clicks,
+           hints, timeSeconds}, ...]} — top is the board as it
+           stood when this score landed, best first (fewest clicks,
+           then fewest hints, then fastest time). parseRankResponse
+           also accepts the near variants totalPlayers / players /
+           count for total, top10 / board / entries for the list,
+           and time / timeMs for a row's time, so a small Worker-side
+           shape change does not break the game; anything without a
+           numeric rank + total is treated as a failure.
+         - The snapshot is saved locally next to the day's history
+           entry (entry.rank) the moment it arrives, and never
+           overwritten — the finish screen, the history row and the
+           board page all read that frozen snapshot, never a live
+           re-fetch. Scores are localStorage-first, server-second:
+           if the Worker is unreachable or the reply is unusable,
+           the finish still works, the share card / streak / history
+           / best are untouched, and only a quiet "Rankings
+           unavailable right now" line shows instead of a rank. */
+      var RANK_LAUNCH_DATE = "2026-12-04";
+      var DEVICE_ID_KEY = "canlinkmeh:device-id:v1";
+      var currentRank = null; /* snapshot for the finish on screen now */
+      var rankReturn = "finish"; /* where the board's Back goes: "finish" or "home" */
+      function getDeviceId() {
+        try {
+          var id = window.localStorage.getItem(DEVICE_ID_KEY);
+          if (id && /^[0-9a-f]{32}$/.test(id)) return id;
+          var bytes = new Uint8Array(16);
+          if (window.crypto && window.crypto.getRandomValues) {
+            window.crypto.getRandomValues(bytes);
+          } else {
+            for (var i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+          }
+          var hex = "";
+          for (var j = 0; j < bytes.length; j++) hex += ("0" + bytes[j].toString(16)).slice(-2);
+          try { window.localStorage.setItem(DEVICE_ID_KEY, hex); } catch (e) {}
+          return hex;
+        } catch (e) {
+          return "00000000000000000000000000000000";
+        }
+      }
+      function rankSecondsFrom(e) {
+        if (!e) return 0;
+        if (typeof e.timeSeconds === "number") return Math.max(0, Math.round(e.timeSeconds));
+        if (typeof e.timeMs === "number") return Math.max(0, Math.round(e.timeMs / 1000));
+        if (typeof e.time === "number") return Math.max(0, Math.round(e.time));
+        if (typeof e.time === "string") {
+          var parts = e.time.split(":");
+          if (parts.length === 2) return Math.max(0, (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0));
+          if (parts.length === 3) return Math.max(0, (parseInt(parts[0], 10) || 0) * 3600 + (parseInt(parts[1], 10) || 0) * 60 + (parseInt(parts[2], 10) || 0));
+        }
+        return 0;
+      }
+      function rankRowFrom(e, fallbackRank) {
+        if (!e) return null;
+        var clicks = typeof e.clicks === "number" ? e.clicks : null;
+        if (clicks == null || clicks < 0) return null;
+        return {
+          rank: typeof e.rank === "number" ? e.rank : fallbackRank,
+          clicks: clicks,
+          hints: typeof e.hints === "number" ? e.hints : 0,
+          timeSeconds: rankSecondsFrom(e)
+        };
+      }
+      function rankCompare(a, b) {
+        if (a.clicks !== b.clicks) return a.clicks - b.clicks;
+        if (a.hints !== b.hints) return a.hints - b.hints;
+        return a.timeSeconds - b.timeSeconds;
+      }
+      function parseRankResponse(data) {
+        if (!data || typeof data !== "object") return null;
+        if (data.data && typeof data.data === "object") data = data.data;
+        var rank = (typeof data.rank === "number") ? data.rank : (typeof data.myRank === "number" ? data.myRank : (typeof data.position === "number" ? data.position : null));
+        var total = (typeof data.total === "number") ? data.total : (typeof data.totalPlayers === "number" ? data.totalPlayers : (typeof data.players === "number" ? data.players : (typeof data.count === "number" ? data.count : null)));
+        if (rank == null || total == null || rank < 1 || total < 1 || rank > total) return null;
+        var rawTop = data.top || data.top10 || data.board || data.entries || data.ranks || [];
+        if (!Array.isArray(rawTop)) rawTop = [];
+        var top = [];
+        for (var i = 0; i < rawTop.length; i++) {
+          var row = rankRowFrom(rawTop[i], i + 1);
+          if (row) top.push(row);
+        }
+        top.sort(rankCompare);
+        for (var k = 0; k < top.length; k++) top[k].rank = k + 1;
+        top = top.slice(0, 10);
+        return { rank: rank, total: total, top: top };
+      }
+      function saveRankSnapshot(date, snap) {
+        if (!date || !snap) return;
+        try {
+          var list = loadHistory();
+          var found = false;
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].date === date) {
+              if (list[i].rank) return; /* frozen already — never overwrite */
+              list[i].rank = snap;
+              found = true;
+            }
+          }
+          if (!found) return;
+          saveHistoryList(list);
+        } catch (e) { /* rank is a bonus — never break history for it */ }
+      }
+      function hideRankCard() {
+        var card = $("rankCard"), fine = $("rankFine"), unav = $("rankUnavailable");
+        if (card) card.hidden = true;
+        if (fine) fine.hidden = true;
+        if (unav) unav.hidden = true;
+        currentRank = null;
+      }
+      function renderRankCard(snap) {
+        if (!snap) return;
+        currentRank = snap;
+        var card = $("rankCard"), fine = $("rankFine"), unav = $("rankUnavailable");
+        if (!card) return;
+        if (unav) unav.hidden = true;
+        var isFirst = snap.rank === 1;
+        card.classList.toggle("rank-card-first", isFirst);
+        var trophy = $("rankTrophy");
+        if (trophy) trophy.hidden = !isFirst;
+        var big = $("rankBig"), sub = $("rankSub");
+        if (big) big.innerHTML = "You&rsquo;re <span class=\"rank-num-big\">#" + snap.rank + "</span> of " + snap.total + " players today";
+        if (sub) sub.textContent = isFirst ? "Top of today’s board — so far. See the top 10" : "See today’s top 10 — no names, just scores";
+        card.setAttribute("aria-label", "You are number " + snap.rank + " of " + snap.total + " players today. See today's top 10");
+        if (fine) {
+          fine.hidden = false;
+          fine.innerHTML = isFirst
+            ? "First place <b>for now</b> — anyone who matches your clicks with a faster time takes the spot."
+            : "Your rank is where you stood <b>when you finished</b> — it can slip as more people play today.";
+        }
+        card.hidden = false;
+      }
+      function showRankUnavailable() {
+        var unav = $("rankUnavailable");
+        if (unav) unav.hidden = false;
+      }
+      /* Submit one official daily finish. Returns a promise of the
+         snapshot, or null on any failure. Callers never await it
+         for the finish screen — the card appears when the reply
+         lands, and a failure only shows the quiet unavailable line. */
+      function submitRankForOfficial(date, clicks, hints, timeMs) {
+        if (!date || date < RANK_LAUNCH_DATE) return Promise.resolve(null);
+        if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return Promise.resolve(null);
+        try {
+          var hist = loadHistory();
+          for (var i = 0; i < hist.length; i++) {
+            if (hist[i].date === date && hist[i].rank) return Promise.resolve(hist[i].rank);
+          }
+        } catch (e) {}
+        var timeSeconds = Math.max(0, Math.round((timeMs || 0) / 1000));
+        return fetch(WORKER_URL + "/rank", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ date: date, deviceId: getDeviceId(), clicks: clicks, hints: hints, timeSeconds: timeSeconds })
+        }).then(function (res) {
+          if (!res || !res.ok) throw new Error("rank HTTP " + (res && res.status));
+          return res.json();
+        }).then(function (data) {
+          var snap = parseRankResponse(data);
+          if (!snap) throw new Error("rank reply unusable");
+          snap.date = date;
+          snap.clicks = clicks;
+          snap.hints = hints;
+          snap.timeSeconds = timeSeconds;
+          saveRankSnapshot(date, snap);
+          renderRankCard(snap);
+          return snap;
+        }).catch(function () {
+          showRankUnavailable();
+          return null;
+        });
+      }
+      function rankScoreLine(clicks, hints, timeSeconds) {
+        return clicks + (clicks === 1 ? " click" : " clicks") + " · " + hints + (hints === 1 ? " hint" : " hints") + " · " + fmtTime(timeSeconds * 1000);
+      }
+      function rankRowHtml(row, isYou) {
+        return '<div class="rank-row' + (row.rank <= 3 ? " top" : "") + (isYou ? " you" : "") + '"><span class="rank-pos">#' + row.rank + '</span><span class="rank-score">' +
+          row.clicks + (row.clicks === 1 ? " click" : " clicks") + " · " + row.hints + (row.hints === 1 ? " hint" : " hints") +
+          '</span><span class="rank-time">' + esc(fmtTime(row.timeSeconds * 1000)) + "</span>" + (isYou ? '<span class="rank-you-tag">YOU</span>' : "") + "</div>";
+      }
+      /* Render one frozen board into #rankContent and show the rank
+         page. snap is the frozen snapshot ({rank, total, top,
+         clicks, hints, timeSeconds, date}); entry is that day's
+         history entry (start/target for the heading). opts:
+         {returnTo: "finish"|"home", fromHistory: bool}. The board
+         is exactly the snapshot — no live re-fetch, so it can
+         never drift after the day. */
+      function openRankBoard(snap, entry, opts) {
+        if (!snap || !entry) return;
+        opts = opts || {};
+        rankReturn = opts.returnTo === "home" ? "home" : "finish";
+        currentRank = snap;
+        var fromHistory = !!opts.fromHistory;
+        var dayDate = dateFromKey(entry.date);
+        var dayLabel = dayDate ? fmtDate(dayDate) : entry.date;
+        var dayLabelYear = dayDate ? fmtDateWithYear(dayDate) : entry.date;
+        var titleEl = $("rankTitle"), subEl = $("rankSub"), contentEl = $("rankContent");
+        var backLabel = $("rankBackLabel"), backBottom = $("rankBackBtnBottom");
+        var isToday = entry.date === sgTodayKey();
+        if (titleEl) titleEl.textContent = isToday ? "Today’s ranking" : dayLabel + " ranking";
+        if (backLabel) backLabel.textContent = rankReturn === "home" ? "Your streak" : "Your result";
+        if (backBottom) backBottom.textContent = rankReturn === "home" ? "Back to your streak" : "Back to your result";
+        var sub = "<b>" + esc(dayLabel) + " · " + esc(entry.start) + " → " + esc(entry.target) + "</b> · ";
+        if (entry.date === RANK_LAUNCH_DATE) {
+          sub += "The <b>first day with a ranking</b> — rankings launched at midnight, at the start of 4 Dec. The board as it stood <b>when you finished</b>: " + snap.total + " players were in by then. No names, just ranks and scores.";
+        } else if (fromHistory) {
+          sub += "The board as it stood <b>when you finished</b> — " + snap.total + " players were in by then. No names, just ranks and scores.";
+        } else if (isToday) {
+          sub += snap.total + " players have finished so far. No names — just ranks and scores.";
+        } else {
+          sub += "The board as it stood <b>when you finished</b> — " + snap.total + " players were in by then. No names, just ranks and scores.";
+        }
+        if (subEl) subEl.innerHTML = sub;
+        /* The top list, with your row inside it when you made the
+           top 10 (or when the field is small) — and pinned below
+           it when you did not. If the snapshot's top does not
+           already hold your row (e.g. the Worker returned only
+           the leaders), your own score is slotted in at your rank
+           so your row is always visible. */
+        var top = (snap.top || []).slice(0, 10);
+        var own = { rank: snap.rank, clicks: snap.clicks, hints: snap.hints, timeSeconds: snap.timeSeconds };
+        var youInTop = false;
+        for (var i = 0; i < top.length; i++) {
+          if (top[i].rank === snap.rank) { youInTop = true; top[i] = own; }
+        }
+        var inTop10 = snap.rank <= 10;
+        if (inTop10 && !youInTop) {
+          top.push(own);
+          top.sort(rankCompare);
+          for (var s = 0; s < top.length; s++) top[s].rank = s + 1;
+          top = top.slice(0, 10);
+        }
+        var html = "";
+        html += '<div class="rank-card rank-card-static' + (snap.rank === 1 ? " rank-card-first" : "") + '" aria-label="You finished number ' + snap.rank + " of " + snap.total + " on " + esc(dayLabelYear) + '">' +
+          (snap.rank === 1 ? '<span class="rank-trophy" aria-hidden="true">&#129351;</span>' : "") +
+          '<span class="rank-card-main"><span class="rank-big">' + (fromHistory ? "You finished " : "You’re ") + '<span class="rank-num-big">#' + snap.rank + "</span> of " + snap.total + (fromHistory ? "" : " players today") + "</span>" +
+          '<span class="rank-sub">' + esc(rankScoreLine(snap.clicks, snap.hints, snap.timeSeconds)) + (fromHistory ? " — kept with this day in your history" : "") + "</span></span></div>";
+        html += '<div class="rank-list-card" aria-label="Top 10 for ' + esc(dayLabel) + '">';
+        for (var r = 0; r < top.length; r++) html += rankRowHtml(top[r], top[r].rank === snap.rank);
+        html += "</div>";
+        if (snap.total <= 10) {
+          html += '<p class="rank-order">With so few finishers, the board shows <b>everyone</b> — the top-10 list grows as the day goes on.</p>';
+        } else if (!inTop10) {
+          html += '<p class="rank-gap" aria-hidden="true">···</p>';
+          html += '<p class="rank-you-label">YOUR RANK' + (fromHistory ? " · " + esc(dayLabel.toUpperCase()) : "") + "</p>";
+          html += '<div class="rank-you-card">' + rankRowHtml(own, true) + "</div>";
+          html += '<p class="rank-order">Ranked by <b>fewest clicks</b>, then <b>fewest hints</b>, then <b>fastest time</b>.</p>';
+        } else {
+          html += '<p class="rank-order">Ranked by <b>fewest clicks</b>, then <b>fewest hints</b>, then <b>fastest time</b>.</p>';
+        }
+        if (entry.date === RANK_LAUNCH_DATE) {
+          html += '<div class="rank-note-box blue"><b>The first board there ever was.</b> Rankings switched on at midnight at the start of 4 Dec, so this is the earliest ranking in the game. Days before it — 30 Nov to 3 Dec — have no board at all: no scores were sent to the server back then, so those history rows just say “Rankings not available”.</div>';
+        } else if (snap.total <= 10) {
+          html += '<div class="rank-note-box blue"><b>Early days.</b> Your #' + snap.rank + " is a snapshot from when you finished — expect it to move as more players finish today. It only settles when the day ends.</div>";
+        } else if (fromHistory) {
+          html += '<div class="rank-note-box blue"><b>A snapshot, not a final table.</b> This is the board as it stood when you finished. More players finished later that day, but the #' + snap.rank + " kept in your history never changed.</div>";
+        } else {
+          html += '<div class="rank-note-box blue"><b>A snapshot, not a final table.</b> This is the board as it stood when you finished. More players finish through the day, so check back tonight and your #' + snap.rank + " may have moved.</div>";
+        }
+        html += '<div class="rank-note-box"><b>Only ' + (fromHistory ? "that day’s" : "today’s") + ' official results count.</b> ' +
+          (fromHistory
+            ? "Practice runs, past-puzzle practice and the tutorial never appear on any board — and replaying " + esc(dayLabel) + " can’t change your #" + snap.rank + "."
+            : "Your rank comes from your first scored attempt at today’s daily puzzle. Practice runs, past-puzzle practice and the tutorial never appear here — and replaying today won’t change your rank.") + "</div>";
+        html += '<div class="rank-how"><p class="rank-how-title">HOW THE RANKING WORKS</p>' +
+          "<p><b>Anonymous, always.</b> There are no names, accounts or profiles on the board — every row is just a rank and a score: clicks, hints and time. Your own row is the only one marked, with a blue <b>YOU</b> tag, and only you see it that way.</p>" +
+          "<p><b>One order for everyone.</b> Fewest clicks first, then fewest hints, then fastest time — the same order the game already uses for your personal best. A slower 0-hint finish still beats a faster 1-hint finish on the same clicks.</p>" +
+          "<p><b>Only the official daily counts.</b> Your ranked score is your first scored attempt at today’s daily puzzle — the same result that goes in your history and on your share card. Practice runs of today’s puzzle, past-puzzle practice and the tutorial are never ranked and never shown.</p>" +
+          "<p><b>Replays can’t move you.</b> Playing today’s puzzle again in practice doesn’t change your rank, your official result or the board — the rank is locked in the moment your official run finishes.</p>" +
+          "<p><b>A snapshot at finish time.</b> The number on the finish screen is your rank among everyone who had finished when you did. As more players finish, the board fills up and ranks can slip; the top-10 view always shows the board as it stood at your finish.</p>" +
+          "<p><b>Short fields stay short.</b> Early in the day there may only be a handful of finishers, so the board simply lists everyone there is — no padding, no empty rows — and grows into a full top 10 by mid-morning.</p></div>";
+        html += '<div class="rank-how"><p class="rank-how-title">HOW YOUR RANK IS KEPT</p>' +
+          "<p><b>One fixed ID on this device.</b> The first time you play, the game makes up a long random ID and saves it in the game on this device. That ID — and nothing else — is sent with your score, so the game knows this finish is yours.</p>" +
+          "<p><b>It’s not your IP address.</b> Your IP changes when you switch from wifi to mobile data, so it’s never used to say who you are. Switch networks all you like — at home, on the train, anywhere — and your rank is still yours.</p>" +
+          "<p><b>Only your official daily score counts.</b> One score per day: your first scored attempt at that day’s puzzle. Practice runs, past-puzzle practice and the tutorial never appear on any board.</p>" +
+          "<p><b>The rank you see is a snapshot.</b> It’s where you stood at the moment you finished — #" + snap.rank + " of the " + snap.total + " players who had finished by then. More people played after you, but your history keeps the #" + snap.rank + ", exactly as it was.</p></div>";
+        if (contentEl) contentEl.innerHTML = html;
+        show("rank");
+      }
+      function openRankFromHistory(date) {
+        var hist = loadHistory();
+        for (var i = 0; i < hist.length; i++) {
+          if (hist[i].date === date && hist[i].rank && hist[i].outcome === "finished") {
+            openRankBoard(hist[i].rank, hist[i], { returnTo: "home", fromHistory: true });
+            return;
+          }
+        }
+      }
+      function openRankFromFinish() {
+        if (!currentRank) return;
+        var hist = loadHistory();
+        var entry = null;
+        for (var i = 0; i < hist.length; i++) {
+          if (hist[i].date === currentRank.date) { entry = hist[i]; break; }
+        }
+        if (!entry) entry = { date: currentRank.date, start: (state.race && state.race.start) || "", target: (state.race && state.race.target) || "", clicks: currentRank.clicks, hints: currentRank.hints, timeMs: currentRank.timeSeconds * 1000, outcome: "finished" };
+        openRankBoard(currentRank, entry, { returnTo: "finish", fromHistory: false });
       }
 
       /* ---------- Share from history (Screen 13) ----------
@@ -3937,6 +4391,7 @@
         graphScreen.hidden = screen !== "graph";
         btsScreen.hidden = screen !== "bts";
         historyShareScreen.hidden = screen !== "historyShare";
+        rankScreen.hidden = screen !== "rank";
         playScreen.hidden = screen !== "play";
         finishScreen.hidden = screen !== "finish";
         if (screen === "graph") { loadJourney(); loadFeedbackPublic(); }
@@ -5027,6 +5482,7 @@
       }
 
       function winRace() {
+        hideRankCard();
         stopTimer();
         state.finished = true;
         lastFinishKind = "win";
@@ -5050,6 +5506,13 @@
           // This first finish is the day's official scored attempt.
           saveOfficial(r, { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, path: state.path.slice() });
           recordHistory(r, { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, path: state.path.slice() });
+          // Ranked finish (daily only, finished only): submit the
+          // official score once — never for practice / tutorial /
+          // past-puzzle runs, which never reach this branch. The
+          // POST is fire-and-forget for the finish screen: the
+          // rank card appears when the reply lands, and a failure
+          // only shows the quiet unavailable line.
+          if (r.id === "daily") submitRankForOfficial(keyDateForRace(r), thisResult.clicks, thisResult.hints, thisResult.timeMs);
           state.practiceOfficial = { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, hasStats: true, path: state.path.slice() };
           // A finish supersedes an earlier gave-up today (only
           // reachable via legacy records — a scored give-up now
@@ -5141,6 +5604,7 @@
       }
 
       function giveUp() {
+        hideRankCard();
         // Cancel anything still loading, so a late page load cannot
         // overwrite this finish screen afterwards.
         state.runId += 1;
@@ -7915,6 +8379,9 @@ function btsInit(btsData) {
       $("againBtn").addEventListener("click", function () { if (state.race) startRace(state.race); });
       $("tutPlayDailyBtn").addEventListener("click", playDailyRace);
       $("homeBtn").addEventListener("click", function () { stopTimer(); show("home"); });
+      $("rankCard").addEventListener("click", openRankFromFinish);
+      $("rankBackBtn").addEventListener("click", function () { show(rankReturn); });
+      $("rankBackBtnBottom").addEventListener("click", function () { show(rankReturn); });
       /* Home on the game screen: a plain exit that is NOT giving up.
          It cancels any load still in flight and stops the clock, so a
          player stuck on a failed load or a dead end can just leave —
