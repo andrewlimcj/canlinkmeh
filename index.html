@@ -3227,7 +3227,7 @@
       function recordPlay(kind) {
         if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return;
         try {
-          fetch(WORKER_URL + "/play", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: kind }) }).catch(function () {});
+          fetch(WORKER_URL + "/play", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: kind, deviceId: getDeviceId() }) }).catch(function () {});
         } catch (e) { /* counting must never block or break gameplay */ }
       }
       function dateKeyFor(d) {
