@@ -6114,6 +6114,7 @@ function btsInit(btsData) {
 
 
       /* ---------- selection + detail panel ---------- */
+      var selected = null; // currently selected ring node (null = none)
       function select(name, scroll){
         stopAnimIfRunning();
         selected = name;
