@@ -2725,6 +2725,18 @@
       function fmtDateWithYear(d) {
         return d.toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" });
       }
+      /* "4 Dec 2026, 1:24 AM" — a wall-clock moment in Singapore
+         time, for the rank line's "as of …" stamp. Same pieces as
+         the feedback timestamp ("1 Dec 2026 · 6:02 PM"), joined
+         with a comma instead of "·". */
+      function finishStamp(d) {
+        if (!d || isNaN(d.getTime())) return "";
+        try {
+          var day = d.toLocaleDateString("en-SG", { timeZone: "Asia/Singapore", day: "numeric", month: "short", year: "numeric" });
+          var time = d.toLocaleTimeString("en-SG", { timeZone: "Asia/Singapore", hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
+          return time ? day + ", " + time : day;
+        } catch (e) { return ""; }
+      }
       function fmtTime(ms) {
         var s = Math.floor(ms / 1000);
         var m = Math.floor(s / 60), r = s % 60;
@@ -3965,6 +3977,7 @@
             saveRankCache();
             paintFinishRank();
             paintRankPills();
+            refreshDailyShareCard();
             return snap;
           }
           /* The score landed — the POST only ever runs once — but
@@ -3995,6 +4008,7 @@
             saveRankCache();
             paintFinishRank();
             paintRankPills();
+            refreshDailyShareCard();
             return snap;
           }
           if (attempt < SUBMIT_RANK_RETRY_MS.length) {
@@ -5713,7 +5727,45 @@
         // Hints are always shown — even "0 hints" — so it's clear at a
         // glance whether the run used any help. Still start → end only,
         // never the route taken.
-        return shareTextForResult(r, state.clicks, state.elapsedMs, state.hintsUsed, state.path);
+        var text = shareTextForResult(r, state.clicks, state.elapsedMs, state.hintsUsed, state.path);
+        // Daily scored win only: the rank line sits under the
+        // clicks • time • hints line, before the challenge line.
+        // Layout is fixed (header, pair, stats, challenge, footer),
+        // so it goes in at index 3.
+        var rankLine = dailyFinishRankLine();
+        if (!rankLine) return text;
+        var lines = text.split("\n");
+        lines.splice(3, 0, rankLine);
+        return lines.join("\n");
+      }
+      /* The rank line for the daily finish share card — "I ranked
+         #2 of 10 as of 4 Dec 2026, 1:24 AM". Daily scored wins
+         only: practice, tutorial, past-puzzle and give-up finishes
+         never had an official rank, so they get no line. The rank
+         comes from the POST /rank reply when it has landed
+         (rankCache), else the local rank computed at finish time
+         (rankOptimistic). No rank available yet → no line at all,
+         never a placeholder. The timestamp is the finish moment, so
+         a rank that later moves is honest rather than wrong. */
+      function dailyFinishRankLine() {
+        var r = state.race;
+        if (!r || r.id !== "daily" || lastFinishKind !== "win" || state.isPractice) return "";
+        var dateKey = keyDateForRace(r);
+        if (!dateKey || dateKey < RANK_LAUNCH_DATE) return "";
+        var rk = rankCache[dateKey] || rankOptimistic[dateKey];
+        if (!rk || rk.rank == null || rk.total == null) return "";
+        var stamp = lastFinishAt ? finishStamp(lastFinishAt) : "";
+        if (!stamp) return "";
+        return "I ranked #" + rk.rank + " of " + rk.total + " as of " + stamp;
+      }
+      /* After the POST /rank reply lands (or the retried GET), the
+         rank line on the daily finish share card is re-set from the
+         server rank — the card set at finish time only had the local
+         rank. Only while the daily finish screen is still showing. */
+      function refreshDailyShareCard() {
+        if (finishScreen.hidden) return;
+        if (!state.race || state.race.id !== "daily" || lastFinishKind !== "win" || state.isPractice) return;
+        setShareCard(shareText());
       }
       function giveUpTextForResult(r, clicks, timeMs, hintsUsed, hasStats, path) {
         var head = "CanLinkMeh — " + fmtDateWithYear(new Date()) + "\n" +
@@ -5794,6 +5846,10 @@
          (a win, a give-up, or a load that never played). */
       var lastFinishKind = "win";
       var lastFinishLoadFailed = false;
+      /* Wall-clock moment of the last win (a Date), for the rank
+         line's "as of …" stamp on the daily share card. Set in
+         winRace, cleared on a give-up. */
+      var lastFinishAt = null;
 
       /* ---------- Win confetti — 5 variations ----------
          Fired only from winRace() — a real win on the daily, the
@@ -5969,6 +6025,7 @@
         state.finished = true;
         lastFinishKind = "win";
         lastFinishLoadFailed = false;
+        lastFinishAt = new Date();
         var r = state.race;
         var tutorial = r.id === "tutorial";
         var practice = !tutorial && !!state.isPractice;
@@ -6110,6 +6167,7 @@
         var loadFailed = state.loadFailed && !state.currentTitle;
         lastFinishKind = "giveup";
         lastFinishLoadFailed = !!loadFailed;
+        lastFinishAt = null;
         var datelineEl2 = $("finishDateline");
         datelineEl2.textContent = tutorial ? "PUZZLE OVER · TUTORIAL" : (practice && !loadFailed ? "PUZZLE OVER · PRACTICE · " + practiceDatelineDate(r).toUpperCase() : "PUZZLE OVER · DAILY · " + fmtDate(new Date()).toUpperCase());
         datelineEl2.className = "eyebrow red";
@@ -6249,7 +6307,8 @@
           clicks: (effGiveUp && official && !official.hasStats) ? 0 : effClicks,
           path: official ? (official.path || null) : state.path,
           stats: "",
-          challenge: ""
+          challenge: "",
+          rankLine: ""
         };
         if (d.loadFailed) {
           d.stats = "Couldn't load the article — no clicks played";
@@ -6266,6 +6325,14 @@
           } else {
             d.challenge = "Can you beat " + clicks + " in " + time + "?";
           }
+        }
+        /* Daily scored win only: the rank line ("I ranked #2 of 10
+           as of 4 Dec 2026, 1:24 AM"). Practice, tutorial and
+           give-up images never had an official rank; history images
+           come through historyShareImageData, which sets no
+           rankLine, so they stay unchanged. */
+        if (!tutorial && !practice && !effGiveUp && !effLoadFailed) {
+          d.rankLine = dailyFinishRankLine();
         }
         return d;
       }
@@ -6434,6 +6501,21 @@
           sy += 52;
         }
 
+        // Rank line, daily wins only ("I ranked #2 of 10 as of
+        // 4 Dec 2026, 1:24 AM") — smaller and muted grey, so it
+        // reads as a timestamped note under the stats, not a
+        // headline. History images carry no rankLine and skip this.
+        if (d.rankLine) {
+          ctx.fillStyle = "#4a5568";
+          ctx.font = "700 34px " + SANS;
+          var rankLines = canvasWrap(ctx, d.rankLine, W);
+          for (var q = 0; q < rankLines.length; q++) {
+            ctx.fillText(rankLines[q], PAD, sy);
+            sy += 44;
+          }
+          sy += 6;
+        }
+
         // Challenge line, in a mint-green rounded box.
         var afterStats = sy + 2;
         if (d.challenge) {
@@ -6496,7 +6578,12 @@
         // the site name picked out in the game's blue so it stays
         // easy to read.
         var footY = contentBottom + 96;
-        if (footY > S - 90) footY = S - 90;
+        /* Never let the footer climb into the content: when the card
+           runs tall (e.g. with the rank line under the stats), the
+           footer follows the content down instead of overlapping
+           the legend — the clamp only stops it running off the
+           bottom of the square. */
+        if (footY > S - 40) footY = S - 40;
         ctx.strokeStyle = LINE;
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(PAD, footY - 34); ctx.lineTo(S - PAD, footY - 34); ctx.stroke();
