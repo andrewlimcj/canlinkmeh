@@ -3648,6 +3648,135 @@
         top = top.slice(0, 10);
         return { rank: rank, total: total, top: top };
       }
+      /* Same shape as parseRankResponse, but the player's own rank
+         may be null — the Worker returns rank: null when this
+         device has no entry on the board yet, which also happens
+         briefly right after a finish: a just-written KV entry can
+         take up to ~60s to appear in the board's list() read. A
+         board with a valid total and top list is still usable
+         without a rank, so only a missing/unusable total fails. */
+      function parseRankBoard(data) {
+        if (!data || typeof data !== "object") return null;
+        if (data.data && typeof data.data === "object") data = data.data;
+        var rank = (typeof data.rank === "number") ? data.rank : (typeof data.myRank === "number" ? data.myRank : (typeof data.position === "number" ? data.position : null));
+        var total = (typeof data.total === "number") ? data.total : (typeof data.totalPlayers === "number" ? data.totalPlayers : (typeof data.players === "number" ? data.players : (typeof data.count === "number" ? data.count : null)));
+        if (total == null || total < 1 || (rank != null && (rank < 1 || rank > total))) return null;
+        var rawTop = data.top || data.top10 || data.board || data.entries || data.ranks || [];
+        if (!Array.isArray(rawTop)) rawTop = [];
+        var top = [];
+        for (var i = 0; i < rawTop.length; i++) {
+          var row = rankRowFrom(rawTop[i], i + 1);
+          if (row) top.push(row);
+        }
+        top.sort(rankCompare);
+        for (var k = 0; k < top.length; k++) top[k].rank = k + 1;
+        top = top.slice(0, 10);
+        return { rank: rank, total: total, top: top };
+      }
+      /* One single-day board GET. Throws on a network or HTTP
+         failure; resolves to the parsed JSON otherwise. */
+      function fetchRankBoardJson(dateKey) {
+        return fetch(WORKER_URL + "/rank?date=" + encodeURIComponent(dateKey) + "&deviceId=" + encodeURIComponent(getDeviceId()))
+          .then(function (res) {
+            if (!res || !res.ok) throw new Error("rank HTTP " + (res && res.status));
+            return res.json();
+          });
+      }
+      /* Today's board, fetched once per page load when a race
+         starts (see startRace) so the finish rank card can be
+         painted instantly from a local calculation (see
+         paintOptimisticRank). Gameplay takes a while, so the
+         fetch has plenty of time to land before the finish — no
+         ranking call is made on the home page. Memory-only:
+         {date, total, top, rank} or null. A failed fetch just
+         leaves it null: the finish falls back to the POST +
+         retried GET, and nothing on the page breaks or shows an
+         error. */
+      var todayBoardCache = null;
+      /* idle → a fetch may run; pending → one is in flight (a
+         second call does not re-fetch); done → a board is cached.
+         A failed attempt returns to idle, so a later race start
+         tries again instead of giving up on the cached board. */
+      var todayBoardPrefetchState = "idle";
+      function prefetchTodayBoard() {
+        if (todayBoardPrefetchState !== "idle") return;
+        if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return;
+        var dateKey = sgTodayKey();
+        if (!dateKey || dateKey < RANK_LAUNCH_DATE) return;
+        todayBoardPrefetchState = "pending";
+        fetchRankBoardJson(dateKey).then(function (data) {
+          var board = parseRankBoard(data);
+          if (board) {
+            todayBoardCache = { date: dateKey, total: board.total, top: board.top, rank: board.rank };
+            todayBoardPrefetchState = "done";
+          } else {
+            todayBoardPrefetchState = "idle";
+          }
+        }).catch(function () {
+          todayBoardPrefetchState = "idle";
+          /* silent: finish falls back to POST + GET */
+        });
+      }
+      /* Optimistic ranks, memory-only and never persisted: date ->
+         {rank, total}. Written at a scored daily finish from the
+         prefetched board, and replaced by the server rank as soon
+         as the POST (or a retried GET) returns one. Never written
+         into rankCache, so a closed tab can't freeze a local
+         guess as if it were the real rank. */
+      var rankOptimistic = {};
+      /* Compute this finish's rank locally from the cached board
+         with a plain for loop: count how many cached entries rank
+         strictly ahead of this score (existing rankCompare:
+         clicks, then hints, then time), and the local rank is
+         that count + 1. The cached board holds at most the top
+         10, so a linear scan is trivial — no binary search. */
+      function paintOptimisticRank(dateKey, clicks, hints, timeMs) {
+        if (!todayBoardCache || todayBoardCache.date !== dateKey) return false;
+        var timeSeconds = Math.max(0, Math.round((timeMs || 0) / 1000));
+        var own = { clicks: clicks, hints: hints, timeSeconds: timeSeconds };
+        var rank, total;
+        if (todayBoardCache.rank != null) {
+          /* Already on the cached board (finished in an earlier
+             load): keep the board's rank and total as-is. */
+          rank = todayBoardCache.rank;
+          total = todayBoardCache.total;
+        } else {
+          var ahead = 0;
+          var top = todayBoardCache.top;
+          for (var i = 0; i < top.length; i++) {
+            if (rankCompare(top[i], own) < 0) ahead++;
+          }
+          /* The cached list is only the top 10. If this score is
+             worse than every cached entry and the board holds more
+             players than the cached entries, the exact rank is
+             unknowable locally — do not invent one; leave the
+             card to the server response (POST + retried GET).
+             When total fits inside the cached list, the loop
+             gives the exact rank as normal. */
+          if (ahead >= top.length && todayBoardCache.total > top.length) return false;
+          rank = ahead + 1;
+          total = todayBoardCache.total + 1;
+        }
+        if (!rank || rank < 1 || rank > total) return false;
+        /* Keep a board snapshot for the board page: the cached top
+           list with this score slotted in at the locally computed
+           rank (copies, so the cached rows are never renumbered
+           in place). The board page renders from it at once when
+           the POST response is missing, then refreshes from the
+           server GET in the background. */
+        var snapTop = todayBoardCache.top.map(function (r) {
+          return { rank: r.rank, clicks: r.clicks, hints: r.hints, timeSeconds: r.timeSeconds };
+        });
+        if (todayBoardCache.rank == null) {
+          snapTop.splice(rank - 1, 0, { rank: rank, clicks: clicks, hints: hints, timeSeconds: timeSeconds });
+          for (var s = 0; s < snapTop.length; s++) snapTop[s].rank = s + 1;
+          snapTop = snapTop.slice(0, 10);
+        }
+        localBoardSnapshot = { date: dateKey, rank: rank, total: total, top: snapTop };
+        rankOptimistic[dateKey] = { rank: rank, total: total };
+        paintFinishRank();
+        return true;
+      }
       function rankRowHtml(row, isYou) {
         return '<div class="rank-row' + (row.rank <= 3 ? " top" : "") + (isYou ? " you" : "") + '"><span class="rank-pos">#' + row.rank + '</span><span class="rank-score">' +
           row.clicks + (row.clicks === 1 ? " click" : " clicks") + " · " + row.hints + (row.hints === 1 ? " hint" : " hints") +
@@ -3777,8 +3906,12 @@
          the reply lands, and a failure only leaves the card
          hidden. The reply's {rank, total} seeds the rank cache,
          so the finish card and the daily pill can paint at once;
-         the top 10 is not kept — the board fetches it live when
-         a pill is tapped. */
+         the whole reply {rank, total, top} is also kept as
+         today's board snapshot, so the board page can render
+         from it at once instead of waiting on a fresh GET. (The
+         Worker merges a just-written entry into its own reply
+         when the KV list lags, so the POST rank is already
+         correct immediately.) */
       function submitRankForOfficial(date, clicks, hints, timeMs) {
         if (!date || date < RANK_LAUNCH_DATE) return Promise.resolve(null);
         if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return Promise.resolve(null);
@@ -3791,13 +3924,59 @@
           return res.json();
         }).then(function (data) {
           var snap = parseRankResponse(data);
-          if (!snap) throw new Error("rank reply unusable");
-          rankCache[date] = { rank: snap.rank, total: snap.total };
-          saveRankCache();
-          paintFinishRank();
-          paintRankPills();
-          return snap;
+          if (snap) {
+            /* Server rank wins over any optimistic local rank. */
+            delete rankOptimistic[date];
+            localBoardSnapshot = null;
+            submitBoardCache = { date: date, rank: snap.rank, total: snap.total, top: snap.top };
+            rankCache[date] = { rank: snap.rank, total: snap.total };
+            saveRankCache();
+            paintFinishRank();
+            paintRankPills();
+            return snap;
+          }
+          /* The score landed — the POST only ever runs once — but
+             the reply carried no rank (the Worker normally merges
+             a just-written entry into its reply, so this is rare:
+             a failed or duplicate reply). Re-GET the board a few
+             times instead of re-posting: the finish rank card
+             appears as soon as the entry surfaces, and nothing is
+             submitted twice. */
+          return retryGetRankAfterSubmit(date, 0);
         }).catch(function () {
+          return null;
+        });
+      }
+      /* Re-GET one day's board after a submit whose reply had no
+         rank yet. Up to 3 GETs, ~15s total. Resolves to the snap
+         once the entry surfaces, or null if it never does. */
+      var SUBMIT_RANK_RETRY_MS = [5000, 10000];
+      function retryGetRankAfterSubmit(date, attempt) {
+        return fetchRankBoardJson(date).then(function (data) {
+          var snap = parseRankResponse(data);
+          if (snap) {
+            /* Server rank wins over any optimistic local rank. */
+            delete rankOptimistic[date];
+            localBoardSnapshot = null;
+            submitBoardCache = { date: date, rank: snap.rank, total: snap.total, top: snap.top };
+            rankCache[date] = { rank: snap.rank, total: snap.total };
+            saveRankCache();
+            paintFinishRank();
+            paintRankPills();
+            return snap;
+          }
+          if (attempt < SUBMIT_RANK_RETRY_MS.length) {
+            return new Promise(function (resolve) {
+              setTimeout(function () { resolve(retryGetRankAfterSubmit(date, attempt + 1)); }, SUBMIT_RANK_RETRY_MS[attempt]);
+            });
+          }
+          return null;
+        }).catch(function () {
+          if (attempt < SUBMIT_RANK_RETRY_MS.length) {
+            return new Promise(function (resolve) {
+              setTimeout(function () { resolve(retryGetRankAfterSubmit(date, attempt + 1)); }, SUBMIT_RANK_RETRY_MS[attempt]);
+            });
+          }
           return null;
         });
       }
@@ -3805,11 +3984,30 @@
          One day's board: the anonymous top 10, ranked by fewest
          clicks, then fewest hints, then fastest time, with your
          own row highlighted in place if you made the top 10, or
-         pinned below it if you didn't. No names anywhere. The
-         board is fetched LIVE when the pill is tapped — one call
-         — never from a saved snapshot. The page keeps only its
-         top "‹ Home" back link: no button at the bottom, and no
-         explainer section. */
+         pinned below it if you didn't. No names anywhere. When
+         this load's finish left a snapshot behind (the submit
+         response, or the locally computed rank), the board renders
+         from it at once and refreshes in the background;
+         otherwise the board is fetched LIVE when the pill is
+         tapped. The page keeps only its top "‹ Home" back link:
+         no button at the bottom, and no explainer section. */
+      /* Board snapshots for today, memory-only and never persisted:
+         the POST /rank response already carries {rank, total, top}
+         — and the Worker merges a just-written entry into its own
+         reply when the KV list lags, so that snapshot is correct
+         immediately. The board page renders from it at once instead
+         of waiting on a fresh GET, then refreshes in the background.
+         The local snapshot is the locally computed rank (see
+         paintOptimisticRank) for when the POST response is missing.
+         Precedence when opening today's board: submit response,
+         then local snapshot, then the GET with retry. */
+      var submitBoardCache = null;
+      var localBoardSnapshot = null;
+      function boardSnapshotFor(dateKey) {
+        if (submitBoardCache && submitBoardCache.date === dateKey) return submitBoardCache;
+        if (localBoardSnapshot && localBoardSnapshot.date === dateKey) return localBoardSnapshot;
+        return null;
+      }
       var rankBoardDate = null;
       function openRankBoard(dateKey) {
         if (!dateKey) return;
@@ -3828,33 +4026,110 @@
           return;
         }
         if (subEl) subEl.innerHTML = "<b>" + esc(entry.start) + " &rarr; " + esc(entry.target) + "</b> · " + (isToday ? "Today\u2019s board is <b>still open</b> — every rank on it is <b>live</b> until the board closes at midnight. No names, just ranks and scores." : "This day\u2019s board is <b>closed and final</b> — the rank below is the one the live check on the streak page returned. No names, just ranks and scores.");
+        /* A snapshot from this load's finish renders at once — no
+           "Loading" flash, no GET before the paint. The board
+           still refreshes in the background below, and the display
+           corrects if the server board has moved on. Without a
+           snapshot the GET path with retry runs as before. */
+        var snap0 = boardSnapshotFor(dateKey);
+        if (snap0) {
+          var snap = { rank: snap0.rank, total: snap0.total, top: snap0.top, date: dateKey, clicks: entry.clicks, hints: entry.hints, timeSeconds: Math.max(0, Math.round((entry.timeMs || 0) / 1000)) };
+          show("rank");
+          paintRankBoard(snap, entry, isToday);
+          fetchRankBoard(dateKey, 0, null, true);
+          return;
+        }
         if (bodyEl) bodyEl.innerHTML = '<p class="past-page-sub">Loading the ranking\u2026</p>';
         show("rank");
         fetchRankBoard(dateKey);
       }
-      function fetchRankBoard(dateKey) {
-        if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) { renderRankBoardError(dateKey); return; }
-        fetch(WORKER_URL + "/rank?date=" + encodeURIComponent(dateKey) + "&deviceId=" + encodeURIComponent(getDeviceId()))
-          .then(function (res) {
-            if (!res || !res.ok) throw new Error("rank HTTP " + (res && res.status));
-            return res.json();
-          }).then(function (data) {
-            if (rankBoardDate !== dateKey) return;
-            var snap = parseRankResponse(data);
-            if (!snap) throw new Error("rank reply unusable");
-            var hist = loadHistory();
-            var entry = null;
-            for (var i = 0; i < hist.length; i++) { if (hist[i].date === dateKey) { entry = hist[i]; break; } }
-            if (!entry || entry.outcome !== "finished") { renderRankBoardError(dateKey); return; }
-            snap.date = dateKey;
-            snap.clicks = entry.clicks;
-            snap.hints = entry.hints;
-            snap.timeSeconds = Math.max(0, Math.round((entry.timeMs || 0) / 1000));
-            rankCache[dateKey] = { rank: snap.rank, total: snap.total };
-            saveRankCache();
-            paintRankBoard(snap, entry, dateKey === sgTodayKey());
+      /* A fresh board open bumps the token; a retry only proceeds
+         while its token is still current, so a newer open (or a
+         re-fetch from the history page) supersedes a stale loop. */
+      var rankBoardToken = 0;
+      /* Board-load retries after a rank: null reply or a failed
+         fetch: 3 GETs total, at 0s, 10s and 30s. A just-written
+         KV entry can take up to ~60s to appear in the board's
+         list() read, so the first reply after a finish often has
+         no rank for this device yet — that is a wait, not a
+         failure, and the "Loading the ranking…" line stays up
+         while the retries run. */
+      var RANK_BOARD_RETRY_MS = [10000, 20000];
+      /* background: the board is already painted from a snapshot
+         (see openRankBoard) and this call is only a refresh — it
+         may repaint when the server board lands, but it must never
+         paint an error or a still-recording note over the board
+         that is already on screen. */
+      function fetchRankBoard(dateKey, attempt, lastBoard, background) {
+        if (attempt === undefined) attempt = 0;
+        if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) { if (!background) renderRankBoardError(dateKey); return; }
+        if (attempt === 0) rankBoardToken++;
+        var myToken = rankBoardToken;
+        fetchRankBoardJson(dateKey)
+          .then(function (data) {
+            if (rankBoardDate !== dateKey || myToken !== rankBoardToken) return;
+            var board = parseRankBoard(data);
+            if (!board) throw new Error("rank reply unusable");
+            if (board.rank != null) {
+              var snap = board;
+              var hist = loadHistory();
+              var entry = null;
+              for (var i = 0; i < hist.length; i++) { if (hist[i].date === dateKey) { entry = hist[i]; break; } }
+              if (!entry || entry.outcome !== "finished") { if (!background) renderRankBoardError(dateKey); return; }
+              snap.date = dateKey;
+              snap.clicks = entry.clicks;
+              snap.hints = entry.hints;
+              snap.timeSeconds = Math.max(0, Math.round((entry.timeMs || 0) / 1000));
+              rankCache[dateKey] = { rank: snap.rank, total: snap.total };
+              saveRankCache();
+              paintRankBoard(snap, entry, dateKey === sgTodayKey());
+              return;
+            }
+            /* The board loaded but this device has no rank on it
+               yet — almost always KV list lag right after a
+               finish. Retry while the loading line stays up. */
+            if (attempt < RANK_BOARD_RETRY_MS.length) {
+              setTimeout(function () {
+                if (rankBoardDate === dateKey && myToken === rankBoardToken) fetchRankBoard(dateKey, attempt + 1, board, background);
+              }, RANK_BOARD_RETRY_MS[attempt]);
+              return;
+            }
+            /* Retries spent and the board still has no rank for
+               this device: show the board that did load, with a
+               note that your own rank is still being recorded —
+               never the "Couldn't load" error for a board that
+               loaded fine. A background refresh leaves the
+               painted board alone instead. */
+            if (background) return;
+            var hist2 = loadHistory();
+            var entry2 = null;
+            for (var j = 0; j < hist2.length; j++) { if (hist2[j].date === dateKey) { entry2 = hist2[j]; break; } }
+            if (!entry2 || entry2.outcome !== "finished") { renderRankBoardError(dateKey); return; }
+            paintRankBoardPending(board, entry2, dateKey === sgTodayKey());
           }).catch(function () {
-            if (rankBoardDate === dateKey) renderRankBoardError(dateKey);
+            if (rankBoardDate !== dateKey || myToken !== rankBoardToken) return;
+            if (attempt < RANK_BOARD_RETRY_MS.length) {
+              var boardSoFar = lastBoard || null;
+              setTimeout(function () {
+                if (rankBoardDate === dateKey && myToken === rankBoardToken) fetchRankBoard(dateKey, attempt + 1, boardSoFar, background);
+              }, RANK_BOARD_RETRY_MS[attempt]);
+              return;
+            }
+            /* Retries spent: if a board loaded on an earlier
+               attempt, show it with the still-recording note;
+               only a fetch that never loaded anything earns the
+               connection error. A background refresh leaves the
+               painted board alone instead. */
+            if (background) return;
+            if (lastBoard) {
+              var hist3 = loadHistory();
+              var entry3 = null;
+              for (var k = 0; k < hist3.length; k++) { if (hist3[k].date === dateKey) { entry3 = hist3[k]; break; } }
+              if (!entry3 || entry3.outcome !== "finished") { renderRankBoardError(dateKey); return; }
+              paintRankBoardPending(lastBoard, entry3, dateKey === sgTodayKey());
+              return;
+            }
+            renderRankBoardError(dateKey);
           });
       }
       function renderRankBoardError(dateKey) {
@@ -3906,6 +4181,31 @@
         }
         bodyEl.innerHTML = html;
       }
+      /* The board loaded but this device still has no rank on it
+         after the retries — show the top 10 that did load, with
+         a note that your own rank is still being recorded. Your
+         own row can't be placed without a rank, so the list is
+         shown as-is and the note carries your score from local
+         history instead. */
+      function paintRankBoardPending(board, entry, isToday) {
+        var bodyEl = $("rankBoardBody");
+        if (!bodyEl) return;
+        var dayDate = dateFromKey(entry.date);
+        var dayLabel = dayDate ? fmtDate(dayDate) : entry.date;
+        var html = "";
+        html += '<div class="rank-card"><span class="rank-card-main"><span class="rank-big">Your rank is still being recorded</span>' +
+          '<span class="rank-sub">Your finish (' + entry.clicks + (entry.clicks === 1 ? " click" : " clicks") + " · " + entry.hints + (entry.hints === 1 ? " hint" : " hints") + " · " + esc(fmtTime(entry.timeMs || 0)) + ") is on its way onto the board — check back shortly.</span></span></div>";
+        html += '<div class="rank-list-card" aria-label="Top 10 for ' + esc(dayLabel) + '">';
+        var top = (board.top || []).slice(0, 10);
+        for (var r = 0; r < top.length; r++) html += rankRowHtml(top[r], false);
+        html += "</div>";
+        if (board.total <= 10) {
+          html += '<p class="rank-order">With so few finishers, the board shows <b>everyone</b> — the top-10 list grows as the day goes on.</p>';
+        } else {
+          html += '<p class="rank-order">Ranked by <b>fewest clicks</b>, then <b>fewest hints</b>, then <b>fastest time</b>.</p>';
+        }
+        bodyEl.innerHTML = html;
+      }
       /* ---------- Finish-screen rank card (Screen 20) ----------
          On a scored daily win — or a practice win, where the
          card reports the official result — a ranked day's finish
@@ -3929,7 +4229,7 @@
         if (!r || r.id !== "daily" || lastFinishKind !== "win") { card.hidden = true; return; }
         var dateKey = keyDateForRace(r);
         if (!dateKey || dateKey < RANK_LAUNCH_DATE) { card.hidden = true; return; }
-        var rk = rankCache[dateKey];
+        var rk = rankCache[dateKey] || rankOptimistic[dateKey];
         if (!rk) { card.hidden = true; ensureRanksForDates([dateKey]); return; }
         var isToday = dateKey === sgTodayKey();
         var isFirst = isToday && rk.rank === 1;
@@ -5176,6 +5476,11 @@
 
       function startRace(race) {
         stopTimer();
+        // Fetch today's board in the background (once per page
+        // load — see prefetchTodayBoard) so the finish rank card
+        // can be painted instantly from a local calculation.
+        // Never delays the race or the first article.
+        prefetchTodayBoard();
         // A new run invalidates any page still loading from the old one.
         state.runId += 1;
         var run = state.runId;
@@ -5645,7 +5950,16 @@
           // POST is fire-and-forget for the finish screen: the
           // rank card appears when the reply lands, and a failure
           // only shows the quiet unavailable line.
-          if (r.id === "daily") submitRankForOfficial(keyDateForRace(r), thisResult.clicks, thisResult.hints, thisResult.timeMs);
+          if (r.id === "daily") {
+            /* Instant local rank first (from the board fetched on
+               race start), then the POST in the background: the
+               server reply corrects the card if another player
+               finished in between. With no cached board the local
+               step is a no-op and the card waits for the POST +
+               retried GET as before. */
+            paintOptimisticRank(keyDateForRace(r), thisResult.clicks, thisResult.hints, thisResult.timeMs);
+            submitRankForOfficial(keyDateForRace(r), thisResult.clicks, thisResult.hints, thisResult.timeMs);
+          }
           state.practiceOfficial = { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, hasStats: true, path: state.path.slice() };
           // A finish supersedes an earlier gave-up today (only
           // reachable via legacy records — a scored give-up now
