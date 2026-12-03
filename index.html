@@ -5203,10 +5203,10 @@
         state.hintsUsed = 0;
         state.lastHintTitle = null;
         // BFS hint distances start unloaded for every run; the
-        // distance file for this puzzle's date (today's puzzle
-        // only, for now) is fetched in the background below and
-        // merged when it lands — hints used before it arrives
-        // simply take the scoring fallback.
+        // distance file for this puzzle's date (or
+        // dist-tutorial.json for the tutorial) is fetched in the
+        // background below and merged when it lands — hints used
+        // before it arrives simply take the scoring fallback.
         state.hintDistMap = null;
         state.distFileLoaded = false;
         loadDistancesForRace(race, run);
@@ -8184,8 +8184,10 @@ function btsInit(btsData) {
         return map;
       }
       function loadDistancesForRace(race, run) {
-        if (!race || (race.id !== "daily" && race.id !== "past") || !race.date) return;
-        fetch("assets/dist-" + race.date + ".json", { credentials: "omit" }).then(function (res) {
+        if (!race || (race.id !== "daily" && race.id !== "past" && race.id !== "tutorial")) return;
+        if (race.id !== "tutorial" && !race.date) return;
+        var distUrl = race.id === "tutorial" ? "assets/dist-tutorial.json" : "assets/dist-" + race.date + ".json";
+        fetch(distUrl, { credentials: "omit" }).then(function (res) {
           if (!res.ok) throw new Error("no distance data for this puzzle");
           return res.json();
         }).then(function (data) {
