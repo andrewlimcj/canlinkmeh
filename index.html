@@ -1412,6 +1412,21 @@
       }
       .bts-btn:active { background: var(--surface-2); }
       .bts-btn .icon { width: 20px; height: 20px; vertical-align: 0; }
+      /* ---------- What's new (changelog) ---------- */
+      .changelog-btn {
+        width: 36px; height: 36px; min-height: 36px; padding: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 50%; border: 1.5px solid var(--help-line);
+        background: #fff; color: var(--ink-soft); cursor: pointer;
+      }
+      .changelog-btn:active { background: var(--surface-2); }
+      .changelog-btn .icon { width: 20px; height: 20px; vertical-align: 0; }
+      .changelog-body h3 { font-size: 15px; font-weight: 800; line-height: 1.3; margin: 18px 0 8px; color: var(--ink); }
+      .changelog-body h3:first-child { margin-top: 0; }
+      .changelog-body ul { margin: 0 0 4px; padding-left: 20px; color: var(--ink-soft); font-size: 13.5px; line-height: 1.55; }
+      .changelog-body li { margin: 0 0 8px; }
+      .changelog-body li::marker { color: var(--accent); }
+      .changelog-body li strong { color: var(--ink); }
       #btsScreen .graph-sub { max-width: 62ch; }
       #btsScreen .bts-explain {
         background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
@@ -1762,7 +1777,7 @@
   <body>
     <header class="site-header">
       <span class="site-logo logo-zap-brand zstage-0" id="siteLogo"><span class="ll-icon ll-icon-left" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43" /><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33" /></svg></span><span class="lz-word lz-can">Can</span><span class="lz-bolt-wrap" aria-hidden="true"><svg class="lz-bolt" viewBox="0 0 40 20" preserveAspectRatio="none"><polyline points="0,10 9,4 15,15 23,5 29,12 40,10" fill="none" stroke="#d9940d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,10 9,4 15,15 23,5 29,12 40,10" fill="none" stroke="#f7c948" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ll-center lz-center"><span class="ll-icon ll-icon-mid" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43" /><path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33" /></svg></span><span class="ll-puffs" aria-hidden="true"><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span><span class="ll-puff"></span></span><span class="ll-link">Link</span></span><span class="lz-bolt-wrap" aria-hidden="true"><svg class="lz-bolt" viewBox="0 0 40 20" preserveAspectRatio="none"><polyline points="0,10 11,8 17,15 25,5 31,16 40,10" fill="none" stroke="#d9940d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,10 11,8 17,15 25,5 31,16 40,10" fill="none" stroke="#f7c948" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lz-word lz-meh">Meh</span></span>
-      <span class="header-actions"><button type="button" class="bts-btn" id="btsBtn" aria-label="Behind the scenes"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /><path d="M3 17.5l9 5 9-5" /></svg></button>
+      <span class="header-actions"><button type="button" class="changelog-btn" id="changelogBtn" aria-label="What's new" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M17 8h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M7 9h7M7 13h7M7 17h4" /></svg></button><button type="button" class="bts-btn" id="btsBtn" aria-label="Behind the scenes"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /><path d="M3 17.5l9 5 9-5" /></svg></button>
       <button type="button" class="help-btn" id="helpBtn" aria-label="How to Play" aria-haspopup="dialog">?</button></span>
     </header>
     <main class="wrap">
@@ -2345,6 +2360,52 @@
             <p>Your history is saved on this device, so you can see your past games.</p>
           </div>
           <button type="button" class="btn primary block howto-done" id="howtoDone">Got it</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ WHAT'S NEW (modal, opened from the header changelog button) ============ -->
+    <div class="howto-overlay" id="changelogOverlay" hidden>
+      <div class="howto-modal" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
+        <div class="modal-head">
+          <span class="modal-q" aria-hidden="true">✦</span>
+          <h2 id="changelogTitle">What's new</h2>
+          <button type="button" class="howto-close" id="changelogClose" aria-label="Close What's new"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        </div>
+        <div class="howto-body changelog-body">
+          <h3>4 Dec 2026</h3>
+          <ul>
+            <li><strong>Live rankings are here</strong> — your rank now updates as more people finish, with a 5-day history and a ranking pill on the daily card. Tap any pill to see that day's top 10.</li>
+            <li><strong>Daily rankings launched</strong> — anonymous, official scores only.</li>
+          </ul>
+          <h3>3 Dec 2026</h3>
+          <ul>
+            <li><strong>Behind the scenes, polished</strong> — the hints-and-dots page now matches its design exactly, with a smoother Play animation that scrolls first, then zooms in.</li>
+            <li><strong>Better hints for tomorrow</strong> — the NEWater hints map grew from 67 to 146 pages.</li>
+            <li><strong>Show link button</strong> — the green finish banner now has a button that scrolls you straight to the finish word.</li>
+          </ul>
+          <h3>2 Dec 2026</h3>
+          <ul>
+            <li><strong>Warmer hints</strong> — every hint now ends with a gentle nudge in the right direction.</li>
+            <li><strong>Headline, retuned</strong> — two lines, second line in italics.</li>
+            <li><strong>How to Play, animated</strong> — the three tutorial taps now play out step by step.</li>
+            <li><strong>Milestone pill</strong> — the "Over 300 plays" celebration now updates itself as plays grow.</li>
+          </ul>
+          <h3>1 Dec 2026</h3>
+          <ul>
+            <li><strong>Feedback is open</strong> — tap the blue bubble in the corner, leave 1–5 stars and a message, and see what other players are saying on the Our journey page. Every entry shows its true submission time.</li>
+            <li><strong>Lightning logo</strong> — the header now fires bolts that pull Can and Meh together, then Link pops in blue at the icon's spot, settling as Can Link Meh. It plays once per load, with a short calm pause first.</li>
+            <li><strong>Share from history</strong> — every finished day in your history now has a share icon, so you can rebuild and share any past result's card. History cards show no dots — just the result.</li>
+            <li><strong>Win celebrations</strong> — five confetti styles (Classic, Firework, Stars rain, Golden rain, Neon glow), picked at random every time you win.</li>
+          </ul>
+          <h3>30 Nov 2026 — Launch day</h3>
+          <ul>
+            <li><strong>CanLinkMeh is live</strong> — the daily Singapore word game launches at canlinkmeh.fyi, with a fresh puzzle every day.</li>
+            <li><strong>Live plays counter</strong> — the footer shows plays and players, live from the game counter.</li>
+            <li><strong>Distance-based share dots</strong> — your share card's dots are coloured by how close each step was to the finish.</li>
+            <li><strong>How to Play illustrations</strong> — the tutorial's three taps, shown step by step.</li>
+            <li><strong>Warmer copy throughout</strong> — friendlier mid-route nudges and tips.</li>
+          </ul>
         </div>
       </div>
     </div>
@@ -7242,6 +7303,39 @@ function btsInit(btsData) {
       });
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") closeHowto();
+      });
+
+      /* ---------- What's new (changelog) modal ----------
+         Same pattern as How to Play: overlay + modal, closes via
+         the close button, tapping the overlay, or Escape. No hash
+         routing — it is a popup only, never a page. */
+      var changelogLastFocus = null;
+      function openChangelog() {
+        var overlay = $("changelogOverlay");
+        if (!overlay || !overlay.hidden) return;
+        changelogLastFocus = document.activeElement;
+        overlay.hidden = false;
+        document.body.classList.add("modal-open");
+        var closeBtn = $("changelogClose");
+        if (closeBtn) closeBtn.focus();
+      }
+      function closeChangelog() {
+        var overlay = $("changelogOverlay");
+        if (!overlay || overlay.hidden) return;
+        overlay.hidden = true;
+        document.body.classList.remove("modal-open");
+        if (changelogLastFocus && document.contains(changelogLastFocus)) {
+          try { changelogLastFocus.focus(); } catch (e) { /* focus is a nicety only */ }
+        }
+        changelogLastFocus = null;
+      }
+      $("changelogBtn").addEventListener("click", openChangelog);
+      $("changelogClose").addEventListener("click", closeChangelog);
+      $("changelogOverlay").addEventListener("click", function (e) {
+        if (e.target === this) closeChangelog();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeChangelog();
       });
 
       /* ---------- Feedback bubble + form (Screen 14, views 1 + 2) ----------
