@@ -1309,6 +1309,24 @@
          search bar and the filtered links. */
       .play-actions { overflow: hidden; transition: padding .38s ease-out; }
       .play-actions.sb-face-search { padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px)); }
+      /* While the search face is showing, the slot is pinned to
+         the visual viewport's bottom (the keyboard's top edge)
+         instead of sticky: sticky bottom:0 only holds the bar at
+         the viewport bottom while the document is taller than the
+         viewport, and a filtered search list is short, so the bar
+         floated mid-screen with a big empty band between it and
+         the keyboard. Fixed + a bottom offset driven by
+         visualViewport (see sbPinSlot) keeps the bar flush on the
+         keyboard whether the keyboard shrinks the layout viewport
+         or only the visual one. The slot keeps the column's width
+         (min 720px, centred); #sbSlotSpacer holds its place in
+         the document so pinning never jumps the list. */
+      body.sb-slot-pinned #playActions {
+        position: fixed; left: 0; right: 0; margin: 16px auto 0;
+        width: min(720px, 100%); bottom: 0; z-index: 30;
+      }
+      #sbSlotSpacer { margin: 0; padding: 0; border: 0; }
+      #sbSlotSpacer[hidden] { display: none; }
       #sbActions, #sbSearch {
         overflow: hidden;
         transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, transform .38s cubic-bezier(.22,1,.36,1), padding-top .38s ease-out, padding-bottom .38s ease-out, min-height .38s ease-out, border-width .38s ease-out;
@@ -1452,8 +1470,6 @@
       }
       .exp-switch[aria-checked="true"] { background: var(--accent); }
       .exp-switch[aria-checked="true"] .exp-knob { transform: translateX(20px); }
-      /* The flask reads as the active page while on Experimental. */
-      .changelog-btn.exp-active { color: var(--accent); }
       @media (prefers-reduced-motion: reduce) {
         .exp-switch, .exp-switch .exp-knob, .exp-row, .exp-preview { transition: none; }
       }
@@ -2544,6 +2560,7 @@
             <button type="button" class="sb-hint-pill" id="sbHintBtn">Hint</button>
           </div>
         </div>
+        <div id="sbSlotSpacer" hidden></div>
       </section>
 
       <!-- ============ EXPERIMENTAL (Screen 27) ============ -->
@@ -5575,9 +5592,6 @@
         // stats bar sits at the very top of the play screen, with
         // no logo and no back button in it.
         document.body.classList.toggle("playing", screen === "play");
-        // The flask reads as the active page while on Experimental.
-        var flask = $("expFlaskBtn");
-        if (flask) flask.classList.toggle("exp-active", screen === "exp");
         if (screen === "home") {
           refreshDailyBest(); refreshHistory(); renderPastPuzzles(); refreshLiveStats();
         }
@@ -5836,9 +5850,6 @@
         b.innerHTML = ICON_FLASK;
         b.addEventListener("click", openExp);
         actions.insertBefore(b, changelog);
-        // Direct load onto #experiments: the settings page is
-        // already showing, so the flask starts highlighted.
-        if (expScreen && !expScreen.hidden) b.classList.add("exp-active");
       }
       function renderExpToggle() {
         var on = expSearchOn();
@@ -5923,11 +5934,46 @@
         if (!sb.enabled) face = "actions";
         if (sb.face === face) return;
         sb.face = face;
+        sbSetPinned(face === "search");
         var slot = $("playActions");
         if (!slot) return;
         slot.classList.toggle("sb-face-search", face === "search");
         slot.classList.toggle("sb-face-actions", face !== "search");
         if (face === "search") sbApplyFilter();
+      }
+      /* Pinning the search slot to the visual viewport's bottom:
+         sticky bottom:0 only holds the bar at the viewport bottom
+         while the document is taller than the viewport, and a
+         filtered search list is short, so the bar floated
+         mid-screen with a big empty band between it and the
+         keyboard. While the search face is showing, the slot is
+         position:fixed and its bottom offset tracks the visual
+         viewport, so it sits flush on the keyboard whether the
+         keyboard shrinks the layout viewport or only the visual
+         one. #sbSlotSpacer holds the slot's place in the document
+         (slot height + its top margin) so pinning never jumps the
+         list; a ResizeObserver keeps the spacer in step while the
+         slot's height animates through the morph. */
+      function sbPinSlot() {
+        var slot = $("playActions");
+        if (!slot || !document.body.classList.contains("sb-slot-pinned")) return;
+        var vv = window.visualViewport;
+        var vvBottom = vv ? (vv.height + vv.offsetTop) : (window.innerHeight || 0);
+        var kb = Math.max(0, (window.innerHeight || 0) - vvBottom);
+        slot.style.bottom = kb + "px";
+        var sp = $("sbSlotSpacer");
+        if (sp && !sp.hidden) {
+          var mt = parseFloat(getComputedStyle(slot).marginTop) || 0;
+          sp.style.height = (slot.offsetHeight + mt) + "px";
+        }
+      }
+      function sbSetPinned(on) {
+        var slot = $("playActions");
+        var sp = $("sbSlotSpacer");
+        document.body.classList.toggle("sb-slot-pinned", !!on);
+        if (sp) sp.hidden = !on;
+        if (slot && !on) slot.style.bottom = "";
+        if (on) sbPinSlot();
       }
       function sbStartSearch() {
         if (!sb.enabled || sb.searching || playScreen.hidden) return;
@@ -6082,6 +6128,21 @@
           if (sbLastInnerH && h - sbLastInnerH > 100 && sb.searching) sbEndSearch(false);
           sbLastInnerH = h;
         });
+        // Pin the search slot to the visual viewport's bottom while
+        // the search face is showing (see sbPinSlot): the keyboard
+        // shrinking the visual viewport — with or without resizing
+        // the layout viewport — moves the bar with it, so it stays
+        // flush on the keyboard's top edge from the moment the
+        // keyboard opens, while typing, and across open/close.
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", sbPinSlot);
+          window.visualViewport.addEventListener("scroll", sbPinSlot);
+        }
+        window.addEventListener("resize", sbPinSlot);
+        if (window.ResizeObserver) {
+          var slotEl = $("playActions");
+          if (slotEl) new ResizeObserver(function () { sbPinSlot(); }).observe(slotEl);
+        }
       }
 
       /* Colour indices for the in-play progress dots — one per
