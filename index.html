@@ -2086,7 +2086,11 @@
     <main class="wrap">
 
       <!-- ============ HOME ============ -->
-      <section id="homeScreen">
+      <!-- Home starts hidden like every other screen: the boot
+           script unhides the route the URL actually asks for, so
+           a refresh on #experiments / #our-journey /
+           #behind-the-scenes never paints Home first. -->
+      <section id="homeScreen" hidden>
         <h1><span class="hl-bold">Two <span class="unrelated">unrelated</span> Singapore words</span><br /><span class="thin">How many clicks to link them?</span></h1>
         <p class="lede"><b>CanLinkMeh is a daily Wikiracing-style puzzle</b> linking two Singapore words that seem to have nothing in common — your challenge is to connect them. Today's pair looks completely unrelated, but trust us: there's a route hiding in there, and sniffing it out is half the fun. Each page gives you a short preview and its main-text links as tappable chips, so there's no wading through the whole article. Every route is checked in advance, and every click and second counts.</p>
 
@@ -5569,6 +5573,18 @@
         window.scrollTo(0, 0);
       }
 
+      /* ‹ Home always goes home — directly, never history.back().
+         Back used to step one history entry back, so from Behind
+         the scenes (reached via Experimental) it landed on
+         Experimental instead of Home. Clearing the hash with
+         replaceState keeps the current entry as Home (no new
+         entry, no hashchange), so the browser Back button still
+         behaves sanely afterwards. */
+      function goHome() {
+        history.replaceState(null, "", location.pathname + location.search);
+        show("home");
+      }
+
       /* ---------- Fair (active-time) timer ----------
          The clock only runs while an article is actually on screen
          and the player can tap. It starts after the first article
@@ -5815,20 +5831,22 @@
       }
       /* The settings page itself checks the whitelist: a device
          that isn't whitelisted never sees the toggle — it gets a
-         plain "not available" note instead. Direct navigation to
-         #experiments waits for the check first, so the toggle can
-         never flash in for the wrong device. */
-      var expHashPushed = false;
+         plain "not available" note instead. The page shell shows
+         at once with both gated parts hidden (fail closed, so the
+         toggle can never flash in for the wrong device); the
+         check reveals the right one when it resolves. */
       function showExp() {
+        $("expNotAvailable").hidden = true;
+        $("expList").hidden = true;
+        show("exp");
         checkExpWhitelisted().then(function (ok) {
           $("expNotAvailable").hidden = !!ok;
           $("expList").hidden = !ok;
           if (ok) renderExpToggle();
-          show("exp");
         });
       }
       function openExp() {
-        if (location.hash !== "#experiments") { expHashPushed = true; location.hash = "#experiments"; }
+        if (location.hash !== "#experiments") location.hash = "#experiments";
         showExp();
       }
       function expInit() {
@@ -5839,12 +5857,7 @@
           renderExpToggle();
         });
         var back = $("expBackBtn");
-        if (back) back.addEventListener("click", function () {
-          if (expHashPushed) { history.back(); return; } // came from Home in this tab — Back returns there
-          // Landed here directly (shared link / refresh): clear the hash without leaving the site.
-          history.replaceState(null, "", location.pathname + location.search);
-          show("home");
-        });
+        if (back) back.addEventListener("click", goHome);
         checkExpWhitelisted().then(mountExpFlask);
       }
 
@@ -7818,21 +7831,11 @@
 
       $("playDaily").addEventListener("click", playDailyRace);
       $("pastPuzzlesBtn").addEventListener("click", function () { show("past"); });
-      $("pastBackBtn").addEventListener("click", function () { show("home"); });
+      $("pastBackBtn").addEventListener("click", goHome);
       $("viewGraphBtn").addEventListener("click", graphOpenViaHash);
-      $("graphBackBtn").addEventListener("click", function () {
-        if (graphHashPushed) { history.back(); return; } // came from Home in this tab — Back returns there
-        // Landed here directly (shared link / refresh): clear the hash without leaving the site.
-        history.replaceState(null, "", location.pathname + location.search);
-        show("home");
-      });
+      $("graphBackBtn").addEventListener("click", goHome);
       $("btsBtn").addEventListener("click", btsOpenViaHash);
-      $("btsBackBtn").addEventListener("click", function () {
-        if (btsHashPushed) { history.back(); return; } // came from Home in this tab — Back returns there
-        // Landed here directly (shared link / refresh): clear the hash without leaving the site.
-        history.replaceState(null, "", location.pathname + location.search);
-        show("home");
-      });
+      $("btsBackBtn").addEventListener("click", goHome);
       /* Share from history (Screen 13): the share card page's
          back arrow returns home. Copy and Share go through the
          EXACT same code paths as the finish screen's buttons —
@@ -7844,7 +7847,7 @@
          Instagram) — so a past day's card shares exactly the
          way today's does, instead of the old text-only share
          that fell back to copying when the sheet didn't open. */
-      $("historyShareBackBtn").addEventListener("click", function () { show("home"); });
+      $("historyShareBackBtn").addEventListener("click", goHome);
       $("historyCopyBtn").addEventListener("click", function () {
         var text = historyShareTextCache || $("historyShareCard").textContent;
         copyCardText(text, $("historyCopiedNote"));
@@ -7887,31 +7890,25 @@
         }
       }
 
-      /* Hash links: canlinkmeh.fyi/#behind-the-scenes and
-         canlinkmeh.fyi/#our-journey. These are the only two hashes
-         the game reads. Each page's entry point sets its hash (a real
-         history entry, so the browser back button returns Home); the
-         single hashchange handler does the showing, so a refresh or
-         a shared link lands straight on the page. */
-      var btsHashPushed = false;
+      /* Hash links: canlinkmeh.fyi/#behind-the-scenes,
+         canlinkmeh.fyi/#our-journey and canlinkmeh.fyi/#experiments.
+         These are the only hashes the game reads. Each page's entry
+         point sets its hash (a real history entry, so the browser
+         back button steps back through the pages); the single
+         hashchange handler does the showing, so a refresh or a
+         shared link lands straight on the page. */
       function btsOpenViaHash() {
         if (location.hash === "#behind-the-scenes") return;
-        btsHashPushed = true;
         location.hash = "#behind-the-scenes";
       }
-      var graphHashPushed = false;
       function graphOpenViaHash() {
         if (location.hash === "#our-journey") return;
-        graphHashPushed = true;
         location.hash = "#our-journey";
       }
       window.addEventListener("hashchange", function () {
         if (location.hash === "#behind-the-scenes") { show("bts"); return; }
         if (location.hash === "#our-journey") { show("graph"); return; }
         if (location.hash === "#experiments") { showExp(); return; }
-        btsHashPushed = false;
-        graphHashPushed = false;
-        expHashPushed = false;
         if (!btsScreen.hidden || !graphScreen.hidden || !expScreen.hidden) show("home");
       });
 
@@ -10091,7 +10088,7 @@ function btsInit(btsData) {
          home). */
       var rankScreenEl = $("rankScreen");
       if (rankScreenEl) rankScreenEl.addEventListener("click", function () { if (rankCascade.playing) rankCascadeFinish(); });
-      $("rankBackBtn").addEventListener("click", function () { show("home"); });
+      $("rankBackBtn").addEventListener("click", goHome);
       /* Home on the game screen: a plain exit that is NOT giving up.
          It cancels any load still in flight and stops the clock, so a
          player stuck on a failed load or a dead end can just leave —
@@ -10101,7 +10098,7 @@ function btsInit(btsData) {
         state.loading = false;
         stopTimer();
         disarmButtons();
-        show("home");
+        goHome();
       });
 
       /* Sticky split while playing: only the stats + steps bar
@@ -10140,6 +10137,11 @@ function btsInit(btsData) {
           brand.classList.add("zstage-" + n);
         }
         if (reduced) { setStage(4); return; }
+        /* A direct load onto a sub-page (#experiments, #our-journey,
+           #behind-the-scenes) opens on that page, so the home-page
+           flourish would only ghost over the wrong screen — settle
+           the wordmark at once instead. */
+        if (location.hash === "#experiments" || location.hash === "#our-journey" || location.hash === "#behind-the-scenes") { setStage(4); return; }
         setStage(0);
         setTimeout(function () { setStage(1); }, 800);
         setTimeout(function () { setStage(2); }, 1350);
@@ -10148,17 +10150,20 @@ function btsInit(btsData) {
       })();
 
       buildHome();
-      show("home");
       // Experimental search bar (Screens 26 + 27): wire the field
       // and fire the whitelist check, which mounts the flask icon
       // in the header for whitelisted devices.
       sbWire();
       expInit();
-      // Deep links: canlinkmeh.fyi/#behind-the-scenes and
-      // canlinkmeh.fyi/#our-journey open straight on those pages.
+      // Route first, then show — the deep-link page renders
+      // before first paint, never after a flash of Home. (A
+      // refresh at #experiments used to sit on Home until the
+      // whitelist fetch landed, ~2s, with the logo animation
+      // ghosting over it.)
       if (location.hash === "#behind-the-scenes") show("bts");
       else if (location.hash === "#our-journey") show("graph");
       else if (location.hash === "#experiments") showExp();
+      else show("home");
       // First home visit on or after 4 Dec gets the rankings popup once;
       // a deep-link landing on another page doesn't fire it (Home isn't
       // on screen), so the next plain home load does.
