@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e63c8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43'/%3E%3Cpath d='M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33'/%3E%3C/svg%3E" />
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e63c8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 5.43'/%3E%3Cpath d='M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07l1.33-1.33'/%3E%3C/svg%3E" />
@@ -1179,13 +1179,15 @@
       }
 
       /* Bottom action bar: a 2×2 grid pinned at the bottom, with
-         the article and link chips scrolling above it. */
+         the article and link chips scrolling above it. The grid
+         lives in .sb-actions so the slot can swap in the search
+         face (see the Screen 26 styles below) without moving. */
       .play-actions {
-        display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
         position: sticky; bottom: 0; z-index: 30;
         margin: 16px -18px 0; padding: 10px 12px calc(14px + env(safe-area-inset-bottom, 0px));
         background: var(--screen); border-top: 1px solid var(--divider);
       }
+      .sb-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
       .play-actions .btn {
         min-width: 0; white-space: nowrap; border-radius: 12px;
         padding: 13px 4px; min-height: 48px; font-size: 15px; font-weight: 700;
@@ -1277,6 +1279,94 @@
         margin: 0; padding: 8px 12px; border-radius: 999px; text-align: center;
         background: var(--surface); border: 1px solid var(--line);
         box-shadow: var(--shadow); font-size: 13px; color: var(--ink-faint); line-height: 1.45;
+      }
+
+      /* ---------- Experimental: search bar in the link list (Screen 26) ----------
+         The bottom slot swaps between two faces — the 2×2 action
+         grid and the search bar — inside the same sticky container.
+         The slot's height is locked by JS (from the measured grid)
+         while the experiment is on, so the swap never moves the
+         list; the incoming face fades/slides in. The search field
+         is 16px so focusing it never triggers the iOS zoom, and it
+         lives in the sticky slot (outside the scrolling article),
+         so when the keyboard opens only the list shrinks — the bar
+         stays pinned above the keyboard (with
+         interactive-widget=resizes-content on the viewport meta). */
+      .play-actions.sb-locked { display: flex; flex-direction: column; justify-content: center; }
+      .sb-face-in { animation: sbFaceIn .25s ease; }
+      @keyframes sbFaceIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+      .sb-search {
+        display: flex; align-items: center; gap: 8px; width: 100%;
+        background: #fff; border: 1.5px solid var(--btn-line); border-radius: 999px;
+        padding: 6px 6px 6px 14px; min-height: 52px;
+      }
+      .sb-search-icon { flex: none; color: var(--ink-faint); display: inline-flex; }
+      .sb-search-icon .icon { width: 18px; height: 18px; }
+      .sb-input {
+        flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+        font: inherit; font-size: 16px; color: var(--ink); padding: 0;
+      }
+      .sb-input::placeholder { color: var(--ink-faint); }
+      .sb-count { flex: none; font-size: 12px; font-weight: 700; color: var(--ink-faint); white-space: nowrap; }
+      .sb-clear {
+        flex: none; width: 30px; height: 30px; min-height: 30px; padding: 0;
+        border-radius: 50%; border: none; background: var(--surface-2); color: var(--ink-soft);
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .sb-clear .icon { width: 13px; height: 13px; }
+      /* The Hint pill rides inside the search field at its trailing
+         end, so Hint stays reachable while the bottom bar is
+         morphed into search. Tapping it never focuses the input. */
+      .sb-hint-pill {
+        flex: none; min-height: 36px; padding: 6px 13px; border-radius: 999px; border: none;
+        background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 700;
+      }
+      /* Hint already used on this page — both the in-field pill and
+         the bottom bar's Hint button flip to a pale "Hint ✓". */
+      .sb-hint-pill.hint-used, .btn.hint-btn.hint-used {
+        background: var(--accent-soft); color: var(--accent-ink); border: 1.5px solid var(--accent);
+      }
+      .sb-no-results { text-align: center; color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; padding: 26px 12px; margin: 0; }
+      /* While searching, the sticky stats bar glides up and fades
+         away so the search gets maximum real estate; it glides
+         back only when search ends (never on scroll). Instant
+         under prefers-reduced-motion. */
+      #playTop { transition: transform .3s ease, opacity .3s ease; }
+      body.sb-searching #playTop { transform: translateY(-110%); opacity: 0; pointer-events: none; }
+      @media (prefers-reduced-motion: reduce) {
+        #playTop { transition: none; }
+        .sb-face-in { animation: none; }
+      }
+
+      /* ---------- Experimental settings page (Screen 27) ---------- */
+      .exp-row {
+        display: flex; align-items: flex-start; gap: 14px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        padding: 16px; margin: 0 0 14px;
+      }
+      .exp-row-main { flex: 1; min-width: 0; }
+      .exp-row-title { font-size: 15.5px; font-weight: 800; margin: 0 0 6px; color: var(--ink); line-height: 1.35; }
+      .exp-tag {
+        display: inline-block; vertical-align: 1px; margin-left: 6px;
+        background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent-ink);
+        font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+        border-radius: 999px; padding: 2px 7px; white-space: nowrap;
+      }
+      .exp-row-desc { font-size: 14px; line-height: 1.55; color: var(--ink-soft); margin: 0; }
+      .exp-switch {
+        flex: none; width: 52px; height: 32px; min-height: 32px; padding: 3px;
+        border-radius: 999px; border: none; background: #d8d0b8; cursor: pointer;
+        display: inline-flex; align-items: center; transition: background-color .2s ease;
+      }
+      .exp-switch .exp-knob {
+        width: 26px; height: 26px; border-radius: 50%; background: #fff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, .25); transition: transform .2s ease;
+      }
+      .exp-switch[aria-checked="true"] { background: var(--accent); }
+      .exp-switch[aria-checked="true"] .exp-knob { transform: translateX(20px); }
+      .exp-more-note { font-size: 13.5px; color: var(--ink-faint); line-height: 1.55; margin: 4px 0 0; }
+      @media (prefers-reduced-motion: reduce) {
+        .exp-switch, .exp-switch .exp-knob { transition: none; }
       }
 
       /* ---------- Tutorial + practice notes (play screen) ---------- */
@@ -2335,16 +2425,54 @@
           <p class="coach-text" id="coachText"></p>
         </div>
         <div id="articleArea"></div>
+        <p class="sb-no-results" id="sbNoResults" hidden></p>
 
         <div class="hint-float-wrap">
           <p class="hint-note" id="hintNote">Your hint will be ready as soon as the article loads.</p>
           <div class="hint-toast" id="hintBox" hidden role="status" aria-live="polite"><span class="hint-toast-text" id="hintBoxText"></span><button type="button" class="hint-show-link" id="hintShowBtn" hidden>Show link<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v13M12 17l-5.5-5.5M12 17l5.5-5.5" /></svg></button><button type="button" class="hint-toast-close" id="hintCloseBtn" aria-label="Dismiss hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
         </div>
-        <div class="play-actions">
+        <div class="play-actions" id="playActions">
+          <div class="sb-actions" id="sbActions">
           <button class="btn small home-btn" id="playHomeBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8" /><path d="M5.5 9.5V21h13V9.5" /><path d="M9.5 21v-6h5v6" /></svg>Home</button>
           <button class="btn small hint-btn" id="hintBtn" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4" /><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.7.6 1.1 1.4 1.1 2.3h5.6c0-.9.4-1.7 1.1-2.3A6.5 6.5 0 0 0 12 2.5z" /></svg>Hint</button>
           <button class="btn small restart-btn" id="restartBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>Restart</button>
           <button class="btn small quit-btn" id="quitBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg>Give up</button>
+          </div>
+          <!-- Experimental search face (Screen 26): the same sticky
+               slot, morphed into a search bar once the player starts
+               scrolling the link list. Only shown when the search-bar
+               experiment is on; the Hint pill rides inside the field
+               at its trailing end. -->
+          <div class="sb-search" id="sbSearch" hidden>
+            <span class="sb-search-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M16.5 16.5L21 21" /></svg></span>
+            <input class="sb-input" id="sbInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Search links" aria-label="Search links" />
+            <span class="sb-count" id="sbCount" hidden></span>
+            <button type="button" class="sb-clear" id="sbClear" aria-label="Clear search" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+            <button type="button" class="sb-hint-pill" id="sbHintBtn">Hint</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ EXPERIMENTAL (Screen 27) ============ -->
+      <section id="expScreen" hidden>
+        <div class="back-bar">
+          <button class="back-link" type="button" id="expBackBtn"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> Home</button>
+        </div>
+        <p class="graph-eyebrow">Experimental</p>
+        <h2 class="graph-title">Try the new stuff</h2>
+        <p class="past-page-sub">These features are still being tested — turn one on to try it early. They may change or disappear, and they never affect your scores or rankings. Your choices stay on this device.</p>
+        <div id="expNotAvailable" hidden>
+          <p class="hint-box">Experimental features aren&rsquo;t available on this device yet — they&rsquo;re being tried out with a small group first.</p>
+        </div>
+        <div id="expList">
+          <div class="exp-row">
+            <div class="exp-row-main">
+              <p class="exp-row-title">Search bar in the link list <span class="exp-tag">Experimental</span></p>
+              <p class="exp-row-desc">Adds a search bar to the list of links on each article. Scroll down and the bottom bar turns into a search box, so you can find a link by typing instead of scrolling through them all.</p>
+            </div>
+            <button type="button" class="exp-switch" id="expSearchToggle" role="switch" aria-checked="false" aria-label="Search bar in the link list"><span class="exp-knob"></span></button>
+          </div>
+          <p class="exp-more-note">More experiments will appear here later.</p>
         </div>
       </section>
 
@@ -2823,7 +2951,7 @@
       var ICON_FLAG = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg>';
       var ICON_RESTART = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>';
       var ICON_SHARE = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7l4-3 4 3" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>';
-      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen"), graphScreen = $("graphScreen"), historyShareScreen = $("historyShareScreen"), btsScreen = $("btsScreen"), rankScreen = $("rankScreen");
+      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen"), graphScreen = $("graphScreen"), historyShareScreen = $("historyShareScreen"), btsScreen = $("btsScreen"), rankScreen = $("rankScreen"), expScreen = $("expScreen");
 
       function fmtDate(d) {
         return d.toLocaleDateString("en-SG", { day: "numeric", month: "short" });
@@ -5328,8 +5456,12 @@
         btsScreen.hidden = screen !== "bts";
         historyShareScreen.hidden = screen !== "historyShare";
         rankScreen.hidden = screen !== "rank";
+        expScreen.hidden = screen !== "exp";
         playScreen.hidden = screen !== "play";
         finishScreen.hidden = screen !== "finish";
+        // Leaving the play screen ends any search session and
+        // releases the search slot's locked height (see sbTeardown).
+        if (screen !== "play") sbTeardown();
         if (screen === "graph") { loadJourney(); loadFeedbackPublic(); }
         if (screen === "bts") { loadBts(); }
         // While playing, the site header steps aside: the sticky
@@ -5401,6 +5533,7 @@
         $("statHints").textContent = state.hintsUsed;
         var hintsLab = $("statHintsLab");
         if (hintsLab) hintsLab.textContent = state.hintsUsed === 1 ? "Hint" : "Hints";
+        renderHintUsed();
       }
 
       /* Hint only works once an article is actually on screen. Until
@@ -5505,6 +5638,332 @@
         chip.classList.add("located");
         try { chip.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety only */ }
         setTimeout(function () { chip.classList.remove("located"); }, 2600);
+      }
+
+      /* ================= Experimental: search bar (Screens 26 + 27) =================
+         The search-bar experience is an experiment: it is active
+         only on a whitelisted device (see the Worker endpoint
+         GET /experiments) with the toggle on the Experimental
+         settings page switched on. With it off, the game behaves
+         exactly as before — the bottom slot is always the 2×2
+         action grid and no search bar ever appears.
+         Behaviour (final, from the Screen 26 mockup):
+         - Scroll down the link list and the bottom slot morphs into
+           the search bar (same sticky container, height locked so
+           the list never jumps); the top stats bar stays. Scroll
+           back up and it morphs back into the action grid.
+         - The search bar only appears once the player starts
+           scrolling — never sticky at rest.
+         - Tapping the field starts search mode: the top stats bar
+           glides away for maximum real estate and returns ONLY when
+           search ends (Done / ✕ / tap outside / keyboard dismiss).
+           Scrolling through filtered results never brings it back.
+         - The field lives in the sticky slot, outside the scrolling
+           article, and the viewport meta carries
+           interactive-widget=resizes-content, so when the keyboard
+           opens only the list shrinks — the bar stays pinned above
+           the keyboard. The input is 16px so focusing it never
+           triggers the iOS zoom.
+         - Typing filters the link list live; a Hint pill rides
+           inside the field. Tapping it leaves search and opens the
+           normal hint popup (Option B); the search is paused, not
+           lost, and "Show link" is the one thing that clears the
+           filter. */
+      var EXP_SEARCH_KEY = "canlinkmeh:exp:search-bar";
+      var expWhitelisted = false;
+      var expCheckPromise = null;
+      var HINT_BTN_HTML = null;
+      var ICON_FLASK = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2.5h4" /><path d="M10.5 2.5v5.1L5 17.6A2.3 2.3 0 0 0 7.1 21h9.8a2.3 2.3 0 0 0 2.1-3.4L13.5 7.6V2.5" /><path d="M7.3 14h9.4" /></svg>';
+
+      /* Whitelist check: one GET per page load, cached for the
+         session. Fail closed — any error means not whitelisted. */
+      function checkExpWhitelisted() {
+        if (expCheckPromise) return expCheckPromise;
+        expCheckPromise = fetch(WORKER_URL + "/experiments?deviceId=" + encodeURIComponent(getDeviceId()))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) { expWhitelisted = !!(d && d.whitelisted); return expWhitelisted; })
+          .catch(function () { expWhitelisted = false; return false; });
+        return expCheckPromise;
+      }
+      function expSearchOn() {
+        try { return expWhitelisted && window.localStorage.getItem(EXP_SEARCH_KEY) === "1"; }
+        catch (e) { return false; }
+      }
+      /* The flask icon in the header, immediately left of the
+         newspaper icon, in the same circular outline style. It is
+         created only for whitelisted devices — on any other device
+         it is never in the DOM at all. (The header is hidden while
+         playing anyway, so the flask is a home-screen way in.) */
+      function mountExpFlask() {
+        if (!expWhitelisted) return;
+        var actions = document.querySelector(".header-actions");
+        var changelog = $("changelogBtn");
+        if (!actions || !changelog || $("expFlaskBtn")) return;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "changelog-btn";
+        b.id = "expFlaskBtn";
+        b.setAttribute("aria-label", "Experimental features");
+        b.innerHTML = ICON_FLASK;
+        b.addEventListener("click", openExp);
+        actions.insertBefore(b, changelog);
+      }
+      function renderExpToggle() {
+        var t = $("expSearchToggle");
+        if (!t) return;
+        t.setAttribute("aria-checked", expSearchOn() ? "true" : "false");
+      }
+      /* The settings page itself checks the whitelist: a device
+         that isn't whitelisted never sees the toggle — it gets a
+         plain "not available" note instead. Direct navigation to
+         #experiments waits for the check first, so the toggle can
+         never flash in for the wrong device. */
+      function showExp() {
+        checkExpWhitelisted().then(function (ok) {
+          $("expNotAvailable").hidden = !!ok;
+          $("expList").hidden = !ok;
+          if (ok) renderExpToggle();
+          show("exp");
+        });
+      }
+      function openExp() {
+        if (location.hash !== "#experiments") location.hash = "#experiments";
+        showExp();
+      }
+      function expInit() {
+        var t = $("expSearchToggle");
+        if (t) t.addEventListener("click", function () {
+          var on = !expSearchOn();
+          try { window.localStorage.setItem(EXP_SEARCH_KEY, on ? "1" : "0"); } catch (e) { /* storage unavailable */ }
+          renderExpToggle();
+        });
+        var back = $("expBackBtn");
+        if (back) back.addEventListener("click", function () { show("home"); });
+        checkExpWhitelisted().then(mountExpFlask);
+      }
+
+      /* ---------- Search bar state ---------- */
+      var sb = { enabled: false, face: "actions", searching: false, query: "", slotH: 0 };
+      var sbLastInnerH = 0;
+      function sbSetEnabled() { sb.enabled = expSearchOn(); }
+      /* A new article resets the search: bottom bar back, search
+         bar gone, no query — and the top bar back if it was hidden. */
+      function sbResetForArticle() {
+        if (!sb) return;
+        sbSetEnabled();
+        if (sb.searching) sbEndSearch(false);
+        sb.query = "";
+        var input = $("sbInput");
+        if (input) input.value = "";
+        var count = $("sbCount");
+        if (count) count.hidden = true;
+        var clear = $("sbClear");
+        if (clear) clear.hidden = true;
+        var nr = $("sbNoResults");
+        if (nr) nr.hidden = true;
+        if (sb.face !== "actions") setSbFace("actions");
+      }
+      /* Leaving the play screen ends any search session and releases
+         the slot's locked height. */
+      function sbTeardown() {
+        if (!sb) return;
+        if (sb.searching) sbEndSearch(false);
+        sbUnlockSlot();
+        sb.face = "actions";
+        var actions = $("sbActions"), search = $("sbSearch");
+        if (actions) actions.hidden = false;
+        if (search) search.hidden = true;
+      }
+      function sbLockSlot() {
+        var slot = $("playActions");
+        if (!slot || sb.slotH) return;
+        sb.slotH = slot.offsetHeight;
+        slot.style.height = sb.slotH + "px";
+        slot.classList.add("sb-locked");
+      }
+      function sbUnlockSlot() {
+        var slot = $("playActions");
+        if (!slot) return;
+        slot.style.height = "";
+        slot.classList.remove("sb-locked");
+        sb.slotH = 0;
+      }
+      function sbAnimateIn(el) {
+        if (!el) return;
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced) return;
+        el.classList.remove("sb-face-in");
+        void el.offsetWidth;
+        el.classList.add("sb-face-in");
+      }
+      function setSbFace(face) {
+        if (!sb.enabled) face = "actions";
+        if (sb.face === face) return;
+        sb.face = face;
+        var actions = $("sbActions"), search = $("sbSearch");
+        if (!actions || !search) return;
+        if (face === "search") {
+          sbLockSlot();
+          actions.hidden = true;
+          search.hidden = false;
+          sbAnimateIn(search);
+        } else {
+          search.hidden = true;
+          actions.hidden = false;
+          sbAnimateIn(actions);
+        }
+      }
+      function sbStartSearch() {
+        if (!sb.enabled || sb.searching || playScreen.hidden) return;
+        sb.searching = true;
+        document.body.classList.add("sb-searching");
+        setSbFace("search");
+      }
+      function sbEndSearch(clearQuery) {
+        var was = sb.searching;
+        sb.searching = false;
+        document.body.classList.remove("sb-searching");
+        var input = $("sbInput");
+        if (input && document.activeElement === input) input.blur();
+        if (clearQuery) sbSetQuery("");
+        return was;
+      }
+      /* A chip's default visibility without a query: capped extras
+         stay hidden unless their part is expanded or the chip was
+         surfaced by a hint or the tutorial. */
+      function sbChipDefaultVisible(chip) {
+        if (!chip.classList.contains("chip-extra")) return true;
+        var g = chip.closest(".link-group");
+        if (g && g.getAttribute("data-expanded") === "1") return true;
+        if (chip.getAttribute("data-surfaced") === "1") return true;
+        return false;
+      }
+      function sbApplyFilter() {
+        var area = $("articleArea");
+        if (!area) return;
+        var q = sb.query.trim().toLowerCase();
+        var chips = area.querySelectorAll(".chip");
+        var shown = 0;
+        var i, chip;
+        for (i = 0; i < chips.length; i++) {
+          chip = chips[i];
+          if (!q) { chip.hidden = !sbChipDefaultVisible(chip); }
+          else { chip.hidden = chip.textContent.toLowerCase().indexOf(q) === -1; }
+          if (!chip.hidden) shown++;
+        }
+        var groups = area.querySelectorAll(".link-group");
+        for (i = 0; i < groups.length; i++) {
+          var g = groups[i];
+          if (!q) { g.hidden = false; }
+          else { g.hidden = g.querySelectorAll(".chip:not([hidden])").length === 0; }
+          var btn = g.querySelector("[data-show-all]");
+          if (btn) btn.hidden = !!q;
+        }
+        var count = $("sbCount");
+        var nr = $("sbNoResults");
+        if (q) {
+          if (count) { count.hidden = false; count.textContent = shown + (shown === 1 ? " match" : " matches"); }
+          if (nr) {
+            nr.hidden = shown !== 0;
+            if (shown === 0) nr.textContent = "No links match \u201C" + sb.query.trim() + "\u201D.";
+          }
+        } else {
+          if (count) count.hidden = true;
+          if (nr) nr.hidden = true;
+        }
+      }
+      function sbSetQuery(v) {
+        sb.query = v;
+        var input = $("sbInput");
+        if (input && input.value !== v) input.value = v;
+        var clear = $("sbClear");
+        if (clear) clear.hidden = !v;
+        sbApplyFilter();
+      }
+      function sbClearFilter() { sbSetQuery(""); }
+      /* Hint already used on this page — both the in-field pill and
+         the bottom bar's Hint button flip to a pale "Hint ✓".
+         Reopening the same hint is free, and a new article resets
+         both (renderStats runs on every article load, after
+         lastHintTitle is cleared). */
+      function renderHintUsed() {
+        var used = !!(state.lastHintTitle && state.currentTitle && state.lastHintTitle === state.currentTitle);
+        var hb = $("hintBtn");
+        if (hb) {
+          if (HINT_BTN_HTML === null) HINT_BTN_HTML = hb.innerHTML;
+          hb.classList.toggle("hint-used", used);
+          hb.innerHTML = used ? ICON_BULB + "Hint \u2713" : HINT_BTN_HTML;
+        }
+        var pill = $("sbHintBtn");
+        if (pill) {
+          pill.classList.toggle("hint-used", used);
+          pill.textContent = used ? "Hint \u2713" : "Hint";
+        }
+      }
+      function sbWire() {
+        var hb = $("hintBtn");
+        if (hb) HINT_BTN_HTML = hb.innerHTML;
+        var input = $("sbInput");
+        if (!input) return;
+        input.addEventListener("focus", function () { sbStartSearch(); });
+        input.addEventListener("blur", function () { if (sb.searching) sbEndSearch(false); });
+        input.addEventListener("input", function () { sbSetQuery(input.value); });
+        input.addEventListener("keydown", function (e) {
+          // Done on the keyboard ends the search (query kept, so
+          // tapping the bar resumes it); Escape does the same.
+          if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); input.blur(); }
+        });
+        var clear = $("sbClear");
+        if (clear) clear.addEventListener("click", function () { sbEndSearch(true); });
+        var pill = $("sbHintBtn");
+        if (pill) {
+          // Never focus the input or start a search session: the
+          // mousedown is swallowed so the tap can't move focus.
+          pill.addEventListener("mousedown", function (e) { e.preventDefault(); });
+          pill.addEventListener("click", function () {
+            if (state.finished) return;
+            // Option B: leave the search view and show the normal
+            // hint popup. The search is paused, not lost — the
+            // query and filter stay, so closing the popup and
+            // tapping the bar resumes the search.
+            if (sb.searching) sbEndSearch(false);
+            requestHint();
+          });
+        }
+        // Tapping outside the search field ends the search — but
+        // never via the hint popup (its buttons are a separate
+        // flow) or the field itself.
+        document.addEventListener("pointerdown", function (e) {
+          if (!sb.searching) return;
+          var t = e.target;
+          if (!t || !t.closest) return;
+          if (t.closest("#sbSearch") || t.closest(".hint-float-wrap")) return;
+          sbEndSearch(false);
+        });
+        // The scroll rule: scrolling down past 40px morphs the
+        // bottom slot into the search bar; scrolling back up
+        // morphs it back. While searching, scrolling never
+        // changes anything — the top bar returns only when search
+        // ends (see sbEndSearch).
+        window.addEventListener("scroll", function () {
+          if (!sb.enabled || playScreen.hidden || sb.searching) return;
+          var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+          if (y > 40 && sb.face !== "search") setSbFace("search");
+          else if (y <= 40 && sb.face !== "actions") setSbFace("actions");
+        }, { passive: true });
+        // Keyboard-dismiss backup: on Android the back button can
+        // close the keyboard without blurring the field, so the
+        // viewport growing back is the signal to end the search
+        // the same way Done would. (With
+        // interactive-widget=resizes-content the layout viewport
+        // shrinks while the keyboard is open, so the growth is
+        // visible here.)
+        sbLastInnerH = window.innerHeight || 0;
+        window.addEventListener("resize", function () {
+          var h = window.innerHeight || 0;
+          if (sbLastInnerH && h - sbLastInnerH > 100 && sb.searching) sbEndSearch(false);
+          sbLastInnerH = h;
+        });
       }
 
       /* Colour indices for the in-play progress dots — one per
@@ -5860,6 +6319,9 @@
         // floating popup as soon as a new page starts loading, so a
         // stale hint never floats over the spinner / next article.
         hideHintToast();
+        // A new article resets the search bar too: bottom bar back,
+        // search bar gone, no query (see sbResetForArticle).
+        sbResetForArticle();
         // Remember whether this load is a scored move, so a Retry after
         // a failed load still counts the click when it finally lands.
         state.pendingClick = !!countClick;
@@ -6031,6 +6493,8 @@
         $("statTime").textContent = "0:00";
         hideHintToast();
         disarmButtons();
+        // A new run resets the search bar as well (see loadArticle).
+        sbResetForArticle();
         // Tutorial-only help starts off; the coach note appears when the
         // first article renders. The daily puzzle never shows either.
         $("clicksNote").hidden = race.id !== "tutorial";
@@ -7362,9 +7826,10 @@
       window.addEventListener("hashchange", function () {
         if (location.hash === "#behind-the-scenes") { show("bts"); return; }
         if (location.hash === "#our-journey") { show("graph"); return; }
+        if (location.hash === "#experiments") { showExp(); return; }
         btsHashPushed = false;
         graphHashPushed = false;
-        if (!btsScreen.hidden || !graphScreen.hidden) show("home");
+        if (!btsScreen.hidden || !graphScreen.hidden || !expScreen.hidden) show("home");
       });
 
 function btsInit(btsData) {
@@ -8843,6 +9308,10 @@ function btsInit(btsData) {
       $("hintShowBtn").addEventListener("click", function () {
         var chipToShow = findHintedChip();
         hideHintToast();
+        // "Show link" is the one exception to a paused search: it
+        // clears the filter, so the hinted chip is visible in the
+        // full list when the scroll lands.
+        sbClearFilter();
         if (chipToShow) scrollToHintedChip(chipToShow);
       });
 
@@ -9191,7 +9660,10 @@ function btsInit(btsData) {
         return best;
       }
 
-      $("hintBtn").addEventListener("click", function () {
+      /* The Hint flow, as a named function so both the bottom bar's
+         Hint button and the in-field Hint pill (Screen 26) can call
+         exactly the same logic. */
+      function requestHint() {
         if (state.finished) return;
         // Tapping Hint again dismisses the popup that is already
         // showing — the other clear way out, besides the × button.
@@ -9410,7 +9882,8 @@ function btsInit(btsData) {
             ? ICON_BULB + "You're far off the track — you're on&nbsp;<b>" + esc(state.currentTitle) + "</b>, and no link on this page is on any known way toward&nbsp;<b>" + esc(state.race.target) + "</b>. Restarting will get you there faster than wandering back link by link — tap&nbsp;<b>Restart</b>&nbsp;below and try a different route."
             : ICON_BULB + "Stuck? This page is a dead end — no new links here lead toward&nbsp;<b>" + esc(state.race.target) + "</b>. No shame in a fresh start: tap&nbsp;<b>Restart</b>&nbsp;below and try a different route.");
         }
-      });
+      }
+      $("hintBtn").addEventListener("click", requestHint);
 
       /* Restart and Give up both wipe the current run, so neither fires
          on a single tap: the first tap arms the button (it turns dark /
@@ -9593,10 +10066,16 @@ function btsInit(btsData) {
 
       buildHome();
       show("home");
+      // Experimental search bar (Screens 26 + 27): wire the field
+      // and fire the whitelist check, which mounts the flask icon
+      // in the header for whitelisted devices.
+      sbWire();
+      expInit();
       // Deep links: canlinkmeh.fyi/#behind-the-scenes and
       // canlinkmeh.fyi/#our-journey open straight on those pages.
       if (location.hash === "#behind-the-scenes") show("bts");
       else if (location.hash === "#our-journey") show("graph");
+      else if (location.hash === "#experiments") showExp();
       // First home visit on or after 4 Dec gets the rankings popup once;
       // a deep-link landing on another page doesn't fire it (Home isn't
       // on screen), so the next plain home load does.
