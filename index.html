@@ -1432,25 +1432,10 @@
       }
       .exp-switch[aria-checked="true"] { background: var(--accent); }
       .exp-switch[aria-checked="true"] .exp-knob { transform: translateX(20px); }
-      .exp-off-note { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); margin: 12px 2px 0; }
-      .exp-controls { display: flex; gap: 8px; max-width: 390px; margin: 12px auto 0; }
-      .exp-controls .btn { flex: 1; }
-      .exp-controls .btn.btn-white {
-        display: block; width: 100%; border-radius: 999px; font-size: 16px; font-weight: 700;
-        padding: 14px 16px; min-height: 50px; cursor: pointer; text-align: center;
-        background: #fff; color: var(--ink); border: 1.5px solid var(--btn-line); margin-top: 0;
-      }
-      .exp-status {
-        max-width: 390px; margin: 10px auto 0; text-align: center;
-        font-size: 12.5px; font-weight: 700; line-height: 1.5; border-radius: 999px; padding: 8px 14px;
-        background: var(--chip); border: 1px solid var(--chip-line); color: var(--ink-soft);
-        transition: background-color .3s ease, border-color .3s ease, color .3s ease;
-      }
-      .exp-status.on { background: var(--accent-soft); border-color: #c9daf5; color: var(--accent-ink); }
       /* The flask reads as the active page while on Experimental. */
       .changelog-btn.exp-active { color: var(--accent); }
       @media (prefers-reduced-motion: reduce) {
-        .exp-switch, .exp-switch .exp-knob, .exp-row, .exp-preview, .exp-status { transition: none; }
+        .exp-switch, .exp-switch .exp-knob, .exp-row, .exp-preview { transition: none; }
       }
 
       /* ---------- Tutorial + practice notes (play screen) ---------- */
@@ -2571,11 +2556,6 @@
           <div style="border:1.5px dashed #d8d2c0;border-radius:16px;padding:14px;text-align:center;">
             <p style="font-size:13.5px;line-height:1.55;color:var(--ink-soft);margin:0;"><b style="color:var(--ink);">More experiments will appear here.</b><br/>This is the only one for now — new ideas will be added to this page as they are ready to try.</p>
           </div>
-          <p class="exp-off-note"><span>ⓘ</span><span>Turn it off and the game is exactly as it is today. You can change this at any time — even mid-day — and the change applies to your next game.</span></p>
-          <div class="exp-controls">
-            <button class="btn btn-white" id="expTurnOffBtn" type="button">Turn it off</button>
-          </div>
-          <p class="exp-status" id="expStatus" role="status">Off — the game plays exactly as it does today · 0 of 1 on</p>
         </div>
       </section>
 
@@ -5824,13 +5804,6 @@
         if (t) t.setAttribute("aria-checked", on ? "true" : "false");
         var row = $("expRow");
         if (row) row.classList.toggle("is-on", on);
-        var st = $("expStatus");
-        if (st) {
-          st.textContent = on
-            ? "On — the search bar preview above is what will appear in your next game · 1 of 1 on"
-            : "Off — the game plays exactly as it does today · 0 of 1 on";
-          st.classList.toggle("on", on);
-        }
       }
       /* The settings page itself checks the whitelist: a device
          that isn't whitelisted never sees the toggle — it gets a
@@ -5863,11 +5836,6 @@
           // Landed here directly (shared link / refresh): clear the hash without leaving the site.
           history.replaceState(null, "", location.pathname + location.search);
           show("home");
-        });
-        var off = $("expTurnOffBtn");
-        if (off) off.addEventListener("click", function () {
-          try { window.localStorage.setItem(EXP_SEARCH_KEY, "0"); } catch (e) { /* storage unavailable */ }
-          renderExpToggle();
         });
         checkExpWhitelisted().then(mountExpFlask);
       }
