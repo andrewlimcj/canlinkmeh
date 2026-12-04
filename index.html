@@ -1298,7 +1298,8 @@
          list shrinks — the bar stays pinned above the keyboard
          (with interactive-widget=resizes-content on the viewport
          meta). While searching, the top bar, the steps trail, the
-         target banner, the coach tip and the article title and
+         target banner, the coach tip, the practice banner and
+         eyebrow, the tutorial clicks note and the article title and
          preview all fold away the same way, leaving only the
          search bar and the filtered links. */
       .play-actions { overflow: hidden; transition: padding .38s ease-out; }
@@ -1316,15 +1317,17 @@
         background: #fff; border: 1.5px solid var(--btn-line); border-radius: 999px;
         padding: 0 6px 0 13px; min-height: 44px;
       }
-      /* Searching — not merely morphed in — the field goes blue,
-         as in the mockup; merely morphed it stays quiet. */
-      body.sb-searching .sb-search { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(30,99,200,.16); }
       .sb-search-icon { flex: none; color: var(--ink-faint); display: inline-flex; }
       .sb-search-icon .icon { width: 17px; height: 17px; stroke-width: 2.4; }
       .sb-input {
         flex: 1; min-width: 0; border: none; outline: none; background: transparent;
         font: inherit; font-size: 16px; line-height: 1.25; color: var(--ink); padding: 10px 0;
       }
+      /* No blue focus treatment on the search field: it looks the
+         same focused as at rest (a plain neutral border). Without
+         this, the global input:focus-visible rule draws a blue
+         outline around it when selected. */
+      .sb-input:focus, .sb-input:focus-visible { outline: none; }
       .sb-input::placeholder { color: var(--ink-faint); }
       .sb-count { flex: none; font-size: 12px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
       .sb-clear {
@@ -1349,29 +1352,34 @@
       /* While searching, the sticky stats bar glides up and fades
          away so the search gets maximum real estate; it glides
          back only when search ends (never on scroll). The steps
-         trail, target banner, coach tip and article title and
+         trail, target banner, coach tip, practice banner and
+         eyebrow, tutorial clicks note and article title and
          preview fold away the same way, leaving only the search
          bar and the filtered links. Instant under
          prefers-reduced-motion. */
       #playTop { transition: transform .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out; }
       body.sb-searching #playTop { transform: translateY(-110%); opacity: 0; pointer-events: none; }
-      #pathTrail, #targetBanner, #coachBox, #articleArea .article-title, #articleArea .wiki-link, #articleArea .excerpt {
+      #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .excerpt {
         overflow: hidden;
         transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, transform .38s cubic-bezier(.22,1,.36,1), padding-top .38s ease-out, padding-bottom .38s ease-out, margin-top .38s ease-out, margin-bottom .38s ease-out, border-width .38s ease-out;
       }
       #pathTrail { max-height: 120px; }
       #targetBanner { max-height: 220px; }
       #coachBox { max-height: 180px; }
+      #practiceNote { max-height: 180px; }
+      #pastPracticeEyebrow { max-height: 40px; }
+      #clicksNote { max-height: 120px; }
       #articleArea .article-title { max-height: 120px; }
       #articleArea .wiki-link { max-height: 40px; }
       #articleArea .excerpt { max-height: 220px; }
       body.sb-searching #pathTrail, body.sb-searching #targetBanner, body.sb-searching #coachBox,
+      body.sb-searching #practiceNote, body.sb-searching #pastPracticeEyebrow, body.sb-searching #clicksNote,
       body.sb-searching #articleArea .article-title, body.sb-searching #articleArea .wiki-link, body.sb-searching #articleArea .excerpt {
         max-height: 0; opacity: 0; transform: translateY(-6px);
         padding-top: 0; padding-bottom: 0; margin-top: 0; margin-bottom: 0; border-width: 0;
       }
       @media (prefers-reduced-motion: reduce) {
-        #playTop, #sbActions, #sbSearch, #pathTrail, #targetBanner, #coachBox, #articleArea .article-title, #articleArea .wiki-link, #articleArea .excerpt, .play-actions { transition: none; }
+        #playTop, #sbActions, #sbSearch, #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .excerpt, .play-actions { transition: none; }
       }
 
       /* ---------- Experimental settings page (Screen 27) ---------- */
