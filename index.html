@@ -1284,33 +1284,52 @@
       /* ---------- Experimental: search bar in the link list (Screen 26) ----------
          The bottom slot swaps between two faces — the 2×2 action
          grid and the search bar — inside the same sticky container.
-         The slot's height is locked by JS (from the measured grid)
-         while the experiment is on, so the swap never moves the
-         list; the incoming face fades/slides in. The search field
-         is 16px so focusing it never triggers the iOS zoom, and it
-         lives in the sticky slot (outside the scrolling article),
-         so when the keyboard opens only the list shrinks — the bar
-         stays pinned above the keyboard (with
-         interactive-widget=resizes-content on the viewport meta). */
-      .play-actions.sb-locked { display: flex; flex-direction: column; justify-content: center; }
-      .sb-face-in { animation: sbFaceIn .25s ease; }
-      @keyframes sbFaceIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+         Both faces stay in the DOM; the swap collapses one face
+         (max-height / opacity / transform / padding, ~0.38s
+         ease-out, both directions) and expands the other, so the
+         slot's height animates with them and nothing ever snaps
+         via display:none. Morphed, the slot is exactly the 66px
+         search dock from the mockup (10px top + 44px field +
+         12px bottom padding), so the search pill sits tight
+         against the link list with no dead band above it. The
+         search field is 16px so focusing it never triggers the
+         iOS zoom, and it lives in the sticky slot (outside the
+         scrolling article), so when the keyboard opens only the
+         list shrinks — the bar stays pinned above the keyboard
+         (with interactive-widget=resizes-content on the viewport
+         meta). While searching, the top bar, the steps trail, the
+         target banner, the coach tip and the article title and
+         preview all fold away the same way, leaving only the
+         search bar and the filtered links. */
+      .play-actions { overflow: hidden; transition: padding .38s ease-out; }
+      .play-actions.sb-face-search { padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px)); }
+      #sbActions, #sbSearch {
+        overflow: hidden;
+        transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, transform .38s cubic-bezier(.22,1,.36,1), padding-top .38s ease-out, padding-bottom .38s ease-out, min-height .38s ease-out, border-width .38s ease-out;
+      }
+      #sbActions { max-height: 108px; }
+      #sbSearch { max-height: 48px; }
+      .play-actions.sb-face-search #sbActions { max-height: 0; opacity: 0; transform: translateY(8px); padding-top: 0; padding-bottom: 0; }
+      .play-actions.sb-face-actions #sbSearch { max-height: 0; opacity: 0; transform: translateY(8px); padding-top: 0; padding-bottom: 0; min-height: 0; border-width: 0; }
       .sb-search {
         display: flex; align-items: center; gap: 8px; width: 100%;
         background: #fff; border: 1.5px solid var(--btn-line); border-radius: 999px;
-        padding: 6px 6px 6px 14px; min-height: 52px;
+        padding: 0 6px 0 13px; min-height: 44px;
       }
+      /* Searching — not merely morphed in — the field goes blue,
+         as in the mockup; merely morphed it stays quiet. */
+      body.sb-searching .sb-search { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(30,99,200,.16); }
       .sb-search-icon { flex: none; color: var(--ink-faint); display: inline-flex; }
-      .sb-search-icon .icon { width: 18px; height: 18px; }
+      .sb-search-icon .icon { width: 17px; height: 17px; stroke-width: 2.4; }
       .sb-input {
         flex: 1; min-width: 0; border: none; outline: none; background: transparent;
-        font: inherit; font-size: 16px; color: var(--ink); padding: 0;
+        font: inherit; font-size: 16px; line-height: 1.25; color: var(--ink); padding: 10px 0;
       }
       .sb-input::placeholder { color: var(--ink-faint); }
-      .sb-count { flex: none; font-size: 12px; font-weight: 700; color: var(--ink-faint); white-space: nowrap; }
+      .sb-count { flex: none; font-size: 12px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
       .sb-clear {
-        flex: none; width: 30px; height: 30px; min-height: 30px; padding: 0;
-        border-radius: 50%; border: none; background: var(--surface-2); color: var(--ink-soft);
+        flex: none; width: 32px; height: 32px; min-height: 32px; padding: 0;
+        border-radius: 50%; border: none; background: var(--chip); color: var(--ink-soft);
         display: inline-flex; align-items: center; justify-content: center;
       }
       .sb-clear .icon { width: 13px; height: 13px; }
@@ -1318,8 +1337,8 @@
          end, so Hint stays reachable while the bottom bar is
          morphed into search. Tapping it never focuses the input. */
       .sb-hint-pill {
-        flex: none; min-height: 36px; padding: 6px 13px; border-radius: 999px; border: none;
-        background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 700;
+        flex: none; min-height: 32px; padding: 8px 12px; border-radius: 999px; border: none;
+        background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 700;
       }
       /* Hint already used on this page — both the in-field pill and
          the bottom bar's Hint button flip to a pale "Hint ✓". */
@@ -1329,30 +1348,79 @@
       .sb-no-results { text-align: center; color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; padding: 26px 12px; margin: 0; }
       /* While searching, the sticky stats bar glides up and fades
          away so the search gets maximum real estate; it glides
-         back only when search ends (never on scroll). Instant
-         under prefers-reduced-motion. */
-      #playTop { transition: transform .3s ease, opacity .3s ease; }
+         back only when search ends (never on scroll). The steps
+         trail, target banner, coach tip and article title and
+         preview fold away the same way, leaving only the search
+         bar and the filtered links. Instant under
+         prefers-reduced-motion. */
+      #playTop { transition: transform .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out; }
       body.sb-searching #playTop { transform: translateY(-110%); opacity: 0; pointer-events: none; }
+      #pathTrail, #targetBanner, #coachBox, #articleArea .article-title, #articleArea .wiki-link, #articleArea .excerpt {
+        overflow: hidden;
+        transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, transform .38s cubic-bezier(.22,1,.36,1), padding-top .38s ease-out, padding-bottom .38s ease-out, margin-top .38s ease-out, margin-bottom .38s ease-out, border-width .38s ease-out;
+      }
+      #pathTrail { max-height: 120px; }
+      #targetBanner { max-height: 220px; }
+      #coachBox { max-height: 180px; }
+      #articleArea .article-title { max-height: 120px; }
+      #articleArea .wiki-link { max-height: 40px; }
+      #articleArea .excerpt { max-height: 220px; }
+      body.sb-searching #pathTrail, body.sb-searching #targetBanner, body.sb-searching #coachBox,
+      body.sb-searching #articleArea .article-title, body.sb-searching #articleArea .wiki-link, body.sb-searching #articleArea .excerpt {
+        max-height: 0; opacity: 0; transform: translateY(-6px);
+        padding-top: 0; padding-bottom: 0; margin-top: 0; margin-bottom: 0; border-width: 0;
+      }
       @media (prefers-reduced-motion: reduce) {
-        #playTop { transition: none; }
-        .sb-face-in { animation: none; }
+        #playTop, #sbActions, #sbSearch, #pathTrail, #targetBanner, #coachBox, #articleArea .article-title, #articleArea .wiki-link, #articleArea .excerpt, .play-actions { transition: none; }
       }
 
       /* ---------- Experimental settings page (Screen 27) ---------- */
+      .exp-title { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; margin: 0 0 8px; }
+      .exp-sub { font-size: 14px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 14px; }
+      .exp-intro-card {
+        background: var(--accent-soft); border: 1px solid #c9daf5; border-radius: 14px;
+        padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 14px;
+      }
+      .exp-intro-card b { color: var(--ink); }
+      #expList { display: flex; flex-direction: column; gap: 10px; }
       .exp-row {
         display: flex; align-items: flex-start; gap: 14px;
-        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-        padding: 16px; margin: 0 0 14px;
+        background: #fff; border: 1px solid var(--line); border-radius: 16px;
+        padding: 14px 14px 12px;
+        transition: border-color .25s ease, background-color .25s ease, box-shadow .25s ease;
       }
+      .exp-row.is-on { border-color: var(--accent); background: #fbfdff; box-shadow: 0 0 0 3px rgba(30,99,200,.12); }
       .exp-row-main { flex: 1; min-width: 0; }
-      .exp-row-title { font-size: 15.5px; font-weight: 800; margin: 0 0 6px; color: var(--ink); line-height: 1.35; }
       .exp-tag {
-        display: inline-block; vertical-align: 1px; margin-left: 6px;
-        background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent-ink);
+        display: inline-block; margin: 0 0 6px;
+        background: #fff3cf; border: 1px solid #e8c87a; color: #8a5a00;
         font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
         border-radius: 999px; padding: 2px 7px; white-space: nowrap;
       }
+      .exp-row-title { font-size: 15.5px; font-weight: 800; margin: 0 0 6px; color: var(--ink); line-height: 1.35; }
       .exp-row-desc { font-size: 14px; line-height: 1.55; color: var(--ink-soft); margin: 0; }
+      /* In-row "when on" preview — unfolds inside the row when
+         the toggle is on, showing the search bar as it will
+         appear in the game. */
+      .exp-preview {
+        overflow: hidden; max-height: 0; opacity: 0; transform: translateY(-4px); margin-top: 0;
+        transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .3s ease, transform .3s ease, margin-top .3s ease;
+      }
+      .exp-row.is-on .exp-preview { max-height: 220px; opacity: 1; transform: translateY(0); margin-top: 12px; }
+      .exp-preview-label {
+        font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
+        color: var(--accent); margin: 0 0 7px;
+      }
+      .exp-preview-box { background: var(--screen); border: 1px solid var(--divider); border-radius: 12px; padding: 10px 11px; }
+      .exp-mini-search {
+        display: flex; align-items: center; gap: 7px;
+        background: #fff; border: 1.5px solid var(--accent); border-radius: 999px;
+        padding: 8px 10px; font-size: 13.5px;
+      }
+      .exp-mini-search .icon { width: 15px; height: 15px; color: var(--ink-faint); flex: none; }
+      .exp-mini-search span { flex: 1; min-width: 0; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .exp-mini-search b { font-size: 11.5px; color: var(--accent-ink); white-space: nowrap; }
+      .exp-preview-cap { font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); margin: 8px 0 0; }
       .exp-switch {
         flex: none; width: 52px; height: 32px; min-height: 32px; padding: 3px;
         border-radius: 999px; border: none; background: #d8d0b8; cursor: pointer;
@@ -1364,9 +1432,25 @@
       }
       .exp-switch[aria-checked="true"] { background: var(--accent); }
       .exp-switch[aria-checked="true"] .exp-knob { transform: translateX(20px); }
-      .exp-more-note { font-size: 13.5px; color: var(--ink-faint); line-height: 1.55; margin: 4px 0 0; }
+      .exp-off-note { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); margin: 12px 2px 0; }
+      .exp-controls { display: flex; gap: 8px; max-width: 390px; margin: 12px auto 0; }
+      .exp-controls .btn { flex: 1; }
+      .exp-controls .btn.btn-white {
+        display: block; width: 100%; border-radius: 999px; font-size: 16px; font-weight: 700;
+        padding: 14px 16px; min-height: 50px; cursor: pointer; text-align: center;
+        background: #fff; color: var(--ink); border: 1.5px solid var(--btn-line); margin-top: 0;
+      }
+      .exp-status {
+        max-width: 390px; margin: 10px auto 0; text-align: center;
+        font-size: 12.5px; font-weight: 700; line-height: 1.5; border-radius: 999px; padding: 8px 14px;
+        background: var(--chip); border: 1px solid var(--chip-line); color: var(--ink-soft);
+        transition: background-color .3s ease, border-color .3s ease, color .3s ease;
+      }
+      .exp-status.on { background: var(--accent-soft); border-color: #c9daf5; color: var(--accent-ink); }
+      /* The flask reads as the active page while on Experimental. */
+      .changelog-btn.exp-active { color: var(--accent); }
       @media (prefers-reduced-motion: reduce) {
-        .exp-switch, .exp-switch .exp-knob { transition: none; }
+        .exp-switch, .exp-switch .exp-knob, .exp-row, .exp-preview, .exp-status { transition: none; }
       }
 
       /* ---------- Tutorial + practice notes (play screen) ---------- */
@@ -2431,7 +2515,7 @@
           <p class="hint-note" id="hintNote">Your hint will be ready as soon as the article loads.</p>
           <div class="hint-toast" id="hintBox" hidden role="status" aria-live="polite"><span class="hint-toast-text" id="hintBoxText"></span><button type="button" class="hint-show-link" id="hintShowBtn" hidden>Show link<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v13M12 17l-5.5-5.5M12 17l5.5-5.5" /></svg></button><button type="button" class="hint-toast-close" id="hintCloseBtn" aria-label="Dismiss hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
         </div>
-        <div class="play-actions" id="playActions">
+        <div class="play-actions sb-face-actions" id="playActions">
           <div class="sb-actions" id="sbActions">
           <button class="btn small home-btn" id="playHomeBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8" /><path d="M5.5 9.5V21h13V9.5" /><path d="M9.5 21v-6h5v6" /></svg>Home</button>
           <button class="btn small hint-btn" id="hintBtn" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4" /><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.7.6 1.1 1.4 1.1 2.3h5.6c0-.9.4-1.7 1.1-2.3A6.5 6.5 0 0 0 12 2.5z" /></svg>Hint</button>
@@ -2443,11 +2527,11 @@
                scrolling the link list. Only shown when the search-bar
                experiment is on; the Hint pill rides inside the field
                at its trailing end. -->
-          <div class="sb-search" id="sbSearch" hidden>
-            <span class="sb-search-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M16.5 16.5L21 21" /></svg></span>
-            <input class="sb-input" id="sbInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Search links" aria-label="Search links" />
-            <span class="sb-count" id="sbCount" hidden></span>
-            <button type="button" class="sb-clear" id="sbClear" aria-label="Clear search" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+          <div class="sb-search" id="sbSearch">
+            <span class="sb-search-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg></span>
+            <input class="sb-input" id="sbInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Filter these links…" aria-label="Filter the list of links" />
+            <span class="sb-count" id="sbCount"></span>
+            <button type="button" class="sb-clear" id="sbClear" aria-label="Clear search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
             <button type="button" class="sb-hint-pill" id="sbHintBtn">Hint</button>
           </div>
         </div>
@@ -2458,21 +2542,40 @@
         <div class="back-bar">
           <button class="back-link" type="button" id="expBackBtn"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> Home</button>
         </div>
-        <p class="graph-eyebrow">Experimental</p>
-        <h2 class="graph-title">Try the new stuff</h2>
-        <p class="past-page-sub">These features are still being tested — turn one on to try it early. They may change or disappear, and they never affect your scores or rankings. Your choices stay on this device.</p>
+        <h2 class="exp-title">Experimental features</h2>
+        <p class="exp-sub">New ideas we're testing. Try one, play a puzzle, see what you think — and turn it off any time.</p>
+        <div class="exp-intro-card"><b>All off by default.</b> Nothing here changes your scores, your rank or your streak. Your choices are saved on this device only.</div>
         <div id="expNotAvailable" hidden>
           <p class="hint-box">Experimental features aren&rsquo;t available on this device yet — they&rsquo;re being tried out with a small group first.</p>
         </div>
         <div id="expList">
-          <div class="exp-row">
+          <div class="exp-row" id="expRow">
             <div class="exp-row-main">
-              <p class="exp-row-title">Search bar in the link list <span class="exp-tag">Experimental</span></p>
-              <p class="exp-row-desc">Adds a search bar to the list of links on each article. Scroll down and the bottom bar turns into a search box, so you can find a link by typing instead of scrolling through them all.</p>
+              <span class="exp-tag">Experimental</span>
+              <p class="exp-row-title">Search bar in the link list</p>
+              <p class="exp-row-desc">Filter a long list of links as you scroll. Handy on articles with lots of links.</p>
+              <div class="exp-preview" id="expPreview">
+                <p class="exp-preview-label">WHEN ON, IN THE GAME</p>
+                <div class="exp-preview-box">
+                  <div class="exp-mini-search">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
+                    <span>Filter these links…</span>
+                    <b>Hint</b>
+                  </div>
+                  <p class="exp-preview-cap">Scroll down in a game and the bottom bar becomes this search bar — the Screen 26 behaviour. Scroll up and the bottom bar comes back.</p>
+                </div>
+              </div>
             </div>
             <button type="button" class="exp-switch" id="expSearchToggle" role="switch" aria-checked="false" aria-label="Search bar in the link list"><span class="exp-knob"></span></button>
           </div>
-          <p class="exp-more-note">More experiments will appear here later.</p>
+          <div style="border:1.5px dashed #d8d2c0;border-radius:16px;padding:14px;text-align:center;">
+            <p style="font-size:13.5px;line-height:1.55;color:var(--ink-soft);margin:0;"><b style="color:var(--ink);">More experiments will appear here.</b><br/>This is the only one for now — new ideas will be added to this page as they are ready to try.</p>
+          </div>
+          <p class="exp-off-note"><span>ⓘ</span><span>Turn it off and the game is exactly as it is today. You can change this at any time — even mid-day — and the change applies to your next game.</span></p>
+          <div class="exp-controls">
+            <button class="btn btn-white" id="expTurnOffBtn" type="button">Turn it off</button>
+          </div>
+          <p class="exp-status" id="expStatus" role="status">Off — the game plays exactly as it does today · 0 of 1 on</p>
         </div>
       </section>
 
@@ -5468,6 +5571,9 @@
         // stats bar sits at the very top of the play screen, with
         // no logo and no back button in it.
         document.body.classList.toggle("playing", screen === "play");
+        // The flask reads as the active page while on Experimental.
+        var flask = $("expFlaskBtn");
+        if (flask) flask.classList.toggle("exp-active", screen === "exp");
         if (screen === "home") {
           refreshDailyBest(); refreshHistory(); renderPastPuzzles(); refreshLiveStats();
         }
@@ -5649,8 +5755,9 @@
          action grid and no search bar ever appears.
          Behaviour (final, from the Screen 26 mockup):
          - Scroll down the link list and the bottom slot morphs into
-           the search bar (same sticky container, height locked so
-           the list never jumps); the top stats bar stays. Scroll
+           the search bar (same sticky container; the slot's height
+           animates down to the 66px search dock and back, so the
+           list never jumps); the top stats bar stays. Scroll
            back up and it morphs back into the action grid.
          - The search bar only appears once the player starts
            scrolling — never sticky at rest.
@@ -5707,17 +5814,30 @@
         b.innerHTML = ICON_FLASK;
         b.addEventListener("click", openExp);
         actions.insertBefore(b, changelog);
+        // Direct load onto #experiments: the settings page is
+        // already showing, so the flask starts highlighted.
+        if (expScreen && !expScreen.hidden) b.classList.add("exp-active");
       }
       function renderExpToggle() {
+        var on = expSearchOn();
         var t = $("expSearchToggle");
-        if (!t) return;
-        t.setAttribute("aria-checked", expSearchOn() ? "true" : "false");
+        if (t) t.setAttribute("aria-checked", on ? "true" : "false");
+        var row = $("expRow");
+        if (row) row.classList.toggle("is-on", on);
+        var st = $("expStatus");
+        if (st) {
+          st.textContent = on
+            ? "On — the search bar preview above is what will appear in your next game · 1 of 1 on"
+            : "Off — the game plays exactly as it does today · 0 of 1 on";
+          st.classList.toggle("on", on);
+        }
       }
       /* The settings page itself checks the whitelist: a device
          that isn't whitelisted never sees the toggle — it gets a
          plain "not available" note instead. Direct navigation to
          #experiments waits for the check first, so the toggle can
          never flash in for the wrong device. */
+      var expHashPushed = false;
       function showExp() {
         checkExpWhitelisted().then(function (ok) {
           $("expNotAvailable").hidden = !!ok;
@@ -5727,7 +5847,7 @@
         });
       }
       function openExp() {
-        if (location.hash !== "#experiments") location.hash = "#experiments";
+        if (location.hash !== "#experiments") { expHashPushed = true; location.hash = "#experiments"; }
         showExp();
       }
       function expInit() {
@@ -5738,12 +5858,22 @@
           renderExpToggle();
         });
         var back = $("expBackBtn");
-        if (back) back.addEventListener("click", function () { show("home"); });
+        if (back) back.addEventListener("click", function () {
+          if (expHashPushed) { history.back(); return; } // came from Home in this tab — Back returns there
+          // Landed here directly (shared link / refresh): clear the hash without leaving the site.
+          history.replaceState(null, "", location.pathname + location.search);
+          show("home");
+        });
+        var off = $("expTurnOffBtn");
+        if (off) off.addEventListener("click", function () {
+          try { window.localStorage.setItem(EXP_SEARCH_KEY, "0"); } catch (e) { /* storage unavailable */ }
+          renderExpToggle();
+        });
         checkExpWhitelisted().then(mountExpFlask);
       }
 
       /* ---------- Search bar state ---------- */
-      var sb = { enabled: false, face: "actions", searching: false, query: "", slotH: 0 };
+      var sb = { enabled: false, face: "actions", searching: false, query: "", totalLinks: null };
       var sbLastInnerH = 0;
       function sbSetEnabled() { sb.enabled = expSearchOn(); }
       /* A new article resets the search: bottom bar back, search
@@ -5753,65 +5883,37 @@
         sbSetEnabled();
         if (sb.searching) sbEndSearch(false);
         sb.query = "";
+        sb.totalLinks = null;
         var input = $("sbInput");
         if (input) input.value = "";
         var count = $("sbCount");
-        if (count) count.hidden = true;
-        var clear = $("sbClear");
-        if (clear) clear.hidden = true;
+        if (count) count.textContent = "";
         var nr = $("sbNoResults");
         if (nr) nr.hidden = true;
         if (sb.face !== "actions") setSbFace("actions");
       }
-      /* Leaving the play screen ends any search session and releases
-         the slot's locked height. */
+      /* Leaving the play screen ends any search session; the slot
+         returns to the action grid. */
       function sbTeardown() {
         if (!sb) return;
         if (sb.searching) sbEndSearch(false);
-        sbUnlockSlot();
-        sb.face = "actions";
-        var actions = $("sbActions"), search = $("sbSearch");
-        if (actions) actions.hidden = false;
-        if (search) search.hidden = true;
+        if (sb.face !== "actions") setSbFace("actions");
       }
-      function sbLockSlot() {
-        var slot = $("playActions");
-        if (!slot || sb.slotH) return;
-        sb.slotH = slot.offsetHeight;
-        slot.style.height = sb.slotH + "px";
-        slot.classList.add("sb-locked");
-      }
-      function sbUnlockSlot() {
-        var slot = $("playActions");
-        if (!slot) return;
-        slot.style.height = "";
-        slot.classList.remove("sb-locked");
-        sb.slotH = 0;
-      }
-      function sbAnimateIn(el) {
-        if (!el) return;
-        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (reduced) return;
-        el.classList.remove("sb-face-in");
-        void el.offsetWidth;
-        el.classList.add("sb-face-in");
-      }
+      /* The swap is class-driven, never display:none: both faces
+         stay in the DOM and the slot's classes collapse one face
+         (max-height / opacity / transform / padding, ~0.38s
+         ease-out, both directions) while expanding the other, so
+         the slot's height animates down to the 66px search dock
+         and back up with it. */
       function setSbFace(face) {
         if (!sb.enabled) face = "actions";
         if (sb.face === face) return;
         sb.face = face;
-        var actions = $("sbActions"), search = $("sbSearch");
-        if (!actions || !search) return;
-        if (face === "search") {
-          sbLockSlot();
-          actions.hidden = true;
-          search.hidden = false;
-          sbAnimateIn(search);
-        } else {
-          search.hidden = true;
-          actions.hidden = false;
-          sbAnimateIn(actions);
-        }
+        var slot = $("playActions");
+        if (!slot) return;
+        slot.classList.toggle("sb-face-search", face === "search");
+        slot.classList.toggle("sb-face-actions", face !== "search");
+        if (face === "search") sbApplyFilter();
       }
       function sbStartSearch() {
         if (!sb.enabled || sb.searching || playScreen.hidden) return;
@@ -5861,23 +5963,23 @@
         }
         var count = $("sbCount");
         var nr = $("sbNoResults");
-        if (q) {
-          if (count) { count.hidden = false; count.textContent = shown + (shown === 1 ? " match" : " matches"); }
-          if (nr) {
-            nr.hidden = shown !== 0;
-            if (shown === 0) nr.textContent = "No links match \u201C" + sb.query.trim() + "\u201D.";
-          }
-        } else {
-          if (count) count.hidden = true;
-          if (nr) nr.hidden = true;
+        if (count) {
+          // The count is always visible: the total link count at
+          // rest ("30 links"), "N matches" while filtering.
+          var total = sb.totalLinks != null ? sb.totalLinks : chips.length;
+          count.textContent = q
+            ? shown + (shown === 1 ? " match" : " matches")
+            : total + (total === 1 ? " link" : " links");
+        }
+        if (nr) {
+          nr.hidden = !q || shown !== 0;
+          if (q && shown === 0) nr.textContent = "No links match \u201C" + sb.query.trim() + "\u201D.";
         }
       }
       function sbSetQuery(v) {
         sb.query = v;
         var input = $("sbInput");
         if (input && input.value !== v) input.value = v;
-        var clear = $("sbClear");
-        if (clear) clear.hidden = !v;
         sbApplyFilter();
       }
       function sbClearFilter() { sbSetQuery(""); }
@@ -6229,6 +6331,10 @@
         });
         var totalLinks = Object.keys(uniqueLinks).length;
         var targetLabel = state.race ? state.race.target : "";
+        // The search bar's rest count ("30 links") is this page's
+        // total — stashed here so the count is right the moment
+        // the slot morphs, without waiting for a keystroke.
+        sb.totalLinks = totalLinks;
 
         var html = "";
         html += '<h2 class="article-title">' + esc(current) + '</h2>';
@@ -7829,6 +7935,7 @@
         if (location.hash === "#experiments") { showExp(); return; }
         btsHashPushed = false;
         graphHashPushed = false;
+        expHashPushed = false;
         if (!btsScreen.hidden || !graphScreen.hidden || !expScreen.hidden) show("home");
       });
 
