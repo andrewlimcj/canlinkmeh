@@ -272,6 +272,115 @@
       .rank-card .rank-icon { color: var(--accent); }
       .rank-card-first .rank-icon { color: var(--good-dark); }
       .finish-rank-live { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--good-dark); }
+
+      /* ---------- Finish-screen rank reveal (Screen 20 View 8) ----------
+         Ported from the mockups (s20v8-*): on a fresh scored daily
+         finish the ranking card does not appear settled. It fades
+         in blue as "You're #?" with a counting line, the rank
+         number jumbles through ~15 non-monotonic values with a
+         hard flicker on every tick, holds a trembling beat on the
+         rank just above the real one, then settles on the real
+         rank — green flip + trophy pop + soft glow only for #1.
+         The "of M — for now" / "of M players" suffix stays fully
+         hidden (zero width, transparent) for the whole jumble and
+         only fades in tight after the rank lands. Tap the card
+         mid-reveal to skip straight to the settled card; with
+         reduced motion there is no animation at all. */
+      .finish-rank-card.fr-reveal { opacity: 0; transform: translateY(8px); transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.5s ease, border-color 0.5s ease; }
+      .finish-rank-card.fr-reveal.fr-in { opacity: 1; transform: translateY(0); }
+      .finish-rank-card .fr-num { display: inline-block; min-width: 36px; will-change: transform, opacity, filter; }
+      /* Settled rank sits at its natural width — the 36px slot is
+         only to stop the jumbling numbers (#82, #57…) jittering
+         the line; left in place it leaves a large empty gap
+         between "#1" and "of 96" on the settled line. */
+      .finish-rank-card.fr-settled .fr-num, .finish-rank-card .fr-num.fr-settle { min-width: 0; }
+      .finish-rank-card .fr-num.fr-counting { opacity: 0.42; filter: blur(1px); }
+      /* Each jumble tick: a hard flicker — scale punch, sideways
+         jitter and blur — restarted by JS on every number change. */
+      .finish-rank-card .fr-num.fr-tick { animation: fr-jumble 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      @keyframes fr-jumble {
+        0% { transform: translate(0, -5px) scale(1.22) rotate(-1.5deg); opacity: 0.25; filter: blur(1.8px); }
+        35% { transform: translate(2px, 3px) scale(0.86) rotate(1.2deg); opacity: 0.7; filter: blur(0.9px); }
+        65% { transform: translate(-2px, -2px) scale(1.1) rotate(-0.6deg); opacity: 0.45; filter: blur(1.2px); }
+        100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 0.55; filter: blur(0.7px); }
+      }
+      .finish-rank-card .fr-num.fr-hold { opacity: 0.88; filter: blur(0.25px); transition: opacity 0.3s ease, filter 0.3s ease; animation: fr-hold-tremble 0.9s ease-in-out infinite; }
+      @keyframes fr-hold-tremble {
+        0%, 100% { transform: translateX(0) scale(1); }
+        25% { transform: translateX(0.7px) scale(1.015); }
+        75% { transform: translateX(-0.7px) scale(0.995); }
+      }
+      .finish-rank-card .fr-num.fr-settle { animation: fr-num-settle 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      @keyframes fr-num-settle {
+        0% { transform: scale(0.78); opacity: 0.2; filter: blur(1.5px); }
+        55% { transform: scale(1.18); opacity: 1; filter: blur(0); }
+        100% { transform: scale(1); opacity: 1; filter: blur(0); }
+      }
+      /* The suffix stays completely hidden while the rank jumbles:
+         zero width and fully transparent, so the line reads just
+         "You're #58…" with the dots right after the number. Only
+         once the card settles does it fade in — delayed so the
+         rank lands first — expanding to its natural width tight
+         against the number. */
+      .finish-rank-card .fr-suffix { display: inline-block; white-space: nowrap; overflow: hidden; vertical-align: bottom; max-width: 0; opacity: 0; transition: opacity 0.6s ease 0.3s, max-width 0.6s ease 0.3s; }
+      .finish-rank-card.fr-settled .fr-suffix { max-width: 230px; opacity: 1; }
+      /* Green flip, glow and trophy pop are #1-only: a non-#1
+         finish stays blue and settles quietly. */
+      .finish-rank-card.fr-settled.fr-first { animation: fr-glow 1.1s ease-out both; }
+      @keyframes fr-glow {
+        0% { box-shadow: 0 0 0 0 rgba(26, 158, 75, 0); }
+        30% { box-shadow: 0 0 0 6px rgba(26, 158, 75, 0.30), 0 10px 26px rgba(14, 122, 52, 0.20); }
+        100% { box-shadow: 0 0 0 0 rgba(26, 158, 75, 0); }
+      }
+      .finish-rank-card.fr-settled.fr-first .rank-icon { animation: fr-trophy-pop 0.55s cubic-bezier(0.34, 1.45, 0.64, 1) both; }
+      @keyframes fr-trophy-pop {
+        0% { transform: scale(0.6) rotate(-8deg); }
+        60% { transform: scale(1.22) rotate(3deg); }
+        100% { transform: scale(1) rotate(0deg); }
+      }
+      .finish-rank-card .fr-dots { display: inline-flex; gap: 3px; margin-left: 2px; vertical-align: baseline; }
+      .finish-rank-card .fr-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); display: inline-block; animation: fr-dot-bounce 0.9s ease-in-out infinite; }
+      .finish-rank-card .fr-dots i:nth-child(2) { animation-delay: 0.15s; }
+      .finish-rank-card .fr-dots i:nth-child(3) { animation-delay: 0.3s; }
+      @keyframes fr-dot-bounce {
+        0%, 100% { transform: translateY(0); opacity: 0.45; }
+        50% { transform: translateY(-3px); opacity: 1; }
+      }
+      .finish-rank-card .fr-live, .finish-rank-card.fr-reveal .pill-chev { opacity: 0; transition: opacity 0.45s ease 0.12s; }
+      .finish-rank-card.fr-settled .fr-live, .finish-rank-card.fr-reveal.fr-settled .pill-chev { opacity: 1; }
+      @media (prefers-reduced-motion: reduce) {
+        .finish-rank-card.fr-reveal, .finish-rank-card .fr-live, .finish-rank-card.fr-reveal .pill-chev, .finish-rank-card .fr-num, .finish-rank-card .fr-suffix { transition: none; }
+        .finish-rank-card .fr-num.fr-settle, .finish-rank-card .fr-num.fr-tick, .finish-rank-card .fr-num.fr-hold, .finish-rank-card.fr-settled.fr-first, .finish-rank-card.fr-settled.fr-first .rank-icon, .finish-rank-card .fr-dots i { animation: none; }
+      }
+
+      /* ---------- Ranking board cascade — top-down (Screen 24) ----------
+         Ported from the mockups (cc-*): when the board renders,
+         the "You're #…" card drops in first, then the rows
+         cascade downwards one at a time — each sliding down from
+         just above its slot and fading in, about 150ms after the
+         one above it. Your row lands in its natural place in the
+         order with a small extra pop and a soft blue glow that
+         fades out. Outside the top 10, the gap dots, your label
+         and the pinned row cascade in too, the pinned row
+         landing last. A 6-row board settles in about 1.9s; a
+         full top 10 + pinned row in about 2.9s. The cascade
+         animates the render only — never the fetch — and plays
+         once per board open; repaints while the board stays open
+         render settled, and re-opening replays it. */
+      #rankBoardBody .cc-item { opacity: 0; transform: translateY(-14px); }
+      #rankBoardBody .cc-item.cc-in { opacity: 1; transform: translateY(0); transition: opacity 0.55s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+      #rankBoardBody .cc-item.cc-you-pop { animation: cc-you-pop 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      @keyframes cc-you-pop {
+        0% { opacity: 0; transform: translateY(-14px) scale(0.97); }
+        55% { opacity: 1; transform: translateY(2px) scale(1.02); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      #rankBoardBody .cc-you-glow { box-shadow: 0 0 0 4px rgba(30, 99, 200, 0.22); }
+      #rankBoardBody .cc-you-settled { box-shadow: 0 0 0 0 rgba(30, 99, 200, 0); transition: box-shadow 0.85s ease; }
+      @media (prefers-reduced-motion: reduce) {
+        #rankBoardBody .cc-item.cc-in { transition: none; }
+        #rankBoardBody .cc-item.cc-you-pop { animation: none; }
+      }
       .rank-snap-note { font-size: 12px; line-height: 1.4; color: var(--ink-soft); }
       .rank-na-pill {
         display: inline-flex; align-items: center; gap: 5px;
@@ -3744,6 +3853,15 @@
          into rankCache, so a closed tab can't freeze a local
          guess as if it were the real rank. */
       var rankOptimistic = {};
+      /* Finish-screen rank reveal state (Screen 20 View 8).
+         pendingDate: this date's fresh scored finish is waiting
+         on the server rank — the card stays hidden until the
+         POST (or a retried GET) lands, so it never flashes the
+         local optimistic guess. playing: the staged animation is
+         running (tap-to-skip is live, repaints must not disturb
+         it). Cleared once the reveal settles or falls back, so
+         the reveal can only ever play once per finish. */
+      var finishRankReveal = { pendingDate: null, date: null, rank: 0, total: 0, playing: false, timers: [] };
       /* Compute this finish's rank locally from the cached board
          with a plain for loop: count how many cached entries rank
          strictly ahead of this score (existing rankCompare:
@@ -3797,8 +3915,19 @@
         paintFinishRank();
         return true;
       }
-      function rankRowHtml(row, isYou) {
-        return '<div class="rank-row' + (row.rank <= 3 ? " top" : "") + (isYou ? " you" : "") + '"><span class="rank-pos">#' + row.rank + '</span><span class="rank-score">' +
+      /* One board row. Cascade markers (Screen 24): every row in
+         the top-10 list is a cascade item (cc-item + data-cc),
+         and your own row also carries data-cc-you so it lands
+         with the pop and glow. The pinned row below the top 10
+         is NOT a cascade item itself — its wrapper card is —
+         so it is built with cascadeItem false and only keeps
+         data-cc-you as the pop target. */
+      function rankRowHtml(row, isYou, cascadeItem) {
+        var cls = "rank-row" + (row.rank <= 3 ? " top" : "") + (isYou ? " you" : "");
+        var attrs = "";
+        if (cascadeItem !== false) { cls += " cc-item"; attrs += " data-cc"; }
+        if (isYou) attrs += " data-cc-you";
+        return '<div class="' + cls + '"' + attrs + '><span class="rank-pos">#' + row.rank + '</span><span class="rank-score">' +
           row.clicks + (row.clicks === 1 ? " click" : " clicks") + " · " + row.hints + (row.hints === 1 ? " hint" : " hints") +
           '</span><span class="rank-time">' + esc(fmtTime(row.timeSeconds * 1000)) + "</span>" + (isYou ? '<span class="rank-you-tag">YOU</span>' : "") + "</div>";
       }
@@ -3975,7 +4104,7 @@
             submitBoardCache = { date: date, rank: snap.rank, total: snap.total, top: snap.top };
             rankCache[date] = { rank: snap.rank, total: snap.total };
             saveRankCache();
-            paintFinishRank();
+            onFinishRankServer(date, snap);
             paintRankPills();
             refreshDailyShareCard();
             return snap;
@@ -4006,7 +4135,7 @@
             submitBoardCache = { date: date, rank: snap.rank, total: snap.total, top: snap.top };
             rankCache[date] = { rank: snap.rank, total: snap.total };
             saveRankCache();
-            paintFinishRank();
+            onFinishRankServer(date, snap);
             paintRankPills();
             refreshDailyShareCard();
             return snap;
@@ -4073,6 +4202,10 @@
           return;
         }
         if (subEl) subEl.innerHTML = "<b>" + esc(entry.start) + " &rarr; " + esc(entry.target) + "</b> · " + (isToday ? "Today\u2019s board is <b>still open</b> — every rank on it is <b>live</b> until the board closes at midnight. No names, just ranks and scores." : "This day\u2019s board is <b>closed and final</b> — the rank below is the one the live check on the streak page returned. No names, just ranks and scores.");
+        /* A fresh board open arms the cascade: the first paint
+           cascades in; later repaints while the board stays open
+           render settled, and re-opening arms it again. */
+        rankCascadeArmed = true;
         /* A snapshot from this load's finish renders at once — no
            "Loading" flash, no GET before the paint. The board
            still refreshes in the background below, and the display
@@ -4184,7 +4317,7 @@
         if (!bodyEl || rankBoardDate !== dateKey) return;
         bodyEl.innerHTML = '<p class="past-page-sub">Couldn\u2019t load this ranking — check your connection and try again.</p>';
       }
-      function paintRankBoard(snap, entry, isToday) {
+      function renderRankBoardHtml(snap, entry, isToday) {
         var bodyEl = $("rankBoardBody");
         if (!bodyEl) return;
         var dayDate = dateFromKey(entry.date);
@@ -4209,7 +4342,7 @@
           top = top.slice(0, 10);
         }
         var html = "";
-        html += '<div class="rank-card rank-card-static' + (snap.rank === 1 ? " rank-card-first" : "") + '" aria-label="You ranked number ' + snap.rank + " of " + snap.total + " on " + esc(dayLabelYear) + '">' +
+        html += '<div class="rank-card rank-card-static' + (snap.rank === 1 ? " rank-card-first" : "") + ' cc-item" data-cc aria-label="You ranked number ' + snap.rank + " of " + snap.total + " on " + esc(dayLabelYear) + '">' +
           (snap.rank === 1 ? '<span class="rank-trophy" aria-hidden="true">&#129351;</span>' : "") +
           '<span class="rank-card-main"><span class="rank-big">' + (isToday ? "You&rsquo;re " : "You ranked ") + '<span class="rank-num-big">#' + snap.rank + "</span> of " + snap.total + (isToday ? " — for now" : "") + "</span>" +
           (isToday ? '<span class="rank-sub">More players are still finishing, so this rank can move until midnight.</span>' : "") + "</span></div>";
@@ -4217,14 +4350,14 @@
         for (var r = 0; r < top.length; r++) html += rankRowHtml(top[r], top[r].rank === snap.rank);
         html += "</div>";
         if (snap.total <= 10) {
-          html += '<p class="rank-order">With so few finishers, the board shows <b>everyone</b> — the top-10 list grows as the day goes on.</p>';
+          html += '<p class="rank-order cc-item" data-cc>With so few finishers, the board shows <b>everyone</b> — the top-10 list grows as the day goes on.</p>';
         } else if (!inTop10) {
-          html += '<p class="rank-gap" aria-hidden="true">···</p>';
-          html += '<p class="rank-you-label">YOUR RANK' + (isToday ? " · TODAY" : " · " + esc(dayLabel.toUpperCase())) + "</p>";
-          html += '<div class="rank-you-card">' + rankRowHtml(own, true) + "</div>";
-          html += '<p class="rank-order">Ranked by your <b>combined score</b> (clicks + hints), then <b>fewest clicks</b>, then <b>fastest time</b>.</p>';
+          html += '<p class="rank-gap cc-item" data-cc aria-hidden="true">···</p>';
+          html += '<p class="rank-you-label cc-item" data-cc>YOUR RANK' + (isToday ? " · TODAY" : " · " + esc(dayLabel.toUpperCase())) + "</p>";
+          html += '<div class="rank-you-card cc-item" data-cc>' + rankRowHtml(own, true, false) + "</div>";
+          html += '<p class="rank-order cc-item" data-cc>Ranked by your <b>combined score</b> (clicks + hints), then <b>fewest clicks</b>, then <b>fastest time</b>.</p>';
         } else {
-          html += '<p class="rank-order">Ranked by your <b>combined score</b> (clicks + hints), then <b>fewest clicks</b>, then <b>fastest time</b>.</p>';
+          html += '<p class="rank-order cc-item" data-cc>Ranked by your <b>combined score</b> (clicks + hints), then <b>fewest clicks</b>, then <b>fastest time</b>.</p>';
         }
         bodyEl.innerHTML = html;
       }
@@ -4234,24 +4367,137 @@
          own row can't be placed without a rank, so the list is
          shown as-is and the note carries your score from local
          history instead. */
-      function paintRankBoardPending(board, entry, isToday) {
+      function renderRankBoardPendingHtml(board, entry, isToday) {
         var bodyEl = $("rankBoardBody");
         if (!bodyEl) return;
         var dayDate = dateFromKey(entry.date);
         var dayLabel = dayDate ? fmtDate(dayDate) : entry.date;
         var html = "";
-        html += '<div class="rank-card"><span class="rank-card-main"><span class="rank-big">Your rank is still being recorded</span>' +
+        html += '<div class="rank-card cc-item" data-cc><span class="rank-card-main"><span class="rank-big">Your rank is still being recorded</span>' +
           '<span class="rank-sub">Your finish (' + entry.clicks + (entry.clicks === 1 ? " click" : " clicks") + " · " + entry.hints + (entry.hints === 1 ? " hint" : " hints") + " · " + esc(fmtTime(entry.timeMs || 0)) + ") is on its way onto the board — check back shortly.</span></span></div>";
         html += '<div class="rank-list-card" aria-label="Top 10 for ' + esc(dayLabel) + '">';
         var top = (board.top || []).slice(0, 10);
         for (var r = 0; r < top.length; r++) html += rankRowHtml(top[r], false);
         html += "</div>";
         if (board.total <= 10) {
-          html += '<p class="rank-order">With so few finishers, the board shows <b>everyone</b> — the top-10 list grows as the day goes on.</p>';
+          html += '<p class="rank-order cc-item" data-cc>With so few finishers, the board shows <b>everyone</b> — the top-10 list grows as the day goes on.</p>';
         } else {
-          html += '<p class="rank-order">Ranked by your <b>combined score</b> (clicks + hints), then <b>fewest clicks</b>, then <b>fastest time</b>.</p>';
+          html += '<p class="rank-order cc-item" data-cc>Ranked by your <b>combined score</b> (clicks + hints), then <b>fewest clicks</b>, then <b>fastest time</b>.</p>';
         }
         bodyEl.innerHTML = html;
+      }
+
+      /* ---------- Ranking board cascade (Screen 24) ----------
+         Ported from the mockups (cc-* / setupCascade). The board
+         page is the only place the cascade runs. A fresh open
+         arms it (rankCascadeArmed, set in openRankBoard): the
+         first paint cascades the card, then the rows, top-down,
+         150ms apart, your row popping with a blue glow in its
+         natural place — or last, pinned below the gap, when you
+         are outside the top 10. Later repaints while the board
+         stays open (background refresh, rank re-fetch) render
+         settled and never restart it; re-opening the board arms
+         it again. A repaint that lands mid-cascade is deferred
+         until the cascade finishes, so fresh data never swaps
+         the board out from under the animation. Tap the board
+         to skip straight to settled; reduced motion settles
+         instantly. The cascade animates the render only — the
+         fetch path is untouched. */
+      var rankCascadeArmed = false;
+      var rankCascade = { playing: false, timers: [], pendingPaint: null };
+      function rankCascadeItems() {
+        var bodyEl = $("rankBoardBody");
+        return bodyEl ? Array.prototype.slice.call(bodyEl.querySelectorAll("[data-cc]")) : [];
+      }
+      function rankCascadeYouTarget(item) {
+        if (item.hasAttribute("data-cc-you")) return item;
+        return item.querySelector("[data-cc-you]");
+      }
+      function rankCascadeLater(fn, ms) { rankCascade.timers.push(setTimeout(fn, ms)); }
+      function rankCascadeClearTimers() {
+        for (var i = 0; i < rankCascade.timers.length; i++) clearTimeout(rankCascade.timers[i]);
+        rankCascade.timers = [];
+      }
+      /* Settle the board at once: every item visible, your row's
+         pop/glow replaced by the faded settled ring. Also the
+         one path a deferred repaint takes — it is applied here,
+         after the settle, and renders settled itself. */
+      function rankCascadeFinish() {
+        rankCascadeClearTimers();
+        var items = rankCascadeItems();
+        for (var i = 0; i < items.length; i++) {
+          items[i].classList.add("cc-in");
+          var y = rankCascadeYouTarget(items[i]);
+          if (y) { y.classList.remove("cc-you-pop", "cc-you-glow"); y.classList.add("cc-you-settled"); }
+        }
+        rankCascade.playing = false;
+        var pending = rankCascade.pendingPaint;
+        rankCascade.pendingPaint = null;
+        if (pending) {
+          if (pending.kind === "pending") renderRankBoardPendingHtml(pending.board, pending.entry, pending.isToday);
+          else renderRankBoardHtml(pending.snap, pending.entry, pending.isToday);
+          afterRankBoardPaint();
+        }
+      }
+      function rankCascadePlay() {
+        var items = rankCascadeItems();
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced || !items.length) { rankCascadeFinish(); return; }
+        rankCascadeClearTimers();
+        for (var i = 0; i < items.length; i++) {
+          items[i].classList.remove("cc-in");
+          var y = rankCascadeYouTarget(items[i]);
+          if (y) y.classList.remove("cc-you-pop", "cc-you-glow", "cc-you-settled");
+        }
+        rankCascade.playing = true;
+        /* Force a reflow so the reset state paints before the
+           first item lands — otherwise the browser batches them
+           together. */
+        var bodyEl = $("rankBoardBody");
+        if (bodyEl) void bodyEl.offsetWidth;
+        for (var j = 0; j < items.length; j++) {
+          (function (item) {
+            rankCascadeLater(function () {
+              item.classList.add("cc-in");
+              var y = rankCascadeYouTarget(item);
+              if (y) {
+                y.classList.add("cc-you-pop", "cc-you-glow");
+                rankCascadeLater(function () { y.classList.add("cc-you-settled"); }, 700);
+              }
+            }, 150 + j * 150);
+          })(items[j]);
+        }
+        rankCascadeLater(function () { rankCascadeFinish(); }, 150 + items.length * 150 + 750);
+      }
+      /* After a board paint: armed (fresh open) plays the
+         cascade; anything else renders settled. */
+      function afterRankBoardPaint() {
+        if (rankCascadeArmed) { rankCascadeArmed = false; rankCascadePlay(); }
+        else rankCascadeFinish();
+      }
+      /* Stop a cascade in flight (leaving the board page): timers
+         die and any deferred repaint is dropped — the next open
+         renders fresh. A cancelled cascade never resumes. */
+      function cancelRankCascade() {
+        rankCascadeClearTimers();
+        rankCascade.playing = false;
+        rankCascade.pendingPaint = null;
+      }
+      function paintRankBoard(snap, entry, isToday) {
+        if (rankCascade.playing) {
+          rankCascade.pendingPaint = { kind: "board", snap: snap, entry: entry, isToday: isToday };
+          return;
+        }
+        renderRankBoardHtml(snap, entry, isToday);
+        afterRankBoardPaint();
+      }
+      function paintRankBoardPending(board, entry, isToday) {
+        if (rankCascade.playing) {
+          rankCascade.pendingPaint = { kind: "pending", board: board, entry: entry, isToday: isToday };
+          return;
+        }
+        renderRankBoardPendingHtml(board, entry, isToday);
+        afterRankBoardPaint();
       }
       /* ---------- Finish-screen rank card (Screen 20) ----------
          On a scored daily win — or a practice win, where the
@@ -4278,6 +4524,14 @@
         if (!dateKey || dateKey < RANK_LAUNCH_DATE) { card.hidden = true; return; }
         var rk = rankCache[dateKey] || rankOptimistic[dateKey];
         if (!rk) { card.hidden = true; ensureRanksForDates([dateKey]); return; }
+        /* The reveal owns the card while it is pending or
+           playing: the server rank has not landed yet (the card
+           stays hidden instead of flashing the local guess), or
+           the staged animation is running and a background
+           repaint must not disturb it. */
+        if (finishRankReveal.pendingDate === dateKey) { card.hidden = true; return; }
+        if (finishRankReveal.playing && finishRankReveal.date === dateKey) return;
+        resetFinishRankReveal();
         var isToday = dateKey === sgTodayKey();
         var isFirst = isToday && rk.rank === 1;
         card.classList.toggle("rank-card-first", !!isFirst);
@@ -4298,6 +4552,208 @@
         }
         finishRankDate = dateKey;
         card.hidden = false;
+      }
+
+      /* ---------- Finish-screen rank reveal (Screen 20 View 8) ----------
+         Ported from the mockups (s20v8-*), with one difference:
+         the mockup is a fixed #1 finish, while the game builds
+         the jumble from the real rank/total, so it works for #1
+         (green card) and any other rank (blue card). The reveal
+         runs only on a fresh scored daily finish, once, when the
+         server rank lands (POST /rank reply or a retried GET) —
+         never on the optimistic local guess, never on a practice
+         / tutorial / past-puzzle finish, and never when the
+         player revisits the finish screen. If the server rank
+         never lands, the card falls back to today's settled
+         paint. With reduced motion the settled card appears
+         instantly, exactly as today. */
+      function finishRankRevealLater(fn, ms) { finishRankReveal.timers.push(setTimeout(fn, ms)); }
+      function finishRankRevealClearTimers() {
+        for (var i = 0; i < finishRankReveal.timers.length; i++) clearTimeout(finishRankReveal.timers[i]);
+        finishRankReveal.timers = [];
+      }
+      /* Strip every reveal artefact so the card is exactly as
+         paintFinishRank paints it. Only called from
+         paintFinishRank itself (which returns early while a
+         reveal is pending or playing) and from the reveal's own
+         start, so it can never cut an animation short. */
+      function resetFinishRankReveal() {
+        var card = $("finishRankCard");
+        if (card) card.classList.remove("fr-reveal", "fr-in", "fr-settled", "fr-first");
+        var liveEl = $("finishRankLive");
+        if (liveEl) liveEl.classList.remove("fr-live");
+        var countEl = $("finishRankCounting");
+        if (countEl) countEl.remove();
+      }
+      /* Stop a reveal in flight (leaving the finish screen):
+         timers die, the card is left as-is on a hidden screen,
+         and the pending flag is cleared so a later paint is the
+         settled one. A cancelled reveal never replays. */
+      function cancelFinishRankReveal() {
+        finishRankRevealClearTimers();
+        finishRankReveal.playing = false;
+        finishRankReveal.pendingDate = null;
+      }
+      /* The server rank never landed: clear the pending flag and
+         paint the card settled from whatever rank is available
+         (optimistic local rank, or hidden per the existing rule). */
+      function finishRankRevealFallback(date) {
+        if (finishRankReveal.pendingDate !== date) return;
+        finishRankReveal.pendingDate = null;
+        paintFinishRank();
+      }
+      /* The server rank landed. If this is the fresh scored
+         finish still on screen, play the reveal with the real
+         rank/total; otherwise paint settled as today. */
+      function onFinishRankServer(date, snap) {
+        if (finishRankReveal.pendingDate === date && snap && snap.rank != null && snap.total != null) {
+          var finishEl = $("finishScreen");
+          if (finishEl && !finishEl.hidden && state.race && state.race.id === "daily" && keyDateForRace(state.race) === date) {
+            playFinishRankReveal(date, snap.rank, snap.total);
+            return;
+          }
+        }
+        finishRankReveal.pendingDate = null;
+        paintFinishRank();
+      }
+      /* Jumble values for one reveal: ~14 ticks, alternating
+         between the high and low halves of the field so the
+         sequence bounces up and down instead of reading as a
+         clean countdown. Every value is a real rank for this
+         day's total (1..total) and never the real rank, so the
+         reveal can never leak the answer early. */
+      function finishRankRevealJumbleValues(rank, total) {
+        var pool = [];
+        for (var i = 1; i <= total; i++) { if (i !== rank) pool.push(i); }
+        if (!pool.length) return [];
+        var mid = (total + 1) / 2;
+        var hi = [], lo = [];
+        for (var j = 0; j < pool.length; j++) { if (pool[j] >= mid) hi.push(pool[j]); else lo.push(pool[j]); }
+        if (!hi.length) hi = pool.slice();
+        if (!lo.length) lo = pool.slice();
+        var out = [], prev = null, useHi = Math.random() < 0.5;
+        for (var t = 0; t < 14; t++) {
+          var src = useHi ? hi : lo;
+          var v = src[Math.floor(Math.random() * src.length)];
+          var guard = 0;
+          while (v === prev && guard++ < 12) v = src[Math.floor(Math.random() * src.length)];
+          out.push(v);
+          prev = v;
+          useHi = !useHi;
+        }
+        return out;
+      }
+      function finishRankRevealTick(v) {
+        if (!finishRankReveal.playing) return;
+        var num = $("finishRankNum");
+        if (!num) return;
+        num.textContent = "#" + v;
+        /* Restart the hard jumble flicker on every change. */
+        num.classList.remove("fr-tick");
+        void num.offsetWidth;
+        num.classList.add("fr-tick");
+      }
+      function finishRankRevealSettle() {
+        var card = $("finishRankCard");
+        var big = $("finishRankBig"), liveEl = $("finishRankLive");
+        if (!card || !big || !liveEl) return;
+        var rank = finishRankReveal.rank, total = finishRankReveal.total;
+        var isFirst = rank === 1;
+        var num = $("finishRankNum"), dots = $("finishRankDots");
+        if (num) {
+          num.classList.remove("fr-counting", "fr-hold", "fr-tick");
+          num.textContent = "#" + rank;
+          num.classList.remove("fr-settle");
+          void num.offsetWidth;
+          num.classList.add("fr-settle");
+        }
+        if (dots) dots.style.display = "none";
+        var countEl = $("finishRankCounting");
+        if (countEl) countEl.remove();
+        liveEl.hidden = false;
+        card.classList.toggle("rank-card-first", !!isFirst);
+        card.classList.add("fr-settled");
+        if (isFirst) card.classList.add("fr-first");
+        card.setAttribute("aria-label", isFirst
+          ? "You are number 1 of " + total + ", live for now. See today's top 10"
+          : "You are number " + rank + " of " + total + " players, live for now. See today's top 10");
+        finishRankDate = finishRankReveal.date;
+      }
+      function finishRankRevealFinish() {
+        finishRankRevealClearTimers();
+        var card = $("finishRankCard");
+        if (card) card.classList.add("fr-in");
+        if (!card || !card.classList.contains("fr-settled")) finishRankRevealSettle();
+        finishRankReveal.playing = false;
+      }
+      function playFinishRankReveal(dateKey, rank, total) {
+        var card = $("finishRankCard");
+        var big = $("finishRankBig"), liveEl = $("finishRankLive");
+        if (!card || !big || !liveEl) { finishRankReveal.pendingDate = null; paintFinishRank(); return; }
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        finishRankReveal.pendingDate = null;
+        finishRankReveal.date = dateKey;
+        finishRankReveal.rank = rank;
+        finishRankReveal.total = total;
+        if (reduced) { paintFinishRank(); return; }
+        resetFinishRankReveal();
+        var isFirst = rank === 1;
+        var suffixText = isFirst ? ("of " + total + " — for now") : ("of " + total + " players");
+        /* The suffix text is set now but stays hidden by CSS
+           (zero width, transparent) for the whole jumble — it
+           only fades in once the card settles, via the
+           .fr-settled rule. */
+        big.innerHTML = "You&rsquo;re <span class=\"rank-num-big fr-num fr-counting\" id=\"finishRankNum\">#?</span> <span class=\"fr-suffix\" id=\"finishRankSuffix\">" + esc(suffixText) + "</span><span class=\"fr-dots\" id=\"finishRankDots\" aria-hidden=\"true\"><i></i><i></i><i></i></span>";
+        /* Counting line: a separate sub-line under the big line.
+           The live line keeps its content but stays invisible
+           (fr-live, opacity 0) until the settle fades it in. */
+        var countEl = document.createElement("span");
+        countEl.className = "rank-sub";
+        countEl.id = "finishRankCounting";
+        countEl.textContent = "Counting today\u2019s finishers\u2026";
+        big.parentNode.insertBefore(countEl, liveEl);
+        liveEl.innerHTML = '<span class="finish-rank-live"><span class="rank-live-dot" aria-hidden="true"></span>Live</span> — for now, your rank can still move as more people finish today.';
+        liveEl.hidden = false;
+        liveEl.classList.add("fr-live");
+        card.classList.remove("rank-card-first");
+        card.classList.add("fr-reveal");
+        card.setAttribute("aria-label", "Your rank is being revealed");
+        card.hidden = false;
+        finishRankReveal.playing = true;
+        finishRankRevealClearTimers();
+        var vals = finishRankRevealJumbleValues(rank, total);
+        if (!vals.length) {
+          /* A one-player board has nothing to jumble through:
+             a short "#?" beat, then straight to the settle. */
+          finishRankRevealLater(function () { card.classList.add("fr-in"); }, 120);
+          finishRankRevealLater(function () { finishRankRevealSettle(); }, 900);
+          finishRankRevealLater(function () { finishRankReveal.playing = false; }, 1500);
+          return;
+        }
+        finishRankRevealLater(function () { card.classList.add("fr-in"); }, 120);
+        /* Slower, harder jumble: more numbers, bouncing up as
+           well as down so it never reads as a clean countdown,
+           with the gaps between changes growing as it nears the
+           end. Timings match the mockup. */
+        var offsets = [380, 540, 710, 890, 1080, 1280, 1490, 1710, 1940, 2180, 2430, 2690, 2960, 3240];
+        for (var i = 0; i < offsets.length && i < vals.length; i++) {
+          (function (v, ms) { finishRankRevealLater(function () { finishRankRevealTick(v); }, ms); })(vals[i], offsets[i]);
+        }
+        /* Trembling hold on the rank just above the real one
+           (#2 when the real rank is #1) — "Just one more to
+           check…" — before the settle. */
+        var holdVal = rank > 1 ? rank - 1 : (total >= 2 ? 2 : null);
+        if (holdVal != null) {
+          finishRankRevealLater(function () {
+            finishRankRevealTick(holdVal);
+            var num = $("finishRankNum");
+            if (num) { num.classList.remove("fr-counting", "fr-tick"); num.classList.add("fr-hold"); }
+            var c = $("finishRankCounting");
+            if (c) c.textContent = "Just one more to check\u2026";
+          }, 3530);
+        }
+        finishRankRevealLater(function () { finishRankRevealSettle(); }, 4430);
+        finishRankRevealLater(function () { finishRankReveal.playing = false; }, 5050);
       }
 
       /* ---------- Share from history (Screen 13) ----------
@@ -4864,6 +5320,8 @@
 
       /* ---------- Screens ---------- */
       function show(screen) {
+        if (screen !== "finish") cancelFinishRankReveal();
+        if (screen !== "rank") cancelRankCascade();
         homeScreen.hidden = screen !== "home";
         pastScreen.hidden = screen !== "past";
         graphScreen.hidden = screen !== "graph";
@@ -6057,9 +6515,17 @@
                server reply corrects the card if another player
                finished in between. With no cached board the local
                step is a no-op and the card waits for the POST +
-               retried GET as before. */
+               retried GET as before. The reveal waits on the
+               server rank, so mark this finish reveal-pending
+               BEFORE the optimistic paint: the card stays hidden
+               instead of flashing the local guess. If the POST
+               (or a retried GET) never lands, the chained
+               fallback paints the card settled as today. */
+            finishRankReveal.pendingDate = keyDateForRace(r);
             paintOptimisticRank(keyDateForRace(r), thisResult.clicks, thisResult.hints, thisResult.timeMs);
-            submitRankForOfficial(keyDateForRace(r), thisResult.clicks, thisResult.hints, thisResult.timeMs);
+            submitRankForOfficial(keyDateForRace(r), thisResult.clicks, thisResult.hints, thisResult.timeMs).then(function (snap) {
+              if (!snap) finishRankRevealFallback(keyDateForRace(r));
+            });
           }
           state.practiceOfficial = { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, hasStats: true, path: state.path.slice() };
           // A finish supersedes an earlier gave-up today (only
@@ -9041,6 +9507,34 @@ function btsInit(btsData) {
       if (dailyRankPillEl) dailyRankPillEl.addEventListener("click", function () { openRankBoard(sgTodayKey()); });
       var finishRankCardEl = $("finishRankCard");
       if (finishRankCardEl) finishRankCardEl.addEventListener("click", function () { if (finishRankDate) openRankBoard(finishRankDate); });
+      /* Tap-to-skip for the rank reveal (Screen 20 View 8): while
+         the reveal is playing, a tap on the card settles it at
+         once — captured on the finish screen so it runs before
+         the card's own click handler, and only for taps on the
+         card, so the screen's other buttons still work. */
+      var finishScreenEl = $("finishScreen");
+      if (finishScreenEl) finishScreenEl.addEventListener("click", function (e) {
+        if (!finishRankReveal.playing) return;
+        var cardEl = e.target && e.target.closest ? e.target.closest("#finishRankCard") : null;
+        /* Only swallow the tap while the card is still revealing:
+           once it has settled, taps pass through to the card's own
+           handler and open the board as usual. (The reveal stays
+           "playing" for ~0.6s after the settle while the glow
+           finishes; swallowing taps in that window would eat a
+           tap on a card that already looks settled and tappable.) */
+        if (cardEl && !cardEl.classList.contains("fr-settled")) {
+          e.preventDefault();
+          e.stopPropagation();
+          finishRankRevealFinish();
+        }
+      }, true);
+      /* Tap-to-skip for the board cascade (Screen 24): any tap
+         on the board page while the cascade is playing settles
+         it at once. No preventDefault — the tap still does
+         whatever it was for (e.g. the back link still goes
+         home). */
+      var rankScreenEl = $("rankScreen");
+      if (rankScreenEl) rankScreenEl.addEventListener("click", function () { if (rankCascade.playing) rankCascadeFinish(); });
       $("rankBackBtn").addEventListener("click", function () { show("home"); });
       /* Home on the game screen: a plain exit that is NOT giving up.
          It cancels any load still in flight and stops the clock, so a
