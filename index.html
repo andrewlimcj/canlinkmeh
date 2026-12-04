@@ -1234,6 +1234,11 @@
       .hint-toast[hidden] { display: none !important; }
       @keyframes hintPop { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
       @media (prefers-reduced-motion: reduce) { .hint-toast { animation: none; } }
+      /* Opened from the search view, the popup hugs its content:
+         the bottom padding drops from 16px to 8px so "Show link"
+         sits near the card's bottom edge. The normal popup (from
+         the bottom bar) keeps its 16px. */
+      .hint-toast.hint-from-search { padding-bottom: 8px; }
       .hint-toast-text { flex: none; min-width: 0; overflow-wrap: break-word; padding-right: 40px; }
       .hint-toast-text .icon { color: var(--accent); margin-right: 2px; }
       .hint-toast-text b { color: var(--accent-ink); }
@@ -1357,8 +1362,15 @@
          preview fold away the same way, leaving only the search
          bar and the filtered links. Instant under
          prefers-reduced-motion. */
-      #playTop { transition: transform .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out; }
-      body.sb-searching #playTop { transform: translateY(-110%); opacity: 0; pointer-events: none; }
+      /* The stats bar ALSO collapses in layout: transform alone
+         would leave its ~60px of layout height as a dead band
+         above the first link group in the folded view (the gap
+         in the user's video). max-height / padding / border
+         collapse with it. margin-top stays -24px so the collapsed
+         box stays pinned at the wrap's top edge — zeroing it
+         would expose the wrap's 24px top padding instead. */
+      #playTop { transition: transform .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, max-height .38s cubic-bezier(.22,1,.36,1), padding-top .38s ease-out, padding-bottom .38s ease-out, border-width .38s ease-out; max-height: 90px; overflow: hidden; }
+      body.sb-searching #playTop { transform: translateY(-110%); opacity: 0; pointer-events: none; max-height: 0; padding-top: 0; padding-bottom: 0; border-width: 0; }
       #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .excerpt {
         overflow: hidden;
         transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, transform .38s cubic-bezier(.22,1,.36,1), padding-top .38s ease-out, padding-bottom .38s ease-out, margin-top .38s ease-out, margin-bottom .38s ease-out, border-width .38s ease-out;
@@ -5671,9 +5683,14 @@
         if (showBtn) showBtn.hidden = !withShowLink;
         if (!withShowLink) { hintedChipEl = null; hintedTargetTitle = null; }
         $("hintBox").hidden = false;
+        // Opened from the search view (the morphed search bar is
+        // showing), the popup's bottom padding tightens so it hugs
+        // its content — see .hint-from-search.
+        $("hintBox").classList.toggle("hint-from-search", !!(window.sb && window.sb.face === "search"));
       }
       function hideHintToast() {
         $("hintBox").hidden = true;
+        $("hintBox").classList.remove("hint-from-search");
         var showBtn = $("hintShowBtn");
         if (showBtn) showBtn.hidden = true;
         hintedChipEl = null;
@@ -5778,8 +5795,9 @@
          - Typing filters the link list live; a Hint pill rides
            inside the field. Tapping it leaves search and opens the
            normal hint popup (Option B); the search is paused, not
-           lost, and "Show link" is the one thing that clears the
-           filter. */
+           lost — closing the popup with × resumes it folded, with
+           the query and filter kept — and "Show link" is the one
+           thing that clears the filter. */
       var EXP_SEARCH_KEY = "canlinkmeh:exp:search-bar";
       var expWhitelisted = false;
       var expCheckPromise = null;
@@ -5862,7 +5880,12 @@
       }
 
       /* ---------- Search bar state ---------- */
-      var sb = { enabled: false, face: "actions", searching: false, query: "", totalLinks: null };
+      /* paused: a search session paused by the hint popup (Option B).
+         The query and filter stay while the popup is open; closing
+         it with × resumes the paused search folded, with the query
+         kept. "Show link" is the one exception — it clears the
+         filter, so it clears paused too. */
+      var sb = { enabled: false, face: "actions", searching: false, query: "", totalLinks: null, paused: false };
       var sbLastInnerH = 0;
       function sbSetEnabled() { sb.enabled = expSearchOn(); }
       /* A new article resets the search: bottom bar back, search
@@ -5870,6 +5893,7 @@
       function sbResetForArticle() {
         if (!sb) return;
         sbSetEnabled();
+        sb.paused = false;
         if (sb.searching) sbEndSearch(false);
         sb.query = "";
         sb.totalLinks = null;
@@ -5885,6 +5909,7 @@
          returns to the action grid. */
       function sbTeardown() {
         if (!sb) return;
+        sb.paused = false;
         if (sb.searching) sbEndSearch(false);
         if (sb.face !== "actions") setSbFace("actions");
       }
@@ -5913,6 +5938,7 @@
       function sbEndSearch(clearQuery) {
         var was = sb.searching;
         sb.searching = false;
+        if (clearQuery) sb.paused = false;
         document.body.classList.remove("sb-searching");
         var input = $("sbInput");
         if (input && document.activeElement === input) input.blur();
@@ -6015,9 +6041,10 @@
             if (state.finished) return;
             // Option B: leave the search view and show the normal
             // hint popup. The search is paused, not lost — the
-            // query and filter stay, so closing the popup and
-            // tapping the bar resumes the search.
-            if (sb.searching) sbEndSearch(false);
+            // query and filter stay, so closing the popup resumes
+            // the search folded, with the query kept. "Show link"
+            // is the one exception: it clears the filter.
+            if (sb.searching) { sb.paused = true; sbEndSearch(false); }
             requestHint();
           });
         }
@@ -9391,6 +9418,7 @@ function btsInit(btsData) {
         // "Show link" is the one exception to a paused search: it
         // clears the filter, so the hinted chip is visible in the
         // full list when the scroll lands.
+        sb.paused = false;
         sbClearFilter();
         if (chipToShow) scrollToHintedChip(chipToShow);
       });
@@ -9420,6 +9448,12 @@ function btsInit(btsData) {
         // note, bring that floating note back while Hint is still
         // not ready.
         if ($("hintBtn").disabled) $("hintNote").hidden = false;
+        // Option B resume: the popup paused a search session, so
+        // closing it resumes the search folded, with the query
+        // and filter kept. The input is not re-focused — the
+        // keyboard stays down and tapping the bar continues the
+        // search.
+        if (sb.paused) { sb.paused = false; sbStartSearch(); }
       });
 
       /* ---------- Fallback hints: forward only, never a loop ----------
