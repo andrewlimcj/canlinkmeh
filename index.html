@@ -1312,8 +1312,8 @@
          eyebrow, the tutorial clicks note and the article title and
          preview all fold away the same way, leaving only the
          search bar and the filtered links. */
-      .play-actions { display: grid; align-content: end; overflow: hidden; transition: padding .38s ease-out, min-height .38s cubic-bezier(.22,1,.36,1); min-height: calc(129px + env(safe-area-inset-bottom, 0px)); }
-      .play-actions.sb-face-search { padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)); min-height: calc(67px + env(safe-area-inset-bottom, 0px)); }
+      .play-actions { display: block; overflow: hidden; transition: padding .38s ease-out; }
+      .play-actions.sb-face-search { padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
       /* While the search face is showing, the slot is pinned to
          the visual viewport's bottom (the keyboard's top edge)
          instead of sticky: sticky bottom:0 only holds the bar at
@@ -1332,15 +1332,52 @@
       }
       #sbSlotSpacer { margin: 0; padding: 0; border: 0; }
       #sbSlotSpacer[hidden] { display: none; }
-      #sbActions, #sbSearch {
-        grid-area: 1 / 1; align-self: end;
-        overflow: hidden;
-        transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, padding-top .38s ease-out, padding-bottom .38s ease-out, min-height .38s ease-out, border-width .38s ease-out;
+      /* The two faces are siblings in normal flow inside the one
+         bottom slot (Screen 26 View 1), never in the same grid
+         cell: the 2x2 bottom bar folds away and the search dock
+         unfolds in its place, and vice versa. Exact mockup
+         parameters — bottom bar: max-height 108px->0, opacity
+         0.32s ease, slides down 14px, all on 0.38s
+         cubic-bezier(0.22,1,0.36,1), visibility hidden only at
+         the end of the fold; search dock: max-height 0->48px,
+         opacity 0.28s ease, slides up from 10px, all on 0.32s
+         of the same easing, visibility hidden only at the end.
+         No display:none on either face; a folded face never
+         traps taps (pointer-events none). Reduced motion removes
+         these transitions (see the reduced-motion rule below),
+         so the swap is instant there. The search dock's
+         min-height is transitioned too, on the same 0.32s
+         easing: #sbSearch IS the .sb-search pill, whose
+         min-height is 44px, and when min-height exceeds
+         max-height the used max-height becomes the min-height —
+         so without this the dock jumps to full height the
+         instant the class toggles (the fold never runs for
+         height), the slot spikes to both faces' height at once
+         and its top edge jumps. With min-height animating
+         0->44px in lockstep with max-height 0->48px, the dock
+         unfolds smoothly and the slot's height is monotonic in
+         both directions. */
+      #sbActions, #sbSearch { overflow: hidden; }
+      #sbActions {
+        max-height: 108px;
+        transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .32s ease, transform .38s cubic-bezier(.22,1,.36,1), padding-top .38s cubic-bezier(.22,1,.36,1), padding-bottom .38s cubic-bezier(.22,1,.36,1), visibility 0s;
       }
-      #sbActions { max-height: 108px; }
-      #sbSearch { max-height: 48px; }
-      .play-actions.sb-face-search #sbActions { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; }
-      .play-actions.sb-face-actions #sbSearch { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; min-height: 0; border-width: 0; }
+      #sbSearch {
+        max-height: 48px;
+        transition: max-height .32s cubic-bezier(.22,1,.36,1), min-height .32s cubic-bezier(.22,1,.36,1), opacity .28s ease, transform .32s cubic-bezier(.22,1,.36,1), padding-top .32s cubic-bezier(.22,1,.36,1), padding-bottom .32s cubic-bezier(.22,1,.36,1), border-width .32s ease, visibility 0s;
+      }
+      .play-actions.sb-face-search #sbActions {
+        max-height: 0; opacity: 0; transform: translateY(14px);
+        padding-top: 0; padding-bottom: 0;
+        visibility: hidden; pointer-events: none;
+        transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .32s ease, transform .38s cubic-bezier(.22,1,.36,1), padding-top .38s cubic-bezier(.22,1,.36,1), padding-bottom .38s cubic-bezier(.22,1,.36,1), visibility 0s linear .38s;
+      }
+      .play-actions.sb-face-actions #sbSearch {
+        max-height: 0; opacity: 0; transform: translateY(10px);
+        padding-top: 0; padding-bottom: 0; min-height: 0; border-width: 0;
+        visibility: hidden; pointer-events: none;
+        transition: max-height .32s cubic-bezier(.22,1,.36,1), min-height .32s cubic-bezier(.22,1,.36,1), opacity .28s ease, transform .32s cubic-bezier(.22,1,.36,1), padding-top .32s cubic-bezier(.22,1,.36,1), padding-bottom .32s cubic-bezier(.22,1,.36,1), border-width .32s ease, visibility 0s linear .32s;
+      }
       .sb-search {
         display: flex; align-items: center; gap: 8px; width: 100%;
         background: #fff; border: 1.5px solid var(--btn-line); border-radius: 999px;
@@ -5915,6 +5952,27 @@
          filter, so it clears paused too. */
       var sb = { enabled: false, face: "actions", searching: false, query: "", totalLinks: null, paused: false };
       var sbLastInnerH = 0;
+      /* Last scrollTop seen by the scroll rule (Screen 26 View 1):
+         the 6px deadzone is measured against this, so jitter near
+         the swap threshold cannot flicker the slot. While a search
+         session is active the handler only updates this and does
+         nothing else. sbLastMaxY is the last max scroll offset
+         seen: the face flip shortens the document (the slot
+         leaves the flow for the spacer), so a scroll event that
+         only clamps scrollY down to the new bottom is not the
+         user scrolling up — the handler compares against this
+         to tell the two apart. */
+      var sbLastTop = 0;
+      var sbLastMaxY = 0;
+      /* Set when the slot flips to the search bar: the flip itself
+         moves layout (the slot leaves the flow for the spacer),
+         and the browser can pull scrollY down a step right after
+         it — a decrease that is not the user scrolling up. The
+         next decreasing scroll event after a flip is therefore
+         ignored (sbLastTop is rebased to it instead); a genuine
+         scroll-up still flips on the very next event after that,
+         so the delay is one event at most. */
+      var sbIgnoreNextUp = false;
       function sbSetEnabled() { sb.enabled = expSearchOn(); }
       /* A new article resets the search: bottom bar back, search
          bar gone, no query — and the top bar back if it was hidden. */
@@ -5941,18 +5999,28 @@
         if (sb.searching) sbEndSearch(false);
         if (sb.face !== "actions") setSbFace("actions");
       }
-      /* The swap is class-driven, never display:none: both faces
-         share one grid cell, bottom-anchored, and crossfade in
-         place (opacity, ~0.38s ease-out, both directions) while
-         the slot's min-height animates between the two face
-         heights (129px actions, 67px search dock) — one bar
-         changing in place, never two bars stacked. The min-height
-         curve dominates the faces' own collapse at every instant,
-         so the slot height is monotonic with no dip or overshoot. */
+      /* The swap is class-driven, never display:none: the two faces
+         are siblings in normal flow inside the one bottom slot
+         (Screen 26 View 1) — the 2x2 bottom bar (#sbActions) and
+         the search dock (#sbSearch) — and they fold-and-fade in
+         opposite directions off the single sb-face-search /
+         sb-face-actions class, so the slot's height is the visible
+         face's height and the slot's bottom edge stays pinned to
+         the viewport bottom through the whole swap: one bar
+         changing in place, never two bars stacked, never a jump.
+         Exact parameters are the mockup's: the bottom bar folds
+         108px->0 with opacity 0.32s ease and slides down 14px on
+         0.38s cubic-bezier(0.22,1,0.36,1); the search dock unfolds
+         0->48px with opacity 0.28s ease and slides up from 10px
+         on 0.32s of the same easing. Visibility flips only at the
+         end of each face's fold, so a folded face never traps
+         taps. The faces' combined height is monotonic in both
+         directions (no dip, no overshoot). */
       function setSbFace(face) {
         if (!sb.enabled) face = "actions";
         if (sb.face === face) return;
         sb.face = face;
+        sbIgnoreNextUp = (face === "search");
         sbSetPinned(face === "search");
         var slot = $("playActions");
         if (!slot) return;
@@ -5976,9 +6044,32 @@
       function sbPinSlot() {
         var slot = $("playActions");
         if (!slot || !document.body.classList.contains("sb-slot-pinned")) return;
-        var vv = window.visualViewport;
-        var vvBottom = vv ? (vv.height + vv.offsetTop) : (window.innerHeight || 0);
-        var kb = Math.max(0, (window.innerHeight || 0) - vvBottom);
+        /* The bottom offset is the KEYBOARD's height only. The
+           visual viewport's bottom also sits above the layout
+           viewport's bottom when the URL bar is showing — and by
+           the bottom system UI even with it hidden — so on the
+           phone innerHeight - vvBottom is ~43px with the URL bar
+           hidden and ~103px with it shown, with no keyboard at
+           all. Lifting the bar by that gap floated it mid-screen
+           with list chips underneath it, and the gap growing as
+           the URL bar slid in on scroll-up swung the bar ~100px
+           during the morph (the actions face, sticky bottom:0,
+           ignores the gap, so the two faces sat at different
+           heights). The offset therefore applies only while the
+           search field is focused and the gap is keyboard-sized
+           (over 150px — a keyboard is 200px+, the URL-bar /
+           system-UI gap tops out near 120px); while merely
+           scrolling the offset is 0, so the bar stays flush on
+           the viewport bottom in both faces and the morph cannot
+           move it. */
+        var kb = 0;
+        var input = $("sbInput");
+        if (input && document.activeElement === input) {
+          var vv = window.visualViewport;
+          var vvBottom = vv ? (vv.height + vv.offsetTop) : (window.innerHeight || 0);
+          var rawKb = Math.max(0, (window.innerHeight || 0) - vvBottom);
+          if (rawKb > 150) kb = rawKb;
+        }
         slot.style.bottom = kb + "px";
         var sp = $("sbSlotSpacer");
         if (sp && !sp.hidden) {
@@ -6123,16 +6214,42 @@
           if (t.closest("#sbSearch") || t.closest(".hint-float-wrap")) return;
           sbEndSearch(false);
         });
-        // The scroll rule: scrolling down past 40px morphs the
-        // bottom slot into the search bar; scrolling back up
-        // morphs it back. While searching, scrolling never
-        // changes anything — the top bar returns only when search
-        // ends (see sbEndSearch).
+        // The scroll rule (Screen 26 View 1): scrolling down past
+        // 40px swaps the bottom slot to the search bar; scrolling
+        // up swaps it back to the bottom bar, so on scroll-up the
+        // search bar simply disappears in favour of the bottom bar.
+        // A 6px deadzone (measured against sbLastTop) keeps jitter
+        // near the threshold from flickering the slot, and at
+        // scrollTop <= 8 the slot is always the bottom bar again.
+        // While a search session is active the handler only updates
+        // sbLastTop and does nothing else; while the field holds a
+        // query the slot stays on the search bar — scrolling the
+        // results never restores the top bar.
         window.addEventListener("scroll", function () {
-          if (!sb.enabled || playScreen.hidden || sb.searching) return;
+          if (!sb.enabled || playScreen.hidden) return;
           var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-          if (y > 40 && sb.face !== "search") setSbFace("search");
-          else if (y <= 40 && sb.face !== "actions") setSbFace("actions");
+          var maxY = (document.documentElement.scrollHeight || 0) - (window.innerHeight || 0);
+          if (sb.searching) { sbLastTop = y; sbLastMaxY = maxY; return; }
+          var input = $("sbInput");
+          if (input && input.value) { if (sb.face !== "search") setSbFace("search"); sbLastTop = y; sbLastMaxY = maxY; return; }
+          if (y <= 8) { if (sb.face !== "actions") setSbFace("actions"); }
+          else if (y > sbLastTop + 6 && y > 40) { sbIgnoreNextUp = false; if (sb.face !== "search") setSbFace("search"); }
+          else if (y < sbLastTop - 6) {
+            /* A decrease that only clamps scrollY to a shrunken
+               maxY is not the user scrolling up: the face flip
+               just shortened the document (the slot left the flow
+               for the spacer), so the browser pulled scrollY down
+               to the new bottom. Treating that as a scroll-up
+               flips the slot straight back to the bottom bar the
+               instant it appears — a flicker at the very bottom
+               of the page. A genuine scroll-up leaves the page
+               below its maxY, so it still flips. */
+            if (sbIgnoreNextUp) { sbIgnoreNextUp = false; /* layout jump after the flip: rebase, keep the face */ }
+            else if (y >= maxY - 1 && maxY < sbLastMaxY) { /* clamp: keep the face */ }
+            else if (sb.face !== "actions") setSbFace("actions");
+          }
+          sbLastTop = y;
+          sbLastMaxY = maxY;
         }, { passive: true });
         // Keyboard-dismiss backup: on Android the back button can
         // close the keyboard without blurring the field, so the
