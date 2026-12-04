@@ -1289,11 +1289,16 @@
       /* ---------- Experimental: search bar in the link list (Screen 26) ----------
          The bottom slot swaps between two faces — the 2×2 action
          grid and the search bar — inside the same sticky container.
-         Both faces stay in the DOM; the swap collapses one face
-         (max-height / opacity / transform / padding, ~0.38s
-         ease-out, both directions) and expands the other, so the
-         slot's height animates with them and nothing ever snaps
-         via display:none. Morphed, the slot is exactly the 66px
+         Both faces share ONE grid cell, bottom-anchored, and
+         crossfade in place (opacity, ~0.38s ease-out, both
+         directions); the slot's min-height animates between the
+         two face heights (129px actions, 66px search dock), so
+         the morph is one bar changing in place — never two bars
+         stacked. The old in-flow swap collapsed one face while
+         expanding the other, so mid-transition the slot was the
+         sum of both faces and the bar jumped up and down (the
+         double bar in the user's video). Nothing ever snaps via
+         display:none. Morphed, the slot is exactly the 66px
          search dock from the mockup (10px top + 44px field +
          12px bottom padding), so the search pill sits tight
          against the link list with no dead band above it. The
@@ -1307,8 +1312,8 @@
          eyebrow, the tutorial clicks note and the article title and
          preview all fold away the same way, leaving only the
          search bar and the filtered links. */
-      .play-actions { overflow: hidden; transition: padding .38s ease-out; }
-      .play-actions.sb-face-search { padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px)); }
+      .play-actions { display: grid; align-content: end; overflow: hidden; transition: padding .38s ease-out, min-height .38s cubic-bezier(.22,1,.36,1); min-height: calc(129px + env(safe-area-inset-bottom, 0px)); }
+      .play-actions.sb-face-search { padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)); min-height: calc(67px + env(safe-area-inset-bottom, 0px)); }
       /* While the search face is showing, the slot is pinned to
          the visual viewport's bottom (the keyboard's top edge)
          instead of sticky: sticky bottom:0 only holds the bar at
@@ -1328,13 +1333,14 @@
       #sbSlotSpacer { margin: 0; padding: 0; border: 0; }
       #sbSlotSpacer[hidden] { display: none; }
       #sbActions, #sbSearch {
+        grid-area: 1 / 1; align-self: end;
         overflow: hidden;
-        transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, transform .38s cubic-bezier(.22,1,.36,1), padding-top .38s ease-out, padding-bottom .38s ease-out, min-height .38s ease-out, border-width .38s ease-out;
+        transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, padding-top .38s ease-out, padding-bottom .38s ease-out, min-height .38s ease-out, border-width .38s ease-out;
       }
       #sbActions { max-height: 108px; }
       #sbSearch { max-height: 48px; }
-      .play-actions.sb-face-search #sbActions { max-height: 0; opacity: 0; transform: translateY(8px); padding-top: 0; padding-bottom: 0; }
-      .play-actions.sb-face-actions #sbSearch { max-height: 0; opacity: 0; transform: translateY(8px); padding-top: 0; padding-bottom: 0; min-height: 0; border-width: 0; }
+      .play-actions.sb-face-search #sbActions { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; }
+      .play-actions.sb-face-actions #sbSearch { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; min-height: 0; border-width: 0; }
       .sb-search {
         display: flex; align-items: center; gap: 8px; width: 100%;
         background: #fff; border: 1.5px solid var(--btn-line); border-radius: 999px;
@@ -3590,9 +3596,20 @@
           totalsEl.innerHTML = "<strong class=\"gt-plays\">" + totalPlays.toLocaleString() + " plays</strong> &middot; <strong class=\"gt-unique\">" + totalUnique.toLocaleString() + " players</strong> since launch";
         }
         if (mileEl) {
-          var thresholds = [10000, 5000, 2000, 1000, 500, 300, 250, 200, 100], mileText = "";
-          for (var t = 0; t < thresholds.length; t++) {
-            if (totalPlays >= thresholds[t]) { mileText = "🎉 Over " + thresholds[t].toLocaleString() + " plays already — thank you, everyone!"; break; }
+          // The milestone ticks up every 100 plays once 300 is
+          // reached: 300–399 shows "Over 300", 400–499 "Over 400",
+          // 999 "Over 900", 1000 "Over 1000", and so on — always
+          // from the fresh /stats total for this load. Below 300
+          // the old rungs stay as they were (100 / 200 / 250),
+          // and below 100 there is no pill.
+          var mileText = "";
+          if (totalPlays >= 300) {
+            mileText = "🎉 Over " + (Math.floor(totalPlays / 100) * 100).toLocaleString() + " plays already — thank you, everyone!";
+          } else {
+            var thresholds = [250, 200, 100];
+            for (var t = 0; t < thresholds.length; t++) {
+              if (totalPlays >= thresholds[t]) { mileText = "🎉 Over " + thresholds[t].toLocaleString() + " plays already — thank you, everyone!"; break; }
+            }
           }
           if (mileText) { mileEl.textContent = mileText; mileEl.hidden = false; }
           else { mileEl.textContent = ""; mileEl.hidden = true; }
@@ -5925,11 +5942,13 @@
         if (sb.face !== "actions") setSbFace("actions");
       }
       /* The swap is class-driven, never display:none: both faces
-         stay in the DOM and the slot's classes collapse one face
-         (max-height / opacity / transform / padding, ~0.38s
-         ease-out, both directions) while expanding the other, so
-         the slot's height animates down to the 66px search dock
-         and back up with it. */
+         share one grid cell, bottom-anchored, and crossfade in
+         place (opacity, ~0.38s ease-out, both directions) while
+         the slot's min-height animates between the two face
+         heights (129px actions, 67px search dock) — one bar
+         changing in place, never two bars stacked. The min-height
+         curve dominates the faces' own collapse at every instant,
+         so the slot height is monotonic with no dip or overshoot. */
       function setSbFace(face) {
         if (!sb.enabled) face = "actions";
         if (sb.face === face) return;
