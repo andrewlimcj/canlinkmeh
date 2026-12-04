@@ -6206,12 +6206,20 @@
         }
         // Tapping outside the search field ends the search — but
         // never via the hint popup (its buttons are a separate
-        // flow) or the field itself.
+        // flow) or the field itself, and never on a link chip (or
+        // a "Show all" button): ending the search on pointerdown
+        // unfolds the folded sections and the chip slides hundreds
+        // of px down under the finger, so the click at pointerup
+        // lands on whatever is now there and the link never opens
+        // (in the user's video the tap selected the word "result"
+        // in the practice banner instead). A chip tap navigates
+        // instead, and loadArticle resets the search.
         document.addEventListener("pointerdown", function (e) {
           if (!sb.searching) return;
           var t = e.target;
           if (!t || !t.closest) return;
           if (t.closest("#sbSearch") || t.closest(".hint-float-wrap")) return;
+          if (t.closest(".chip") || t.closest("[data-show-all]")) return;
           sbEndSearch(false);
         });
         // The scroll rule (Screen 26 View 1): scrolling down past
