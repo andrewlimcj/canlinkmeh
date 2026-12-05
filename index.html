@@ -1455,6 +1455,16 @@
         #playTop, #sbActions, #sbSearch, #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .excerpt, .play-actions { transition: none; }
       }
 
+      /* ---------- Experimental settings page (Screen 27) ---------- */
+      .exp-title { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; margin: 0 0 8px; }
+      .exp-sub { font-size: 14px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 14px; }
+      .exp-intro-card {
+        background: var(--accent-soft); border: 1px solid #c9daf5; border-radius: 14px;
+        padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 14px;
+      }
+      .exp-intro-card b { color: var(--ink); }
+      #expList { display: flex; flex-direction: column; gap: 10px; }
+
       /* ---------- Tutorial + practice notes (play screen) ---------- */
       .clicks-note {
         border-radius: 14px; padding: 13px 15px; font-size: 14.5px; line-height: 1.5;
@@ -2097,8 +2107,8 @@
       <!-- ============ HOME ============ -->
       <!-- Home starts hidden like every other screen: the boot
            script unhides the route the URL actually asks for, so
-           a refresh on #our-journey / #behind-the-scenes never
-           paints Home first. -->
+           a refresh on #experiments / #our-journey /
+           #behind-the-scenes never paints Home first. -->
       <section id="homeScreen" hidden>
         <h1><span class="hl-bold">Two <span class="unrelated">unrelated</span> Singapore words</span><br /><span class="thin">How many clicks to link them?</span></h1>
         <p class="lede"><b>CanLinkMeh is a daily Wikiracing-style puzzle</b> linking two Singapore words that seem to have nothing in common — your challenge is to connect them. Today's pair looks completely unrelated, but trust us: there's a route hiding in there, and sniffing it out is half the fun. Each page gives you a short preview and its main-text links as tappable chips, so there's no wading through the whole article. Every route is checked in advance, and every click and second counts.</p>
@@ -2541,6 +2551,24 @@
           </div>
         </div>
         <div id="sbSlotSpacer" hidden></div>
+      </section>
+
+      <!-- ============ EXPERIMENTAL (Screen 27) ============ -->
+      <section id="expScreen" hidden>
+        <div class="back-bar">
+          <button class="back-link" type="button" id="expBackBtn"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> Home</button>
+        </div>
+        <h2 class="exp-title">Experimental features</h2>
+        <p class="exp-sub">New ideas we're testing. Try one, play a puzzle, see what you think — and turn it off any time.</p>
+        <div class="exp-intro-card"><b>All off by default.</b> Nothing here changes your scores, your rank or your streak. Your choices are saved on this device only.</div>
+        <div id="expNotAvailable" hidden>
+          <p class="hint-box">Experimental features aren&rsquo;t available on this device yet — they&rsquo;re being tried out with a small group first.</p>
+        </div>
+        <div id="expList">
+          <div style="border:1.5px dashed #d8d2c0;border-radius:16px;padding:14px;text-align:center;">
+            <p style="font-size:13.5px;line-height:1.55;color:var(--ink-soft);margin:0;"><b style="color:var(--ink);">More experiments will appear here.</b><br/>No experiments right now — new ideas will be added to this page as they are ready to try.</p>
+          </div>
+        </div>
       </section>
 
       <!-- ============ FINISH ============ -->
@@ -3022,7 +3050,7 @@
       var ICON_FLAG = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg>';
       var ICON_RESTART = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>';
       var ICON_SHARE = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7l4-3 4 3" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>';
-      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen"), graphScreen = $("graphScreen"), historyShareScreen = $("historyShareScreen"), btsScreen = $("btsScreen"), rankScreen = $("rankScreen");
+      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen"), graphScreen = $("graphScreen"), historyShareScreen = $("historyShareScreen"), btsScreen = $("btsScreen"), rankScreen = $("rankScreen"), expScreen = $("expScreen");
 
       function fmtDate(d) {
         return d.toLocaleDateString("en-SG", { day: "numeric", month: "short" });
@@ -5538,6 +5566,7 @@
         btsScreen.hidden = screen !== "bts";
         historyShareScreen.hidden = screen !== "historyShare";
         rankScreen.hidden = screen !== "rank";
+        expScreen.hidden = screen !== "exp";
         playScreen.hidden = screen !== "play";
         finishScreen.hidden = screen !== "finish";
         // Leaving the play screen ends any search session and
@@ -5558,10 +5587,11 @@
 
       /* ‹ Home always goes home — directly, never history.back().
          Back used to step one history entry back, so from Behind
-         the scenes it landed on the previous page instead of Home.
-         Clearing the hash with replaceState keeps the current entry
-         as Home (no new entry, no hashchange), so the browser Back
-         button still behaves sanely afterwards. */
+         the scenes (reached via Experimental) it landed on
+         Experimental instead of Home. Clearing the hash with
+         replaceState keeps the current entry as Home (no new
+         entry, no hashchange), so the browser Back button still
+         behaves sanely afterwards. */
       function goHome() {
         history.replaceState(null, "", location.pathname + location.search);
         show("home");
@@ -5740,8 +5770,10 @@
       /* ================= Search bar (Screen 26) =================
          Graduated from the whitelist-gated experiment (Dec 2026):
          the search bar is now the default experience for every
-         player — no whitelist, no toggle, no opt-in. The old
-         Experimental settings page and flask icon are gone.
+         player — no whitelist, no toggle, no opt-in. The
+         Experimental settings page and flask icon remain as a
+         whitelist-gated shell for future experiments; they no
+         longer gate the search bar.
          Behaviour (final, from the Screen 26 mockup):
          - Scroll down the link list and the bottom slot morphs into
            the search bar (same sticky container; the slot's height
@@ -5766,6 +5798,70 @@
            lost — closing the popup with × resumes it folded, with
            the query and filter kept — and "Show link" is the one
            thing that clears the filter. */
+      /* ================= Experimental settings page (Screen 27) =================
+         The search bar graduated (Dec 2026) and is now the default for
+         every player — it is NOT gated by anything below. What stays
+         whitelist-gated is only the Experimental settings page and
+         its flask icon: the page is an empty shell for future
+         experiments, visible only on whitelisted devices (see the
+         Worker endpoint GET /experiments). */
+      var expWhitelisted = false;
+      var expCheckPromise = null;
+      var ICON_FLASK = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2.5h4" /><path d="M10.5 2.5v5.1L5 17.6A2.3 2.3 0 0 0 7.1 21h9.8a2.3 2.3 0 0 0 2.1-3.4L13.5 7.6V2.5" /><path d="M7.3 14h9.4" /></svg>';
+
+      /* Whitelist check: one GET per page load, cached for the
+         session. Fail closed — any error means not whitelisted. */
+      function checkExpWhitelisted() {
+        if (expCheckPromise) return expCheckPromise;
+        expCheckPromise = fetch(WORKER_URL + "/experiments?deviceId=" + encodeURIComponent(getDeviceId()))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) { expWhitelisted = !!(d && d.whitelisted); return expWhitelisted; })
+          .catch(function () { expWhitelisted = false; return false; });
+        return expCheckPromise;
+      }
+      /* The flask icon in the header, immediately left of the
+         newspaper icon, in the same circular outline style. It is
+         created only for whitelisted devices — on any other device
+         it is never in the DOM at all. (The header is hidden while
+         playing anyway, so the flask is a home-screen way in.) */
+      function mountExpFlask() {
+        if (!expWhitelisted) return;
+        var actions = document.querySelector(".header-actions");
+        var changelog = $("changelogBtn");
+        if (!actions || !changelog || $("expFlaskBtn")) return;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "changelog-btn";
+        b.id = "expFlaskBtn";
+        b.setAttribute("aria-label", "Experimental features");
+        b.innerHTML = ICON_FLASK;
+        b.addEventListener("click", openExp);
+        actions.insertBefore(b, changelog);
+      }
+      /* The settings page itself checks the whitelist: a device
+         that isn't whitelisted never sees the page contents — it
+         gets a plain "not available" note instead. The page shell
+         shows at once with both gated parts hidden (fail closed, so
+         the contents can never flash in for the wrong device); the
+         check reveals the right one when it resolves. */
+      function showExp() {
+        $("expNotAvailable").hidden = true;
+        $("expList").hidden = true;
+        show("exp");
+        checkExpWhitelisted().then(function (ok) {
+          $("expNotAvailable").hidden = !!ok;
+          $("expList").hidden = !ok;
+        });
+      }
+      function openExp() {
+        if (location.hash !== "#experiments") location.hash = "#experiments";
+        showExp();
+      }
+      function expInit() {
+        var back = $("expBackBtn");
+        if (back) back.addEventListener("click", goHome);
+        checkExpWhitelisted().then(mountExpFlask);
+      }
       /* The hint button's original markup, saved by the hint code
          below when it swaps the button to "Hint ✓". */
       var HINT_BTN_HTML = null;
@@ -7950,9 +8046,10 @@
         }
       }
 
-      /* Hash links: canlinkmeh.fyi/#behind-the-scenes and
-         canlinkmeh.fyi/#our-journey. These are the only hashes
-         the game reads. Each page's entry point sets its hash (a real history entry, so the browser
+      /* Hash links: canlinkmeh.fyi/#behind-the-scenes,
+         canlinkmeh.fyi/#our-journey and canlinkmeh.fyi/#experiments.
+         These are the only hashes the game reads. Each page's entry
+         point sets its hash (a real history entry, so the browser
          back button steps back through the pages); the single
          hashchange handler does the showing, so a refresh or a
          shared link lands straight on the page. */
@@ -7967,7 +8064,8 @@
       window.addEventListener("hashchange", function () {
         if (location.hash === "#behind-the-scenes") { show("bts"); return; }
         if (location.hash === "#our-journey") { show("graph"); return; }
-        if (!btsScreen.hidden || !graphScreen.hidden) show("home");
+        if (location.hash === "#experiments") { showExp(); return; }
+        if (!btsScreen.hidden || !graphScreen.hidden || !expScreen.hidden) show("home");
       });
 
 function btsInit(btsData) {
@@ -10202,11 +10300,11 @@ function btsInit(btsData) {
           brand.classList.add("zstage-" + n);
         }
         if (reduced) { setStage(4); return; }
-        /* A direct load onto a sub-page (#our-journey,
+        /* A direct load onto a sub-page (#experiments, #our-journey,
            #behind-the-scenes) opens on that page, so the home-page
            flourish would only ghost over the wrong screen — settle
            the wordmark at once instead. */
-        if (location.hash === "#our-journey" || location.hash === "#behind-the-scenes") { setStage(4); return; }
+        if (location.hash === "#experiments" || location.hash === "#our-journey" || location.hash === "#behind-the-scenes") { setStage(4); return; }
         setStage(0);
         setTimeout(function () { setStage(1); }, 800);
         setTimeout(function () { setStage(2); }, 1350);
@@ -10219,10 +10317,18 @@ function btsInit(btsData) {
       // default experience for every player — no whitelist, no
       // toggle (graduated Dec 2026).
       sbWire();
+      // Experimental settings page (Screen 27): wire the back
+      // button and fire the whitelist check, which mounts the
+      // flask icon in the header for whitelisted devices.
+      expInit();
       // Route first, then show — the deep-link page renders
-      // before first paint, never after a flash of Home.
+      // before first paint, never after a flash of Home. (A
+      // refresh at #experiments used to sit on Home until the
+      // whitelist fetch landed, ~2s, with the logo animation
+      // ghosting over it.)
       if (location.hash === "#behind-the-scenes") show("bts");
       else if (location.hash === "#our-journey") show("graph");
+      else if (location.hash === "#experiments") showExp();
       else show("home");
       // First home visit on or after 4 Dec gets the rankings popup once;
       // a deep-link landing on another page doesn't fire it (Home isn't
