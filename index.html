@@ -1286,7 +1286,7 @@
         box-shadow: var(--shadow); font-size: 13px; color: var(--ink-faint); line-height: 1.45;
       }
 
-      /* ---------- Experimental: search bar in the link list (Screen 26) ----------
+      /* ---------- Search bar in the link list (Screen 26) ----------
          The bottom slot swaps between two faces — the 2×2 action
          grid and the search bar — inside the same sticky container.
          Both faces share ONE grid cell, bottom-anchored, and
@@ -1453,68 +1453,6 @@
       }
       @media (prefers-reduced-motion: reduce) {
         #playTop, #sbActions, #sbSearch, #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .excerpt, .play-actions { transition: none; }
-      }
-
-      /* ---------- Experimental settings page (Screen 27) ---------- */
-      .exp-title { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; margin: 0 0 8px; }
-      .exp-sub { font-size: 14px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 14px; }
-      .exp-intro-card {
-        background: var(--accent-soft); border: 1px solid #c9daf5; border-radius: 14px;
-        padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 14px;
-      }
-      .exp-intro-card b { color: var(--ink); }
-      #expList { display: flex; flex-direction: column; gap: 10px; }
-      .exp-row {
-        display: flex; align-items: flex-start; gap: 14px;
-        background: #fff; border: 1px solid var(--line); border-radius: 16px;
-        padding: 14px 14px 12px;
-        transition: border-color .25s ease, background-color .25s ease, box-shadow .25s ease;
-      }
-      .exp-row.is-on { border-color: var(--accent); background: #fbfdff; box-shadow: 0 0 0 3px rgba(30,99,200,.12); }
-      .exp-row-main { flex: 1; min-width: 0; }
-      .exp-tag {
-        display: inline-block; margin: 0 0 6px;
-        background: #fff3cf; border: 1px solid #e8c87a; color: #8a5a00;
-        font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-        border-radius: 999px; padding: 2px 7px; white-space: nowrap;
-      }
-      .exp-row-title { font-size: 15.5px; font-weight: 800; margin: 0 0 6px; color: var(--ink); line-height: 1.35; }
-      .exp-row-desc { font-size: 14px; line-height: 1.55; color: var(--ink-soft); margin: 0; }
-      /* In-row "when on" preview — unfolds inside the row when
-         the toggle is on, showing the search bar as it will
-         appear in the game. */
-      .exp-preview {
-        overflow: hidden; max-height: 0; opacity: 0; transform: translateY(-4px); margin-top: 0;
-        transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .3s ease, transform .3s ease, margin-top .3s ease;
-      }
-      .exp-row.is-on .exp-preview { max-height: 220px; opacity: 1; transform: translateY(0); margin-top: 12px; }
-      .exp-preview-label {
-        font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
-        color: var(--accent); margin: 0 0 7px;
-      }
-      .exp-preview-box { background: var(--screen); border: 1px solid var(--divider); border-radius: 12px; padding: 10px 11px; }
-      .exp-mini-search {
-        display: flex; align-items: center; gap: 7px;
-        background: #fff; border: 1.5px solid var(--accent); border-radius: 999px;
-        padding: 8px 10px; font-size: 13.5px;
-      }
-      .exp-mini-search .icon { width: 15px; height: 15px; color: var(--ink-faint); flex: none; }
-      .exp-mini-search span { flex: 1; min-width: 0; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .exp-mini-search b { font-size: 11.5px; color: var(--accent-ink); white-space: nowrap; }
-      .exp-preview-cap { font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); margin: 8px 0 0; }
-      .exp-switch {
-        flex: none; width: 52px; height: 32px; min-height: 32px; padding: 3px;
-        border-radius: 999px; border: none; background: #d8d0b8; cursor: pointer;
-        display: inline-flex; align-items: center; transition: background-color .2s ease;
-      }
-      .exp-switch .exp-knob {
-        width: 26px; height: 26px; border-radius: 50%; background: #fff;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, .25); transition: transform .2s ease;
-      }
-      .exp-switch[aria-checked="true"] { background: var(--accent); }
-      .exp-switch[aria-checked="true"] .exp-knob { transform: translateX(20px); }
-      @media (prefers-reduced-motion: reduce) {
-        .exp-switch, .exp-switch .exp-knob, .exp-row, .exp-preview { transition: none; }
       }
 
       /* ---------- Tutorial + practice notes (play screen) ---------- */
@@ -2159,8 +2097,8 @@
       <!-- ============ HOME ============ -->
       <!-- Home starts hidden like every other screen: the boot
            script unhides the route the URL actually asks for, so
-           a refresh on #experiments / #our-journey /
-           #behind-the-scenes never paints Home first. -->
+           a refresh on #our-journey / #behind-the-scenes never
+           paints Home first. -->
       <section id="homeScreen" hidden>
         <h1><span class="hl-bold">Two <span class="unrelated">unrelated</span> Singapore words</span><br /><span class="thin">How many clicks to link them?</span></h1>
         <p class="lede"><b>CanLinkMeh is a daily Wikiracing-style puzzle</b> linking two Singapore words that seem to have nothing in common — your challenge is to connect them. Today's pair looks completely unrelated, but trust us: there's a route hiding in there, and sniffing it out is half the fun. Each page gives you a short preview and its main-text links as tappable chips, so there's no wading through the whole article. Every route is checked in advance, and every click and second counts.</p>
@@ -2590,11 +2528,10 @@
           <button class="btn small restart-btn" id="restartBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>Restart</button>
           <button class="btn small quit-btn" id="quitBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg>Give up</button>
           </div>
-          <!-- Experimental search face (Screen 26): the same sticky
-               slot, morphed into a search bar once the player starts
-               scrolling the link list. Only shown when the search-bar
-               experiment is on; the Hint pill rides inside the field
-               at its trailing end. -->
+          <!-- Search face (Screen 26): the same sticky slot,
+               morphed into a search bar once the player starts
+               scrolling the link list. The Hint pill rides inside
+               the field at its trailing end. -->
           <div class="sb-search" id="sbSearch">
             <span class="sb-search-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg></span>
             <input class="sb-input" id="sbInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Filter these links…" aria-label="Filter the list of links" />
@@ -2604,42 +2541,6 @@
           </div>
         </div>
         <div id="sbSlotSpacer" hidden></div>
-      </section>
-
-      <!-- ============ EXPERIMENTAL (Screen 27) ============ -->
-      <section id="expScreen" hidden>
-        <div class="back-bar">
-          <button class="back-link" type="button" id="expBackBtn"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> Home</button>
-        </div>
-        <h2 class="exp-title">Experimental features</h2>
-        <p class="exp-sub">New ideas we're testing. Try one, play a puzzle, see what you think — and turn it off any time.</p>
-        <div class="exp-intro-card"><b>All off by default.</b> Nothing here changes your scores, your rank or your streak. Your choices are saved on this device only.</div>
-        <div id="expNotAvailable" hidden>
-          <p class="hint-box">Experimental features aren&rsquo;t available on this device yet — they&rsquo;re being tried out with a small group first.</p>
-        </div>
-        <div id="expList">
-          <div class="exp-row" id="expRow">
-            <div class="exp-row-main">
-              <span class="exp-tag">Experimental</span>
-              <p class="exp-row-title">Search bar in the link list</p>
-              <p class="exp-row-desc">Filter a long list of links as you scroll. Handy on articles with lots of links.</p>
-              <div class="exp-preview" id="expPreview">
-                <p class="exp-preview-label">WHEN ON, IN THE GAME</p>
-                <div class="exp-preview-box">
-                  <div class="exp-mini-search">
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
-                    <span>Filter these links…</span>
-                    <b>Hint</b>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <button type="button" class="exp-switch" id="expSearchToggle" role="switch" aria-checked="false" aria-label="Search bar in the link list"><span class="exp-knob"></span></button>
-          </div>
-          <div style="border:1.5px dashed #d8d2c0;border-radius:16px;padding:14px;text-align:center;">
-            <p style="font-size:13.5px;line-height:1.55;color:var(--ink-soft);margin:0;"><b style="color:var(--ink);">More experiments will appear here.</b><br/>This is the only one for now — new ideas will be added to this page as they are ready to try.</p>
-          </div>
-        </div>
       </section>
 
       <!-- ============ FINISH ============ -->
@@ -2803,6 +2704,10 @@
           <button type="button" class="howto-close" id="changelogClose" aria-label="Close What's new"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         </div>
         <div class="howto-body changelog-body">
+          <h3>5 Dec 2026</h3>
+          <ul>
+            <li><strong>Search is here</strong> — search is now part of the game for every player. Scroll down and the bottom bar becomes a search bar — type a few letters to filter the links on the page, then tap the one you want. No setting to change, nothing to turn on.</li>
+          </ul>
           <h3>4 Dec 2026</h3>
           <ul>
             <li><strong>Live rankings are here</strong> — your rank now updates as more people finish, with a 5-day history and a ranking pill on the daily card. Tap any pill to see that day's top 10.</li>
@@ -3117,7 +3022,7 @@
       var ICON_FLAG = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg>';
       var ICON_RESTART = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>';
       var ICON_SHARE = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7l4-3 4 3" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>';
-      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen"), graphScreen = $("graphScreen"), historyShareScreen = $("historyShareScreen"), btsScreen = $("btsScreen"), rankScreen = $("rankScreen"), expScreen = $("expScreen");
+      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen"), graphScreen = $("graphScreen"), historyShareScreen = $("historyShareScreen"), btsScreen = $("btsScreen"), rankScreen = $("rankScreen");
 
       function fmtDate(d) {
         return d.toLocaleDateString("en-SG", { day: "numeric", month: "short" });
@@ -5633,7 +5538,6 @@
         btsScreen.hidden = screen !== "bts";
         historyShareScreen.hidden = screen !== "historyShare";
         rankScreen.hidden = screen !== "rank";
-        expScreen.hidden = screen !== "exp";
         playScreen.hidden = screen !== "play";
         finishScreen.hidden = screen !== "finish";
         // Leaving the play screen ends any search session and
@@ -5654,11 +5558,10 @@
 
       /* ‹ Home always goes home — directly, never history.back().
          Back used to step one history entry back, so from Behind
-         the scenes (reached via Experimental) it landed on
-         Experimental instead of Home. Clearing the hash with
-         replaceState keeps the current entry as Home (no new
-         entry, no hashchange), so the browser Back button still
-         behaves sanely afterwards. */
+         the scenes it landed on the previous page instead of Home.
+         Clearing the hash with replaceState keeps the current entry
+         as Home (no new entry, no hashchange), so the browser Back
+         button still behaves sanely afterwards. */
       function goHome() {
         history.replaceState(null, "", location.pathname + location.search);
         show("home");
@@ -5834,13 +5737,11 @@
         setTimeout(function () { chip.classList.remove("located"); }, 2600);
       }
 
-      /* ================= Experimental: search bar (Screens 26 + 27) =================
-         The search-bar experience is an experiment: it is active
-         only on a whitelisted device (see the Worker endpoint
-         GET /experiments) with the toggle on the Experimental
-         settings page switched on. With it off, the game behaves
-         exactly as before — the bottom slot is always the 2×2
-         action grid and no search bar ever appears.
+      /* ================= Search bar (Screen 26) =================
+         Graduated from the whitelist-gated experiment (Dec 2026):
+         the search bar is now the default experience for every
+         player — no whitelist, no toggle, no opt-in. The old
+         Experimental settings page and flask icon are gone.
          Behaviour (final, from the Screen 26 mockup):
          - Scroll down the link list and the bottom slot morphs into
            the search bar (same sticky container; the slot's height
@@ -5865,83 +5766,9 @@
            lost — closing the popup with × resumes it folded, with
            the query and filter kept — and "Show link" is the one
            thing that clears the filter. */
-      var EXP_SEARCH_KEY = "canlinkmeh:exp:search-bar";
-      var expWhitelisted = false;
-      var expCheckPromise = null;
+      /* The hint button's original markup, saved by the hint code
+         below when it swaps the button to "Hint ✓". */
       var HINT_BTN_HTML = null;
-      var ICON_FLASK = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2.5h4" /><path d="M10.5 2.5v5.1L5 17.6A2.3 2.3 0 0 0 7.1 21h9.8a2.3 2.3 0 0 0 2.1-3.4L13.5 7.6V2.5" /><path d="M7.3 14h9.4" /></svg>';
-
-      /* Whitelist check: one GET per page load, cached for the
-         session. Fail closed — any error means not whitelisted. */
-      function checkExpWhitelisted() {
-        if (expCheckPromise) return expCheckPromise;
-        expCheckPromise = fetch(WORKER_URL + "/experiments?deviceId=" + encodeURIComponent(getDeviceId()))
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (d) { expWhitelisted = !!(d && d.whitelisted); return expWhitelisted; })
-          .catch(function () { expWhitelisted = false; return false; });
-        return expCheckPromise;
-      }
-      function expSearchOn() {
-        try { return expWhitelisted && window.localStorage.getItem(EXP_SEARCH_KEY) === "1"; }
-        catch (e) { return false; }
-      }
-      /* The flask icon in the header, immediately left of the
-         newspaper icon, in the same circular outline style. It is
-         created only for whitelisted devices — on any other device
-         it is never in the DOM at all. (The header is hidden while
-         playing anyway, so the flask is a home-screen way in.) */
-      function mountExpFlask() {
-        if (!expWhitelisted) return;
-        var actions = document.querySelector(".header-actions");
-        var changelog = $("changelogBtn");
-        if (!actions || !changelog || $("expFlaskBtn")) return;
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "changelog-btn";
-        b.id = "expFlaskBtn";
-        b.setAttribute("aria-label", "Experimental features");
-        b.innerHTML = ICON_FLASK;
-        b.addEventListener("click", openExp);
-        actions.insertBefore(b, changelog);
-      }
-      function renderExpToggle() {
-        var on = expSearchOn();
-        var t = $("expSearchToggle");
-        if (t) t.setAttribute("aria-checked", on ? "true" : "false");
-        var row = $("expRow");
-        if (row) row.classList.toggle("is-on", on);
-      }
-      /* The settings page itself checks the whitelist: a device
-         that isn't whitelisted never sees the toggle — it gets a
-         plain "not available" note instead. The page shell shows
-         at once with both gated parts hidden (fail closed, so the
-         toggle can never flash in for the wrong device); the
-         check reveals the right one when it resolves. */
-      function showExp() {
-        $("expNotAvailable").hidden = true;
-        $("expList").hidden = true;
-        show("exp");
-        checkExpWhitelisted().then(function (ok) {
-          $("expNotAvailable").hidden = !!ok;
-          $("expList").hidden = !ok;
-          if (ok) renderExpToggle();
-        });
-      }
-      function openExp() {
-        if (location.hash !== "#experiments") location.hash = "#experiments";
-        showExp();
-      }
-      function expInit() {
-        var t = $("expSearchToggle");
-        if (t) t.addEventListener("click", function () {
-          var on = !expSearchOn();
-          try { window.localStorage.setItem(EXP_SEARCH_KEY, on ? "1" : "0"); } catch (e) { /* storage unavailable */ }
-          renderExpToggle();
-        });
-        var back = $("expBackBtn");
-        if (back) back.addEventListener("click", goHome);
-        checkExpWhitelisted().then(mountExpFlask);
-      }
 
       /* ---------- Search bar state ---------- */
       /* paused: a search session paused by the hint popup (Option B).
@@ -5972,7 +5799,9 @@
          scroll-up still flips on the very next event after that,
          so the delay is one event at most. */
       var sbIgnoreNextUp = false;
-      function sbSetEnabled() { sb.enabled = expSearchOn(); }
+      /* The search bar is the default experience for every player
+         (graduated Dec 2026) — always enabled. */
+      function sbSetEnabled() { sb.enabled = true; }
       /* A new article resets the search: bottom bar back, search
          bar gone, no query — and the top bar back if it was hidden. */
       function sbResetForArticle() {
@@ -8121,10 +7950,9 @@
         }
       }
 
-      /* Hash links: canlinkmeh.fyi/#behind-the-scenes,
-         canlinkmeh.fyi/#our-journey and canlinkmeh.fyi/#experiments.
-         These are the only hashes the game reads. Each page's entry
-         point sets its hash (a real history entry, so the browser
+      /* Hash links: canlinkmeh.fyi/#behind-the-scenes and
+         canlinkmeh.fyi/#our-journey. These are the only hashes
+         the game reads. Each page's entry point sets its hash (a real history entry, so the browser
          back button steps back through the pages); the single
          hashchange handler does the showing, so a refresh or a
          shared link lands straight on the page. */
@@ -8139,8 +7967,7 @@
       window.addEventListener("hashchange", function () {
         if (location.hash === "#behind-the-scenes") { show("bts"); return; }
         if (location.hash === "#our-journey") { show("graph"); return; }
-        if (location.hash === "#experiments") { showExp(); return; }
-        if (!btsScreen.hidden || !graphScreen.hidden || !expScreen.hidden) show("home");
+        if (!btsScreen.hidden || !graphScreen.hidden) show("home");
       });
 
 function btsInit(btsData) {
@@ -10375,11 +10202,11 @@ function btsInit(btsData) {
           brand.classList.add("zstage-" + n);
         }
         if (reduced) { setStage(4); return; }
-        /* A direct load onto a sub-page (#experiments, #our-journey,
+        /* A direct load onto a sub-page (#our-journey,
            #behind-the-scenes) opens on that page, so the home-page
            flourish would only ghost over the wrong screen — settle
            the wordmark at once instead. */
-        if (location.hash === "#experiments" || location.hash === "#our-journey" || location.hash === "#behind-the-scenes") { setStage(4); return; }
+        if (location.hash === "#our-journey" || location.hash === "#behind-the-scenes") { setStage(4); return; }
         setStage(0);
         setTimeout(function () { setStage(1); }, 800);
         setTimeout(function () { setStage(2); }, 1350);
@@ -10388,19 +10215,14 @@ function btsInit(btsData) {
       })();
 
       buildHome();
-      // Experimental search bar (Screens 26 + 27): wire the field
-      // and fire the whitelist check, which mounts the flask icon
-      // in the header for whitelisted devices.
+      // Search bar (Screen 26): wire the field. The bar is the
+      // default experience for every player — no whitelist, no
+      // toggle (graduated Dec 2026).
       sbWire();
-      expInit();
       // Route first, then show — the deep-link page renders
-      // before first paint, never after a flash of Home. (A
-      // refresh at #experiments used to sit on Home until the
-      // whitelist fetch landed, ~2s, with the logo animation
-      // ghosting over it.)
+      // before first paint, never after a flash of Home.
       if (location.hash === "#behind-the-scenes") show("bts");
       else if (location.hash === "#our-journey") show("graph");
-      else if (location.hash === "#experiments") showExp();
       else show("home");
       // First home visit on or after 4 Dec gets the rankings popup once;
       // a deep-link landing on another page doesn't fire it (Home isn't
