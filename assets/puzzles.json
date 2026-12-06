@@ -175,27 +175,27 @@
   {
     "canFinishIn": 4,
     "clues": {
-      "start": "The women in red headscarves who sailed from China to build Singapore.",
-      "end": "The red packet of money given for luck at Chinese New Year and weddings."
+      "start": "The project helping ex-offenders rebuild their lives and find a second chance.",
+      "end": "The Singapore fashion label famous for its shoes and handbags."
     },
     "date": "2026-12-07",
-    "end": "Hongbao",
-    "startBlurb": "The women in red headscarves who sailed from China to build Singapore.",
-    "endBlurb": "The red packet of money given for luck at Chinese New Year and weddings.",
+    "end": "Charles & Keith",
+    "startBlurb": "The project helping ex-offenders rebuild their lives and find a second chance.",
+    "endBlurb": "The Singapore fashion label famous for its shoes and handbags.",
     "hintWhys": {
-      "Samsui women": "Lee Hsien Loong appears in the Samsui women article — look for the prime minister.",
-      "Lee Hsien Loong": "Singapore Pools is linked from Lee Hsien Loong — look for the lottery company.",
-      "Singapore Pools": "Toto is the lottery Singapore Pools runs — look for it.",
-      "Toto (lottery)": "Hongbao is linked from Toto — look for the red packet."
+      "Yellow Ribbon Project": "Singapore Prison Service runs the Yellow Ribbon Project — look for the prison service.",
+      "Singapore Prison Service": "The United States is linked from Singapore Prison Service — look for it.",
+      "United States": "Designer label is linked from the United States — look for it.",
+      "Designer label": "Charles & Keith is a designer label — look for the brand."
     },
     "route": [
-      "Samsui women",
-      "Lee Hsien Loong",
-      "Singapore Pools",
-      "Toto (lottery)",
-      "Hongbao"
+      "Yellow Ribbon Project",
+      "Singapore Prison Service",
+      "United States",
+      "Designer label",
+      "Charles & Keith"
     ],
-    "start": "Samsui women"
+    "start": "Yellow Ribbon Project"
   },
   {
     "canFinishIn": 4,
