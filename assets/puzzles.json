@@ -125,27 +125,27 @@
   {
     "canFinishIn": 4,
     "clues": {
-      "end": "The sweet and savoury mixed salad with prawn paste.",
-      "start": "The half-lion, half-fish statue by the bay."
+      "end": "The braised pork noodle served in a thick, starchy gravy.",
+      "start": "The futuristic garden of supertrees by the bay."
     },
     "date": "2026-12-05",
-    "end": "Rojak",
-    "startBlurb": "The half-lion, half-fish statue by the bay.",
-    "endBlurb": "The sweet and savoury mixed salad with prawn paste.",
+    "end": "Lor mee",
+    "startBlurb": "The futuristic garden of supertrees by the bay.",
+    "endBlurb": "The braised pork noodle served in a thick, starchy gravy.",
     "hintWhys": {
-      "Hainanese chicken rice": "Chicken rice is part of Singaporean cuisine — zoom out to the cuisine.",
-      "Merlion": "The Merlion is Singapore's icon — start wide with Singapore.",
-      "Singapore": "Chicken rice is Singapore's national dish — a way into the food story.",
-      "Singaporean cuisine": "Rojak is a classic Singapore dish — listed on the cuisine page."
+      "Gardens by the Bay": "Gardens by the Bay is one of Singapore's big attractions — start wide with Singapore, the hub page for everything local.",
+      "Singapore": "Singapore's history holds the next step — the 13 May incident is a key date in the story.",
+      "13 May incident": "The 13 May incident is tied to the Malaysian Chinese community — that's the way in.",
+      "Malaysian Chinese": "Lor mee is a Malaysian Chinese favourite — look for the noodle dish among the food links."
     },
     "route": [
-      "Merlion",
+      "Gardens by the Bay",
       "Singapore",
-      "Hainanese chicken rice",
-      "Singaporean cuisine",
-      "Rojak"
+      "13 May incident",
+      "Malaysian Chinese",
+      "Lor mee"
     ],
-    "start": "Merlion"
+    "start": "Gardens by the Bay"
   },
   {
     "canFinishIn": 4,
@@ -175,27 +175,27 @@
   {
     "canFinishIn": 4,
     "clues": {
-      "end": "The app Singaporeans use to log in to government services and show their identity documents.",
-      "start": "The open ground floor of an HDB block where neighbours gather, play and hold weddings."
+      "start": "The women in red headscarves who sailed from China to build Singapore.",
+      "end": "The red packet of money given for luck at Chinese New Year and weddings."
     },
     "date": "2026-12-07",
-    "end": "Singpass",
-    "startBlurb": "The open ground floor of an HDB block where neighbours gather, play and hold weddings.",
-    "endBlurb": "The app Singaporeans use to log in to government services and show their identity documents.",
+    "end": "Hongbao",
+    "startBlurb": "The women in red headscarves who sailed from China to build Singapore.",
+    "endBlurb": "The red packet of money given for luck at Chinese New Year and weddings.",
     "hintWhys": {
-      "Void deck": "The pandemic changed how void decks were used — start with COVID-19.",
-      "COVID-19 pandemic": "The circuit breaker measures came out of the pandemic — look for Singapore's 2020 measures.",
-      "2020 Singapore circuit breaker measures": "TraceTogether was the app behind the circuit breaker — look for the contact-tracing app.",
-      "TraceTogether": "Singpass is the national login app TraceTogether links to for identity — look for it."
+      "Samsui women": "Lee Hsien Loong appears in the Samsui women article — look for the prime minister.",
+      "Lee Hsien Loong": "Singapore Pools is linked from Lee Hsien Loong — look for the lottery company.",
+      "Singapore Pools": "Toto is the lottery Singapore Pools runs — look for it.",
+      "Toto (lottery)": "Hongbao is linked from Toto — look for the red packet."
     },
     "route": [
-      "Void deck",
-      "COVID-19 pandemic",
-      "2020 Singapore circuit breaker measures",
-      "TraceTogether",
-      "Singpass"
+      "Samsui women",
+      "Lee Hsien Loong",
+      "Singapore Pools",
+      "Toto (lottery)",
+      "Hongbao"
     ],
-    "start": "Void deck"
+    "start": "Samsui women"
   },
   {
     "canFinishIn": 4,
