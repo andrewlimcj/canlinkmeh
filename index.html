@@ -290,6 +290,9 @@
       .rank-card.flip-rank-card:not(.rank-card-first) .rank-icon { color:var(--orange-ink); }
       .past-flip-btn { flex:none; display:inline-flex; align-items:center; gap:5px; background:#fff3e6; border:1.5px solid var(--dot-orange); color:var(--orange-ink); border-radius:999px; padding:7px 10px; min-height:36px; font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; }
       .past-flip-btn .icon { width:14px; height:14px; }
+      /* Screen 37 play screen: solid orange FLIP MODE tag, left,
+         after the steps trail and before the coach banner. */
+      .flip-mode-tag { display:inline-flex; align-items:center; gap:6px; background:var(--orange-ink); color:#fff; border-radius:999px; padding:5px 11px; font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.1em; margin:10px 0 12px; }
       .past-row-wrap { display:flex; gap:8px; align-items:stretch; }
       .past-row-wrap .past-row { flex:1; min-width:0; }
       .exp-flip-card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px 18px 18px; }
@@ -1491,7 +1494,7 @@
          would expose the wrap's 24px top padding instead. */
       #playTop { transition: transform .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, max-height .38s cubic-bezier(.22,1,.36,1), padding-top .38s ease-out, padding-bottom .38s ease-out, border-width .38s ease-out; max-height: 90px; overflow: hidden; }
       body.sb-searching #playTop { transform: translateY(-110%); opacity: 0; pointer-events: none; max-height: 0; padding-top: 0; padding-bottom: 0; border-width: 0; }
-      #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .dyk-card, #articleArea .excerpt {
+      #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #flipModeTag, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .dyk-card, #articleArea .excerpt {
         overflow: hidden;
         transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, transform .38s cubic-bezier(.22,1,.36,1), padding-top .38s ease-out, padding-bottom .38s ease-out, margin-top .38s ease-out, margin-bottom .38s ease-out, border-width .38s ease-out;
       }
@@ -1500,19 +1503,20 @@
       #coachBox { max-height: 180px; }
       #practiceNote { max-height: 180px; }
       #pastPracticeEyebrow { max-height: 40px; }
+      #flipModeTag { max-height: 40px; }
       #clicksNote { max-height: 120px; }
       #articleArea .article-title { max-height: 120px; }
       #articleArea .wiki-link { max-height: 40px; }
       #articleArea .dyk-card { max-height: 220px; }
       #articleArea .excerpt { max-height: 220px; }
       body.sb-searching #pathTrail, body.sb-searching #targetBanner, body.sb-searching #coachBox,
-      body.sb-searching #practiceNote, body.sb-searching #pastPracticeEyebrow, body.sb-searching #clicksNote,
+      body.sb-searching #practiceNote, body.sb-searching #pastPracticeEyebrow, body.sb-searching #flipModeTag, body.sb-searching #clicksNote,
       body.sb-searching #articleArea .article-title, body.sb-searching #articleArea .wiki-link, body.sb-searching #articleArea .dyk-card, body.sb-searching #articleArea .excerpt {
         max-height: 0; opacity: 0; transform: translateY(-6px);
         padding-top: 0; padding-bottom: 0; margin-top: 0; margin-bottom: 0; border-width: 0;
       }
       @media (prefers-reduced-motion: reduce) {
-        #playTop, #sbActions, #sbSearch, #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .dyk-card, #articleArea .excerpt, .play-actions { transition: none; }
+        #playTop, #sbActions, #sbSearch, #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #flipModeTag, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .dyk-card, #articleArea .excerpt, .play-actions { transition: none; }
       }
 
       /* ---------- Experimental settings page (Screen 27) ---------- */
@@ -2591,6 +2595,7 @@
         <p class="clicks-note" id="clicksNote" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6.8 1.4L9.8 19z" /></svg> Every tap counts, and there's no going back — so choose each tap wisely!</p>
         <p class="practice-note" id="practiceNote" hidden>Practice — won't count<span class="sub" id="practiceNoteSub">Today's scored attempt is already done. This run is just practice — it won't change your official result or share card.</span></p>
 
+        <span class="flip-mode-tag" id="flipModeTag" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3.5-3.5"/><path d="M20 17H7l3.5 3.5"/></svg>FLIP MODE</span>
         <div class="banner banner-blue" id="targetBanner">
           <span class="banner-icon" id="targetBannerIcon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-7-5.4-7-11a7 7 0 1 1 14 0c0 5.6-7 11-7 11z" /><circle cx="12" cy="10.5" r="2.6" /></svg></span>
           <p id="targetBannerText"></p>
@@ -7212,6 +7217,8 @@
         $("clicksNote").hidden = race.id !== "tutorial";
         var practiceNoteEl = $("practiceNote");
         var pastEyebrowEl = $("pastPracticeEyebrow");
+        var flipModeTagEl = $("flipModeTag");
+        if (flipModeTagEl) flipModeTagEl.hidden = !isFlipRace(race);
         if (pastEyebrowEl) {
           if (race.id === "past") {
             var ebDate = dateFromKey(race.date);
