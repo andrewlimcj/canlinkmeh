@@ -198,29 +198,33 @@
     "start": "Yellow Ribbon Project"
   },
   {
-    "canFinishIn": 4,
+    "canFinishIn": 5,
     "clues": {
-      "end": "The National Day song about standing together as one people.",
-      "start": "The rustic island off Changi, reached by bumboat."
+      "end": "The Singapore-based Chinese restaurant brand known for its Cantonese dishes and dim sum.",
+      "start": "The former crocodile farm that was once a family attraction in Singapore."
     },
     "date": "2026-12-08",
-    "end": "Count On Me, Singapore",
-    "startBlurb": "The rustic island off Changi, reached by bumboat.",
-    "endBlurb": "The National Day song about standing together as one people.",
+    "end": "Crystal Jade",
+    "startBlurb": "The former crocodile farm that was once a family attraction in Singapore.",
+    "endBlurb": "The Singapore-based Chinese restaurant brand known for its Cantonese dishes and dim sum.",
     "hintWhys": {
-      "Pulau Ubin": "Pulau Ubin is part of Singapore — start wide with Singapore.",
-      "Singapore": "National Day is Singapore's big day — look for the National Day page.",
-      "National Day (Singapore)": "The patriotic songs are listed on the National Day page — look for the list.",
-      "List of Singaporean patriotic songs": "Count On Me, Singapore is on the list of patriotic songs."
+      "Singapore Crocodile Farm": "Its story reaches back to the war years — look for the broader history ground.",
+      "World War II": "The war reached this island directly — look for the local chapter of that story.",
+      "Fall of Singapore": "The fighting centred on the island's high ground and western approaches — head for that part of the island.",
+      "Bukit Timah": "Nearby neighbourhoods are linked from here — a lively village centre is close by.",
+      "Holland Village": "This neighbourhood is part of the wider island story — zoom out to the hub page.",
+      "Singapore": "The island's best-known local brands are gathered here — look among the familiar names."
     },
     "route": [
-      "Pulau Ubin",
+      "Singapore Crocodile Farm",
+      "World War II",
+      "Fall of Singapore",
+      "Bukit Timah",
+      "Holland Village",
       "Singapore",
-      "National Day (Singapore)",
-      "List of Singaporean patriotic songs",
-      "Count On Me, Singapore"
+      "Crystal Jade"
     ],
-    "start": "Pulau Ubin"
+    "start": "Singapore Crocodile Farm"
   },
   {
     "canFinishIn": 4,
