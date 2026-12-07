@@ -9927,8 +9927,8 @@ function btsInit(btsData) {
          the player is on — same idea as DAILY_HINT_WHY: explain
          why the suggested link makes sense, in one short line. */
       var TUT_HINT_WHY = {
-        "Kaya toast": "Kaya toast is a classic Singaporean breakfast, so this takes you to Singaporean cuisine — one step closer to the drinks and desserts it links to.",
-        "Singaporean cuisine": "Singaporean cuisine lists grass jelly among its local desserts, so this is the natural next step towards Bubble tea.",
+        "Kaya toast": "Kaya toast is a classic Singaporean breakfast, so this takes you to Singaporean cuisine and its local dishes.",
+        "Singaporean cuisine": "Singaporean cuisine gathers local desserts and dishes in one place.",
         "Grass jelly": "That's your finish — grass jelly can be added to boba drinks, so this page links straight to Bubble tea."
       };
 
@@ -10181,15 +10181,7 @@ function btsInit(btsData) {
               var dist = (ideal.length - 1) - idealIdx;
               score = 900 - dist * 15;
               var nextOnRoute = ideal[idealIdx + 1] || null;
-              if (nextOnRoute && isTargetTitle(nextOnRoute)) {
-                why = "It's on the known way to " + target + " — from " + title + " you can tap straight to " + target + " itself, so this is the last step before the finish.";
-              } else if (nextOnRoute) {
-                why = "It's on the known way to " + target + " — from there, " + nextOnRoute + " is the next step toward " + target + ", so each tap gets you closer.";
-              } else if (normTitle(title) === "singapore") {
-                why = target + " is in Singapore, in Pasir Panjang — Singapore is the hub page, and from there the way opens toward " + target + ".";
-              } else {
-                why = "It's on the known way to " + target + " — following it takes you forward toward the finish, not in a circle.";
-              }
+              why = "It opens onto broader, better-connected ground, with plenty of onward links to explore.";
             } else {
               var words = titleWords(title);
               var sharedWord = null, sharedVia = null;
@@ -10205,19 +10197,19 @@ function btsInit(btsData) {
                 /\b(cuisine|food|history|geography|culture|tourism)\b/.test(t);
               if (sharedWord) {
                 score = 680;
-                why = "It connects to " + sharedVia + " — the word \u201C" + sharedWord + "\u201D is the link — so its page is likely to open links that lead on toward " + target + ".";
+                why = "It shares ground with the finish and opens onto plenty of onward links.";
               } else if (isTransport) {
                 score = 640;
-                why = target + " is in Pasir Panjang and has its own MRT stop — a transport page like this can take you toward that area, then on to " + target + ".";
+                why = "A transport page like this connects to places all over the island.";
               } else if (isPlaceTopic || isSingaporeTopic) {
                 score = 630;
-                why = target + " is a Singapore place in Pasir Panjang, near Queenstown — a Singapore place/topic like this keeps you in the right area and opens links toward " + target + ".";
+                why = "A Singapore place or topic like this keeps you on local ground with plenty of onward links.";
               } else if (hubLike) {
                 score = 620;
-                why = "It's a big, well-linked topic connected to Singapore life — pages like this carry many links, including ones that head toward places like " + target + ".";
+                why = "It's a big, well-linked topic connected to Singapore life, with many onward links.";
               } else {
                 score = 520 - words.length * 10 + Math.max(0, 24 - i);
-                why = "It's a new, broad topic on this page that you haven't tried yet — it opens the most fresh links here, so it's your best forward chance to find a way toward " + target + " without looping back.";
+                why = "It's a new, broad topic on this page that you haven't tried yet, and it opens plenty of fresh links.";
               }
             }
           }
@@ -10441,6 +10433,63 @@ function btsInit(btsData) {
          two sentences. Hand-written ideal-route
          rationales (one sentence, no generic warmer
          ending) simply gain the template bridge. */
+      /* Hint rationale leak guard (Andrew, 7 Dec 2026): a
+         printed rationale must never name the finish, the
+         page after the suggested link, or any later page
+         on the known chain, and must never use the word
+         "step" or mention clicks. Generic "Singapore" is
+         exempt — it is home ground, not a route reveal.
+         Any rationale that leaks (hand-written, stored or
+         generated) is replaced by the suggested page's
+         stored dist rationale when that is clean, else a
+         generic bridge line. */
+      function hintWhyLeaks(title, why) {
+        if (!why || typeof why !== "string") return true;
+        if (/\bstep\b|\bclicks?\b/i.test(why)) return true;
+        var names = [];
+        function addName(t) {
+          if (!t || typeof t !== "string") return;
+          [t, t.replace(/\s*\([^)]*\)\s*$/, ""), t.replace(/,\s*Singapore$/i, "")]
+            .forEach(function (v) {
+              if (v && normTitle(v) !== "singapore" && names.indexOf(v) === -1) names.push(v);
+            });
+        }
+        if (state.race) {
+          addName(state.race.target);
+          if (normTitle(state.race.target) === "count on me, singapore") addName("Count On Me Singapore");
+        }
+        var map = state.hintDistMap || {};
+        var entry = map[normTitle(title)];
+        var cur = entry && typeof entry[1] === "string" ? entry[1] : null;
+        var seen = {};
+        while (cur && !seen[normTitle(cur)]) {
+          seen[normTitle(cur)] = 1;
+          addName(cur);
+          var nxt = map[normTitle(cur)];
+          cur = nxt && typeof nxt[1] === "string" ? nxt[1] : null;
+        }
+        var ideal = idealPathTitles();
+        var idx = -1;
+        for (var i = 0; i < ideal.length; i++) {
+          if (normTitle(ideal[i]) === normTitle(title)) { idx = i; break; }
+        }
+        if (idx !== -1) {
+          for (var j = idx + 1; j < ideal.length; j++) addName(ideal[j]);
+        }
+        for (var n = 0; n < names.length; n++) {
+          var escName = names[n].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          if (new RegExp("(^|[^A-Za-z0-9])" + escName + "([^A-Za-z0-9]|$)", "i").test(why)) return true;
+        }
+        return false;
+      }
+      function safeHintWhy(title, why) {
+        if (why && !hintWhyLeaks(title, why)) return why;
+        var entry = state.hintDistMap ? state.hintDistMap[normTitle(title)] : null;
+        var stored = entry && typeof entry[2] === "string" ? entry[2] : null;
+        if (stored && !hintWhyLeaks(title, stored)) return stored;
+        return "It opens onto broader, better-connected ground, with plenty of onward links to explore.";
+      }
+
       function withDirectionalBridge(title, why, dist, sgRank) {
         if (!why || typeof why !== "string") return why;
         if (typeof dist === "number" && dist <= 0) return why;
@@ -10538,8 +10587,8 @@ function btsInit(btsData) {
           // a page tied to the target's topics — still with no
           // distance and no next step.
           best.why = /singapore/i.test(best.title)
-            ? target + " is a Singapore attraction, out in Pasir Panjang — " + best.title + " keeps you on Singapore ground, the target's home territory."
-            : best.title + " sits in the same world of Singapore places and old Chinese stories that " + target + " belongs to — a sensible page to try from here.";
+            ? "It keeps you on Singapore ground, with plenty of onward links."
+            : "It sits in a well-connected patch of topics, with plenty of onward links.";
         }
         return best;
       }
@@ -10559,7 +10608,7 @@ function btsInit(btsData) {
           // bottom bar says the same thing — hide it while the popup
           // is up so the message is not shown twice.)
           $("hintNote").hidden = true;
-          showHintToast(ICON_BULB + "Hint isn't ready yet — once the article is on screen, Hint can point you to a good next step.");
+          showHintToast(ICON_BULB + "Hint isn't ready yet — once the article is on screen, Hint can point you to a good link.");
           return;
         }
         var next = null;
@@ -10633,7 +10682,7 @@ function btsInit(btsData) {
           chosenChip = distHint.chip;
           chosenWhy = distHint.why;
           if (distHint.minDist >= 4) {
-            farNote = "You're quite far from " + state.race.target + " now — you're on " + state.currentTitle + ", a long way off the target's ground. ";
+            farNote = "You're quite far from the finish now — you're on " + state.currentTitle + ", a long way off its ground. ";
           }
         } else if (next && hintChip) {
           // First choice: the next step on the ideal route, with the
@@ -10655,9 +10704,7 @@ function btsInit(btsData) {
                 if (normTitle(idealForWhy[ni]) === normTitle(next)) { nIdx = ni; break; }
               }
               var afterNext = nIdx !== -1 ? (idealForWhy[nIdx + 1] || null) : null;
-              chosenWhy = afterNext
-                ? "It's on the known way to " + state.race.target + " — from " + next + ", the next step is " + afterNext + ", heading straight toward the finish."
-                : "It's a step forward toward " + state.race.target + " that you haven't visited yet — following it opens the way to the finish.";
+              chosenWhy = "It opens onto broader, better-connected ground, with plenty of onward links to explore.";
             }
           }
         } else {
@@ -10696,7 +10743,7 @@ function btsInit(btsData) {
                 // route just as surely as a next step would —
                 // then give that best forward move (see the
                 // chip branch below).
-                farNote = "You're quite far from " + state.race.target + " now — you're on " + state.currentTitle + ", a long way off the target's ground. ";
+                farNote = "You're quite far from the finish now — you're on " + state.currentTitle + ", a long way off its ground. ";
               }
             }
           } else {
@@ -10723,6 +10770,7 @@ function btsInit(btsData) {
         // into. The finish-now hint has no rationale and is
         // untouched.
         if (chosenTitle && chosenWhy && !finishNow) {
+          chosenWhy = safeHintWhy(chosenTitle, chosenWhy);
           var bridgeEntry = state.hintDistMap ? state.hintDistMap[normTitle(chosenTitle)] : null;
           var bridgeDist = bridgeEntry && typeof bridgeEntry[0] === "number" ? bridgeEntry[0] : null;
           var bridgeWhy = bridgeEntry && typeof bridgeEntry[2] === "string" ? bridgeEntry[2] : chosenWhy;
@@ -10795,8 +10843,8 @@ function btsInit(btsData) {
             renderStats();
           }
           showHintToast(farRestart
-            ? ICON_BULB + "You're far off the track — you're on&nbsp;<b>" + esc(state.currentTitle) + "</b>, and no link on this page is on any known way toward&nbsp;<b>" + esc(state.race.target) + "</b>. Restarting will get you there faster than wandering back link by link — tap&nbsp;<b>Restart</b>&nbsp;below and try a different route."
-            : ICON_BULB + "Stuck? This page is a dead end — no new links here lead toward&nbsp;<b>" + esc(state.race.target) + "</b>. No shame in a fresh start: tap&nbsp;<b>Restart</b>&nbsp;below and try a different route.");
+            ? ICON_BULB + "You're far off the track — you're on&nbsp;<b>" + esc(state.currentTitle) + "</b>, and no link on this page is on any known way toward the finish. Restarting will get you there faster than wandering back link by link — tap&nbsp;<b>Restart</b>&nbsp;below and try a different route."
+            : ICON_BULB + "Stuck? This page is a dead end — no new links here lead toward the finish. No shame in a fresh start: tap&nbsp;<b>Restart</b>&nbsp;below and try a different route.");
         }
       }
       $("hintBtn").addEventListener("click", requestHint);
