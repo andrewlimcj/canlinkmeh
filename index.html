@@ -4371,6 +4371,24 @@
             (pageEntries[w].mode === "flip" ? wantFlipDates : wantDates).push(pageEntries[w].date);
           }
         }
+        /* Today is always re-fetched fresh on a home refresh,
+           even when today's rows are not on the visible history
+           page — the daily-card pills must never sit on a stale
+           cached rank/total. Flip is fetched too whenever it is
+           available, has a result today, or has a cached rank to
+           revalidate. Past days in wantDates/wantFlipDates stay
+           frozen in the cache (see ensureRanksForDates). */
+        var todayKeyForRank = sgTodayKey();
+        if (todayKeyForRank >= RANK_LAUNCH_DATE) {
+          if (wantDates.indexOf(todayKeyForRank) === -1) wantDates.push(todayKeyForRank);
+          var hasTodayFlip = flipAvailable() || !!(typeof rankCache !== "undefined" && rankCache && rankCache[rankCacheKey(todayKeyForRank, "flip")]);
+          if (!hasTodayFlip) {
+            for (var hf = 0; hf < history.length; hf++) {
+              if (history[hf].date === todayKeyForRank && history[hf].mode === "flip") { hasTodayFlip = true; break; }
+            }
+          }
+          if (hasTodayFlip && wantFlipDates.indexOf(todayKeyForRank) === -1) wantFlipDates.push(todayKeyForRank);
+        }
         paintRankPills();
         ensureRanksForDates(wantDates);
         if (wantFlipDates.length && flipRankSupported !== false) ensureRanksForDates(wantFlipDates, "flip");
@@ -4667,13 +4685,24 @@
         } catch (e) { return {}; }
       })();
       var rankInFlight = {};
+      /* Dates the Worker has confirmed this device has NO entry
+         for (in-memory only). Painters check this before asking
+         ensureRanksForDates for a missing rank, so a confirmed
+         absence (e.g. a deleted record) hides the pill instead
+         of looping fetches. An explicit home refresh still
+         re-fetches today regardless — see refreshHistory. */
+      var rankAbsent = {};
       function saveRankCache() {
         try { window.localStorage.setItem(RANK_CACHE_KEY, JSON.stringify(rankCache)); } catch (e) { /* cache lives in memory only */ }
       }
       var ICON_TROPHY = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>';
       /* One call for a whole set of dates — the history page on
-         show. Returns {date: {rank, total}} for the dates that
-         have a board and an entry for this device. */
+         show. Returns {date: {rank, total} | null} for every
+         requested date: the Worker only lists dates where this
+         device has an entry, so a requested date missing from
+         the reply is an explicit null (confirmed absent), never
+         silently ignored — that is what lets a deleted record
+         clear its stale cached pill. */
       function fetchRankPage(dates, mode) {
         mode = rankModeNorm(mode);
         var q = dates.map(function (d) { return encodeURIComponent(d); }).join(",");
@@ -4687,6 +4716,7 @@
               flipRankSupported = true;
             }
             var out = {};
+            for (var d0 = 0; d0 < dates.length; d0++) out[dates[d0]] = null;
             var days = (data && Array.isArray(data.days)) ? data.days : [];
             for (var i = 0; i < days.length; i++) {
               var e = days[i];
@@ -4696,21 +4726,20 @@
           });
       }
       /* Ask for the ranks of a set of dates in ONE call — the
-         dates of the history page on show. Dates already cached,
-         already in flight, or before rankings launched are
-         skipped, so a page that has been seen before costs no
-         call at all. EXCEPTION: today is never skipped on
-         cache grounds. Today's board is still open and keeps
-         growing, so its rank is re-fetched on every history
-         refresh even when a cached copy exists. One guard
-         against waste: a fetch for today is skipped only if
-         one started less than 30 seconds ago — boot refreshes
-         history twice in quick succession, and that second
-         call must not fire a duplicate. Any home load more
-         than 30 seconds after the last fetch re-fetches today
-         as normal, and a fetch still in flight after 30 seconds
-         is superseded by a fresh one. */
-      var rankTodayFetchedAt = { normal: 0, flip: 0 };
+         dates of the history page on show. Past dates already
+         cached, already in flight, or before rankings launched
+         are skipped, so a page that has been seen before costs
+         no call at all and past ranks stay frozen. EXCEPTION:
+         today is never skipped on cache grounds and there is
+         no time-based guard — today's board is still open, so
+         every home load/refresh re-fetches it fresh (normal and
+         Flip). The only dedupe is a fetch already in flight:
+         boot refreshes history more than once in quick
+         succession, and those concurrent calls share the one
+         in-flight request, which paints the pills when it lands.
+         A confirmed-absent reply (null) deletes any stale cached
+         rank for that date/mode, so the pill hides instead of
+         showing a record that no longer exists. */
       function ensureRanksForDates(dates, mode) {
         mode = rankModeNorm(mode);
         if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return;
@@ -4719,23 +4748,33 @@
         for (var i = 0; i < dates.length; i++) {
           var k = dates[i];
           if (!k || k < RANK_LAUNCH_DATE) continue;
-          if (k === today) {
-            if (Date.now() - rankTodayFetchedAt[mode] < 30000) continue;
-            need.push(k);
-            continue;
-          }
-          if (rankCache[rankCacheKey(k, mode)] || rankInFlight[rankCacheKey(k, mode)]) continue;
+          if (need.indexOf(k) !== -1) continue;
+          if (rankInFlight[rankCacheKey(k, mode)]) continue;
+          if (k !== today && rankCache[rankCacheKey(k, mode)]) continue;
           need.push(k);
         }
         if (!need.length) return;
         for (var n = 0; n < need.length; n++) {
           rankInFlight[rankCacheKey(need[n], mode)] = true;
-          if (need[n] === today) rankTodayFetchedAt[mode] = Date.now();
         }
         fetchRankPage(need, mode).then(function (res) {
           for (var j = 0; j < need.length; j++) {
-            delete rankInFlight[rankCacheKey(need[j], mode)];
-            if (res && res[need[j]]) rankCache[rankCacheKey(need[j], mode)] = res[need[j]];
+            var cKey = rankCacheKey(need[j], mode);
+            delete rankInFlight[cKey];
+            if (res && res[need[j]]) {
+              rankCache[cKey] = res[need[j]];
+              delete rankAbsent[cKey];
+            } else if (res && Object.prototype.hasOwnProperty.call(res, need[j])) {
+              /* Confirmed absent: clear every stale copy so no
+                 pill, finish card or board snapshot can resurrect
+                 the deleted record. */
+              delete rankCache[cKey];
+              delete rankOptimistic[cKey];
+              rankAbsent[cKey] = true;
+              if (todayBoardCaches[mode] && todayBoardCaches[mode].date === need[j]) todayBoardCaches[mode] = null;
+              if (typeof submitBoardCache !== "undefined" && submitBoardCache && submitBoardCache.date === need[j] && rankModeNorm(submitBoardCache.mode) === mode) submitBoardCache = null;
+              if (typeof localBoardSnapshot !== "undefined" && localBoardSnapshot && localBoardSnapshot.date === need[j] && rankModeNorm(localBoardSnapshot.mode) === mode) localBoardSnapshot = null;
+            }
           }
           saveRankCache();
           paintRankPills();
@@ -4810,7 +4849,7 @@
             flipPill.hidden = false;
           } else {
             flipPill.hidden = true; flipPill.innerHTML = "";
-            if (fOfficial && fOfficial.outcome === "finished" && flipAvailable() && flipRankSupported !== false) ensureRanksForDates([fKey], "flip");
+            if (fOfficial && fOfficial.outcome === "finished" && flipAvailable() && flipRankSupported !== false && !rankAbsent[rankCacheKey(fKey, "flip")]) ensureRanksForDates([fKey], "flip");
           }
         }
       }
@@ -4853,6 +4892,7 @@
             localBoardSnapshot = null;
             submitBoardCache = { date: date, mode: mode, rank: snap.rank, total: snap.total, top: snap.top };
             rankCache[rankCacheKey(date, mode)] = { rank: snap.rank, total: snap.total };
+            delete rankAbsent[rankCacheKey(date, mode)];
             saveRankCache();
             onFinishRankServer(date, snap, mode);
             paintRankPills();
@@ -4885,6 +4925,7 @@
             localBoardSnapshot = null;
             submitBoardCache = { date: date, mode: mode, rank: snap.rank, total: snap.total, top: snap.top };
             rankCache[rankCacheKey(date, mode)] = { rank: snap.rank, total: snap.total };
+            delete rankAbsent[rankCacheKey(date, mode)];
             saveRankCache();
             onFinishRankServer(date, snap, mode);
             paintRankPills();
@@ -5291,7 +5332,7 @@
         var mode = rankModeForRace(r);
         var cacheKey = rankCacheKey(dateKey, mode);
         var rk = rankCache[cacheKey] || rankOptimistic[cacheKey];
-        if (!rk) { card.hidden = true; if (mode !== "flip" || flipRankSupported !== false) ensureRanksForDates([dateKey], mode); return; }
+        if (!rk) { card.hidden = true; if (!rankAbsent[cacheKey] && (mode !== "flip" || flipRankSupported !== false)) ensureRanksForDates([dateKey], mode); return; }
         /* The reveal owns the card while it is pending or
            playing: the server rank has not landed yet (the card
            stays hidden instead of flashing the local guess), or
@@ -6463,7 +6504,7 @@
       }
       function setFlipExp(on) {
         try { window.localStorage.setItem(FLIP_EXP_KEY, on ? "1" : "0"); } catch (e) {}
-        paintExpFlipToggle(); refreshFlipCard(); renderPastPuzzles(); renderFlipPastPuzzles();
+        paintExpFlipToggle(); refreshFlipCard(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles();
       }
       function expInit() {
         var back = $("expBackBtn");
@@ -6473,7 +6514,7 @@
         var off = $("expFlipTurnOff");
         if (off) off.addEventListener("click", function () { setFlipExp(false); });
         paintExpFlipToggle();
-        checkExpWhitelisted().then(function () { mountExpFlask(); refreshFlipCard(); renderPastPuzzles(); renderFlipPastPuzzles(); });
+        checkExpWhitelisted().then(function () { mountExpFlask(); refreshFlipCard(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles(); });
       }
       /* The hint button's original markup, saved by the hint code
          below when it swaps the button to "Hint ✓". */
