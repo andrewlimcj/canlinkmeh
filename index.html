@@ -318,6 +318,19 @@
       .exp-pill { display:inline-flex; align-items:center; background:#fdf3d3; border:1px solid #ecd9a0; color:#8a6d1a; border-radius:999px; padding:5px 11px; font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; line-height:1.3; }
       .exp-flip-card h3 { font-size:17.5px; font-weight:800; letter-spacing:-0.01em; line-height:1.3; margin:12px 0 0; }
       .exp-flip-card p { font-size:14.5px; line-height:1.55; color:var(--ink-soft); margin:6px 0 0; }
+      .exp-flip-preview { display:flex; align-items:center; gap:8px; background:#f7f2e7; border:1px solid var(--line); border-radius:14px; padding:12px; margin:14px 0 2px; }
+      .exp-flip-mini { position:relative; flex:1 1 0; min-width:0; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 11px 11px; }
+      .exp-flip-mini.is-flipped { background:#fffaf3; border-color:#f0c9a3; }
+      .exp-flip-mini.is-flipped .exp-flip-mini-word { padding-right:44px; }
+      .exp-flip-mini-label { display:block; font-family:var(--mono); font-size:8.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); line-height:1.3; }
+      .exp-flip-mini-label.is-finish { color:var(--good-dark); margin-top:7px; }
+      .exp-flip-mini-word { display:block; font-size:14px; font-weight:800; letter-spacing:-0.01em; line-height:1.25; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .exp-flip-mini-word.is-finish { color:var(--good-dark); }
+      .exp-flip-mini-pill { position:absolute; top:8px; right:8px; display:inline-flex; align-items:center; gap:3px; background:#fff3e6; border:1px solid var(--dot-orange); color:var(--orange-ink); border-radius:999px; padding:2px 7px; font-size:9.5px; font-weight:800; line-height:1.3; }
+      .exp-flip-mini-pill .icon { width:10px; height:10px; }
+      .exp-flip-swap { flex:none; display:flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:var(--orange-ink); color:#fff; }
+      .exp-flip-swap .icon { width:16px; height:16px; }
+      @media (max-width: 380px) { .exp-flip-preview { gap:6px; padding:10px; } .exp-flip-mini { padding:9px; } .exp-flip-mini-word { font-size:12.5px; } .exp-flip-swap { width:26px; height:26px; } }
       .exp-toggle { position:relative; flex:none; width:56px; height:32px; min-height:32px; border:1px solid #ddd2b8; background:#e9e1cc; border-radius:999px; padding:0; cursor:pointer; transition:background .2s ease, border-color .2s ease; }
       .exp-toggle::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(28,36,48,.25); transition:transform .2s ease; }
       .exp-toggle[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); }
@@ -2679,6 +2692,22 @@
             <div class="exp-flip-head"><span class="exp-pill">Experimental</span><button class="exp-toggle" id="expFlipToggle" type="button" aria-pressed="false" aria-label="Flip the daily puzzle"></button></div>
             <h3>Flip the daily puzzle</h3>
             <p>Play today&rsquo;s words in reverse with its own ranking.</p>
+            <div class="exp-flip-preview" role="img" aria-label="Illustration of the daily card flipping so the start and finish words swap places">
+              <div class="exp-flip-mini" aria-hidden="true">
+                <span class="exp-flip-mini-label">Start at</span>
+                <span class="exp-flip-mini-word">Kiasu</span>
+                <span class="exp-flip-mini-label is-finish">Finish at</span>
+                <span class="exp-flip-mini-word is-finish">Karung guni</span>
+              </div>
+              <span class="exp-flip-swap" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg></span>
+              <div class="exp-flip-mini is-flipped" aria-hidden="true">
+                <span class="exp-flip-mini-pill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</span>
+                <span class="exp-flip-mini-label">Start at</span>
+                <span class="exp-flip-mini-word">Karung guni</span>
+                <span class="exp-flip-mini-label is-finish">Finish at</span>
+                <span class="exp-flip-mini-word is-finish">Kiasu</span>
+              </div>
+            </div>
           </div>
           <div class="exp-more">
             <b>More experiments will appear here.</b>
