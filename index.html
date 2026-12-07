@@ -2740,7 +2740,7 @@
           <h3>7 Dec 2026</h3>
           <ul>
             <li><strong>“See also” links count now</strong> — Wikipedia’s related-topic lists now appear as tappable chips too, alongside links in the article text. Navboxes, references and external links still don’t count.</li>
-            <li><strong>Give up removed</strong> — Restart tries again and Home leaves the run, so the extra button is gone.</li>
+            <li><strong>Give up removed</strong> — Restart tries again and Home leaves the run, so the extra button is gone. If you gave up today before this change, your official attempt is unlocked again.</li>
           </ul>
           <h3>5 Dec 2026</h3>
           <ul>
@@ -3722,6 +3722,58 @@
               }
               if (kept.length !== list.length) window.localStorage.setItem(HISTORY_KEY, JSON.stringify(kept));
             }
+          }
+        } catch (e) { /* storage unavailable — nothing to migrate */ }
+      }
+      /* ---------- Give-up removal unlock ----------
+         Give up was removed on 7 Dec 2026 because Restart/Home
+         cover it. Players who had already given up on the
+         current daily before that change must get their official
+         scored attempt back, not be stuck in practice. This
+         migration runs on load (from buildHome, before anything
+         reads the records, and again once today's real puzzle is
+         known) and clears ONLY the current daily's gave-up lock:
+         the official gave-up record, the gave-up flag, and
+         today's gave-up history entry (so streak/history record
+         the new official finish). A finished official result is
+         never touched, and past days' gave-up records remain
+         historical. Idempotent: once unlocked, or with no
+         gave-up lock, it is a no-op. */
+      function migrateGaveUpUnlock() {
+        try {
+          var official = loadOfficial(DAILY);
+          if (official && official.outcome === "finished") return;
+          var today = todayKey();
+          var history = loadHistory();
+          var historyGaveUp = false;
+          for (var i = 0; i < history.length; i++) {
+            if (history[i].date === today && history[i].outcome === "gaveup" &&
+                history[i].start === DAILY.start && history[i].target === DAILY.target) {
+              historyGaveUp = true;
+            }
+          }
+          if (!official && !loadGaveUp(DAILY) && !historyGaveUp) return;
+          var officialKey = officialKeyForRace(DAILY);
+          if (officialKey) {
+            var raw = window.localStorage.getItem(officialKey);
+            if (raw) {
+              var data = null;
+              try { data = JSON.parse(raw); } catch (e) { data = null; }
+              if (data && data.outcome === "gaveup") {
+                window.localStorage.removeItem(officialKey);
+              }
+            }
+          }
+          clearGaveUp(DAILY);
+          if (historyGaveUp) {
+            var kept = [];
+            for (var h = 0; h < history.length; h++) {
+              var e = history[h];
+              if (e.date === today && e.outcome === "gaveup" &&
+                  e.start === DAILY.start && e.target === DAILY.target) continue;
+              kept.push(e);
+            }
+            saveHistoryList(kept);
           }
         } catch (e) { /* storage unavailable — nothing to migrate */ }
       }
@@ -7970,9 +8022,11 @@
         applyPuzzle(currentPuzzle);
         sanitiseStoredBests();
         migrateDec2PuzzleSwap();
+        migrateGaveUpUnlock();
         refreshDailyBest();
         refreshHistory();
         loadPuzzles().then(function () {
+          migrateGaveUpUnlock();
           refreshDailyBest();
           refreshHistory();
           renderPastPuzzles();
