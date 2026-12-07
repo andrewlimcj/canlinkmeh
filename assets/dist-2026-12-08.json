@@ -1,1391 +1,1491 @@
 {
-  "date": "2026-12-08",
-  "target": "Crystal Jade",
-  "dist": {
-    "Crystal Jade": [
-      0,
-      null,
-      null
-    ],
-    "Holland Village, Singapore": [
-      1,
-      "Crystal Jade",
-      "A neighbourhood on the boundary of Bukit Timah and Queenstown, served by its own MRT station. That setting sits among named corners of the island and their nearby hubs, so scan its most specific connections."
-    ],
-    "Boon Lay": [
-      2,
-      "Holland Village, Singapore",
-      "Boon Lay is a neighbourhood located in the town of Jurong West in the West Region of Singapore. Its world opens into streets, districts and landmarks with everyday life around them, where narrower connections can open up."
-    ],
-    "Bukit Timah": [
-      2,
-      "Holland Village, Singapore",
-      "A planning area and residential estate in the western part of the Central Region. This corner leads into well-known local places and neighbourhoods, where narrower connections can open up."
-    ],
-    "Dover, Singapore": [
-      2,
-      "Holland Village, Singapore",
-      "A residential area in the west — homes, schools and quiet streets. This patch leads into named corners of the island and their nearby hubs, where narrower connections can open up."
-    ],
-    "Floods in Singapore": [
-      2,
-      "Holland Village, Singapore",
-      "A page about flooding on the island — past floods and how they were handled. Its world opens into natural ground woven through towns and landmarks, with more specific names nearby."
-    ],
-    "Holland Road, Singapore": [
-      2,
-      "Holland Village, Singapore",
-      "A road in the west — shops, homes and eateries along it. That setting leads into heartland towns, neighbourhoods and local landmarks and the tighter corners beside it."
-    ],
-    "Police Tactical Unit (Singapore)": [
-      2,
-      "Holland Village, Singapore",
-      "The police tactical unit — specialist officers for high-risk operations. Here, the trail leads into public-order ground tied to ministries and national services, where narrower connections can open up."
-    ],
-    "Queenstown, Singapore": [
-      2,
-      "Holland Village, Singapore",
-      "A neighbourhood in the west — one of the island's oldest housing estates. That setting leads into streets, districts and landmarks with everyday life around them and the tighter corners beside it."
-    ],
-    "Subzones of Singapore": [
-      2,
-      "Holland Village, Singapore",
-      "The subzones of Singapore represent the lowest level of urban planning and census divisions in Singapore, as designated by the Urban Redevelopment Authority. Around it, connections lead into broader Singapore ground, where narrower connections can open up."
-    ],
-    "Thai Express (Singapore)": [
-      2,
-      "Holland Village, Singapore",
-      "Thai Express is a chain of restaurants serving Thai cuisine. It opens onto broader Singapore ground, where narrower connections can open up."
-    ],
-    "West Region, Singapore": [
-      2,
-      "Holland Village, Singapore",
-      "The West Region is one of the five regions in the city-state of the island. Around it, connections lead into streets, districts and landmarks with everyday life around them and the tighter corners beside it."
-    ],
-    "1953 in Singapore": [
-      3,
-      "Queenstown, Singapore",
-      "A year page — it gathers the local happenings of that year. That setting leads into local history and the institutions it produced, a useful narrowing of the field."
-    ],
-    "1961 in Singapore": [
-      3,
-      "Queenstown, Singapore",
-      "A year page — it gathers the local happenings of that year. Around it, connections lead into local history and the institutions it produced and the hubs around it."
-    ],
-    "2005 dengue outbreak in Singapore": [
-      3,
-      "Boon Lay",
-      "A year page — it gathers the local happenings of that year. It opens onto social topics tied to support and public services."
-    ],
-    "2010 in Singapore": [
-      3,
-      "Floods in Singapore",
-      "A year page — it gathers the local happenings of that year. Its world opens into past events tied to places and public life and the hubs around it."
-    ],
-    "2013 Geylang International FC season": [
-      3,
-      "Queenstown, Singapore",
-      "A football club season — the matches, the squad and how the year went. That setting leads into competition ground with players, seasons and stadiums and the hubs around it."
-    ],
-    "2013 in Singapore": [
-      3,
-      "Floods in Singapore",
-      "A year page — it gathers the local happenings of that year. Its world opens into local history and the institutions it produced."
-    ],
-    "2014 Singapore Cup": [
-      3,
-      "Queenstown, Singapore",
-      "A football cup competition — the season's knockout tournament. Around it, connections lead into sporting calendars, venues and local teams."
-    ],
-    "2018 in Singapore": [
-      3,
-      "Boon Lay",
-      "A year page — it gathers the local happenings of that year. Around it, connections lead into local history and the institutions it produced and the hubs around it."
-    ],
-    "2024 in Singapore": [
-      3,
-      "Boon Lay",
-      "A year page — it gathers the island's happenings from that year. This patch leads into heritage ground where years connect to landmarks and the hubs around it."
-    ],
-    "2025 Singaporean general election": [
-      3,
-      "West Region, Singapore",
-      "The island's most recent general election — the parties, the results and the new parliament. Around it, connections lead into government, parties and the people who lead them."
-    ],
-    "Administrative divisions of Singapore": [
-      3,
-      "Bukit Timah",
-      "How the island is subdivided for administration and urban planning, into regions, planning areas and subzones. Around it, connections lead into island life, from neighbourhoods to national bodies and the hubs around it."
-    ],
-    "Agriculture in Singapore": [
-      3,
-      "West Region, Singapore",
-      "A year page — it gathers the local happenings of that year. From here, the trail leads into broader Singapore ground, a useful narrowing of the field."
-    ],
-    "Ahmad Ibrahim (Singaporean politician)": [
-      3,
-      "Boon Lay",
-      "Ahmad bin Ibrahim was a Singaporean politician, unionist, and firefighter who served as the Minister for Health from 1959 to 1961 and the Minister for Labour from 1961 until his death in office in 1962. Its world opens into public lives tied to institutions and places."
-    ],
-    "Alexandra, Singapore": [
-      3,
-      "Queenstown, Singapore",
-      "A district in the south-west — old estates, parks and a canal running through it. Here, the trail leads into named corners of the island and their nearby hubs."
-    ],
-    "Bishan, Singapore": [
-      3,
-      "Subzones of Singapore",
-      "A heartland town in the middle of the island — a local neighbourhood page, on home ground. Its world opens into heartland towns, neighbourhoods and local landmarks, a useful narrowing of the field."
-    ],
-    "Buddhism in Singapore": [
-      3,
-      "Bukit Timah",
-      "The Buddhist community on the island — its temples, festivals and history. Around it, connections lead into local institutions, places and culture, a useful narrowing of the field."
-    ],
-    "Bukit Timah railway station": [
-      3,
-      "Bukit Timah",
-      "A former railway station and crossing loop in the west, now part of the Rail Corridor. That setting leads into routes, stations and the neighbourhoods they serve."
-    ],
-    "Bukit Timah Road": [
-      3,
-      "Bukit Timah",
-      "A major road running from the city centre towards Woodlands and Johor Bahru. Around it, connections lead into named corners of the island and their nearby hubs, a useful narrowing of the field."
-    ],
-    "Capital punishment in Singapore": [
-      3,
-      "Boon Lay",
-      "A page about the island's death penalty — its law, its history and its cases. Here, the trail leads into local institutions, places and culture."
-    ],
-    "Central Region, Singapore": [
-      3,
-      "Bukit Timah",
-      "The city-centre region — it covers the downtown districts and the southern waterfront, the side of town where the big garden sits. The connections here lead into heartland towns, neighbourhoods and local landmarks."
-    ],
-    "Centralised institutes (Singapore)": [
-      3,
-      "Queenstown, Singapore",
-      "A type of pre-university school — the centralised institutes that once served the island. That setting leads into island life, from neighbourhoods to national bodies."
-    ],
-    "Church of Our Saviour, Singapore": [
-      3,
-      "Queenstown, Singapore",
-      "A church in the west — a local place of worship with a long history. From here, the trail leads into religious institutions, buildings and neighbourhoods, a useful narrowing of the field."
-    ],
-    "Church of the Blessed Sacrament (Singapore)": [
-      3,
-      "Queenstown, Singapore",
-      "A church in the west — a local place of worship with a long history. That setting leads into faith communities and their places in local life, a useful narrowing of the field."
-    ],
-    "Circle Line (Singapore)": [
-      3,
-      "Holland Road, Singapore",
-      "One of the island's train lines — it loops around the city, linking the other lines. It opens onto local institutions, places and culture, a useful narrowing of the field."
-    ],
-    "Clementi, Singapore": [
-      3,
-      "Bukit Timah",
-      "A heartland town in the west — a local neighbourhood page, on home ground. That ground leads into heartland towns, neighbourhoods and local landmarks."
-    ],
-    "Commonwealth, Singapore": [
-      3,
-      "Queenstown, Singapore",
-      "Commonwealth — a neighbourhood on the island, its history and landmarks. This patch leads into well-known local places and neighbourhoods and the hubs around it."
-    ],
-    "Desmond Lee (Singaporean politician)": [
-      3,
-      "Boon Lay",
-      "A cabinet minister — housing, national development and his career in politics. The connections here lead into people and the scenes around them, a useful narrowing of the field."
-    ],
-    "Downtown Core": [
-      3,
-      "Subzones of Singapore",
-      "The central business district area, home to offices, hotels and the Marina Bay waterfront. Here, the trail leads into commercial ground where firms and founders connect."
-    ],
-    "Downtown Line": [
-      3,
-      "Bukit Timah",
-      "The Downtown Line is a rail line on the Singapore Mass Rapid Transit system. The connections here lead into island life, from neighbourhoods to national bodies."
-    ],
-    "East–West Line (Singapore)": [
-      3,
-      "West Region, Singapore",
-      "One of the island's train lines — it runs right across the island, east to west. That setting leads into local institutions, places and culture and the hubs around it."
-    ],
-    "Eurasian Singaporeans": [
-      3,
-      "Bukit Timah",
-      "Eurasian Singaporeans are Singaporeans of mixed European–Asian descent. Here, the trail leads into broader Singapore ground and the hubs around it."
-    ],
-    "Fall of Singapore": [
-      3,
-      "Bukit Timah",
-      "The capture of the island by Japanese forces in February 1942, after a week of fighting. Its world opens into island life, from neighbourhoods to national bodies and the hubs around it."
-    ],
-    "Former cemeteries in Singapore": [
-      3,
-      "Bukit Timah",
-      "A number of former cemeteries in Singapore were cleared of graves with the land redeveloped during the second half of the twentieth century. This corner leads into broader Singapore ground and the hubs around it."
-    ],
-    "Future developments in Singapore": [
-      3,
-      "Bukit Timah",
-      "A page about what is planned for the island — new towns, lines and districts. That setting leads into broader Singapore ground."
-    ],
-    "Geography of Singapore": [
-      3,
-      "Bukit Timah",
-      "A page about the island itself — its shape, coasts and districts, the ground the big garden sits on. Around it, connections lead into broader Singapore ground."
-    ],
-    "HarbourFront (Singapore)": [
-      3,
-      "Subzones of Singapore",
-      "A waterfront precinct by the harbour, with a mall, offices and ferry links. That setting leads into commercial places where businesses and visitors meet and the hubs around it."
-    ],
-    "Holland Road railway station": [
-      3,
-      "Holland Road, Singapore",
-      "Holland Road railway station was a railway station on the Singapore–Kranji Railway from 1903 to 1930. Here, the trail leads into the island's transport web and the places along it, a useful narrowing of the field."
-    ],
-    "Holland–Bukit Timah Group Representation Constituency": [
-      3,
-      "West Region, Singapore",
-      "The Holland–Bukit Timah Group Representation Constituency is a four-member group representation constituency situated in central, western and northern Singapore. It opens onto named corners of the island and their nearby hubs, a useful narrowing of the field."
-    ],
-    "Indian National Army in Singapore": [
-      3,
-      "Queenstown, Singapore",
-      "The Indian National Army was a Japanese sponsored Indian military wing in Southeast Asia during the World War II, particularly active in Singapore, that was officially formed in April 1942 and disbanded in August 1945. That ground leads into island life, from neighbourhoods to national bodies and the hubs around it."
-    ],
-    "Johor–Singapore Causeway": [
-      3,
-      "Bukit Timah",
-      "The Johor–the island Causeway is a 1.056-kilometre causeway across the Straits of Johor. The connections here lead into routes, stations and the neighbourhoods they serve and the hubs around it."
-    ],
-    "Jurong": [
-      3,
-      "Boon Lay",
-      "Jurong is a major geographical region located at the south-westernmost point of the West Region of Singapore. The connections here lead into streets, districts and landmarks with everyday life around them, a useful narrowing of the field."
-    ],
-    "Jurong East": [
-      3,
-      "Boon Lay",
-      "Jurong East is a planning area and regional centre in the West Region of Singapore. This corner leads into well-known local places and neighbourhoods, a useful narrowing of the field."
-    ],
-    "Jurong Lake": [
-      3,
-      "West Region, Singapore",
-      "Jurong Lake is a 70ha freshwater lake and reservoir located in the western region of Singapore formed with the damming of Sungei Jurong further downstream. Its world opens into heartland towns, neighbourhoods and local landmarks."
-    ],
-    "Jurong railway line": [
-      3,
-      "Bukit Timah",
-      "A former railway line located in Singapore. Around it, connections lead into named corners of the island and their nearby hubs."
-    ],
-    "Jurong Region Line": [
-      3,
-      "West Region, Singapore",
-      "A new MRT line serving Jurong — stations across the west. This patch leads into streets, districts and landmarks with everyday life around them, a useful narrowing of the field."
-    ],
-    "Jurong West": [
-      3,
-      "Boon Lay",
-      "Jurong West is a planning area and new town in the West Region of Singapore. This corner leads into well-known local places and neighbourhoods."
-    ],
-    "Jurong West Central": [
-      3,
-      "West Region, Singapore",
-      "Jurong West Central is a subzone of Jurong West, located in the West Region of Singapore. Around it, connections lead into streets, districts and landmarks with everyday life around them, a useful narrowing of the field."
-    ],
-    "Kaki Bukit, Singapore": [
-      3,
-      "Queenstown, Singapore",
-      "Kaki Bukit — a neighbourhood on the island, its history and landmarks. That setting leads into heartland towns, neighbourhoods and local landmarks, a useful narrowing of the field."
-    ],
-    "Kallang": [
-      3,
-      "Bukit Timah",
-      "A neighbourhood by the river, close to the city centre — a local place page, on home ground. This corner leads into well-known local places and neighbourhoods."
-    ],
-    "King Albert Park MRT station": [
-      3,
-      "Bukit Timah",
-      "An underground station on the Downtown Line, near schools and condominiums in the west. This corner leads into lines and interchanges that tie districts together and the hubs around it."
-    ],
-    "Kuala Lumpur–Singapore high-speed rail": [
-      3,
-      "West Region, Singapore",
-      "The Kuala Lumpur–the island high speed rail is a proposed high-speed rail line linking Kuala Lumpur, Malaysia with Jurong East, the island. Its world opens into routes, stations and the neighbourhoods they serve."
-    ],
-    "Lawrence Wong": [
-      3,
-      "Boon Lay",
-      "Lawrence Wong Shyun Tsai is a Singaporean politician who has served as the fourth prime minister of Singapore since 2024. This corner leads into people and the scenes around them and the hubs around it."
-    ],
-    "Little India, Singapore": [
-      3,
-      "Bukit Timah",
-      "Little India is an ethnic enclave in the island located east of the the island River, across from Chinatown, and north of Kampong Glam. This corner leads into heartland towns, neighbourhoods and local landmarks, a useful narrowing of the field."
-    ],
-    "Malaysia–Singapore Points of Agreement of 1990": [
-      3,
-      "Bukit Timah",
-      "Malaysia–the island Points of Agreement of 1990 is an agreement between the Southeast Asian countries of Malaysia and the island over the issue of the future of the railway land along the the island–Kranji Railway in the. This patch leads into island life, from neighbourhoods to national bodies and the hubs around it."
-    ],
-    "Mass Rapid Transit (Singapore)": [
-      3,
-      "Queenstown, Singapore",
-      "The island's train network — lines, stations and how it all connects. That setting leads into lines and interchanges that tie districts together."
-    ],
-    "New towns of Singapore": [
-      3,
-      "Bukit Timah",
-      "The planned residential towns built across the island since the 1960s. It opens onto broader Singapore ground."
-    ],
-    "North Region, Singapore": [
-      3,
-      "West Region, Singapore",
-      "North Region — a neighbourhood on the island, its history and landmarks. That setting leads into named corners of the island and their nearby hubs and the hubs around it."
-    ],
-    "North–South Line (Singapore)": [
-      3,
-      "West Region, Singapore",
-      "The North–South Line is a high-capacity Mass Rapid Transit line in Singapore. Its world opens into island life, from neighbourhoods to national bodies."
-    ],
-    "Novena, Singapore": [
-      3,
-      "Bukit Timah",
-      "Novena is a planning area located within the Central Region of Singapore. It opens onto heartland towns, neighbourhoods and local landmarks, a useful narrowing of the field."
-    ],
-    "Outline of Singapore": [
-      3,
-      "Bukit Timah",
-      "An overview page — a structured guide to the island's topics. This patch leads into tidy categories where specific names sit side by side and the hubs around it."
-    ],
-    "Pioneer, Singapore": [
-      3,
-      "Boon Lay",
-      "Pioneer is a planning area located in the West Region of the island, named after Pioneer Road. It opens onto well-known local places and neighbourhoods and the hubs around it."
-    ],
-    "Planning areas of Singapore": [
-      3,
-      "Bukit Timah",
-      "The island's planning areas, the units used for urban planning and statistics. The connections here lead into local institutions, places and culture, a useful narrowing of the field."
-    ],
-    "Pre-election day events of the 2015 Singaporean general election": [
-      3,
-      "Boon Lay",
-      "The rallies and campaign events held before polling day in the 2015 general election. From here, the trail leads into civic institutions and national decision-making and the hubs around it."
-    ],
-    "Pre-election day events of the 2025 Singaporean general election": [
-      3,
-      "Boon Lay",
-      "The events in the run-up to the 2025 general election — rallies, nominations and campaigning. Here, the trail leads into civic institutions and national decision-making, a useful narrowing of the field."
-    ],
-    "Public housing in Singapore": [
-      3,
-      "Queenstown, Singapore",
-      "Public flats across the island — the homes most people live in, planned and built as towns. It opens onto companies, money and the institutions around them and the hubs around it."
-    ],
-    "Punggol": [
-      3,
-      "Subzones of Singapore",
-      "A town in the north-east of the island, built around the river and the waterfront, with its own MRT and LRT lines. Here, the trail leads into streets, districts and landmarks with everyday life around them, a useful narrowing of the field."
-    ],
-    "Rail Corridor (Singapore)": [
-      3,
-      "Bukit Timah",
-      "The Rail Corridor is a 24 kilometre-long greenway in Singapore created from sections of the former Singapore–Kranji Railway that once linked the island country to Peninsular Malaysia. Its world opens into routes, stations and the neighbourhoods they serve, a useful narrowing of the field."
-    ],
-    "Rail transport in Singapore": [
-      3,
-      "Bukit Timah",
-      "Rail transport here mainly consists of a passenger urban rail transit system spanning the city-state, including the Mass Rapid Transit system operated by SMRT Trains and SBS Transit, as well as Light Rail Transit rubber-tyred. It opens onto the island's transport web and the places along it and the hubs around it."
-    ],
-    "Road names in Singapore": [
-      3,
-      "Queenstown, Singapore",
-      "How the island's roads got their names, from colonial figures to local words. Here, the trail leads into well-known local places and neighbourhoods and the hubs around it."
-    ],
-    "Saint Joseph's Church, Bukit Timah": [
-      3,
-      "Bukit Timah",
-      "A Catholic church in the west of the island, serving the surrounding neighbourhoods. Its world opens into community ground shaped by worship and heritage, a useful narrowing of the field."
-    ],
-    "Security on the Mass Rapid Transit (Singapore)": [
-      3,
-      "Police Tactical Unit (Singapore)",
-      "How the train network is kept safe, from patrols to station security checks. This corner leads into the island's transport web and the places along it and the hubs around it."
-    ],
-    "Singapore": [
-      3,
-      "Subzones of Singapore",
-      "The hub page for everything local — the natural ground to head for. Its world opens into Singapore institutions, places and culture, a useful narrowing of the field."
-    ],
-    "Singapore One Rail": [
-      3,
-      "West Region, Singapore",
-      "A rail operator running train services on the island. Around it, connections lead into routes, stations and the neighbourhoods they serve, a useful narrowing of the field."
-    ],
-    "Singapore Police Force": [
-      3,
-      "Bukit Timah",
-      "The Singapore Police Force is the national and principal law enforcement agency responsible for the prevention of crime and law enforcement in Singapore. From here, the trail leads into bigger Singapore institutions and public services."
-    ],
-    "Singapore Polytechnic stabbing": [
-      3,
-      "Boon Lay",
-      "On 22 November 1990, 45-year-old Tan Chin Liong , a lecturer at Singapore Polytechnic, was fatally stabbed on campus grounds by 20-year-old National Serviceman Lee Teck Sang. Around it, connections lead into broader Singapore ground, a useful narrowing of the field."
-    ],
-    "Singapore Premier League 2": [
-      3,
-      "Queenstown, Singapore",
-      "The second tier of the island's football league — the clubs chasing promotion. It opens onto organised sport and the public places around it, a useful narrowing of the field."
-    ],
-    "Singapore University of Technology and Design": [
-      3,
-      "Dover, Singapore",
-      "A public university focused on design, engineering and technology. Here, the trail leads into schools, learning and the communities around them."
-    ],
-    "Singapore–Kranji Railway": [
-      3,
-      "Bukit Timah",
-      "The Singapore–Kranji Railway, also known as the Singapore Government Railway or simply the Singapore Railway, was the first commercial railway line on the island of Singapore. Here, the trail leads into local institutions, places and culture, a useful narrowing of the field."
-    ],
-    "Taman Jurong": [
-      3,
-      "Bukit Timah",
-      "A neighbourhood in Jurong — homes and community spaces in the west. The connections here lead into heartland towns, neighbourhoods and local landmarks and the hubs around it."
-    ],
-    "Tanjong Pagar railway station": [
-      3,
-      "Bukit Timah",
-      "Tanjong Pagar railway station, also known as Singapore railway station or Keppel Road railway station, is a former railway station located at 30 Keppel Road in Singapore. This corner leads into the island's transport web and the places along it and the hubs around it."
-    ],
-    "Tengah, Singapore": [
-      3,
-      "West Region, Singapore",
-      "Tengah — a neighbourhood on the island, its history and landmarks. The connections here lead into streets, districts and landmarks with everyday life around them, a useful narrowing of the field."
-    ],
-    "Timeline of Singaporean history": [
-      3,
-      "Bukit Timah",
-      "A timeline of the island's past — from early settlement to the present day. The connections here lead into heritage ground where years connect to landmarks."
-    ],
-    "Toa Payoh": [
-      3,
-      "Queenstown, Singapore",
-      "Toa Payoh aw PAH-yoh or toh-, Chinese: 大巴窑 / 大巴窯, Tamil: தோ பாயோ) is a planning area and residential town located in the northern part of the Central Region of the island. Around it, connections lead into streets, districts and landmarks with everyday life around them and the hubs around it."
-    ],
-    "Tony Tan": [
-      3,
-      "Bukit Timah",
-      "A former president and deputy prime minister of the island. Around it, connections lead into broader, better-connected ground, a useful narrowing of the field."
-    ],
-    "Tuas": [
-      3,
-      "West Region, Singapore",
-      "An industrial area at the western tip of the island, near the Second Link. Around it, connections lead into well-known local places and neighbourhoods, a useful narrowing of the field."
-    ],
-    "Vinhomes Times City": [
-      3,
-      "Thai Express (Singapore)",
-      "Vinhomes Times City, commonly referred to as Times City, is an urban complex in Hanoi invested by Vingroup, with a total ground area of 360,367 to 360,500 sqm, total floor area of about 2,181,298 m2 to 2,205,595 m² commenced. This patch leads into streets, districts and landmarks with everyday life around them."
-    ],
-    "West Coast, Singapore": [
-      3,
-      "Boon Lay",
-      "West Coast is a subzone located in the town of Clementi, the western part of the island. It opens onto well-known local places and neighbourhoods, a useful narrowing of the field."
-    ],
-    "Western Islands, Singapore": [
-      3,
-      "Queenstown, Singapore",
-      "Western Islands — a neighbourhood on the island, its history and landmarks. The connections here lead into streets, districts and landmarks with everyday life around them and the hubs around it."
-    ],
-    "Yuhua, Singapore": [
-      3,
-      "Bukit Timah",
-      "Yuhua, officially Joo Hwa until the 1980s, is a subzone region located in the town of Jurong East, Singapore. It opens onto well-known local places and neighbourhoods and the hubs around it."
-    ],
-    "Yunnan, Singapore": [
-      3,
-      "West Region, Singapore",
-      "Yunnan is a subzone located in the town of Jurong West in the West Region of Singapore. Here, the trail leads into well-known local places and neighbourhoods, a useful narrowing of the field."
-    ],
-    "12th Parliament of Singapore": [
-      4,
-      "Desmond Lee (Singaporean politician)",
-      "A past legislature of the island — its members, its sittings and the laws it passed. From here, the trail leads into parliamentary and public-life ground, a broad patch to explore from."
-    ],
-    "13th Parliament of Singapore": [
-      4,
-      "Desmond Lee (Singaporean politician)",
-      "A past legislature of the island — its members, its sittings and the laws it passed. Around it, connections lead into civic institutions and national decision-making, a broad patch to explore from."
-    ],
-    "14th Parliament of Singapore": [
-      4,
-      "Desmond Lee (Singaporean politician)",
-      "A parliament term — the elected members who sat in that session. The connections here lead into government, parties and the people who lead them, where broader connections can open up."
-    ],
-    "15th Parliament of Singapore": [
-      4,
-      "2025 Singaporean general election",
-      "The island's current parliament — its members, its sittings and the laws it passes. That setting leads into government, parties and the people who lead them, where broader connections can open up."
-    ],
-    "1955 Singaporean general election": [
-      4,
-      "2025 Singaporean general election",
-      "An early general election on the island — the parties, the results and what followed. The connections here lead into civic institutions and national decision-making, a broad patch to explore from."
-    ],
-    "1959 Singaporean general election": [
-      4,
-      "Ahmad Ibrahim (Singaporean politician)",
-      "General elections were held on 30 May 1959 to elect all 51 members of the Legislative Assembly. That ground leads into civic institutions and national decision-making and the wider hubs beyond it."
-    ],
-    "1962 Singaporean integration referendum": [
-      4,
-      "Singapore",
-      "The 1962 vote on the terms of merger with Malaysia. From here, the trail leads into local institutions, places and culture and the wider hubs beyond it."
-    ],
-    "1963 Singaporean general election": [
-      4,
-      "2025 Singaporean general election",
-      "A general election from the island's early years — the parties, the results and what followed. Here, the trail leads into civic institutions and national decision-making and the wider hubs beyond it."
-    ],
-    "1968 Singaporean general election": [
-      4,
-      "Singapore",
-      "A general election year — the campaign, the results and the new parliament. From here, the trail leads into parliamentary and public-life ground, where broader connections can open up."
-    ],
-    "1972 Singaporean general election": [
-      4,
-      "Singapore",
-      "A general election from the 1970s — the parties, the results and what followed. This patch leads into civic institutions and national decision-making, where broader connections can open up."
-    ],
-    "1976 Singaporean general election": [
-      4,
-      "Singapore",
-      "General elections were held in local on 23 December 1976 to elect all 69 members of Parliament. It opens onto government, parties and the people who lead them and the wider hubs beyond it."
-    ],
-    "1979 in Singapore": [
-      4,
-      "Bishan, Singapore",
-      "A year page — it gathers the local happenings of that year. Around it, connections lead into heritage ground where years connect to landmarks, a broad patch to explore from."
-    ],
-    "1980 Singaporean general election": [
-      4,
-      "Singapore",
-      "General elections were held in local on 23 December 1980 to elect all 75 members of Parliament. That ground leads into parliamentary and public-life ground, where broader connections can open up."
-    ],
-    "1984 Singaporean general election": [
-      4,
-      "Singapore",
-      "General elections were held in local on 22 December 1984 to elect members of Parliament. This corner leads into government, parties and the people who lead them and the wider hubs beyond it."
-    ],
-    "1987 in Singapore": [
-      4,
-      "Mass Rapid Transit (Singapore)",
-      "The following lists events that happened during 1987 in Singapore. That setting leads into past events tied to places and public life and the wider hubs beyond it."
-    ],
-    "1988 Singaporean general election": [
-      4,
-      "Singapore",
-      "A general election from 1988 — parties, candidates and results. The connections here lead into civic institutions and national decision-making, where broader connections can open up."
-    ],
-    "1989 in Singapore": [
-      4,
-      "Jurong",
-      "A year page — it gathers the local happenings of that year. That ground leads into local history and the institutions it produced, where broader connections can open up."
-    ],
-    "1989 Singapore Open (badminton)": [
-      4,
-      "Kallang",
-      "The 1989 Singapore Open, also known as the Konica Cup - The Invitational Asian Badminton Championships, took place from 21 ~ 26 February 1989 at the Singapore Badminton Hall in Singapore. Here, the trail leads into competition ground with players, seasons and stadiums, where broader connections can open up."
-    ],
-    "1991 Singaporean general election": [
-      4,
-      "Singapore",
-      "A general election year — a local politics page, on home ground. This patch leads into parliamentary and public-life ground and the wider hubs beyond it."
-    ],
-    "1993 Singaporean presidential election": [
-      4,
-      "Singapore",
-      "A presidential election on the island — the candidates and the result. This corner leads into parliamentary and public-life ground, a broad patch to explore from."
-    ],
-    "1997 Singaporean general election": [
-      4,
-      "Singapore",
-      "A general election year — the campaign, the results and the new parliament. From here, the trail leads into parliamentary and public-life ground and the wider hubs beyond it."
-    ],
-    "2001 Singaporean general election": [
-      4,
-      "Singapore",
-      "General elections were held in the island on 3 November 2001 to elect members of Parliament. This corner leads into civic institutions and national decision-making, a broad patch to explore from."
-    ],
-    "2002 Singapore Open (badminton)": [
-      4,
-      "Singapore",
-      "The 2002 the island Open was a badminton tournament held in the island. Its world opens into sporting calendars, venues and local teams and the wider hubs beyond it."
-    ],
-    "2003 in Singapore": [
-      4,
-      "Bishan, Singapore",
-      "A year page — it gathers the local happenings of that year. The connections here lead into past events tied to places and public life and the wider hubs beyond it."
-    ],
-    "2006 Singaporean general election": [
-      4,
-      "Singapore",
-      "General elections were held in local on 6 May 2006 to elect members of Parliament. That ground leads into civic institutions and national decision-making, a broad patch to explore from."
-    ],
-    "2011 Singaporean general election": [
-      4,
-      "Singapore",
-      "An election page — the campaign, the candidates and the result. This corner leads into government, parties and the people who lead them and the wider hubs beyond it."
-    ],
-    "2011 Singaporean presidential election": [
-      4,
-      "Singapore",
-      "A presidential election on the island — the candidates and the result. Its world opens into government, parties and the people who lead them, where broader connections can open up."
-    ],
-    "2012 in Singapore": [
-      4,
-      "Capital punishment in Singapore",
-      "A year page — it gathers the local happenings of that year. That ground leads into heritage ground where years connect to landmarks, where broader connections can open up."
-    ],
-    "2015 Singaporean general election": [
-      4,
-      "Singapore",
-      "A general election on the island — the parties, the candidates and the result. It opens onto civic institutions and national decision-making, a broad patch to explore from."
-    ],
-    "2017 Singaporean presidential election": [
-      4,
-      "Singapore",
-      "A presidential election on the island — the candidates and the result. The connections here lead into government, parties and the people who lead them and the wider hubs beyond it."
-    ],
-    "2019 in Singapore": [
-      4,
-      "Singapore",
-      "A year page — it gathers the local happenings of that year. Here, the trail leads into local history and the institutions it produced, a broad patch to explore from."
-    ],
-    "2020 in Singapore": [
-      4,
-      "Singapore",
-      "A year page — it gathers the local happenings of that year. It opens onto local history and the institutions it produced and the wider hubs beyond it."
-    ],
-    "2020 Singaporean general election": [
-      4,
-      "Singapore",
-      "A general election year — the campaign, the results and the new parliament. This patch leads into civic institutions and national decision-making and the wider hubs beyond it."
-    ],
-    "2022 in Singapore": [
-      4,
-      "Singapore",
-      "A year page — it gathers the local happenings of that year. Around it, connections lead into past events tied to places and public life and the wider hubs beyond it."
-    ],
-    "2023 Albirex Niigata Singapore FC season": [
-      4,
-      "Singapore",
-      "The 2023 season was Albirex Niigata the island FC's 20th consecutive season in the top flight of local football and in the the island Premier League, having joined the league in 2004. The connections here lead into sporting calendars, venues and local teams, a broad patch to explore from."
-    ],
-    "2023 in Singapore": [
-      4,
-      "Singapore",
-      "A year page — it gathers the local happenings of that year. Here, the trail leads into local history and the institutions it produced, a broad patch to explore from."
-    ],
-    "2023 Singaporean presidential election": [
-      4,
-      "Singapore",
-      "An election page — the campaign, the candidates and the result. This patch leads into parliamentary and public-life ground, a broad patch to explore from."
-    ],
-    "2025 in Singapore": [
-      4,
-      "Singapore",
-      "A year page — the local stories and events of that year. Here, the trail leads into past events tied to places and public life, a broad patch to explore from."
-    ],
-    "2025 in Singaporean football": [
-      4,
-      "Singapore",
-      "An overview of the 2025 season of the competitive association football season in the island. That setting leads into competition ground with players, seasons and stadiums and the wider hubs beyond it."
-    ],
-    "2026–27 in Singaporean football": [
-      4,
-      "Singapore",
-      "An overview of the 2026–27 season of the competitive association football season in the island. That ground leads into organised sport and the public places around it, a broad patch to explore from."
-    ],
-    "Architecture of Singapore": [
-      4,
-      "Singapore",
-      "A page about the island's buildings and design — old shophouses, towers and landmarks. That ground leads into national occasions, community causes and shared routines and the wider hubs beyond it."
-    ],
-    "Art and architecture on the Mass Rapid Transit (Singapore)": [
-      4,
-      "Singapore",
-      "A page about the art and design found in and around the island's train stations. The connections here lead into lines and interchanges that tie districts together, where broader connections can open up."
-    ],
-    "Aviation in Singapore": [
-      4,
-      "Singapore Police Force",
-      "A year page — it gathers the local happenings of that year. Around it, connections lead into companies, money and the institutions around them, where broader connections can open up."
-    ],
-    "Beach Road, Singapore": [
-      4,
-      "Downtown Core",
-      "Beach Road — a neighbourhood on the island, its history and landmarks. That ground leads into streets, districts and landmarks with everyday life around them and the wider hubs beyond it."
-    ],
-    "Bidadari, Singapore": [
-      4,
-      "Central Region, Singapore",
-      "Bidadari is a housing estate and a subzone of Toa Payoh planning area. The connections here lead into heartland towns, neighbourhoods and local landmarks and the wider hubs beyond it."
-    ],
-    "By-elections in Singapore": [
-      4,
-      "Singapore",
-      "A page about by-elections here — when seats fall vacant and how they are filled. That ground leads into parliamentary and public-life ground, where broader connections can open up."
-    ],
-    "Cabinet of Singapore": [
-      4,
-      "Singapore",
-      "The Cabinet of the island forms the executive branch of the Government of the island together with the President. It opens onto civic institutions and national decision-making, where broader connections can open up."
-    ],
-    "Catholic High School, Singapore": [
-      4,
-      "Bishan, Singapore",
-      "A government-aided autonomous Catholic boys' school founded in 1935 by a French missionary. The connections here lead into students, teachers and long-lived local institutions, a broad patch to explore from."
-    ],
-    "Central Area, Singapore": [
-      4,
-      "Singapore",
-      "The city-centre area — it covers the downtown districts around the bay. Its world opens into named corners of the island and their nearby hubs, where broader connections can open up."
-    ],
-    "Central Expressway, Singapore": [
-      4,
-      "Bishan, Singapore",
-      "A major expressway connecting the city centre with the northern residential towns. Around it, connections lead into the island's transport web and the places along it, a broad patch to explore from."
-    ],
-    "Chinatown, Singapore": [
-      4,
-      "Singapore",
-      "A historic district in the city centre — old shophouses, temples and hawker streets, right in the local world. It opens onto well-known local places and neighbourhoods, a broad patch to explore from."
-    ],
-    "Chinese language romanisation in Singapore": [
-      4,
-      "Singapore",
-      "The romanisation of the Chinese languages in the island is not dictated by a single policy, nor is its policy implementation consistent, as the local Chinese community is composed of a myriad of topolect groups. This patch leads into national occasions, community causes and shared routines, where broader connections can open up."
-    ],
-    "Climate change in Singapore": [
-      4,
-      "Singapore",
-      "The island adopts a proactive long-term effort in addressing rising sea-levels, temperature increases due to global warming, and reducing greenhouse gas emissions. That setting leads into green and waterside corners of the island and the wider hubs beyond it."
-    ],
-    "Coat of arms of Singapore": [
-      4,
-      "Singapore",
-      "The island's coat of arms — its shield, its supporters and what they stand for. From here, the trail leads into Singapore public life and everyday culture, where broader connections can open up."
-    ],
-    "Community gardening in Singapore": [
-      4,
-      "Singapore",
-      "Residents growing plants together in shared plots in their neighbourhoods. That ground leads into island life, from neighbourhoods to national bodies, a broad patch to explore from."
-    ],
-    "Constituencies of Singapore": [
-      4,
-      "Singapore",
-      "A page about the island's electoral divisions — constituencies and their boundaries. Here, the trail leads into parliamentary and public-life ground, where broader connections can open up."
-    ],
-    "Constitution of Singapore": [
-      4,
-      "Singapore",
-      "The supreme law of the land — the document that sets out rights and government. That setting leads into legal institutions and how public rules are applied and the wider hubs beyond it."
-    ],
-    "Court of Appeal of Singapore": [
-      4,
-      "Singapore",
-      "The highest court here — the final word on appeals. That ground leads into courts, rights and the bodies that uphold them, a broad patch to explore from."
-    ],
-    "Culture of Singapore": [
-      4,
-      "Little India, Singapore",
-      "A page about the island's way of life — its food, festivals, arts and everyday customs. The connections here lead into national occasions, community causes and shared routines, a broad patch to explore from."
-    ],
-    "Dairy farming in Singapore": [
-      4,
-      "Agriculture in Singapore",
-      "Dairy Farming in Singapore was an important agricultural industry in the late 19th to early 20th centuries, as it was the only source of fresh milk for the population, before technological improvements enabled large-scale. The connections here lead into broader Singapore ground, where broader connections can open up."
-    ],
-    "Death in Singapore": [
-      4,
-      "Singapore",
-      "Deaths in the island offset the population increase from live births. That ground leads into public-health and community ground, a broad patch to explore from."
-    ],
-    "East Coast Road, Singapore": [
-      4,
-      "Downtown Line",
-      "A road along the east coast — shops, homes and old landmarks line it. This corner leads into heartland towns, neighbourhoods and local landmarks, a broad patch to explore from."
-    ],
-    "East Region, Singapore": [
-      4,
-      "Singapore",
-      "The East Region is one of the five regions in the city-state of the island. That setting leads into well-known local places and neighbourhoods and the wider hubs beyond it."
-    ],
-    "Economy of Singapore": [
-      4,
-      "Singapore",
-      "A page about how the island earns its living — trade, finance and tourism. That ground leads into business, trade and public economic life, where broader connections can open up."
-    ],
-    "Elections Department Singapore": [
-      4,
-      "2025 Singaporean general election",
-      "The body that runs the island's elections — a local institution page. Here, the trail leads into parliamentary and public-life ground and the wider hubs beyond it."
-    ],
-    "Elections in Singapore": [
-      4,
-      "2025 Singaporean general election",
-      "Elections in Singapore comprise two types: parliamentary and presidential elections. Its world opens into government, parties and the people who lead them and the wider hubs beyond it."
-    ],
-    "Electoral boundary changes of the 2020 Singaporean general election": [
-      4,
-      "Jurong West",
-      "How the electoral map was redrawn before the 2020 vote — new boundaries and wards. Here, the trail leads into civic institutions and national decision-making, a broad patch to explore from."
-    ],
-    "Electoral boundary changes of the 2025 Singaporean general election": [
-      4,
-      "2025 Singaporean general election",
-      "A general election on the island — the parties, the candidates and the result. From here, the trail leads into parliamentary and public-life ground and the wider hubs beyond it."
-    ],
-    "Emerald Hill, Singapore": [
-      4,
-      "Singapore",
-      "A quiet residential enclave near Orchard Road — old houses and a village feel. This patch leads into streets, districts and landmarks with everyday life around them, where broader connections can open up."
-    ],
-    "Energy in Singapore": [
-      4,
-      "Singapore",
-      "Energy in the island is critically influenced by its strategic position in maritime Southeast Asia, nestled between Malaysia and the the island Strait, near essential maritime routes like the Straits of Malacca and the South. The connections here lead into local institutions, places and culture and the wider hubs beyond it."
-    ],
-    "Enterprise Singapore": [
-      4,
-      "Singapore",
-      "Enterprise the island is a statutory board under the Ministry of Energy, Trade and Industry of the Government of the island. Around it, connections lead into companies, money and the institutions around them, a broad patch to explore from."
-    ],
-    "Esplanade, Singapore": [
-      4,
-      "Singapore",
-      "A page about the island's buildings, gardens or landmarks. Its world opens into national occasions, community causes and shared routines and the wider hubs beyond it."
-    ],
-    "Expressways of Singapore": [
-      4,
-      "Singapore",
-      "The island's highways — a local infrastructure page, on home ground. That setting leads into lines and interchanges that tie districts together and the wider hubs beyond it."
-    ],
-    "Fares and ticketing on the Mass Rapid Transit (Singapore)": [
-      4,
-      "Singapore",
-      "A piece of the train network — a line, a station, or how fares work. That ground leads into lines and interchanges that tie districts together, a broad patch to explore from."
-    ],
-    "Fernvale, Singapore": [
-      4,
-      "Singapore",
-      "Fernvale is a neighbourhood of Sengkang New Town in the island. That ground leads into well-known local places and neighbourhoods, where broader connections can open up."
-    ],
-    "Foreign relations of Singapore": [
-      4,
-      "Singapore",
-      "A page about the island's ties with other countries — a core local topic. That setting leads into business, trade and public economic life, where broader connections can open up."
-    ],
-    "Foreign territories in Singapore": [
-      4,
-      "Singapore",
-      "Foreign countries own territory in the island that still fall under the island's sovereignty and are subjected to the island's laws and jurisdiction. The connections here lead into local institutions, places and culture, a broad patch to explore from."
-    ],
-    "Former City Hall, Singapore": [
-      4,
-      "Singapore",
-      "Former City Hall — a neighbourhood on the island, its history and landmarks. That ground leads into heartland towns, neighbourhoods and local landmarks, a broad patch to explore from."
-    ],
-    "General elections in Singapore": [
-      4,
-      "2025 Singaporean general election",
-      "A page about the island's elections — voting, parties and results over the years. Here, the trail leads into government, parties and the people who lead them, where broader connections can open up."
-    ],
-    "Government of Singapore": [
-      4,
-      "Singapore",
-      "The government of the island is defined by the Constitution of the Republic of the island to consist of the president and the executive. Here, the trail leads into civic institutions and national decision-making, a broad patch to explore from."
-    ],
-    "High Court of Singapore": [
-      4,
-      "Singapore",
-      "The island's High Court — trials and appeals in the local courts. This patch leads into courts, rights and the bodies that uphold them, a broad patch to explore from."
-    ],
-    "History of the Mass Rapid Transit (Singapore)": [
-      4,
-      "Singapore",
-      "The story of the island's train network — how it grew line by line over the decades. This patch leads into the island's transport web and the places along it and the wider hubs beyond it."
-    ],
-    "Human rights in Singapore": [
-      4,
-      "Singapore",
-      "Since the island's independence in 1965, the human rights of the islandans have been set out in the Constitution of the island and include rights found in subsequent amendments and referendums. From here, the trail leads into local institutions, places and culture and the wider hubs beyond it."
-    ],
-    "Immigration to Singapore": [
-      4,
-      "Singapore",
-      "A page about people moving here to live and work — who comes, and under what rules. Here, the trail leads into island life, from neighbourhoods to national bodies, a broad patch to explore from."
-    ],
-    "Johor Bahru–Singapore Rapid Transit System": [
-      4,
-      "Singapore",
-      "A cross-border rail link being built between Woodlands and Johor Bahru. It opens onto named corners of the island and their nearby hubs, a broad patch to explore from."
-    ],
-    "Kovan, Singapore": [
-      4,
-      "Singapore",
-      "A place on the island — a town, district or the way the island is divided. This patch leads into named corners of the island and their nearby hubs, where broader connections can open up."
-    ],
-    "Lavender, Singapore": [
-      4,
-      "Singapore",
-      "Lavender — a neighbourhood on the island, its history and landmarks. That ground leads into streets, districts and landmarks with everyday life around them, a broad patch to explore from."
-    ],
-    "Leader of the House (Singapore)": [
-      4,
-      "Desmond Lee (Singaporean politician)",
-      "The minister who runs parliament's daily business — scheduling debates and guiding bills. From here, the trail leads into commercial ground where firms and founders connect, a broad patch to explore from."
-    ],
-    "Leader of the Opposition (Singapore)": [
-      4,
-      "Singapore",
-      "The formal role given to the leader of the largest opposition party in parliament. Here, the trail leads into broader Singapore ground, a broad patch to explore from."
-    ],
-    "Marina Bay, Singapore": [
-      4,
-      "Singapore",
-      "The bay area downtown — the waterfront, the skyline and the big attractions. Its world opens into named corners of the island and their nearby hubs, a broad patch to explore from."
-    ],
-    "Mark Lee (Singaporean actor)": [
-      4,
-      "Singapore",
-      "A local actor and comedian — a familiar face on screen and stage. This corner leads into public lives tied to institutions and places, a broad patch to explore from."
-    ],
-    "Middle Road, Singapore": [
-      4,
-      "Downtown Core",
-      "A road in the central area, lined with shophouses, temples and museums. Here, the trail leads into heartland towns, neighbourhoods and local landmarks and the wider hubs beyond it."
-    ],
-    "Newton, Singapore": [
-      4,
-      "Central Region, Singapore",
-      "Newton — a neighbourhood on the island, its history and landmarks. Around it, connections lead into well-known local places and neighbourhoods, where broader connections can open up."
-    ],
-    "North–South Corridor, Singapore": [
-      4,
-      "Singapore",
-      "The North–South Corridor , originally conceptualised as the North–South Expressway , is an under-construction expressway in Singapore that will be the country's 11th network of expressways when completed. Its world opens into streets, districts and landmarks with everyday life around them and the wider hubs beyond it."
-    ],
-    "Outram, Singapore": [
-      4,
-      "Singapore",
-      "Outram — a neighbourhood on the island, its history and landmarks. It opens onto named corners of the island and their nearby hubs, a broad patch to explore from."
-    ],
-    "Politics of Singapore": [
-      4,
-      "Singapore",
-      "A page about how the island is governed — parties, elections and public life. From here, the trail leads into parliamentary and public-life ground and the wider hubs beyond it."
-    ],
-    "Progress Singapore Party": [
-      4,
-      "2025 Singaporean general election",
-      "The Progress Singapore Party is a political party in Singapore. That setting leads into island life, from neighbourhoods to national bodies and the wider hubs beyond it."
-    ],
-    "Reserves of the Government of Singapore": [
-      4,
-      "Lawrence Wong",
-      "The reserves of the Government of Singapore are the investment assets of the Singaporean state, including those of the Ministry of Finance, the statutory boards, the Monetary Authority of Singapore, GIC Private Limited , and. The connections here lead into government, parties and the people who lead them and the wider hubs beyond it."
-    ],
-    "River Valley, Singapore": [
-      4,
-      "Singapore",
-      "River Valley — a neighbourhood on the island, its history and landmarks. The connections here lead into parks, waterways and the districts beside them, a broad patch to explore from."
-    ],
-    "Singapore national football team": [
-      4,
-      "Singapore",
-      "A national football side — its players, matches and record. Its world opens into organised sport and the public places around it, where broader connections can open up."
-    ],
-    "Singapore national football team results (2000–2019)": [
-      4,
-      "Singapore",
-      "A national football side — its players, matches and record. The connections here lead into sporting calendars, venues and local teams, a broad patch to explore from."
-    ],
-    "Singapore national football team results (2020–present)": [
-      4,
-      "Singapore",
-      "A national football side — its players, matches and record. It opens onto competition ground with players, seasons and stadiums, where broader connections can open up."
-    ],
-    "Singapore national football team results (unofficial matches)": [
-      4,
-      "Singapore",
-      "A national football side — its players, matches and record. Its world opens into sporting calendars, venues and local teams, a broad patch to explore from."
-    ],
-    "Singapore national under-17 football team": [
-      4,
-      "Singapore",
-      "A national football side — its players, matches and record. That setting leads into competition ground with players, seasons and stadiums, where broader connections can open up."
-    ],
-    "Singapore Rail Test Centre": [
-      4,
-      "Circle Line (Singapore)",
-      "A facility for testing trains and rail systems before they enter service. Here, the trail leads into the island's transport web and the places along it, a broad patch to explore from."
-    ],
-    "Singapore River": [
-      4,
-      "Singapore",
-      "The river through the city centre — quays, bridges and old warehouses along it. That setting leads into parks, waterways and the districts beside them, a broad patch to explore from."
-    ],
-    "Singapore Women's Hall of Fame": [
-      4,
-      "Singapore",
-      "The the island Women's Hall of Fame is a virtual hall of fame that honors and documents the lives of historically significant women in the island. This patch leads into island life, from neighbourhoods to national bodies, where broader connections can open up."
-    ],
-    "Speaker of the Parliament of Singapore": [
-      4,
-      "Holland–Bukit Timah Group Representation Constituency",
-      "The speaker of the Parliament of Singapore is the presiding officer of the Parliament of Singapore. This patch leads into parliamentary and public-life ground, where broader connections can open up."
-    ],
-    "Thomson, Singapore": [
-      4,
-      "Singapore",
-      "Thomson is a subzone within the planning area of Bishan, Singapore. From here, the trail leads into heartland towns, neighbourhoods and local landmarks and the wider hubs beyond it."
-    ],
-    "Tourism in Singapore": [
-      4,
-      "Singapore",
-      "A round-up of the island's sights and places to visit — the big garden attraction is one of the headline stops. That ground leads into companies, money and the institutions around them and the wider hubs beyond it."
-    ],
-    "Transport in Singapore": [
-      4,
-      "Singapore",
-      "A page about getting around the island — trains, buses, roads and the harbour. That ground leads into routes, stations and the neighbourhoods they serve and the wider hubs beyond it."
-    ],
-    "Unmanned aircraft in Singapore": [
-      4,
-      "Bishan, Singapore",
-      "According to the Civil Aviation Authority of Singapore , an unmanned aircraft , commonly known as a drone, is operated without a pilot on board. This patch leads into business, trade and public economic life and the wider hubs beyond it."
-    ],
-    "Voting rights in Singapore": [
-      4,
-      "Singapore",
-      "Who can vote on the island, and how that right developed over time. This corner leads into legal institutions and how public rules are applied and the wider hubs beyond it."
-    ],
-    "Woodlands, Singapore": [
-      4,
-      "Singapore",
-      "Woodlands — a neighbourhood on the island, its history and landmarks. This patch leads into streets, districts and landmarks with everyday life around them, where broader connections can open up."
-    ],
-    "World War II": [
-      4,
-      "Fall of Singapore",
-      "The global conflict of 1939 to 1945 between the Allies and the Axis powers. This corner leads into busy ground where names and places gather, where broader connections can open up."
-    ],
-    "1948 Singaporean general election": [
-      5,
-      "World War II",
-      "General elections were held in Singapore for the first time on 20 March 1948 to elect six members of the Legislative Council. This corner leads into parliamentary and public-life ground, where broader connections can open up."
-    ],
-    "1950 in Singapore": [
-      5,
-      "2022 in Singapore",
-      "A year page — it gathers the local happenings of that year. It opens onto heritage ground where years connect to landmarks, where broader connections can open up."
-    ],
-    "1951 Singaporean general election": [
-      5,
-      "1959 Singaporean general election",
-      "An early general election — candidates, parties and results from 1951. This corner leads into parliamentary and public-life ground, a broad patch to explore from."
-    ],
-    "1957 Singapore City Council election": [
-      5,
-      "1959 Singaporean general election",
-      "The 1957 Singapore City Council elections were the first in which all council seats were filled through direct popular vote, following the removal of appointed positions. This patch leads into parliamentary and public-life ground, a broad patch to explore from."
-    ],
-    "1957 Singaporean by-elections": [
-      5,
-      "1959 Singaporean general election",
-      "A by-election was held on 29 June 1957, with nomination day occurring on 18 May 1957 in both the constituencies of Cairnhill and Tanjong Pagar. This patch leads into parliamentary and public-life ground, where broader connections can open up."
-    ],
-    "1959 in Singapore": [
-      5,
-      "1959 Singaporean general election",
-      "A year page — it gathers the local happenings of that year. This corner leads into past events tied to places and public life, a broad patch to explore from."
-    ],
-    "1966 in Singapore": [
-      5,
-      "World War II",
-      "A year page — it gathers the local happenings of that year. Its world opens into heritage ground where years connect to landmarks, a broad patch to explore from."
-    ],
-    "1966 Singaporean by-elections": [
-      5,
-      "2011 Singaporean general election",
-      "The 1966 Singaporean by-elections were held over eleven months from 18 January through 2 November for seven constituencies. That setting leads into parliamentary and public-life ground and the wider hubs beyond it."
-    ],
-    "1967 Singaporean by-elections": [
-      5,
-      "1968 Singaporean general election",
-      "The 1967 by-elections were held on 7 March 1967, precipitated following a series of resignations of Barisan Sosialis's MPs which occurred the year before on 5 December 1966. Its world opens into parliamentary and public-life ground, a broad patch to explore from."
-    ],
-    "1967 Singaporean presidential election": [
-      5,
-      "Constitution of Singapore",
-      "A presidential election on the island — the candidates and the result. From here, the trail leads into civic institutions and national decision-making, where broader connections can open up."
-    ],
-    "1968 in Singapore": [
-      5,
-      "Mark Lee (Singaporean actor)",
-      "A year page — it gathers the local happenings of that year. From here, the trail leads into past events tied to places and public life, a broad patch to explore from."
-    ],
-    "1969 in Singapore": [
-      5,
-      "2025 in Singapore",
-      "A year page — the local events and milestones of that year. That ground leads into past events tied to places and public life, a broad patch to explore from."
-    ],
-    "1970 in Singapore": [
-      5,
-      "14th Parliament of Singapore",
-      "A year page — it gathers the local happenings of that year. Here, the trail leads into past events tied to places and public life and the wider hubs beyond it."
-    ],
-    "1970 Singaporean presidential election": [
-      5,
-      "1959 Singaporean general election",
-      "A presidential election from 1970 — the candidates and the result. The connections here lead into civic institutions and national decision-making, a broad patch to explore from."
-    ],
-    "1974 in Singapore": [
-      5,
-      "World War II",
-      "A year page — it gathers the local happenings of that year. Around it, connections lead into heritage ground where years connect to landmarks, where broader connections can open up."
-    ],
-    "1975 in Singapore": [
-      5,
-      "1955 Singaporean general election",
-      "A year page — it gathers the local happenings of that year. It opens onto past events tied to places and public life, where broader connections can open up."
-    ],
-    "1982 in Singapore": [
-      5,
-      "1955 Singaporean general election",
-      "A year page — it gathers the local happenings of that year. It opens onto heritage ground where years connect to landmarks, where broader connections can open up."
-    ],
-    "1986 in Singapore": [
-      5,
-      "Chinatown, Singapore",
-      "A year page — it gathers the local happenings of that year. Its world opens into past events tied to places and public life, where broader connections can open up."
-    ],
-    "1991 in Singapore": [
-      5,
-      "World War II",
-      "A year page — the local events and milestones of that year. The connections here lead into past events tied to places and public life and the wider hubs beyond it."
-    ],
-    "1999 in Singapore": [
-      5,
-      "World War II",
-      "A year page — it gathers the island's happenings from that year. Its world opens into heritage ground where years connect to landmarks, a broad patch to explore from."
-    ],
-    "1st Parliament of Singapore": [
-      5,
-      "1963 Singaporean general election",
-      "A past legislature of the island — its members, its sittings and the laws it passed. This patch leads into government, parties and the people who lead them, where broader connections can open up."
-    ],
-    "2011 in Singapore": [
-      5,
-      "Constituencies of Singapore",
-      "A year page — it gathers the local happenings of that year. This patch leads into local history and the institutions it produced, where broader connections can open up."
-    ],
-    "2016 in Singapore": [
-      5,
-      "Expressways of Singapore",
-      "A year page — it gathers the local happenings of that year. Here, the trail leads into heritage ground where years connect to landmarks, a broad patch to explore from."
-    ],
-    "2018 North Korea–United States Singapore Summit": [
-      5,
-      "Central Area, Singapore",
-      "A summit held here — the leaders of North Korea and the United States met in the city. Around it, connections lead into companies, money and the institutions around them and the wider hubs beyond it."
-    ],
-    "2nd Parliament of Singapore": [
-      5,
-      "1968 Singaporean general election",
-      "The 2nd the legislature was a meeting of the the legislature. That ground leads into government, parties and the people who lead them and the wider hubs beyond it."
-    ],
-    "3rd Legislative Assembly of Singapore": [
-      5,
-      "1963 Singaporean general election",
-      "A past legislature of the island — its members, its sittings and the laws it passed. Its world opens into government, parties and the people who lead them, where broader connections can open up."
-    ],
-    "3rd Parliament of Singapore": [
-      5,
-      "1972 Singaporean general election",
-      "A past legislature of the island — its members, its sittings and the laws it passed. This patch leads into parliamentary and public-life ground and the wider hubs beyond it."
-    ],
-    "Bidadari Park": [
-      5,
-      "Bidadari, Singapore",
-      "The Bidadari Park is a wooded urban park located at Bidadari, bounded by Bidadari Park Drive and Upper Aljunied Road, in Singapore. From here, the trail leads into parks, waterways and the districts beside them, where broader connections can open up."
-    ],
-    "Catholic education in Singapore": [
-      5,
-      "Catholic High School, Singapore",
-      "Catholic schools on the island and the church's long involvement in education. That setting leads into education ground tied to neighbourhoods and institutions, where broader connections can open up."
-    ],
-    "Economic statistics of Singapore": [
-      5,
-      "Economy of Singapore",
-      "This article contains economic statistics of the country Singapore. Its world opens into business, trade and public economic life, where broader connections can open up."
-    ],
-    "Environmental issues in Singapore": [
-      5,
-      "Climate change in Singapore",
-      "Environmental issues in Singapore include air pollution, water pollution, and deforestation. Its world opens into island life, from neighbourhoods to national bodies and the wider hubs beyond it."
-    ],
-    "Judicial system of Singapore": [
-      5,
-      "Constitution of Singapore",
-      "The courts and legal institutions that administer justice on the island. That setting leads into island life, from neighbourhoods to national bodies and the wider hubs beyond it."
-    ],
-    "Kembangan, Singapore": [
-      5,
-      "East Region, Singapore",
-      "Kembangan — a neighbourhood on the island, its history and landmarks. Here, the trail leads into named corners of the island and their nearby hubs, where broader connections can open up."
-    ],
-    "Labour Party (Singapore)": [
-      5,
-      "1955 Singaporean general election",
-      "The Singapore Labour Party was a political party in Singapore founded on 1 September 1948 by trade unionists. Around it, connections lead into island life, from neighbourhoods to national bodies, a broad patch to explore from."
-    ],
-    "Legislative Assembly of Singapore": [
-      5,
-      "1955 Singaporean general election",
-      "A past legislature of the island — its members, its sittings and the laws it passed. From here, the trail leads into civic institutions and national decision-making, where broader connections can open up."
-    ],
-    "Legislative Council of Singapore": [
-      5,
-      "World War II",
-      "The Legislative Council of the Colony of Singapore was the legislative council of Singapore that assisted the governor in making laws in the colony. Its world opens into local institutions, places and culture, where broader connections can open up."
-    ],
-    "Lists of members of parliament in Singapore": [
-      5,
-      "14th Parliament of Singapore",
-      "Lists of the members of parliament here — who sat in each term. Its world opens into parliamentary and public-life ground, a broad patch to explore from."
-    ],
-    "Loyang, Singapore": [
-      5,
-      "East Region, Singapore",
-      "Loyang — a neighbourhood on the island, its history and landmarks. From here, the trail leads into named corners of the island and their nearby hubs, where broader connections can open up."
-    ],
-    "Ministry of Law (Singapore)": [
-      5,
-      "1959 Singaporean general election",
-      "The Ministry of Law is a ministry of the Government of Singapore responsible for the advancement in access to justice, the rule of law, the economy and society through policy, law and services. Its world opens into courts, rights and the bodies that uphold them, where broader connections can open up."
-    ],
-    "National Theatre, Singapore": [
-      5,
-      "Central Expressway, Singapore",
-      "The National Theatre was built on the slope of Fort Canning Park along River Valley Road in the Museum Planning Area of Singapore. Here, the trail leads into music, broadcasts and the audiences around them and the wider hubs beyond it."
-    ],
-    "Robinson Road, Singapore": [
-      5,
-      "Central Area, Singapore",
-      "A major trunk road in the downtown core. The connections here lead into well-known local places and neighbourhoods and the wider hubs beyond it."
-    ],
-    "Sentosa Development Corporation": [
-      5,
-      "Government of Singapore",
-      "The statutory board that manages Sentosa island and its attractions. Its world opens into broader, better-connected ground and the wider hubs beyond it."
-    ],
-    "Separation of powers in Singapore": [
-      5,
-      "Cabinet of Singapore",
-      "The Separation of powers in Singapore is governed by Constitution of the Republic of Singapore, which splits the power to govern the country between three branches of government – the parliament, which makes laws; the. That ground leads into local institutions, places and culture and the wider hubs beyond it."
-    ],
-    "Singapore Crocodile Farm": [
-      5,
-      "World War II",
-      "A former crocodile farm on Upper Serangoon Road, once a well-known reptile attraction. That ground leads into named corners of the island and their nearby hubs and the wider hubs beyond it."
-    ],
-    "Suicide in Singapore": [
-      5,
-      "Death in Singapore",
-      "Suicide cases in Singapore have been rising in recent years, with rates of suicide increasing for all demographics. It opens onto social topics tied to support and public services and the wider hubs beyond it."
-    ],
-    "1950 Singapore Municipal Commission election": [
-      6,
-      "Labour Party (Singapore)",
-      "An early municipal election held on the island in 1950. The connections here lead into government, parties and the people who lead them, a broad patch to explore from."
-    ],
-    "1951 in Singapore": [
-      6,
-      "1951 Singaporean general election",
-      "A list of events that happened during 1951 in the colony. Its world opens into past events tied to places and public life and the wider hubs beyond it."
-    ],
-    "1951 Singapore City Council election": [
-      6,
-      "Labour Party (Singapore)",
-      "A city council election held on the island in 1951. Its world opens into parliamentary and public-life ground, a broad patch to explore from."
-    ],
-    "1951 Singapore general election": [
-      6,
-      "1951 Singaporean general election",
-      "A general election on the island — the parties, the candidates and the result. That setting leads into government, parties and the people who lead them and the wider hubs beyond it."
-    ],
-    "1952 Singapore City Council election": [
-      6,
-      "Labour Party (Singapore)",
-      "A city council election held on the island in 1952. Around it, connections lead into civic institutions and national decision-making, a broad patch to explore from."
-    ],
-    "1953 Singapore City Council election": [
-      6,
-      "Labour Party (Singapore)",
-      "A city council election held on the island in 1953. This patch leads into parliamentary and public-life ground and the wider hubs beyond it."
-    ],
-    "1957 in Singapore": [
-      6,
-      "1957 Singapore City Council election",
-      "A year page — it gathers the local happenings of that year. Here, the trail leads into heritage ground where years connect to landmarks, a broad patch to explore from."
-    ],
-    "April 1949 Singapore Municipal Commission election": [
-      6,
-      "Labour Party (Singapore)",
-      "An early municipal election held on the island in April 1949. This patch leads into government, parties and the people who lead them, a broad patch to explore from."
-    ],
-    "Capella Resort, Singapore": [
-      6,
-      "2018 North Korea–United States Singapore Summit",
-      "A resort on Sentosa — a luxury stay among the island's greenery. From here, the trail leads into business, trade and public economic life and the wider hubs beyond it."
-    ],
-    "December 1949 Singapore Municipal Commission election": [
-      6,
-      "Labour Party (Singapore)",
-      "An early municipal election held on the island in December 1949. It opens onto parliamentary and public-life ground, where broader connections can open up."
-    ],
-    "Progressive Party (Singapore)": [
-      6,
-      "1951 Singaporean general election",
-      "The Singapore Progressive Party , or simply the Progressive Party, was a conservative political party in Singapore that was formed in 1947. From here, the trail leads into island life, from neighbourhoods to national bodies, a broad patch to explore from."
-    ],
-    "Shangri-La Hotel, Singapore": [
-      6,
-      "2018 North Korea–United States Singapore Summit",
-      "A hotel in the city — a well-known stay near Orchard Road. This patch leads into well-known local places and neighbourhoods, where broader connections can open up."
-    ],
-    "Singapore general election, 1951": [
-      6,
-      "1951 Singaporean general election",
-      "A general election on the island — the parties, the candidates and the result. Here, the trail leads into parliamentary and public-life ground, where broader connections can open up."
-    ],
-    "Singapore Mint": [
-      6,
-      "2018 North Korea–United States Singapore Summit",
-      "A mint that produces coins and medallions. It opens onto local institutions, places and culture, where broader connections can open up."
-    ],
-    "Singaporean general election, 1951": [
-      6,
-      "1951 Singaporean general election",
-      "A general election on the island — the parties, the candidates and the result. It opens onto civic institutions and national decision-making, a broad patch to explore from."
-    ]
-  }
+ "date": "2026-12-08",
+ "target": "Crystal Jade",
+ "dist": {
+  "Crystal Jade": [
+   0,
+   null,
+   null
+  ],
+  "Holland Village, Singapore": [
+   1,
+   "Crystal Jade",
+   "A neighbourhood on the boundary of Bukit Timah and Queenstown, served by its own MRT station. That setting sits among named corners of the island and their nearby hubs, so scan its most specific connections."
+  ],
+  "Boon Lay": [
+   2,
+   "Holland Village, Singapore",
+   "Boon Lay is a neighbourhood located in the town of Jurong West in the West Region of Singapore. Its world opens into streets, districts and landmarks with everyday life around them, where narrower connections can open up."
+  ],
+  "Bukit Timah": [
+   2,
+   "Holland Village, Singapore",
+   "A planning area and residential estate in the western part of the Central Region. This corner leads into well-known local places and neighbourhoods, where narrower connections can open up."
+  ],
+  "Dover, Singapore": [
+   2,
+   "Holland Village, Singapore",
+   "A residential area in the west — homes, schools and quiet streets. This patch leads into named corners of the island and their nearby hubs, where narrower connections can open up."
+  ],
+  "Floods in Singapore": [
+   2,
+   "Holland Village, Singapore",
+   "A page about flooding on the island — past floods and how they were handled. Its world opens into natural ground woven through towns and landmarks, with more specific names nearby."
+  ],
+  "Holland Road, Singapore": [
+   2,
+   "Holland Village, Singapore",
+   "A road in the west — shops, homes and eateries along it. That setting leads into heartland towns, neighbourhoods and local landmarks and the tighter corners beside it."
+  ],
+  "Police Tactical Unit (Singapore)": [
+   2,
+   "Holland Village, Singapore",
+   "The police tactical unit — specialist officers for high-risk operations. Here, the trail leads into public-order ground tied to ministries and national services, where narrower connections can open up."
+  ],
+  "Queenstown, Singapore": [
+   2,
+   "Holland Village, Singapore",
+   "A neighbourhood in the west — one of the island's oldest housing estates. That setting leads into streets, districts and landmarks with everyday life around them and the tighter corners beside it."
+  ],
+  "Subzones of Singapore": [
+   2,
+   "Holland Village, Singapore",
+   "The subzones of Singapore represent the lowest level of urban planning and census divisions in Singapore, as designated by the Urban Redevelopment Authority. Around it, connections lead into broader Singapore ground, where narrower connections can open up."
+  ],
+  "Thai Express (Singapore)": [
+   2,
+   "Holland Village, Singapore",
+   "Thai Express is a chain of restaurants serving Thai cuisine. It opens onto broader Singapore ground, where narrower connections can open up."
+  ],
+  "West Region, Singapore": [
+   2,
+   "Holland Village, Singapore",
+   "The West Region is one of the five regions in the city-state of the island. Around it, connections lead into streets, districts and landmarks with everyday life around them and the tighter corners beside it."
+  ],
+  "1953 in Singapore": [
+   3,
+   "Queenstown, Singapore",
+   "A year page — it gathers the local happenings of that year. That setting leads into local history and the institutions it produced, a useful narrowing of the field."
+  ],
+  "1961 in Singapore": [
+   3,
+   "Queenstown, Singapore",
+   "A year page — it gathers the local happenings of that year. Around it, connections lead into local history and the institutions it produced and the hubs around it."
+  ],
+  "2005 dengue outbreak in Singapore": [
+   3,
+   "Boon Lay",
+   "A year page — it gathers the local happenings of that year. It opens onto social topics tied to support and public services."
+  ],
+  "2010 in Singapore": [
+   3,
+   "Floods in Singapore",
+   "A year page — it gathers the local happenings of that year. Its world opens into past events tied to places and public life and the hubs around it."
+  ],
+  "2013 Geylang International FC season": [
+   3,
+   "Queenstown, Singapore",
+   "A football club season — the matches, the squad and how the year went. That setting leads into competition ground with players, seasons and stadiums and the hubs around it."
+  ],
+  "2013 in Singapore": [
+   3,
+   "Floods in Singapore",
+   "A year page — it gathers the local happenings of that year. Its world opens into local history and the institutions it produced."
+  ],
+  "2014 Singapore Cup": [
+   3,
+   "Queenstown, Singapore",
+   "A football cup competition — the season's knockout tournament. Around it, connections lead into sporting calendars, venues and local teams."
+  ],
+  "2018 in Singapore": [
+   3,
+   "Boon Lay",
+   "A year page — it gathers the local happenings of that year. Around it, connections lead into local history and the institutions it produced and the hubs around it."
+  ],
+  "2024 in Singapore": [
+   3,
+   "Boon Lay",
+   "A year page — it gathers the island's happenings from that year. This patch leads into heritage ground where years connect to landmarks and the hubs around it."
+  ],
+  "2025 Singaporean general election": [
+   3,
+   "West Region, Singapore",
+   "The island's most recent general election — the parties, the results and the new parliament. Around it, connections lead into government, parties and the people who lead them."
+  ],
+  "Administrative divisions of Singapore": [
+   3,
+   "Bukit Timah",
+   "How the island is subdivided for administration and urban planning, into regions, planning areas and subzones. Around it, connections lead into island life, from neighbourhoods to national bodies and the hubs around it."
+  ],
+  "Agriculture in Singapore": [
+   3,
+   "West Region, Singapore",
+   "A year page — it gathers the local happenings of that year. From here, the trail leads into broader Singapore ground, a useful narrowing of the field."
+  ],
+  "Ahmad Ibrahim (Singaporean politician)": [
+   3,
+   "Boon Lay",
+   "Ahmad bin Ibrahim was a Singaporean politician, unionist, and firefighter who served as the Minister for Health from 1959 to 1961 and the Minister for Labour from 1961 until his death in office in 1962. Its world opens into public lives tied to institutions and places."
+  ],
+  "Alexandra, Singapore": [
+   3,
+   "Queenstown, Singapore",
+   "A district in the south-west — old estates, parks and a canal running through it. Here, the trail leads into named corners of the island and their nearby hubs."
+  ],
+  "Bishan, Singapore": [
+   3,
+   "Subzones of Singapore",
+   "A heartland town in the middle of the island — a local neighbourhood page, on home ground. Its world opens into heartland towns, neighbourhoods and local landmarks, a useful narrowing of the field."
+  ],
+  "Buddhism in Singapore": [
+   3,
+   "Bukit Timah",
+   "The Buddhist community on the island — its temples, festivals and history. Around it, connections lead into local institutions, places and culture, a useful narrowing of the field."
+  ],
+  "Bukit Timah railway station": [
+   3,
+   "Bukit Timah",
+   "A former railway station and crossing loop in the west, now part of the Rail Corridor. That setting leads into routes, stations and the neighbourhoods they serve."
+  ],
+  "Bukit Timah Road": [
+   3,
+   "Bukit Timah",
+   "A major road running from the city centre towards Woodlands and Johor Bahru. Around it, connections lead into named corners of the island and their nearby hubs, a useful narrowing of the field."
+  ],
+  "Capital punishment in Singapore": [
+   3,
+   "Boon Lay",
+   "A page about the island's death penalty — its law, its history and its cases. Here, the trail leads into local institutions, places and culture."
+  ],
+  "Central Region, Singapore": [
+   3,
+   "Bukit Timah",
+   "The city-centre region — it covers the downtown districts and the southern waterfront, the side of town where the big garden sits. The connections here lead into heartland towns, neighbourhoods and local landmarks."
+  ],
+  "Centralised institutes (Singapore)": [
+   3,
+   "Queenstown, Singapore",
+   "A type of pre-university school — the centralised institutes that once served the island. That setting leads into island life, from neighbourhoods to national bodies."
+  ],
+  "Church of Our Saviour, Singapore": [
+   3,
+   "Queenstown, Singapore",
+   "A church in the west — a local place of worship with a long history. From here, the trail leads into religious institutions, buildings and neighbourhoods, a useful narrowing of the field."
+  ],
+  "Church of the Blessed Sacrament (Singapore)": [
+   3,
+   "Queenstown, Singapore",
+   "A church in the west — a local place of worship with a long history. That setting leads into faith communities and their places in local life, a useful narrowing of the field."
+  ],
+  "Circle Line (Singapore)": [
+   3,
+   "Holland Road, Singapore",
+   "One of the island's train lines — it loops around the city, linking the other lines. It opens onto local institutions, places and culture, a useful narrowing of the field."
+  ],
+  "Clementi, Singapore": [
+   3,
+   "Bukit Timah",
+   "A heartland town in the west — a local neighbourhood page, on home ground. That ground leads into heartland towns, neighbourhoods and local landmarks."
+  ],
+  "Commonwealth, Singapore": [
+   3,
+   "Queenstown, Singapore",
+   "Commonwealth — a neighbourhood on the island, its history and landmarks. This patch leads into well-known local places and neighbourhoods and the hubs around it."
+  ],
+  "Desmond Lee (Singaporean politician)": [
+   3,
+   "Boon Lay",
+   "A cabinet minister — housing, national development and his career in politics. The connections here lead into people and the scenes around them, a useful narrowing of the field."
+  ],
+  "Downtown Core": [
+   3,
+   "Subzones of Singapore",
+   "The central business district area, home to offices, hotels and the Marina Bay waterfront. Here, the trail leads into commercial ground where firms and founders connect."
+  ],
+  "Downtown Line": [
+   3,
+   "Bukit Timah",
+   "The Downtown Line is a rail line on the Singapore Mass Rapid Transit system. The connections here lead into island life, from neighbourhoods to national bodies."
+  ],
+  "East–West Line (Singapore)": [
+   3,
+   "West Region, Singapore",
+   "One of the island's train lines — it runs right across the island, east to west. That setting leads into local institutions, places and culture and the hubs around it."
+  ],
+  "Eurasian Singaporeans": [
+   3,
+   "Bukit Timah",
+   "Eurasian Singaporeans are Singaporeans of mixed European–Asian descent. Here, the trail leads into broader Singapore ground and the hubs around it."
+  ],
+  "Fall of Singapore": [
+   3,
+   "Bukit Timah",
+   "The capture of the island by Japanese forces in February 1942, after a week of fighting. Its world opens into island life, from neighbourhoods to national bodies and the hubs around it."
+  ],
+  "Former cemeteries in Singapore": [
+   3,
+   "Bukit Timah",
+   "A number of former cemeteries in Singapore were cleared of graves with the land redeveloped during the second half of the twentieth century. This corner leads into broader Singapore ground and the hubs around it."
+  ],
+  "Future developments in Singapore": [
+   3,
+   "Bukit Timah",
+   "A page about what is planned for the island — new towns, lines and districts. That setting leads into broader Singapore ground."
+  ],
+  "Geography of Singapore": [
+   3,
+   "Bukit Timah",
+   "A page about the island itself — its shape, coasts and districts, the ground the big garden sits on. Around it, connections lead into broader Singapore ground."
+  ],
+  "HarbourFront (Singapore)": [
+   3,
+   "Subzones of Singapore",
+   "A waterfront precinct by the harbour, with a mall, offices and ferry links. That setting leads into commercial places where businesses and visitors meet and the hubs around it."
+  ],
+  "Holland Road railway station": [
+   3,
+   "Holland Road, Singapore",
+   "Holland Road railway station was a railway station on the Singapore–Kranji Railway from 1903 to 1930. Here, the trail leads into the island's transport web and the places along it, a useful narrowing of the field."
+  ],
+  "Holland–Bukit Timah Group Representation Constituency": [
+   3,
+   "West Region, Singapore",
+   "The Holland–Bukit Timah Group Representation Constituency is a four-member group representation constituency situated in central, western and northern Singapore. It opens onto named corners of the island and their nearby hubs, a useful narrowing of the field."
+  ],
+  "Indian National Army in Singapore": [
+   3,
+   "Queenstown, Singapore",
+   "The Indian National Army was a Japanese sponsored Indian military wing in Southeast Asia during the World War II, particularly active in Singapore, that was officially formed in April 1942 and disbanded in August 1945. That ground leads into island life, from neighbourhoods to national bodies and the hubs around it."
+  ],
+  "Johor–Singapore Causeway": [
+   3,
+   "Bukit Timah",
+   "The Johor–the island Causeway is a 1.056-kilometre causeway across the Straits of Johor. The connections here lead into routes, stations and the neighbourhoods they serve and the hubs around it."
+  ],
+  "Jurong": [
+   3,
+   "Boon Lay",
+   "Jurong is a major geographical region located at the south-westernmost point of the West Region of Singapore. The connections here lead into streets, districts and landmarks with everyday life around them, a useful narrowing of the field."
+  ],
+  "Jurong East": [
+   3,
+   "Boon Lay",
+   "Jurong East is a planning area and regional centre in the West Region of Singapore. This corner leads into well-known local places and neighbourhoods, a useful narrowing of the field."
+  ],
+  "Jurong Lake": [
+   3,
+   "West Region, Singapore",
+   "Jurong Lake is a 70ha freshwater lake and reservoir located in the western region of Singapore formed with the damming of Sungei Jurong further downstream. Its world opens into heartland towns, neighbourhoods and local landmarks."
+  ],
+  "Jurong railway line": [
+   3,
+   "Bukit Timah",
+   "A former railway line located in Singapore. Around it, connections lead into named corners of the island and their nearby hubs."
+  ],
+  "Jurong Region Line": [
+   3,
+   "West Region, Singapore",
+   "A new MRT line serving Jurong — stations across the west. This patch leads into streets, districts and landmarks with everyday life around them, a useful narrowing of the field."
+  ],
+  "Jurong West": [
+   3,
+   "Boon Lay",
+   "Jurong West is a planning area and new town in the West Region of Singapore. This corner leads into well-known local places and neighbourhoods."
+  ],
+  "Jurong West Central": [
+   3,
+   "West Region, Singapore",
+   "Jurong West Central is a subzone of Jurong West, located in the West Region of Singapore. Around it, connections lead into streets, districts and landmarks with everyday life around them, a useful narrowing of the field."
+  ],
+  "Kaki Bukit, Singapore": [
+   3,
+   "Queenstown, Singapore",
+   "Kaki Bukit — a neighbourhood on the island, its history and landmarks. That setting leads into heartland towns, neighbourhoods and local landmarks, a useful narrowing of the field."
+  ],
+  "Kallang": [
+   3,
+   "Bukit Timah",
+   "A neighbourhood by the river, close to the city centre — a local place page, on home ground. This corner leads into well-known local places and neighbourhoods."
+  ],
+  "King Albert Park MRT station": [
+   3,
+   "Bukit Timah",
+   "An underground station on the Downtown Line, near schools and condominiums in the west. This corner leads into lines and interchanges that tie districts together and the hubs around it."
+  ],
+  "Kuala Lumpur–Singapore high-speed rail": [
+   3,
+   "West Region, Singapore",
+   "The Kuala Lumpur–the island high speed rail is a proposed high-speed rail line linking Kuala Lumpur, Malaysia with Jurong East, the island. Its world opens into routes, stations and the neighbourhoods they serve."
+  ],
+  "Lawrence Wong": [
+   3,
+   "Boon Lay",
+   "Lawrence Wong Shyun Tsai is a Singaporean politician who has served as the fourth prime minister of Singapore since 2024. This corner leads into people and the scenes around them and the hubs around it."
+  ],
+  "Little India, Singapore": [
+   3,
+   "Bukit Timah",
+   "Little India is an ethnic enclave in the island located east of the the island River, across from Chinatown, and north of Kampong Glam. This corner leads into heartland towns, neighbourhoods and local landmarks, a useful narrowing of the field."
+  ],
+  "Malaysia–Singapore Points of Agreement of 1990": [
+   3,
+   "Bukit Timah",
+   "Malaysia–the island Points of Agreement of 1990 is an agreement between the Southeast Asian countries of Malaysia and the island over the issue of the future of the railway land along the the island–Kranji Railway in the. This patch leads into island life, from neighbourhoods to national bodies and the hubs around it."
+  ],
+  "Mass Rapid Transit (Singapore)": [
+   3,
+   "Queenstown, Singapore",
+   "The island's train network — lines, stations and how it all connects. That setting leads into lines and interchanges that tie districts together."
+  ],
+  "New towns of Singapore": [
+   3,
+   "Bukit Timah",
+   "The planned residential towns built across the island since the 1960s. It opens onto broader Singapore ground."
+  ],
+  "North Region, Singapore": [
+   3,
+   "West Region, Singapore",
+   "North Region — a neighbourhood on the island, its history and landmarks. That setting leads into named corners of the island and their nearby hubs and the hubs around it."
+  ],
+  "North–South Line (Singapore)": [
+   3,
+   "West Region, Singapore",
+   "The North–South Line is a high-capacity Mass Rapid Transit line in Singapore. Its world opens into island life, from neighbourhoods to national bodies."
+  ],
+  "Novena, Singapore": [
+   3,
+   "Bukit Timah",
+   "Novena is a planning area located within the Central Region of Singapore. It opens onto heartland towns, neighbourhoods and local landmarks, a useful narrowing of the field."
+  ],
+  "Outline of Singapore": [
+   3,
+   "Bukit Timah",
+   "An overview page — a structured guide to the island's topics. This patch leads into tidy categories where specific names sit side by side and the hubs around it."
+  ],
+  "Pioneer, Singapore": [
+   3,
+   "Boon Lay",
+   "Pioneer is a planning area located in the West Region of the island, named after Pioneer Road. It opens onto well-known local places and neighbourhoods and the hubs around it."
+  ],
+  "Planning areas of Singapore": [
+   3,
+   "Bukit Timah",
+   "The island's planning areas, the units used for urban planning and statistics. The connections here lead into local institutions, places and culture, a useful narrowing of the field."
+  ],
+  "Pre-election day events of the 2015 Singaporean general election": [
+   3,
+   "Boon Lay",
+   "The rallies and campaign events held before polling day in the 2015 general election. From here, the trail leads into civic institutions and national decision-making and the hubs around it."
+  ],
+  "Pre-election day events of the 2025 Singaporean general election": [
+   3,
+   "Boon Lay",
+   "The events in the run-up to the 2025 general election — rallies, nominations and campaigning. Here, the trail leads into civic institutions and national decision-making, a useful narrowing of the field."
+  ],
+  "Public housing in Singapore": [
+   3,
+   "Queenstown, Singapore",
+   "Public flats across the island — the homes most people live in, planned and built as towns. It opens onto companies, money and the institutions around them and the hubs around it."
+  ],
+  "Punggol": [
+   3,
+   "Subzones of Singapore",
+   "A town in the north-east of the island, built around the river and the waterfront, with its own MRT and LRT lines. Here, the trail leads into streets, districts and landmarks with everyday life around them, a useful narrowing of the field."
+  ],
+  "Rail Corridor (Singapore)": [
+   3,
+   "Bukit Timah",
+   "The Rail Corridor is a 24 kilometre-long greenway in Singapore created from sections of the former Singapore–Kranji Railway that once linked the island country to Peninsular Malaysia. Its world opens into routes, stations and the neighbourhoods they serve, a useful narrowing of the field."
+  ],
+  "Rail transport in Singapore": [
+   3,
+   "Bukit Timah",
+   "Rail transport here mainly consists of a passenger urban rail transit system spanning the city-state, including the Mass Rapid Transit system operated by SMRT Trains and SBS Transit, as well as Light Rail Transit rubber-tyred. It opens onto the island's transport web and the places along it and the hubs around it."
+  ],
+  "Road names in Singapore": [
+   3,
+   "Queenstown, Singapore",
+   "How the island's roads got their names, from colonial figures to local words. Here, the trail leads into well-known local places and neighbourhoods and the hubs around it."
+  ],
+  "Saint Joseph's Church, Bukit Timah": [
+   3,
+   "Bukit Timah",
+   "A Catholic church in the west of the island, serving the surrounding neighbourhoods. Its world opens into community ground shaped by worship and heritage, a useful narrowing of the field."
+  ],
+  "Security on the Mass Rapid Transit (Singapore)": [
+   3,
+   "Police Tactical Unit (Singapore)",
+   "How the train network is kept safe, from patrols to station security checks. This corner leads into the island's transport web and the places along it and the hubs around it."
+  ],
+  "Singapore": [
+   3,
+   "Subzones of Singapore",
+   "The hub page for everything local — the natural ground to head for. Its world opens into Singapore institutions, places and culture, a useful narrowing of the field."
+  ],
+  "Singapore One Rail": [
+   3,
+   "West Region, Singapore",
+   "A rail operator running train services on the island. Around it, connections lead into routes, stations and the neighbourhoods they serve, a useful narrowing of the field."
+  ],
+  "Singapore Police Force": [
+   3,
+   "Bukit Timah",
+   "The Singapore Police Force is the national and principal law enforcement agency responsible for the prevention of crime and law enforcement in Singapore. From here, the trail leads into bigger Singapore institutions and public services."
+  ],
+  "Singapore Polytechnic stabbing": [
+   3,
+   "Boon Lay",
+   "On 22 November 1990, 45-year-old Tan Chin Liong , a lecturer at Singapore Polytechnic, was fatally stabbed on campus grounds by 20-year-old National Serviceman Lee Teck Sang. Around it, connections lead into broader Singapore ground, a useful narrowing of the field."
+  ],
+  "Singapore Premier League 2": [
+   3,
+   "Queenstown, Singapore",
+   "The second tier of the island's football league — the clubs chasing promotion. It opens onto organised sport and the public places around it, a useful narrowing of the field."
+  ],
+  "Singapore University of Technology and Design": [
+   3,
+   "Dover, Singapore",
+   "A public university focused on design, engineering and technology. Here, the trail leads into schools, learning and the communities around them."
+  ],
+  "Singapore–Kranji Railway": [
+   3,
+   "Bukit Timah",
+   "The Singapore–Kranji Railway, also known as the Singapore Government Railway or simply the Singapore Railway, was the first commercial railway line on the island of Singapore. Here, the trail leads into local institutions, places and culture, a useful narrowing of the field."
+  ],
+  "Taman Jurong": [
+   3,
+   "Bukit Timah",
+   "A neighbourhood in Jurong — homes and community spaces in the west. The connections here lead into heartland towns, neighbourhoods and local landmarks and the hubs around it."
+  ],
+  "Tanjong Pagar railway station": [
+   3,
+   "Bukit Timah",
+   "Tanjong Pagar railway station, also known as Singapore railway station or Keppel Road railway station, is a former railway station located at 30 Keppel Road in Singapore. This corner leads into the island's transport web and the places along it and the hubs around it."
+  ],
+  "Tengah, Singapore": [
+   3,
+   "West Region, Singapore",
+   "Tengah — a neighbourhood on the island, its history and landmarks. The connections here lead into streets, districts and landmarks with everyday life around them, a useful narrowing of the field."
+  ],
+  "Timeline of Singaporean history": [
+   3,
+   "Bukit Timah",
+   "A timeline of the island's past — from early settlement to the present day. The connections here lead into heritage ground where years connect to landmarks."
+  ],
+  "Toa Payoh": [
+   3,
+   "Queenstown, Singapore",
+   "Toa Payoh aw PAH-yoh or toh-, Chinese: 大巴窑 / 大巴窯, Tamil: தோ பாயோ) is a planning area and residential town located in the northern part of the Central Region of the island. Around it, connections lead into streets, districts and landmarks with everyday life around them and the hubs around it."
+  ],
+  "Tony Tan": [
+   3,
+   "Bukit Timah",
+   "A former president and deputy prime minister of the island. Around it, connections lead into broader, better-connected ground, a useful narrowing of the field."
+  ],
+  "Tuas": [
+   3,
+   "West Region, Singapore",
+   "An industrial area at the western tip of the island, near the Second Link. Around it, connections lead into well-known local places and neighbourhoods, a useful narrowing of the field."
+  ],
+  "Vinhomes Times City": [
+   3,
+   "Thai Express (Singapore)",
+   "Vinhomes Times City, commonly referred to as Times City, is an urban complex in Hanoi invested by Vingroup, with a total ground area of 360,367 to 360,500 sqm, total floor area of about 2,181,298 m2 to 2,205,595 m² commenced. This patch leads into streets, districts and landmarks with everyday life around them."
+  ],
+  "West Coast, Singapore": [
+   3,
+   "Boon Lay",
+   "West Coast is a subzone located in the town of Clementi, the western part of the island. It opens onto well-known local places and neighbourhoods, a useful narrowing of the field."
+  ],
+  "Western Islands, Singapore": [
+   3,
+   "Queenstown, Singapore",
+   "Western Islands — a neighbourhood on the island, its history and landmarks. The connections here lead into streets, districts and landmarks with everyday life around them and the hubs around it."
+  ],
+  "Yuhua, Singapore": [
+   3,
+   "Bukit Timah",
+   "Yuhua, officially Joo Hwa until the 1980s, is a subzone region located in the town of Jurong East, Singapore. It opens onto well-known local places and neighbourhoods and the hubs around it."
+  ],
+  "Yunnan, Singapore": [
+   3,
+   "West Region, Singapore",
+   "Yunnan is a subzone located in the town of Jurong West in the West Region of Singapore. Here, the trail leads into well-known local places and neighbourhoods, a useful narrowing of the field."
+  ],
+  "12th Parliament of Singapore": [
+   4,
+   "Desmond Lee (Singaporean politician)",
+   "A past legislature of the island — its members, its sittings and the laws it passed. From here, the trail leads into parliamentary and public-life ground, a broad patch to explore from."
+  ],
+  "13th Parliament of Singapore": [
+   4,
+   "Desmond Lee (Singaporean politician)",
+   "A past legislature of the island — its members, its sittings and the laws it passed. Around it, connections lead into civic institutions and national decision-making, a broad patch to explore from."
+  ],
+  "14th Parliament of Singapore": [
+   4,
+   "Desmond Lee (Singaporean politician)",
+   "A parliament term — the elected members who sat in that session. The connections here lead into government, parties and the people who lead them, where broader connections can open up."
+  ],
+  "15th Parliament of Singapore": [
+   4,
+   "2025 Singaporean general election",
+   "The island's current parliament — its members, its sittings and the laws it passes. That setting leads into government, parties and the people who lead them, where broader connections can open up."
+  ],
+  "1955 Singaporean general election": [
+   4,
+   "2025 Singaporean general election",
+   "An early general election on the island — the parties, the results and what followed. The connections here lead into civic institutions and national decision-making, a broad patch to explore from."
+  ],
+  "1959 Singaporean general election": [
+   4,
+   "Ahmad Ibrahim (Singaporean politician)",
+   "General elections were held on 30 May 1959 to elect all 51 members of the Legislative Assembly. That ground leads into civic institutions and national decision-making and the wider hubs beyond it."
+  ],
+  "1962 Singaporean integration referendum": [
+   4,
+   "Singapore",
+   "The 1962 vote on the terms of merger with Malaysia. From here, the trail leads into local institutions, places and culture and the wider hubs beyond it."
+  ],
+  "1963 Singaporean general election": [
+   4,
+   "2025 Singaporean general election",
+   "A general election from the island's early years — the parties, the results and what followed. Here, the trail leads into civic institutions and national decision-making and the wider hubs beyond it."
+  ],
+  "1968 Singaporean general election": [
+   4,
+   "Singapore",
+   "A general election year — the campaign, the results and the new parliament. From here, the trail leads into parliamentary and public-life ground, where broader connections can open up."
+  ],
+  "1972 Singaporean general election": [
+   4,
+   "Singapore",
+   "A general election from the 1970s — the parties, the results and what followed. This patch leads into civic institutions and national decision-making, where broader connections can open up."
+  ],
+  "1976 Singaporean general election": [
+   4,
+   "Singapore",
+   "General elections were held in local on 23 December 1976 to elect all 69 members of Parliament. It opens onto government, parties and the people who lead them and the wider hubs beyond it."
+  ],
+  "1979 in Singapore": [
+   4,
+   "Bishan, Singapore",
+   "A year page — it gathers the local happenings of that year. Around it, connections lead into heritage ground where years connect to landmarks, a broad patch to explore from."
+  ],
+  "1980 Singaporean general election": [
+   4,
+   "Singapore",
+   "General elections were held in local on 23 December 1980 to elect all 75 members of Parliament. That ground leads into parliamentary and public-life ground, where broader connections can open up."
+  ],
+  "1984 Singaporean general election": [
+   4,
+   "Singapore",
+   "General elections were held in local on 22 December 1984 to elect members of Parliament. This corner leads into government, parties and the people who lead them and the wider hubs beyond it."
+  ],
+  "1987 in Singapore": [
+   4,
+   "Mass Rapid Transit (Singapore)",
+   "The following lists events that happened during 1987 in Singapore. That setting leads into past events tied to places and public life and the wider hubs beyond it."
+  ],
+  "1988 Singaporean general election": [
+   4,
+   "Singapore",
+   "A general election from 1988 — parties, candidates and results. The connections here lead into civic institutions and national decision-making, where broader connections can open up."
+  ],
+  "1989 in Singapore": [
+   4,
+   "Jurong",
+   "A year page — it gathers the local happenings of that year. That ground leads into local history and the institutions it produced, where broader connections can open up."
+  ],
+  "1989 Singapore Open (badminton)": [
+   4,
+   "Kallang",
+   "The 1989 Singapore Open, also known as the Konica Cup - The Invitational Asian Badminton Championships, took place from 21 ~ 26 February 1989 at the Singapore Badminton Hall in Singapore. Here, the trail leads into competition ground with players, seasons and stadiums, where broader connections can open up."
+  ],
+  "1991 Singaporean general election": [
+   4,
+   "Singapore",
+   "A general election year — a local politics page, on home ground. This patch leads into parliamentary and public-life ground and the wider hubs beyond it."
+  ],
+  "1993 Singaporean presidential election": [
+   4,
+   "Singapore",
+   "A presidential election on the island — the candidates and the result. This corner leads into parliamentary and public-life ground, a broad patch to explore from."
+  ],
+  "1997 Singaporean general election": [
+   4,
+   "Singapore",
+   "A general election year — the campaign, the results and the new parliament. From here, the trail leads into parliamentary and public-life ground and the wider hubs beyond it."
+  ],
+  "2001 Singaporean general election": [
+   4,
+   "Singapore",
+   "General elections were held in the island on 3 November 2001 to elect members of Parliament. This corner leads into civic institutions and national decision-making, a broad patch to explore from."
+  ],
+  "2002 Singapore Open (badminton)": [
+   4,
+   "Singapore",
+   "The 2002 the island Open was a badminton tournament held in the island. Its world opens into sporting calendars, venues and local teams and the wider hubs beyond it."
+  ],
+  "2003 in Singapore": [
+   4,
+   "Bishan, Singapore",
+   "A year page — it gathers the local happenings of that year. The connections here lead into past events tied to places and public life and the wider hubs beyond it."
+  ],
+  "2006 Singaporean general election": [
+   4,
+   "Singapore",
+   "General elections were held in local on 6 May 2006 to elect members of Parliament. That ground leads into civic institutions and national decision-making, a broad patch to explore from."
+  ],
+  "2011 Singaporean general election": [
+   4,
+   "Singapore",
+   "An election page — the campaign, the candidates and the result. This corner leads into government, parties and the people who lead them and the wider hubs beyond it."
+  ],
+  "2011 Singaporean presidential election": [
+   4,
+   "Singapore",
+   "A presidential election on the island — the candidates and the result. Its world opens into government, parties and the people who lead them, where broader connections can open up."
+  ],
+  "2012 in Singapore": [
+   4,
+   "Capital punishment in Singapore",
+   "A year page — it gathers the local happenings of that year. That ground leads into heritage ground where years connect to landmarks, where broader connections can open up."
+  ],
+  "2015 Singaporean general election": [
+   4,
+   "Singapore",
+   "A general election on the island — the parties, the candidates and the result. It opens onto civic institutions and national decision-making, a broad patch to explore from."
+  ],
+  "2017 Singaporean presidential election": [
+   4,
+   "Singapore",
+   "A presidential election on the island — the candidates and the result. The connections here lead into government, parties and the people who lead them and the wider hubs beyond it."
+  ],
+  "2019 in Singapore": [
+   4,
+   "Singapore",
+   "A year page — it gathers the local happenings of that year. Here, the trail leads into local history and the institutions it produced, a broad patch to explore from."
+  ],
+  "2020 in Singapore": [
+   4,
+   "Singapore",
+   "A year page — it gathers the local happenings of that year. It opens onto local history and the institutions it produced and the wider hubs beyond it."
+  ],
+  "2020 Singaporean general election": [
+   4,
+   "Singapore",
+   "A general election year — the campaign, the results and the new parliament. This patch leads into civic institutions and national decision-making and the wider hubs beyond it."
+  ],
+  "2022 in Singapore": [
+   4,
+   "Singapore",
+   "A year page — it gathers the local happenings of that year. Around it, connections lead into past events tied to places and public life and the wider hubs beyond it."
+  ],
+  "2023 Albirex Niigata Singapore FC season": [
+   4,
+   "Singapore",
+   "The 2023 season was Albirex Niigata the island FC's 20th consecutive season in the top flight of local football and in the the island Premier League, having joined the league in 2004. The connections here lead into sporting calendars, venues and local teams, a broad patch to explore from."
+  ],
+  "2023 in Singapore": [
+   4,
+   "Singapore",
+   "A year page — it gathers the local happenings of that year. Here, the trail leads into local history and the institutions it produced, a broad patch to explore from."
+  ],
+  "2023 Singaporean presidential election": [
+   4,
+   "Singapore",
+   "An election page — the campaign, the candidates and the result. This patch leads into parliamentary and public-life ground, a broad patch to explore from."
+  ],
+  "2025 in Singapore": [
+   4,
+   "Singapore",
+   "A year page — the local stories and events of that year. Here, the trail leads into past events tied to places and public life, a broad patch to explore from."
+  ],
+  "2025 in Singaporean football": [
+   4,
+   "Singapore",
+   "An overview of the 2025 season of the competitive association football season in the island. That setting leads into competition ground with players, seasons and stadiums and the wider hubs beyond it."
+  ],
+  "2026–27 in Singaporean football": [
+   4,
+   "Singapore",
+   "An overview of the 2026–27 season of the competitive association football season in the island. That ground leads into organised sport and the public places around it, a broad patch to explore from."
+  ],
+  "Architecture of Singapore": [
+   4,
+   "Singapore",
+   "A page about the island's buildings and design — old shophouses, towers and landmarks. That ground leads into national occasions, community causes and shared routines and the wider hubs beyond it."
+  ],
+  "Art and architecture on the Mass Rapid Transit (Singapore)": [
+   4,
+   "Singapore",
+   "A page about the art and design found in and around the island's train stations. The connections here lead into lines and interchanges that tie districts together, where broader connections can open up."
+  ],
+  "Aviation in Singapore": [
+   4,
+   "Singapore Police Force",
+   "A year page — it gathers the local happenings of that year. Around it, connections lead into companies, money and the institutions around them, where broader connections can open up."
+  ],
+  "Beach Road, Singapore": [
+   4,
+   "Downtown Core",
+   "Beach Road — a neighbourhood on the island, its history and landmarks. That ground leads into streets, districts and landmarks with everyday life around them and the wider hubs beyond it."
+  ],
+  "Bidadari, Singapore": [
+   4,
+   "Central Region, Singapore",
+   "Bidadari is a housing estate and a subzone of Toa Payoh planning area. The connections here lead into heartland towns, neighbourhoods and local landmarks and the wider hubs beyond it."
+  ],
+  "By-elections in Singapore": [
+   4,
+   "Singapore",
+   "A page about by-elections here — when seats fall vacant and how they are filled. That ground leads into parliamentary and public-life ground, where broader connections can open up."
+  ],
+  "Cabinet of Singapore": [
+   4,
+   "Singapore",
+   "The Cabinet of the island forms the executive branch of the Government of the island together with the President. It opens onto civic institutions and national decision-making, where broader connections can open up."
+  ],
+  "Catholic High School, Singapore": [
+   4,
+   "Bishan, Singapore",
+   "A government-aided autonomous Catholic boys' school founded in 1935 by a French missionary. The connections here lead into students, teachers and long-lived local institutions, a broad patch to explore from."
+  ],
+  "Central Area, Singapore": [
+   4,
+   "Singapore",
+   "The city-centre area — it covers the downtown districts around the bay. Its world opens into named corners of the island and their nearby hubs, where broader connections can open up."
+  ],
+  "Central Expressway, Singapore": [
+   4,
+   "Bishan, Singapore",
+   "A major expressway connecting the city centre with the northern residential towns. Around it, connections lead into the island's transport web and the places along it, a broad patch to explore from."
+  ],
+  "Chinatown, Singapore": [
+   4,
+   "Singapore",
+   "A historic district in the city centre — old shophouses, temples and hawker streets, right in the local world. It opens onto well-known local places and neighbourhoods, a broad patch to explore from."
+  ],
+  "Chinese language romanisation in Singapore": [
+   4,
+   "Singapore",
+   "The romanisation of the Chinese languages in the island is not dictated by a single policy, nor is its policy implementation consistent, as the local Chinese community is composed of a myriad of topolect groups. This patch leads into national occasions, community causes and shared routines, where broader connections can open up."
+  ],
+  "Climate change in Singapore": [
+   4,
+   "Singapore",
+   "The island adopts a proactive long-term effort in addressing rising sea-levels, temperature increases due to global warming, and reducing greenhouse gas emissions. That setting leads into green and waterside corners of the island and the wider hubs beyond it."
+  ],
+  "Coat of arms of Singapore": [
+   4,
+   "Singapore",
+   "The island's coat of arms — its shield, its supporters and what they stand for. From here, the trail leads into Singapore public life and everyday culture, where broader connections can open up."
+  ],
+  "Community gardening in Singapore": [
+   4,
+   "Singapore",
+   "Residents growing plants together in shared plots in their neighbourhoods. That ground leads into island life, from neighbourhoods to national bodies, a broad patch to explore from."
+  ],
+  "Constituencies of Singapore": [
+   4,
+   "Singapore",
+   "A page about the island's electoral divisions — constituencies and their boundaries. Here, the trail leads into parliamentary and public-life ground, where broader connections can open up."
+  ],
+  "Constitution of Singapore": [
+   4,
+   "Singapore",
+   "The supreme law of the land — the document that sets out rights and government. That setting leads into legal institutions and how public rules are applied and the wider hubs beyond it."
+  ],
+  "Court of Appeal of Singapore": [
+   4,
+   "Singapore",
+   "The highest court here — the final word on appeals. That ground leads into courts, rights and the bodies that uphold them, a broad patch to explore from."
+  ],
+  "Culture of Singapore": [
+   4,
+   "Little India, Singapore",
+   "A page about the island's way of life — its food, festivals, arts and everyday customs. The connections here lead into national occasions, community causes and shared routines, a broad patch to explore from."
+  ],
+  "Dairy farming in Singapore": [
+   4,
+   "Agriculture in Singapore",
+   "Dairy Farming in Singapore was an important agricultural industry in the late 19th to early 20th centuries, as it was the only source of fresh milk for the population, before technological improvements enabled large-scale. The connections here lead into broader Singapore ground, where broader connections can open up."
+  ],
+  "Death in Singapore": [
+   4,
+   "Singapore",
+   "Deaths in the island offset the population increase from live births. That ground leads into public-health and community ground, a broad patch to explore from."
+  ],
+  "East Coast Road, Singapore": [
+   4,
+   "Downtown Line",
+   "A road along the east coast — shops, homes and old landmarks line it. This corner leads into heartland towns, neighbourhoods and local landmarks, a broad patch to explore from."
+  ],
+  "East Region, Singapore": [
+   4,
+   "Singapore",
+   "The East Region is one of the five regions in the city-state of the island. That setting leads into well-known local places and neighbourhoods and the wider hubs beyond it."
+  ],
+  "Economy of Singapore": [
+   4,
+   "Singapore",
+   "A page about how the island earns its living — trade, finance and tourism. That ground leads into business, trade and public economic life, where broader connections can open up."
+  ],
+  "Elections Department Singapore": [
+   4,
+   "2025 Singaporean general election",
+   "The body that runs the island's elections — a local institution page. Here, the trail leads into parliamentary and public-life ground and the wider hubs beyond it."
+  ],
+  "Elections in Singapore": [
+   4,
+   "2025 Singaporean general election",
+   "Elections in Singapore comprise two types: parliamentary and presidential elections. Its world opens into government, parties and the people who lead them and the wider hubs beyond it."
+  ],
+  "Electoral boundary changes of the 2020 Singaporean general election": [
+   4,
+   "Jurong West",
+   "How the electoral map was redrawn before the 2020 vote — new boundaries and wards. Here, the trail leads into civic institutions and national decision-making, a broad patch to explore from."
+  ],
+  "Electoral boundary changes of the 2025 Singaporean general election": [
+   4,
+   "2025 Singaporean general election",
+   "A general election on the island — the parties, the candidates and the result. From here, the trail leads into parliamentary and public-life ground and the wider hubs beyond it."
+  ],
+  "Emerald Hill, Singapore": [
+   4,
+   "Singapore",
+   "A quiet residential enclave near Orchard Road — old houses and a village feel. This patch leads into streets, districts and landmarks with everyday life around them, where broader connections can open up."
+  ],
+  "Energy in Singapore": [
+   4,
+   "Singapore",
+   "Energy in the island is critically influenced by its strategic position in maritime Southeast Asia, nestled between Malaysia and the the island Strait, near essential maritime routes like the Straits of Malacca and the South. The connections here lead into local institutions, places and culture and the wider hubs beyond it."
+  ],
+  "Enterprise Singapore": [
+   4,
+   "Singapore",
+   "Enterprise the island is a statutory board under the Ministry of Energy, Trade and Industry of the Government of the island. Around it, connections lead into companies, money and the institutions around them, a broad patch to explore from."
+  ],
+  "Esplanade, Singapore": [
+   4,
+   "Singapore",
+   "A page about the island's buildings, gardens or landmarks. Its world opens into national occasions, community causes and shared routines and the wider hubs beyond it."
+  ],
+  "Expressways of Singapore": [
+   4,
+   "Singapore",
+   "The island's highways — a local infrastructure page, on home ground. That setting leads into lines and interchanges that tie districts together and the wider hubs beyond it."
+  ],
+  "Fares and ticketing on the Mass Rapid Transit (Singapore)": [
+   4,
+   "Singapore",
+   "A piece of the train network — a line, a station, or how fares work. That ground leads into lines and interchanges that tie districts together, a broad patch to explore from."
+  ],
+  "Fernvale, Singapore": [
+   4,
+   "Singapore",
+   "Fernvale is a neighbourhood of Sengkang New Town in the island. That ground leads into well-known local places and neighbourhoods, where broader connections can open up."
+  ],
+  "Foreign relations of Singapore": [
+   4,
+   "Singapore",
+   "A page about the island's ties with other countries — a core local topic. That setting leads into business, trade and public economic life, where broader connections can open up."
+  ],
+  "Foreign territories in Singapore": [
+   4,
+   "Singapore",
+   "Foreign countries own territory in the island that still fall under the island's sovereignty and are subjected to the island's laws and jurisdiction. The connections here lead into local institutions, places and culture, a broad patch to explore from."
+  ],
+  "Former City Hall, Singapore": [
+   4,
+   "Singapore",
+   "Former City Hall — a neighbourhood on the island, its history and landmarks. That ground leads into heartland towns, neighbourhoods and local landmarks, a broad patch to explore from."
+  ],
+  "General elections in Singapore": [
+   4,
+   "2025 Singaporean general election",
+   "A page about the island's elections — voting, parties and results over the years. Here, the trail leads into government, parties and the people who lead them, where broader connections can open up."
+  ],
+  "Government of Singapore": [
+   4,
+   "Singapore",
+   "The government of the island is defined by the Constitution of the Republic of the island to consist of the president and the executive. Here, the trail leads into civic institutions and national decision-making, a broad patch to explore from."
+  ],
+  "High Court of Singapore": [
+   4,
+   "Singapore",
+   "The island's High Court — trials and appeals in the local courts. This patch leads into courts, rights and the bodies that uphold them, a broad patch to explore from."
+  ],
+  "History of the Mass Rapid Transit (Singapore)": [
+   4,
+   "Singapore",
+   "The story of the island's train network — how it grew line by line over the decades. This patch leads into the island's transport web and the places along it and the wider hubs beyond it."
+  ],
+  "Human rights in Singapore": [
+   4,
+   "Singapore",
+   "Since the island's independence in 1965, the human rights of the islandans have been set out in the Constitution of the island and include rights found in subsequent amendments and referendums. From here, the trail leads into local institutions, places and culture and the wider hubs beyond it."
+  ],
+  "Immigration to Singapore": [
+   4,
+   "Singapore",
+   "A page about people moving here to live and work — who comes, and under what rules. Here, the trail leads into island life, from neighbourhoods to national bodies, a broad patch to explore from."
+  ],
+  "Johor Bahru–Singapore Rapid Transit System": [
+   4,
+   "Singapore",
+   "A cross-border rail link being built between Woodlands and Johor Bahru. It opens onto named corners of the island and their nearby hubs, a broad patch to explore from."
+  ],
+  "Kovan, Singapore": [
+   4,
+   "Singapore",
+   "A place on the island — a town, district or the way the island is divided. This patch leads into named corners of the island and their nearby hubs, where broader connections can open up."
+  ],
+  "Lavender, Singapore": [
+   4,
+   "Singapore",
+   "Lavender — a neighbourhood on the island, its history and landmarks. That ground leads into streets, districts and landmarks with everyday life around them, a broad patch to explore from."
+  ],
+  "Leader of the House (Singapore)": [
+   4,
+   "Desmond Lee (Singaporean politician)",
+   "The minister who runs parliament's daily business — scheduling debates and guiding bills. From here, the trail leads into commercial ground where firms and founders connect, a broad patch to explore from."
+  ],
+  "Leader of the Opposition (Singapore)": [
+   4,
+   "Singapore",
+   "The formal role given to the leader of the largest opposition party in parliament. Here, the trail leads into broader Singapore ground, a broad patch to explore from."
+  ],
+  "Marina Bay, Singapore": [
+   4,
+   "Singapore",
+   "The bay area downtown — the waterfront, the skyline and the big attractions. Its world opens into named corners of the island and their nearby hubs, a broad patch to explore from."
+  ],
+  "Mark Lee (Singaporean actor)": [
+   4,
+   "Singapore",
+   "A local actor and comedian — a familiar face on screen and stage. This corner leads into public lives tied to institutions and places, a broad patch to explore from."
+  ],
+  "Middle Road, Singapore": [
+   4,
+   "Downtown Core",
+   "A road in the central area, lined with shophouses, temples and museums. Here, the trail leads into heartland towns, neighbourhoods and local landmarks and the wider hubs beyond it."
+  ],
+  "Newton, Singapore": [
+   4,
+   "Central Region, Singapore",
+   "Newton — a neighbourhood on the island, its history and landmarks. Around it, connections lead into well-known local places and neighbourhoods, where broader connections can open up."
+  ],
+  "North–South Corridor, Singapore": [
+   4,
+   "Singapore",
+   "The North–South Corridor , originally conceptualised as the North–South Expressway , is an under-construction expressway in Singapore that will be the country's 11th network of expressways when completed. Its world opens into streets, districts and landmarks with everyday life around them and the wider hubs beyond it."
+  ],
+  "Outram, Singapore": [
+   4,
+   "Singapore",
+   "Outram — a neighbourhood on the island, its history and landmarks. It opens onto named corners of the island and their nearby hubs, a broad patch to explore from."
+  ],
+  "Politics of Singapore": [
+   4,
+   "Singapore",
+   "A page about how the island is governed — parties, elections and public life. From here, the trail leads into parliamentary and public-life ground and the wider hubs beyond it."
+  ],
+  "Progress Singapore Party": [
+   4,
+   "2025 Singaporean general election",
+   "The Progress Singapore Party is a political party in Singapore. That setting leads into island life, from neighbourhoods to national bodies and the wider hubs beyond it."
+  ],
+  "Reserves of the Government of Singapore": [
+   4,
+   "Lawrence Wong",
+   "The reserves of the Government of Singapore are the investment assets of the Singaporean state, including those of the Ministry of Finance, the statutory boards, the Monetary Authority of Singapore, GIC Private Limited , and. The connections here lead into government, parties and the people who lead them and the wider hubs beyond it."
+  ],
+  "River Valley, Singapore": [
+   4,
+   "Singapore",
+   "River Valley — a neighbourhood on the island, its history and landmarks. The connections here lead into parks, waterways and the districts beside them, a broad patch to explore from."
+  ],
+  "Singapore national football team": [
+   4,
+   "Singapore",
+   "A national football side — its players, matches and record. Its world opens into organised sport and the public places around it, where broader connections can open up."
+  ],
+  "Singapore national football team results (2000–2019)": [
+   4,
+   "Singapore",
+   "A national football side — its players, matches and record. The connections here lead into sporting calendars, venues and local teams, a broad patch to explore from."
+  ],
+  "Singapore national football team results (2020–present)": [
+   4,
+   "Singapore",
+   "A national football side — its players, matches and record. It opens onto competition ground with players, seasons and stadiums, where broader connections can open up."
+  ],
+  "Singapore national football team results (unofficial matches)": [
+   4,
+   "Singapore",
+   "A national football side — its players, matches and record. Its world opens into sporting calendars, venues and local teams, a broad patch to explore from."
+  ],
+  "Singapore national under-17 football team": [
+   4,
+   "Singapore",
+   "A national football side — its players, matches and record. That setting leads into competition ground with players, seasons and stadiums, where broader connections can open up."
+  ],
+  "Singapore Rail Test Centre": [
+   4,
+   "Circle Line (Singapore)",
+   "A facility for testing trains and rail systems before they enter service. Here, the trail leads into the island's transport web and the places along it, a broad patch to explore from."
+  ],
+  "Singapore River": [
+   4,
+   "Singapore",
+   "The river through the city centre — quays, bridges and old warehouses along it. That setting leads into parks, waterways and the districts beside them, a broad patch to explore from."
+  ],
+  "Singapore Women's Hall of Fame": [
+   4,
+   "Singapore",
+   "The the island Women's Hall of Fame is a virtual hall of fame that honors and documents the lives of historically significant women in the island. This patch leads into island life, from neighbourhoods to national bodies, where broader connections can open up."
+  ],
+  "Speaker of the Parliament of Singapore": [
+   4,
+   "Holland–Bukit Timah Group Representation Constituency",
+   "The speaker of the Parliament of Singapore is the presiding officer of the Parliament of Singapore. This patch leads into parliamentary and public-life ground, where broader connections can open up."
+  ],
+  "Thomson, Singapore": [
+   4,
+   "Singapore",
+   "Thomson is a subzone within the planning area of Bishan, Singapore. From here, the trail leads into heartland towns, neighbourhoods and local landmarks and the wider hubs beyond it."
+  ],
+  "Tourism in Singapore": [
+   4,
+   "Singapore",
+   "A round-up of the island's sights and places to visit — the big garden attraction is one of the headline stops. That ground leads into companies, money and the institutions around them and the wider hubs beyond it."
+  ],
+  "Transport in Singapore": [
+   4,
+   "Singapore",
+   "A page about getting around the island — trains, buses, roads and the harbour. That ground leads into routes, stations and the neighbourhoods they serve and the wider hubs beyond it."
+  ],
+  "Unmanned aircraft in Singapore": [
+   4,
+   "Bishan, Singapore",
+   "According to the Civil Aviation Authority of Singapore , an unmanned aircraft , commonly known as a drone, is operated without a pilot on board. This patch leads into business, trade and public economic life and the wider hubs beyond it."
+  ],
+  "Voting rights in Singapore": [
+   4,
+   "Singapore",
+   "Who can vote on the island, and how that right developed over time. This corner leads into legal institutions and how public rules are applied and the wider hubs beyond it."
+  ],
+  "Woodlands, Singapore": [
+   4,
+   "Singapore",
+   "Woodlands — a neighbourhood on the island, its history and landmarks. This patch leads into streets, districts and landmarks with everyday life around them, where broader connections can open up."
+  ],
+  "World War II": [
+   4,
+   "Fall of Singapore",
+   "The global conflict of 1939 to 1945 between the Allies and the Axis powers. This corner leads into busy ground where names and places gather, where broader connections can open up."
+  ],
+  "1948 Singaporean general election": [
+   5,
+   "World War II",
+   "General elections were held in Singapore for the first time on 20 March 1948 to elect six members of the Legislative Council. This corner leads into parliamentary and public-life ground, where broader connections can open up."
+  ],
+  "1950 in Singapore": [
+   5,
+   "2022 in Singapore",
+   "A year page — it gathers the local happenings of that year. It opens onto heritage ground where years connect to landmarks, where broader connections can open up."
+  ],
+  "1951 Singaporean general election": [
+   5,
+   "1959 Singaporean general election",
+   "An early general election — candidates, parties and results from 1951. This corner leads into parliamentary and public-life ground, a broad patch to explore from."
+  ],
+  "1957 Singapore City Council election": [
+   5,
+   "1959 Singaporean general election",
+   "The 1957 Singapore City Council elections were the first in which all council seats were filled through direct popular vote, following the removal of appointed positions. This patch leads into parliamentary and public-life ground, a broad patch to explore from."
+  ],
+  "1957 Singaporean by-elections": [
+   5,
+   "1959 Singaporean general election",
+   "A by-election was held on 29 June 1957, with nomination day occurring on 18 May 1957 in both the constituencies of Cairnhill and Tanjong Pagar. This patch leads into parliamentary and public-life ground, where broader connections can open up."
+  ],
+  "1959 in Singapore": [
+   5,
+   "1959 Singaporean general election",
+   "A year page — it gathers the local happenings of that year. This corner leads into past events tied to places and public life, a broad patch to explore from."
+  ],
+  "1966 in Singapore": [
+   5,
+   "World War II",
+   "A year page — it gathers the local happenings of that year. Its world opens into heritage ground where years connect to landmarks, a broad patch to explore from."
+  ],
+  "1966 Singaporean by-elections": [
+   5,
+   "2011 Singaporean general election",
+   "The 1966 Singaporean by-elections were held over eleven months from 18 January through 2 November for seven constituencies. That setting leads into parliamentary and public-life ground and the wider hubs beyond it."
+  ],
+  "1967 Singaporean by-elections": [
+   5,
+   "1968 Singaporean general election",
+   "The 1967 by-elections were held on 7 March 1967, precipitated following a series of resignations of Barisan Sosialis's MPs which occurred the year before on 5 December 1966. Its world opens into parliamentary and public-life ground, a broad patch to explore from."
+  ],
+  "1967 Singaporean presidential election": [
+   5,
+   "Constitution of Singapore",
+   "A presidential election on the island — the candidates and the result. From here, the trail leads into civic institutions and national decision-making, where broader connections can open up."
+  ],
+  "1968 in Singapore": [
+   5,
+   "Mark Lee (Singaporean actor)",
+   "A year page — it gathers the local happenings of that year. From here, the trail leads into past events tied to places and public life, a broad patch to explore from."
+  ],
+  "1969 in Singapore": [
+   5,
+   "2025 in Singapore",
+   "A year page — the local events and milestones of that year. That ground leads into past events tied to places and public life, a broad patch to explore from."
+  ],
+  "1970 in Singapore": [
+   5,
+   "14th Parliament of Singapore",
+   "A year page — it gathers the local happenings of that year. Here, the trail leads into past events tied to places and public life and the wider hubs beyond it."
+  ],
+  "1970 Singaporean presidential election": [
+   5,
+   "1959 Singaporean general election",
+   "A presidential election from 1970 — the candidates and the result. The connections here lead into civic institutions and national decision-making, a broad patch to explore from."
+  ],
+  "1974 in Singapore": [
+   5,
+   "World War II",
+   "A year page — it gathers the local happenings of that year. Around it, connections lead into heritage ground where years connect to landmarks, where broader connections can open up."
+  ],
+  "1975 in Singapore": [
+   5,
+   "1955 Singaporean general election",
+   "A year page — it gathers the local happenings of that year. It opens onto past events tied to places and public life, where broader connections can open up."
+  ],
+  "1982 in Singapore": [
+   5,
+   "1955 Singaporean general election",
+   "A year page — it gathers the local happenings of that year. It opens onto heritage ground where years connect to landmarks, where broader connections can open up."
+  ],
+  "1986 in Singapore": [
+   5,
+   "Chinatown, Singapore",
+   "A year page — it gathers the local happenings of that year. Its world opens into past events tied to places and public life, where broader connections can open up."
+  ],
+  "1991 in Singapore": [
+   5,
+   "World War II",
+   "A year page — the local events and milestones of that year. The connections here lead into past events tied to places and public life and the wider hubs beyond it."
+  ],
+  "1999 in Singapore": [
+   5,
+   "World War II",
+   "A year page — it gathers the island's happenings from that year. Its world opens into heritage ground where years connect to landmarks, a broad patch to explore from."
+  ],
+  "1st Parliament of Singapore": [
+   5,
+   "1963 Singaporean general election",
+   "A past legislature of the island — its members, its sittings and the laws it passed. This patch leads into government, parties and the people who lead them, where broader connections can open up."
+  ],
+  "2011 in Singapore": [
+   5,
+   "Constituencies of Singapore",
+   "A year page — it gathers the local happenings of that year. This patch leads into local history and the institutions it produced, where broader connections can open up."
+  ],
+  "2016 in Singapore": [
+   5,
+   "Expressways of Singapore",
+   "A year page — it gathers the local happenings of that year. Here, the trail leads into heritage ground where years connect to landmarks, a broad patch to explore from."
+  ],
+  "2018 North Korea–United States Singapore Summit": [
+   5,
+   "Central Area, Singapore",
+   "A summit held here — the leaders of North Korea and the United States met in the city. Around it, connections lead into companies, money and the institutions around them and the wider hubs beyond it."
+  ],
+  "2nd Parliament of Singapore": [
+   5,
+   "1968 Singaporean general election",
+   "The 2nd the legislature was a meeting of the the legislature. That ground leads into government, parties and the people who lead them and the wider hubs beyond it."
+  ],
+  "3rd Legislative Assembly of Singapore": [
+   5,
+   "1963 Singaporean general election",
+   "A past legislature of the island — its members, its sittings and the laws it passed. Its world opens into government, parties and the people who lead them, where broader connections can open up."
+  ],
+  "3rd Parliament of Singapore": [
+   5,
+   "1972 Singaporean general election",
+   "A past legislature of the island — its members, its sittings and the laws it passed. This patch leads into parliamentary and public-life ground and the wider hubs beyond it."
+  ],
+  "Bidadari Park": [
+   5,
+   "Bidadari, Singapore",
+   "The Bidadari Park is a wooded urban park located at Bidadari, bounded by Bidadari Park Drive and Upper Aljunied Road, in Singapore. From here, the trail leads into parks, waterways and the districts beside them, where broader connections can open up."
+  ],
+  "Catholic education in Singapore": [
+   5,
+   "Catholic High School, Singapore",
+   "Catholic schools on the island and the church's long involvement in education. That setting leads into education ground tied to neighbourhoods and institutions, where broader connections can open up."
+  ],
+  "Economic statistics of Singapore": [
+   5,
+   "Economy of Singapore",
+   "This article contains economic statistics of the country Singapore. Its world opens into business, trade and public economic life, where broader connections can open up."
+  ],
+  "Environmental issues in Singapore": [
+   5,
+   "Climate change in Singapore",
+   "Environmental issues in Singapore include air pollution, water pollution, and deforestation. Its world opens into island life, from neighbourhoods to national bodies and the wider hubs beyond it."
+  ],
+  "Judicial system of Singapore": [
+   5,
+   "Constitution of Singapore",
+   "The courts and legal institutions that administer justice on the island. That setting leads into island life, from neighbourhoods to national bodies and the wider hubs beyond it."
+  ],
+  "Kembangan, Singapore": [
+   5,
+   "East Region, Singapore",
+   "Kembangan — a neighbourhood on the island, its history and landmarks. Here, the trail leads into named corners of the island and their nearby hubs, where broader connections can open up."
+  ],
+  "Labour Party (Singapore)": [
+   5,
+   "1955 Singaporean general election",
+   "The Singapore Labour Party was a political party in Singapore founded on 1 September 1948 by trade unionists. Around it, connections lead into island life, from neighbourhoods to national bodies, a broad patch to explore from."
+  ],
+  "Legislative Assembly of Singapore": [
+   5,
+   "1955 Singaporean general election",
+   "A past legislature of the island — its members, its sittings and the laws it passed. From here, the trail leads into civic institutions and national decision-making, where broader connections can open up."
+  ],
+  "Legislative Council of Singapore": [
+   5,
+   "World War II",
+   "The Legislative Council of the Colony of Singapore was the legislative council of Singapore that assisted the governor in making laws in the colony. Its world opens into local institutions, places and culture, where broader connections can open up."
+  ],
+  "Lists of members of parliament in Singapore": [
+   5,
+   "14th Parliament of Singapore",
+   "Lists of the members of parliament here — who sat in each term. Its world opens into parliamentary and public-life ground, a broad patch to explore from."
+  ],
+  "Loyang, Singapore": [
+   5,
+   "East Region, Singapore",
+   "Loyang — a neighbourhood on the island, its history and landmarks. From here, the trail leads into named corners of the island and their nearby hubs, where broader connections can open up."
+  ],
+  "Ministry of Law (Singapore)": [
+   5,
+   "1959 Singaporean general election",
+   "The Ministry of Law is a ministry of the Government of Singapore responsible for the advancement in access to justice, the rule of law, the economy and society through policy, law and services. Its world opens into courts, rights and the bodies that uphold them, where broader connections can open up."
+  ],
+  "National Theatre, Singapore": [
+   5,
+   "Central Expressway, Singapore",
+   "The National Theatre was built on the slope of Fort Canning Park along River Valley Road in the Museum Planning Area of Singapore. Here, the trail leads into music, broadcasts and the audiences around them and the wider hubs beyond it."
+  ],
+  "Robinson Road, Singapore": [
+   5,
+   "Central Area, Singapore",
+   "A major trunk road in the downtown core. The connections here lead into well-known local places and neighbourhoods and the wider hubs beyond it."
+  ],
+  "Sentosa Development Corporation": [
+   5,
+   "Government of Singapore",
+   "The statutory board that manages Sentosa island and its attractions. Its world opens into broader, better-connected ground and the wider hubs beyond it."
+  ],
+  "Separation of powers in Singapore": [
+   5,
+   "Cabinet of Singapore",
+   "The Separation of powers in Singapore is governed by Constitution of the Republic of Singapore, which splits the power to govern the country between three branches of government – the parliament, which makes laws; the. That ground leads into local institutions, places and culture and the wider hubs beyond it."
+  ],
+  "Singapore Crocodile Farm": [
+   5,
+   "World War II",
+   "A former crocodile farm on Upper Serangoon Road, once a well-known reptile attraction. That ground leads into named corners of the island and their nearby hubs and the wider hubs beyond it."
+  ],
+  "Suicide in Singapore": [
+   5,
+   "Death in Singapore",
+   "Suicide cases in Singapore have been rising in recent years, with rates of suicide increasing for all demographics. It opens onto social topics tied to support and public services and the wider hubs beyond it."
+  ],
+  "1950 Singapore Municipal Commission election": [
+   6,
+   "Labour Party (Singapore)",
+   "An early municipal election held on the island in 1950. The connections here lead into government, parties and the people who lead them, a broad patch to explore from."
+  ],
+  "1951 in Singapore": [
+   6,
+   "1951 Singaporean general election",
+   "A list of events that happened during 1951 in the colony. Its world opens into past events tied to places and public life and the wider hubs beyond it."
+  ],
+  "1951 Singapore City Council election": [
+   6,
+   "Labour Party (Singapore)",
+   "A city council election held on the island in 1951. Its world opens into parliamentary and public-life ground, a broad patch to explore from."
+  ],
+  "1951 Singapore general election": [
+   6,
+   "1951 Singaporean general election",
+   "A general election on the island — the parties, the candidates and the result. That setting leads into government, parties and the people who lead them and the wider hubs beyond it."
+  ],
+  "1952 Singapore City Council election": [
+   6,
+   "Labour Party (Singapore)",
+   "A city council election held on the island in 1952. Around it, connections lead into civic institutions and national decision-making, a broad patch to explore from."
+  ],
+  "1953 Singapore City Council election": [
+   6,
+   "Labour Party (Singapore)",
+   "A city council election held on the island in 1953. This patch leads into parliamentary and public-life ground and the wider hubs beyond it."
+  ],
+  "1957 in Singapore": [
+   6,
+   "1957 Singapore City Council election",
+   "A year page — it gathers the local happenings of that year. Here, the trail leads into heritage ground where years connect to landmarks, a broad patch to explore from."
+  ],
+  "April 1949 Singapore Municipal Commission election": [
+   6,
+   "Labour Party (Singapore)",
+   "An early municipal election held on the island in April 1949. This patch leads into government, parties and the people who lead them, a broad patch to explore from."
+  ],
+  "Capella Resort, Singapore": [
+   6,
+   "2018 North Korea–United States Singapore Summit",
+   "A resort on Sentosa — a luxury stay among the island's greenery. From here, the trail leads into business, trade and public economic life and the wider hubs beyond it."
+  ],
+  "December 1949 Singapore Municipal Commission election": [
+   6,
+   "Labour Party (Singapore)",
+   "An early municipal election held on the island in December 1949. It opens onto parliamentary and public-life ground, where broader connections can open up."
+  ],
+  "Progressive Party (Singapore)": [
+   6,
+   "1951 Singaporean general election",
+   "The Singapore Progressive Party , or simply the Progressive Party, was a conservative political party in Singapore that was formed in 1947. From here, the trail leads into island life, from neighbourhoods to national bodies, a broad patch to explore from."
+  ],
+  "Shangri-La Hotel, Singapore": [
+   6,
+   "2018 North Korea–United States Singapore Summit",
+   "A hotel in the city — a well-known stay near Orchard Road. This patch leads into well-known local places and neighbourhoods, where broader connections can open up."
+  ],
+  "Singapore general election, 1951": [
+   6,
+   "1951 Singaporean general election",
+   "A general election on the island — the parties, the candidates and the result. Here, the trail leads into parliamentary and public-life ground, where broader connections can open up."
+  ],
+  "Singapore Mint": [
+   6,
+   "2018 North Korea–United States Singapore Summit",
+   "A mint that produces coins and medallions. It opens onto local institutions, places and culture, where broader connections can open up."
+  ],
+  "Singaporean general election, 1951": [
+   6,
+   "1951 Singaporean general election",
+   "A general election on the island — the parties, the candidates and the result. It opens onto civic institutions and national decision-making, a broad patch to explore from."
+  ],
+  "List of restaurants in Singapore": [
+   1,
+   "Crystal Jade",
+   "A list of notable dining places in Singapore. That setting sits among named dining rooms where individual names stand out, so scan its most specific connections."
+  ],
+  "List of Michelin-starred restaurants in Singapore": [
+   1,
+   "Crystal Jade",
+   "A list of the island's starred dining rooms by year. That setting sits among named dining rooms where individual names stand out, so scan its most specific connections."
+  ],
+  "List of Michelin starred restaurants in Singapore": [
+   1,
+   "Crystal Jade",
+   "A list of the island's starred dining rooms by year. That setting sits among named dining rooms where individual names stand out, so scan its most specific connections."
+  ],
+  "List of Chinese restaurants": [
+   1,
+   "Crystal Jade",
+   "A list of Chinese dining places around the world. That setting sits among named dining rooms where individual names stand out, so scan its most specific connections."
+  ],
+  "Nan Nan Resources": [
+   1,
+   "Crystal Jade",
+   "A Hong Kong-listed investment company with property and resource interests. Its world opens into business names and the people behind them and the hubs around it."
+  ],
+  "Tôn Đức Thắng Boulevard": [
+   1,
+   "Crystal Jade",
+   "A major boulevard in Ho Chi Minh City along the Saigon River. This corner leads into city places and the names gathered around them, where broader connections can open up."
+  ],
+  "Crystal Jade Culinary Concept Holdings": [
+   0,
+   null,
+   null
+  ],
+  "Singaporean cuisine": [
+   2,
+   "List of restaurants in Singapore",
+   "The island's food culture, from hawker dishes to family recipes. From here, the trail leads into dining rooms and the names gathered around them, where narrower connections can open up."
+  ],
+  "Cuisine of Singapore": [
+   2,
+   "List of restaurants in Singapore",
+   "The island's food culture, from hawker dishes to family recipes. From here, the trail leads into dining rooms and the names gathered around them, where narrower connections can open up."
+  ],
+  "Gastronomy in Singapore": [
+   2,
+   "List of restaurants in Singapore",
+   "The island's dining scene and how it has grown. From here, the trail leads into dining rooms and the names gathered around them, where narrower connections can open up."
+  ],
+  "Great World, Singapore": [
+   2,
+   "List of restaurants in Singapore",
+   "A shopping mall in the River Valley area with a long history. This corner leads into well-known local places and the names gathered around them, where narrower connections can open up."
+  ],
+  "Candlenut Kitchen": [
+   2,
+   "List of restaurants in Singapore",
+   "A Peranakan restaurant in Dempsey Hill. That setting sits among celebrated dining rooms and the guides that gather them, so scan its most specific connections."
+  ],
+  "Les Amis (restaurant)": [
+   2,
+   "List of restaurants in Singapore",
+   "A French fine-dining restaurant in the Orchard area. That setting sits among celebrated dining rooms and the guides that gather them, so scan its most specific connections."
+  ],
+  "Saint Pierre (restaurant)": [
+   2,
+   "List of restaurants in Singapore",
+   "A French fine-dining restaurant at One Fullerton. That setting sits among celebrated dining rooms and the guides that gather them, so scan its most specific connections."
+  ],
+  "Jigger & Pony": [
+   2,
+   "List of restaurants in Singapore",
+   "A cocktail bar in the Amara Hotel in Tanjong Pagar. That setting sits among celebrated dining rooms and bars and the guides that gather them, so scan its most specific connections."
+  ],
+  "Restaurant André": [
+   2,
+   "List of restaurants in Singapore",
+   "A former fine-dining restaurant in Bukit Pasoh run by André Chiang. That setting sits among celebrated dining rooms and the guides that gather them, so scan its most specific connections."
+  ],
+  "Rhubarb Le Restaurant": [
+   2,
+   "List of restaurants in Singapore",
+   "A French restaurant in Duxton Hill. That setting sits among celebrated dining rooms and the guides that gather them, so scan its most specific connections."
+  ],
+  "Michelin Guide": [
+   2,
+   "List of Michelin-starred restaurants in Singapore",
+   "The famous guidebook series rating dining rooms around the world. Its world opens into celebrated dining rooms and the cities that gather them and the hubs around it."
+  ],
+  "Tangs": [
+   2,
+   "Holland Village, Singapore",
+   "A department store chain founded in Singapore. This corner leads into well-known local places and neighbourhoods, where narrower connections can open up."
+  ],
+  "Anglo-Chinese School": [
+   2,
+   "Holland Village, Singapore",
+   "A family of Methodist schools in Singapore. This corner leads into well-known local places and neighbourhoods, where narrower connections can open up."
+  ]
+ }
 }

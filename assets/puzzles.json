@@ -212,16 +212,14 @@
       "World War II": "The war reached this island directly — look for the local chapter of that story.",
       "Fall of Singapore": "The fighting centred on the island's high ground and western approaches — head for that part of the island.",
       "Bukit Timah": "Nearby neighbourhoods are linked from here — a lively village centre is close by.",
-      "Holland Village": "This neighbourhood is part of the wider island story — zoom out to the hub page.",
-      "Singapore": "The island's best-known local brands are gathered here — look among the familiar names."
+      "Holland Village, Singapore": "This neighbourhood is known for its dining and nightlife — look among the names gathered here."
     },
     "route": [
       "Singapore Crocodile Farm",
       "World War II",
       "Fall of Singapore",
       "Bukit Timah",
-      "Holland Village",
-      "Singapore",
+      "Holland Village, Singapore",
       "Crystal Jade"
     ],
     "start": "Singapore Crocodile Farm"
