@@ -2741,6 +2741,7 @@
           <ul>
             <li><strong>“See also” links count now</strong> — Wikipedia’s related-topic lists now appear as tappable chips too, alongside links in the article text. Navboxes, references and external links still don’t count.</li>
             <li><strong>Give up removed</strong> — Restart tries again and Home leaves the run, so the extra button is gone. If you gave up today before this change, your official attempt is unlocked again.</li>
+            <li><strong>Hints favour Singapore pages</strong> — when a Singapore-related page is nearly as close to the finish, the hint now points there instead of a less sensible detour.</li>
           </ul>
           <h3>5 Dec 2026</h3>
           <ul>
@@ -9911,26 +9912,62 @@ function btsInit(btsData) {
           // load): hints keep the scoring fallback behaviour.
         });
       }
-      /* The BFS hint pick: the unvisited chip on this page with
-         the smallest precomputed distance to the target.
-         Returns { title, chip, dist, why } for a pick,
-         { far: true } when unvisited chips exist but none has
-         a known distance (far off the track — Restart is the
-         hint), or null when there is no unvisited chip at all
-         (the caller's dead-end branch). Never names a visited
-         page, never names a link that is not a chip here.
-         The distance CHOOSES the pick but is never printed:
-         the why is purely a rationale for the suggested page —
-         the rationale stored with its distance entry, or a
-         generic one grounded in the page being Singapore /
-         target-topic ground. No click counts, no next steps,
-         no chain — the route stays hidden. */
+      /* Singapore-related test for hint preference (7 Dec 2026):
+         a page counts when its title names Singapore /
+         Singaporean, or the first sentence of its stored
+         description clearly places it in Singapore ("in /
+         of / from Singapore", "Singaporean", "Singapore's",
+         "Singapore <noun>"). Only the first sentence is used,
+         so the generic warmer sentence that ends every
+         rationale can never make a foreign page look local,
+         and incidental mentions in a list of countries do
+         not count. Returns a relevance rank: 0 = the
+         Singapore page itself, 1 = title names Singapore,
+         2 = description places it in Singapore, -1 = not
+         Singapore-related. */
+      function singaporeHintRank(title, why) {
+        var t = normTitle(title);
+        if (t === "singapore") return 0;
+        if (/\bsingapore(?:an)?\b/.test(t)) return 1;
+        if (typeof why === "string" && why) {
+          var cut = why.search(/[.!?]\s/);
+          var first = cut === -1 ? why : why.slice(0, cut + 1);
+          if (/\b(?:in|of|from|at) singapore\b/i.test(first) ||
+              /\bsingaporean\b/i.test(first) ||
+              /\bsingapore(?:'s|’s)\b/i.test(first) ||
+              /\bsingapore [a-z]/i.test(first)) return 2;
+        }
+        return -1;
+      }
+
+      /* The BFS hint pick: an unvisited chip on this page,
+         chosen by precomputed distance to the target — with
+         one deliberate exception (Andrew, 7 Dec 2026): a
+         Singapore-related page within 1 click of the closest
+         link is preferred over a closer but less sensible
+         detour (e.g. at Singapore Prison Service, Singapore
+         is hinted over United States). The finish itself
+         (distance 0) always wins. Dots keep using the true
+         distances; only the hint suggestion changes.
+         Returns { title, chip, dist, minDist, sgPreferred,
+         why } for a pick, { far: true } when unvisited chips
+         exist but none has a known distance (far off the
+         track — Restart is the hint), or null when there is
+         no unvisited chip at all (the caller's dead-end
+         branch). Never names a visited page, never names a
+         link that is not a chip here. The distance CHOOSES
+         the pick but is never printed: the why is purely a
+         rationale for the suggested page — the rationale
+         stored with its distance entry, or a generic one
+         grounded in the page being Singapore / target-topic
+         ground. No click counts, no next steps, no chain —
+         the route stays hidden. */
       function pickDistHint(allChips) {
         var map = state.hintDistMap;
         if (!map || !allChips || !allChips.length) return null;
         var target = state.race.target;
         var visited = visitedTitleSet();
-        var best = null, sawUnvisited = false;
+        var candidates = [], sawUnvisited = false, minDist = null;
         for (var i = 0; i < allChips.length; i++) {
           var chip = allChips[i];
           var title = chip.getAttribute("data-title");
@@ -9939,11 +9976,39 @@ function btsInit(btsData) {
           sawUnvisited = true;
           var entry = isTargetTitle(title) ? [0, null] : map[normTitle(title)];
           if (!entry) continue;
-          if (!best || entry[0] < best.dist) {
-            best = { title: title, chip: chip, dist: entry[0], why: typeof entry[2] === "string" ? entry[2] : null };
+          var why = typeof entry[2] === "string" ? entry[2] : null;
+          candidates.push({ title: title, chip: chip, dist: entry[0], why: why,
+            sgRank: singaporeHintRank(title, why), order: i });
+          if (minDist === null || entry[0] < minDist) minDist = entry[0];
+        }
+        if (!candidates.length) return sawUnvisited ? { far: true } : null;
+        var best = null;
+        if (minDist === 0) {
+          // The finish is on this page — it always wins; never
+          // prefer a Singapore page over winning.
+          for (var a = 0; a < candidates.length; a++) {
+            if (candidates[a].dist === 0) { best = candidates[a]; break; }
+          }
+        } else {
+          // Singapore-related candidates within 1 click of the
+          // closest link, best first: smallest distance, then
+          // relevance rank, then chip order on the page.
+          var sg = candidates.filter(function (c) {
+            return c.sgRank >= 0 && c.dist <= minDist + 1;
+          }).sort(function (x, y) {
+            return (x.dist - y.dist) || (x.sgRank - y.sgRank) || (x.order - y.order);
+          });
+          if (sg.length) {
+            best = sg[0];
+            best.sgPreferred = best.dist > minDist;
+          } else {
+            for (var b = 0; b < candidates.length; b++) {
+              if (!best || candidates[b].dist < best.dist) best = candidates[b];
+            }
+            best.sgPreferred = false;
           }
         }
-        if (!best) return sawUnvisited ? { far: true } : null;
+        best.minDist = minDist;
         if (best.dist === 0) {
           // The suggested page IS the target — nothing about a
           // route to reveal, just say it's the finish.
@@ -10023,6 +10088,14 @@ function btsInit(btsData) {
         // with no link here that verifiably gets them closer,
         // so Restart is the hint.
         var farNote = null, farRestart = false;
+        // Singapore-preference pick (see pickDistHint): computed
+        // up front so a Singapore-related page within 1 click
+        // of the closest link can outrank even the ideal
+        // route's next step — that is the whole point of the
+        // preference (Singapore over United States at
+        // Singapore Prison Service). When it does not apply,
+        // the ideal-route and fallback behaviour is unchanged.
+        var distHint = (!finishNow && state.distFileLoaded) ? pickDistHint(allChips) : null;
         if (finishNow) {
           // The finish is already on this page: hint the FINISH
           // chip itself. "Show link" still scrolls to and
@@ -10032,6 +10105,18 @@ function btsInit(btsData) {
           chosenTitle = targetTitleOnPage;
           chosenChip = targetChipOnPage;
           chosenWhy = null;
+        } else if (distHint && distHint.sgPreferred) {
+          // A Singapore-related page nearly as close as the
+          // closest link: hint that instead of the ideal
+          // route's less sensible detour, with its stored
+          // rationale. Counting, Show link and dismissal are
+          // handled by the shared chip branch below.
+          chosenTitle = distHint.title;
+          chosenChip = distHint.chip;
+          chosenWhy = distHint.why;
+          if (distHint.minDist >= 4) {
+            farNote = "You're quite far from " + state.race.target + " now — you're on " + state.currentTitle + ", a long way off the target's ground. ";
+          }
         } else if (next && hintChip) {
           // First choice: the next step on the ideal route, with the
           // known route's reason where we have one, otherwise a
@@ -10066,13 +10151,13 @@ function btsInit(btsData) {
           // never a visited page.
           if (state.distFileLoaded) {
             // BFS distance hinting (today's puzzle — see
-            // pickDistHint): the unvisited chip with the
-            // smallest precomputed distance to the target,
+            // pickDistHint): the closest unvisited chip, or a
+            // Singapore-related chip within 1 click of it,
             // printed with only a rationale — the distance
             // itself is never shown. This applies on the
             // player's very first hint too — a first hint used
             // far away is never wasted on a least-bad guess.
-            var dh = pickDistHint(allChips);
+            var dh = distHint;
             if (dh && dh.far) {
               // Far off the track: unvisited chips exist here,
               // but NONE has a known distance — no link on this
@@ -10085,7 +10170,7 @@ function btsInit(btsData) {
               chosenTitle = dh.title;
               chosenChip = dh.chip;
               chosenWhy = dh.why;
-              if (dh.dist >= 4) {
+              if (dh.minDist >= 4) {
                 // Far, but there IS a way back (judged by the
                 // internal distance only): say plainly the
                 // player is far off first — WITHOUT any click
