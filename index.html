@@ -2742,6 +2742,7 @@
             <li><strong>“See also” links count now</strong> — Wikipedia’s related-topic lists now appear as tappable chips too, alongside links in the article text. Navboxes, references and external links still don’t count.</li>
             <li><strong>Give up removed</strong> — Restart tries again and Home leaves the run, so the extra button is gone. If you gave up today before this change, your official attempt is unlocked again.</li>
             <li><strong>Hints favour Singapore pages</strong> — when a Singapore-related page is nearly as close to the finish, the hint now points there instead of a less sensible detour.</li>
+            <li><strong>Hints explain the bridge</strong> — hint reasons now say what kind of ground the suggested page leads into, without giving away the route.</li>
           </ul>
           <h3>5 Dec 2026</h3>
           <ul>
@@ -9940,6 +9941,84 @@ function btsInit(btsData) {
         return -1;
       }
 
+      /* Directional bridge sentence for hint rationales
+         (Andrew, 7 Dec 2026): a rationale should say not
+         only what the suggested page is, but what kind of
+         ground it bridges into — bigger Singapore
+         institutions, local places, people, culture, and
+         so on — so the player can feel why the move heads
+         the right way. Generated at render time from the
+         suggested title, its stored description and its
+         internal distance tier, so every dist file (today's
+         and future ones) benefits without rewriting stored
+         rationales. The bridge is deliberately broad: it
+         names a type of topic only, never the finish, the
+         following page, any later page, a distance or a
+         click count, and early hints stay broader than
+         close ones. */
+      function directionalBridgeSentence(title, why, dist, sgRank) {
+        var t = normTitle(title);
+        var first = "";
+        if (typeof why === "string" && why) {
+          var cut = why.search(/[.!?]\s/);
+          first = (cut === -1 ? why : why.slice(0, cut + 1)).toLowerCase();
+        }
+        var text = t + " " + first;
+        var sg = sgRank >= 0;
+        var ground;
+        if (t === "singapore") {
+          ground = "Singapore institutions, places and culture";
+        } else if (/^(list|index|outline) of\b/.test(t)) {
+          ground = sg ? "organised corners of Singapore life" : "organised corners of a topic";
+        } else if (/\b(ministry|parliament|police|prison|armed forces|air force|navy|army|civil defence|authority|board|agency|service|force|university|school|museum|library|hospital|court|commission|department|project|initiative|network|association|society|church|diocese|cathedral)\b/.test(text)) {
+          ground = sg ? "bigger Singapore institutions and places" : "institutions and the places around them";
+        } else if (/\b(economy|business|company|companies|brand|retail|fashion|clothing|label|trade|finance|bank|industry|commercial)\b/.test(text)) {
+          ground = sg ? "Singapore’s wider economy and public life" : "business, brands and everyday commerce";
+        } else if (/\b(born|actor|actress|singer|designer|politician|artist|player|model|writer|director|founder)\b/.test(text)) {
+          ground = "people and the scenes around them";
+        } else if (/\b(film|television|tv series|music|song|album|festival|cuisine|food|dish|theatre|theater|dance|novel|book)\b/.test(text)) {
+          ground = sg ? "Singapore culture and everyday life" : "culture and everyday life";
+        } else if (/\b(road|street|avenue|station|town|estate|neighbourhood|neighborhood|island|park|river|bridge|hill|district|area|centre|center|mall|market|airport|harbour|harbor|reservoir|cemetery|temple|mosque|building|tower)\b/.test(text)) {
+          ground = sg ? "well-known Singapore places and neighbourhoods" : "places and the life around them";
+        } else if (/\b(election|history|historical|war|president|government|politics|political|law|act)\b/.test(text)) {
+          ground = sg ? "Singapore history and public life" : "history and public life";
+        } else if (/\b(country|city|capital|region|province|state)\b/.test(text)) {
+          ground = "places, institutions and culture further afield";
+        } else {
+          ground = sg ? "broader Singapore ground" : "broader, better-connected ground";
+        }
+        if (typeof dist === "number" && dist <= 1) {
+          return "It sits in the right patch of topics — look closely among its most specific connections.";
+        }
+        if (typeof dist === "number" && dist === 2) {
+          return "It bridges into " + ground + ", where narrower, more specific connections can open up.";
+        }
+        if (typeof dist === "number" && dist === 3) {
+          return "It’s a useful bridge into " + ground + ".";
+        }
+        return "It’s a useful bridge into " + ground + ", where broader connections can open up.";
+      }
+      /* Attach the bridge sentence to a hint rationale.
+         Stored dist rationales end with a generic warmer
+         sentence; that sentence is replaced by the bridge
+         so the hint stays two sentences. Hand-written
+         ideal-route rationales (one sentence, no generic
+         warmer ending) simply gain the bridge after them. */
+      function withDirectionalBridge(title, why, dist, sgRank) {
+        if (!why || typeof why !== "string") return why;
+        if (typeof dist === "number" && dist <= 0) return why;
+        if (/useful bridge into|bridges into|sits in the right patch of topics/.test(why)) return why;
+        var base = why.trim();
+        var lastBreak = base.lastIndexOf(". ");
+        if (lastBreak !== -1) {
+          var tail = base.slice(lastBreak + 2);
+          if (/\b(start wide|broad|narrow|specific|warmer|close|closer|finish|long way|far from|early days|ground to cover|cast a wide|smaller|tighter|focused|heart of things|lead onwards|way in|way forward|guide you|long road|wide net|widest|general pages|hub pages)\b/i.test(tail)) {
+            base = base.slice(0, lastBreak + 1);
+          }
+        }
+        return base + " " + directionalBridgeSentence(title, why, dist, sgRank);
+      }
+
       /* The BFS hint pick: an unvisited chip on this page,
          chosen by precomputed distance to the target — with
          one deliberate exception (Andrew, 7 Dec 2026): a
@@ -10197,6 +10276,19 @@ function btsInit(btsData) {
         // the popup, whatever path produced it.
         if (chosenTitle && isVisitedTitle(chosenTitle) && !isTargetTitle(chosenTitle)) {
           chosenTitle = null; chosenChip = null; chosenWhy = null;
+        }
+        // Directional bridge: whichever path chose the hint
+        // (ideal route, Singapore preference, BFS pick or
+        // fallback), the printed rationale ends by saying
+        // what kind of ground the suggested page bridges
+        // into. The finish-now hint has no rationale and is
+        // untouched.
+        if (chosenTitle && chosenWhy && !finishNow) {
+          var bridgeEntry = state.hintDistMap ? state.hintDistMap[normTitle(chosenTitle)] : null;
+          var bridgeDist = bridgeEntry && typeof bridgeEntry[0] === "number" ? bridgeEntry[0] : null;
+          var bridgeWhy = bridgeEntry && typeof bridgeEntry[2] === "string" ? bridgeEntry[2] : chosenWhy;
+          chosenWhy = withDirectionalBridge(chosenTitle, chosenWhy, bridgeDist,
+            singaporeHintRank(chosenTitle, bridgeWhy));
         }
         if (chosenTitle && chosenChip) {
           // A hint only counts the first time it is shown for a page —
