@@ -2192,7 +2192,7 @@
           <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyDate"></span><button class="flip-btn" id="dailyFlipBtn" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</button></p>
           <p class="pair"><span class="pair-start-lab">Start at</span><span class="from" id="dailyStartWord">Teh tarik</span><span class="pair-finish-lab">Finish at</span><span class="to finish-word-card" id="dailyEndWord">Haw Par Villa</span></p>
           <p class="blurb" id="dailyBlurb">The frothy pulled tea you order at the kopitiam. The colourful theme park in Pasir Panjang full of statues and old Chinese stories. On the surface they have nothing in common — your mission is to prove otherwise, one link at a time. The target word always appears in&nbsp;<strong>bold green</strong>, so it's easy to spot.</p>
-          <p class="daily-best" id="dailyBest" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4" /><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4.5A2.5 2.5 0 0 0 7 11M17 6h2.5A2.5 2.5 0 0 1 17 11" /></svg><span id="dailyBestText"></span><button class="card-rank-pill" id="dailyRankPill" type="button" hidden></button></p>
+          <p class="daily-best" id="dailyBest" hidden><span id="dailyBestText"></span><button class="card-rank-pill" id="dailyRankPill" type="button" hidden></button></p>
           <p class="daily-gaveup" id="dailyGaveUp" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg><span id="dailyGaveUpText">You gave up on today's puzzle — but it's not over yet: you're welcome to try again.</span></p>
           <button class="btn primary block" id="playDaily"><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today's puzzle</button>
           <button class="btn block btn-past" id="pastPuzzlesBtn" type="button" hidden>Past puzzles <span class="past-count" id="pastCount" aria-hidden="true"></span><span class="past-chev" aria-hidden="true">&rsaquo;</span></button>
@@ -3197,7 +3197,7 @@
         var official = loadOfficial(race);
         var bestWrap = $("dailyFlipBest"), bestTextEl = $("dailyFlipBestText");
         if (bestWrap && bestTextEl) {
-          if (official && official.outcome === "finished") { bestTextEl.textContent = "Linked in " + bestText(official); bestWrap.hidden = false; }
+          if (official && official.outcome === "finished") { bestTextEl.textContent = bestText(official); bestWrap.hidden = false; }
           else bestWrap.hidden = true;
         }
         var play = $("playDailyFlip");
@@ -3594,7 +3594,7 @@
         if (official) {
           if (official.outcome === "finished") {
             if (wrap && textEl) {
-              textEl.textContent = "Linked in " + bestText(official);
+              textEl.textContent = bestText(official);
               wrap.hidden = false;
             }
             if (gaveWrap) gaveWrap.hidden = true;
