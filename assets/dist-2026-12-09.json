@@ -2,400 +2,2240 @@
   "date": "2026-12-09",
   "target": "Yellow Ribbon Project",
   "dist": {
-    "120 Squadron, Republic of Singapore Air Force": [
-      3,
-      "127 Squadron, Republic of Singapore Air Force",
-      "An air force squadron \u2014 its aircraft and its role in the local air force. From here, narrow in \u2014 look for older, smaller topics."
-    ],
-    "127 Squadron, Republic of Singapore Air Force": [
-      2,
-      "National Day Parade",
-      "An air force squadron \u2014 helicopters and their role in the local air force. You're getting warmer \u2014 think smaller from here."
-    ],
-    "1950 in Singapore": [
-      3,
-      "2022 in Singapore",
-      "A year page \u2014 it gathers the local happenings of that year. Time to narrow down \u2014 smaller, more specific pages are the way in."
-    ],
-    "1951 Singaporean general election": [
-      5,
-      "Demographics of Singapore",
-      "An early general election \u2014 candidates, parties and results from 1951. A long way out still \u2014 start wide and look for the big, broad pages."
-    ],
-    "1953 in Singapore": [
-      3,
-      "2019 in Singapore",
-      "A year page \u2014 it gathers the local happenings of that year. From here, trade broad for specific \u2014 smaller topics are the way in."
-    ],
-    "1970 Singaporean presidential election": [
-      5,
-      "Demographics of Singapore",
-      "A presidential election from 1970 \u2014 the candidates and the result. Still far from the finish \u2014 start with the widest pages you can find."
-    ],
-    "1988 Singaporean general election": [
-      5,
-      "Demographics of Singapore",
-      "A general election from 1988 \u2014 parties, candidates and results. Plenty of ground to cover \u2014 begin broad and work your way in."
-    ],
-    "2004 in Singapore": [
-      1,
-      "Yellow Ribbon Project",
-      "A year page \u2014 it gathers the local happenings of that year. Very close now \u2014 the finish is nearer than you think."
-    ],
-    "2005 in Singapore": [
-      3,
-      "Gardens by the Bay",
-      "A year page \u2014 it gathers the local happenings of that year. Narrow your focus now \u2014 the more specific pages lead onwards."
-    ],
-    "2011 in Singapore": [
-      3,
-      "Gardens by the Bay",
-      "A year page \u2014 it gathers the local happenings of that year. Start closing in \u2014 pick pages that are a little more specific."
-    ],
-    "2012 in Singapore": [
-      3,
-      "Gardens by the Bay",
-      "A year page \u2014 it gathers the local happenings of that year. From here, go narrower \u2014 tighter, more specific pages are the way forward."
-    ],
-    "2013 in Singapore": [
-      5,
-      "Demographics of Singapore",
-      "A year page \u2014 it gathers the local happenings of that year. You're a long way out \u2014 the big, general pages are the place to start."
-    ],
-    "2016 Geylang stabbing death": [
-      5,
-      "Kopitiam",
-      "A 2016 crime case in Geylang \u2014 a news story from the neighbourhood. Early days \u2014 cast a wide net and follow the broadest links."
-    ],
-    "2016 in Singapore": [
-      6,
-      "2016 Geylang stabbing death",
-      "A year page \u2014 it gathers the local happenings of that year. A long road ahead \u2014 start wide and let the broad pages guide you."
-    ],
-    "2018 North Korea\u2013United States Singapore Summit": [
-      3,
-      "Gardens by the Bay",
-      "A summit held here \u2014 the leaders of North Korea and the United States met in the city. From here, narrow in \u2014 look for older, smaller topics."
-    ],
-    "2018 in Singapore": [
-      4,
-      "2018 North Korea\u2013United States Singapore Summit",
-      "A year page \u2014 it gathers the local happenings of that year. Start wide: the big hub pages are your best friends early on."
-    ],
-    "2019 in Singapore": [
-      2,
-      "National Day Parade",
-      "A year page \u2014 it gathers the local happenings of that year. Getting warmer now \u2014 smaller, closer pages are the way forward."
-    ],
-    "2020 in Singapore": [
-      2,
-      "National Day Parade",
-      "A year page \u2014 it gathers the local happenings of that year. Close in from here \u2014 think of pages nearer the heart of things."
-    ],
-    "2022 in Singapore": [
-      2,
-      "National Day Parade",
-      "A year page \u2014 it gathers the local happenings of that year. You're on the right track \u2014 keep going smaller and more specific."
-    ],
-    "Administrative divisions of Singapore": [
-      4,
-      "Future developments in Singapore",
-      "How the island is divided up \u2014 regions, towns and planning areas. Begin with the broad pages \u2014 the big hubs will point you inward."
-    ],
-    "Administrative law in Singapore": [
-      2,
-      "Singapore Academy of Law",
-      "A page about administrative law \u2014 how public bodies are kept in check. Warmer still \u2014 look for a smaller, tighter page."
-    ],
-    "Architecture of Singapore": [
-      3,
-      "Gardens by the Bay",
-      "A page about the island's buildings and design \u2014 old shophouses, towers and landmarks. Time to narrow down \u2014 smaller, more specific pages are the way in."
-    ],
-    "Article 12 of the Constitution of Singapore": [
-      2,
-      "Singapore Academy of Law",
-      "A constitutional article \u2014 equality before the law. Nearly there in feel \u2014 look for pages that sit closer in."
-    ],
-    "Article 15 of the Constitution of Singapore": [
-      2,
-      "Singapore Academy of Law",
-      "A constitutional article \u2014 freedom of religion and its protections. You're getting warmer \u2014 think smaller from here."
-    ],
-    "Article 9 of the Constitution of Singapore": [
-      2,
-      "Singapore Academy of Law",
-      "A constitutional article \u2014 liberty of the person and its protections. Getting warmer now \u2014 smaller, closer pages are the way forward."
-    ],
-    "By-elections in Singapore": [
-      2,
-      "Singapore Academy of Law",
-      "A page about by-elections here \u2014 when seats fall vacant and how they are filled. Close in from here \u2014 think of pages nearer the heart of things."
-    ],
-    "COVID-19 pandemic in Singapore": [
-      2,
-      "National Day Parade",
-      "A page about the pandemic here \u2014 how it spread and how it was handled. You're on the right track \u2014 keep going smaller and more specific."
-    ],
-    "Capella Resort, Singapore": [
-      4,
-      "2018 North Korea\u2013United States Singapore Summit",
-      "A resort on Sentosa \u2014 a luxury stay among the island's greenery. Start wide and work inwards \u2014 the general pages are your best opening."
-    ],
-    "Central Area, Singapore": [
-      2,
-      "National Day Parade",
-      "The city-centre area \u2014 it covers the downtown districts around the bay. Warmer still \u2014 look for a smaller, tighter page."
-    ],
-    "Constituencies of Singapore": [
-      4,
-      "Future developments in Singapore",
-      "A page about the island's electoral divisions \u2014 constituencies and their boundaries. From far out, the widest pages are the safest place to start."
-    ],
-    "Demographics of Singapore": [
-      4,
-      "Singapore",
-      "A page about who lives here \u2014 the island's communities and how the population is made up. Open wide first \u2014 the big, broad pages set the direction."
-    ],
-    "Doctrine of bias in Singapore law": [
-      3,
-      "Administrative law in Singapore",
-      "A legal doctrine \u2014 when a decision-maker is seen as biased. From here, trade broad for specific \u2014 smaller topics are the way in."
-    ],
-    "Dover, Singapore": [
-      6,
-      "Holland Village, Singapore",
-      "A residential area in the west \u2014 homes, schools and quiet streets. A long way out still \u2014 start wide and look for the big, broad pages."
-    ],
-    "Economy of Singapore": [
-      4,
-      "Singapore",
-      "A page about how the island earns its living \u2014 trade, finance and tourism. Start with the broadest pages and narrow down from there."
-    ],
-    "Embassy of Singapore, Tokyo": [
-      3,
-      "Gardens by the Bay",
-      "The island's embassy in Tokyo \u2014 its diplomatic post in Japan. Narrow your focus now \u2014 the more specific pages lead onwards."
-    ],
-    "Exclusion of judicial review in Singapore law": [
-      3,
-      "Administrative law in Singapore",
-      "A page about when court review of public decisions is limited. Start closing in \u2014 pick pages that are a little more specific."
-    ],
-    "Fettering of discretion in Singapore administrative law": [
-      3,
-      "Administrative law in Singapore",
-      "A legal doctrine \u2014 when officials tie their own hands on a decision. From here, go narrower \u2014 tighter, more specific pages are the way forward."
-    ],
-    "Floods in Singapore": [
-      6,
-      "Holland Village, Singapore",
-      "A page about flooding on the island \u2014 past floods and how they were handled. Still far from the finish \u2014 start with the widest pages you can find."
-    ],
-    "Flora of Singapore": [
-      3,
-      "Gardens by the Bay",
-      "A page about the island's plants \u2014 native species and the green spaces they grow in. From here, narrow in \u2014 look for older, smaller topics."
-    ],
-    "Foreign relations of Singapore": [
-      4,
-      "Singapore",
-      "A page about the island's ties with other countries \u2014 a core local topic. Start wide: the big hub pages are your best friends early on."
-    ],
-    "Future developments in Singapore": [
-      3,
-      "Gardens by the Bay",
-      "A page about what is planned for the island \u2014 new towns, lines and districts. Time to narrow down \u2014 smaller, more specific pages are the way in."
-    ],
-    "Gardens by the Bay": [
-      2,
-      "National Day Parade",
-      "The bayfront gardens \u2014 supertrees, domes and waterfront walks. Nearly there in feel \u2014 look for pages that sit closer in."
-    ],
-    "High Court of Singapore": [
-      3,
-      "Administrative law in Singapore",
-      "The island's High Court \u2014 trials and appeals in the local courts. From here, trade broad for specific \u2014 smaller topics are the way in."
-    ],
-    "Holland Road, Singapore": [
-      6,
-      "Holland Village, Singapore",
-      "A road in the west \u2014 shops, homes and eateries along it. Plenty of ground to cover \u2014 begin broad and work your way in."
-    ],
-    "Holland Village, Singapore": [
-      5,
-      "Kopitiam",
-      "A laid-back neighbourhood in the west \u2014 cafes, shops and a village feel. You're a long way out \u2014 the big, general pages are the place to start."
-    ],
-    "Illegality in Singapore administrative law": [
-      3,
-      "Administrative law in Singapore",
-      "A legal doctrine \u2014 when a public decision goes beyond its lawful power. Narrow your focus now \u2014 the more specific pages lead onwards."
-    ],
-    "Internal Security Act (Singapore)": [
-      3,
-      "Administrative law in Singapore",
-      "A law about internal security \u2014 detention powers and their history here. Start closing in \u2014 pick pages that are a little more specific."
-    ],
-    "Jalan Besar Stadium": [
-      2,
-      "National Day Parade",
-      "A stadium in the city \u2014 football matches and community events. You're getting warmer \u2014 think smaller from here."
-    ],
-    "Japan\u2013Singapore relations": [
-      4,
-      "Embassy of Singapore, Tokyo",
-      "The island's ties with Japan \u2014 diplomacy, trade and shared history. Begin with the broad pages \u2014 the big hubs will point you inward."
-    ],
-    "Kopitiam": [
-      4,
-      "Singapore",
-      "A coffee shop \u2014 the local kind, serving kopi, toast and hawker food. Start wide and work inwards \u2014 the general pages are your best opening."
-    ],
-    "Languages of Singapore": [
-      3,
-      "Gardens by the Bay",
-      "A page about the languages spoken here \u2014 English, Mandarin, Malay and Tamil. From here, go narrower \u2014 tighter, more specific pages are the way forward."
-    ],
-    "Marina Bay, Singapore": [
-      3,
-      "Gardens by the Bay",
-      "The bay area downtown \u2014 the waterfront, the skyline and the big attractions. From here, narrow in \u2014 look for older, smaller topics."
-    ],
-    "Mark Lee (Singaporean actor)": [
-      5,
-      "Kopitiam",
-      "A local actor and comedian \u2014 a familiar face on screen and stage. Early days \u2014 cast a wide net and follow the broadest links."
-    ],
-    "National Day (Singapore)": [
-      2,
-      "National Day Parade",
-      "The island's national day \u2014 the celebration held every 9 August. Getting warmer now \u2014 smaller, closer pages are the way forward."
-    ],
-    "National Day Parade": [
-      1,
-      "Yellow Ribbon Project",
-      "The island's birthday parade \u2014 marching, flypasts and fireworks. Almost there \u2014 the finish is just around the corner."
-    ],
-    "Outline of Singapore": [
-      4,
-      "Flora of Singapore",
-      "An overview page \u2014 a structured guide to the island's topics. From far out, the widest pages are the safest place to start."
-    ],
-    "Police Tactical Unit (Singapore)": [
-      6,
-      "Holland Village, Singapore",
-      "The police tactical unit \u2014 specialist officers for high-risk operations. A long road ahead \u2014 start wide and let the broad pages guide you."
-    ],
-    "Politics of Singapore": [
-      4,
-      "Singapore",
-      "A page about how the island is governed \u2014 parties, elections and public life. Open wide first \u2014 the big, broad pages set the direction."
-    ],
-    "Queenstown Stadium": [
-      2,
-      "National Day Parade",
-      "A stadium in Queenstown \u2014 sports and local events in the neighbourhood. Close in from here \u2014 think of pages nearer the heart of things."
-    ],
-    "Queenstown, Singapore": [
-      6,
-      "Holland Village, Singapore",
-      "A neighbourhood in the west \u2014 one of the island's oldest housing estates. A long way out still \u2014 start wide and look for the big, broad pages."
-    ],
-    "Radio Singapore International": [
-      2,
-      "National Day Parade",
-      "The island's old international radio service \u2014 broadcasts to the region. You're on the right track \u2014 keep going smaller and more specific."
-    ],
-    "Republic of Singapore Air Force": [
-      3,
-      "127 Squadron, Republic of Singapore Air Force",
-      "The island's air force \u2014 aircraft, bases and its role in defence. Time to narrow down \u2014 smaller, more specific pages are the way in."
-    ],
-    "Shangri-La Hotel, Singapore": [
-      4,
-      "2018 North Korea\u2013United States Singapore Summit",
-      "A hotel in the city \u2014 a well-known stay near Orchard Road. Start with the broadest pages and narrow down from there."
-    ],
-    "Singapore": [
-      3,
-      "Gardens by the Bay",
-      "The hub page for everything local \u2014 the natural ground to head for. From here, trade broad for specific \u2014 smaller topics are the way in."
-    ],
-    "Singapore Academy of Law": [
-      1,
-      "Yellow Ribbon Project",
-      "The island's legal academy \u2014 it supports the local legal profession. Right on the doorstep \u2014 the finish is very near now."
-    ],
-    "Singapore Armed Forces Best Unit Competition": [
-      3,
-      "127 Squadron, Republic of Singapore Air Force",
-      "An armed forces competition \u2014 units judged on readiness and performance. Narrow your focus now \u2014 the more specific pages lead onwards."
-    ],
-    "Singapore Armed Forces Parachute Team": [
-      2,
-      "National Day Parade",
-      "The armed forces' parachute display team \u2014 free-fall jumps at national events. Warmer still \u2014 look for a smaller, tighter page."
-    ],
-    "Singapore Arts Street": [
-      1,
-      "Yellow Ribbon Project",
-      "A street-art event \u2014 murals and public art along the streets. Very close \u2014 the end is nearer than it looks."
-    ],
-    "Singapore Police Force Band": [
-      2,
-      "National Day Parade",
-      "The police force's band \u2014 music at parades and public ceremonies. Nearly there in feel \u2014 look for pages that sit closer in."
-    ],
-    "Singapore Prison Service": [
-      1,
-      "Yellow Ribbon Project",
-      "The island's prison service \u2014 it runs the prisons and rehabilitation programmes. Nearly home \u2014 the finish is within easy reach now."
-    ],
-    "Song for Singapore": [
-      2,
-      "National Day Parade",
-      "A song for the island \u2014 written for a national celebration. You're getting warmer \u2014 think smaller from here."
-    ],
-    "Taman Jurong": [
-      2,
-      "National Day Parade",
-      "A neighbourhood in Jurong \u2014 homes and community spaces in the west. Getting warmer now \u2014 smaller, closer pages are the way forward."
-    ],
-    "Tanjong Katong MRT station": [
-      2,
-      "National Day Parade",
-      "A station in the east \u2014 trains serving the Katong area. Close in from here \u2014 think of pages nearer the heart of things."
-    ],
-    "Teh tarik": [
-      5,
-      "Kopitiam",
-      "A sweet pulled tea \u2014 a hawker favourite, frothy and warming. Still far from the finish \u2014 start with the widest pages you can find."
-    ],
-    "Teochew cuisine": [
-      4,
-      "Singapore",
-      "A page about the food of one of the island's Chinese communities \u2014 hawker dishes and family recipes. Start wide: the big hub pages are your best friends early on."
-    ],
-    "The Float @ Marina Bay": [
-      2,
-      "National Day Parade",
-      "A floating stage on the bay \u2014 parades and performances on the water. You're on the right track \u2014 keep going smaller and more specific."
-    ],
-    "Transport in Singapore": [
-      4,
-      "Singapore",
-      "A page about getting around the island \u2014 trains, buses, roads and the harbour. Begin with the broad pages \u2014 the big hubs will point you inward."
-    ],
     "Yellow Ribbon Project": [
       0,
       null,
       null
     ],
+    "2004 in Singapore": [
+      1,
+      "Yellow Ribbon Project",
+      "A year page — it gathers the local happenings of that year. That setting sits among past events tied to places and public life, so scan its most specific connections."
+    ],
+    "G. K. Sanghar": [
+      1,
+      "Yellow Ribbon Project",
+      "GK Sanghar is a Singaporean entertainment news personality of Indian descent. The connections here sit among broader Singapore ground, so look closely at the specific names."
+    ],
+    "Home Team Volunteers Network": [
+      1,
+      "Yellow Ribbon Project",
+      "The Home Team Volunteer Network is a volunteer organisation in Singapore. This corner sits among broader Singapore ground, so scan its most specific connections."
+    ],
+    "National Day Parade": [
+      1,
+      "Yellow Ribbon Project",
+      "The big parade that marks the island's birthday each year — marching, flypasts and fireworks. This corner sits among national occasions, community causes and shared routines, so scan its most specific connections."
+    ],
+    "Quentin Van Meter": [
+      1,
+      "Yellow Ribbon Project",
+      "Quentin L. Van Meter is a pediatric endocrinologist and president of the American College of Pediatricians, a socially conservative advocacy group which is known for opposing gay marriage, gender reassignment… The connections here sit among well-connected topics with many outward links, so look closely at the specific names."
+    ],
+    "Rehabilitation (penology)": [
+      1,
+      "Yellow Ribbon Project",
+      "Rehabilitation is the process of re-educating criminal offenders and preparing them to re-enter society. That ground sits among busy ground where names and places gather, so scan its most specific connections."
+    ],
+    "Singapore Academy of Law": [
+      1,
+      "Yellow Ribbon Project",
+      "The island's legal academy — it supports the local legal profession. That ground sits among courts, rights and the bodies that uphold them, so scan its most specific connections."
+    ],
+    "Singapore Arts Street": [
+      1,
+      "Yellow Ribbon Project",
+      "A street-art event — murals and public art along the streets. Here, scan its most specific connections among performers, programmes and public occasions."
+    ],
+    "Singapore National Day Parade": [
+      1,
+      "Yellow Ribbon Project",
+      "The National Day Parade is an annual parade held in Singapore to commemorate its independence. This patch sits among Singapore public life and everyday culture, so scan its most specific connections."
+    ],
+    "Singapore Prison Service": [
+      1,
+      "Yellow Ribbon Project",
+      "The island's prison service — it runs the prisons and rehabilitation programmes. It opens onto bigger Singapore institutions and public services, so scan its most specific connections."
+    ],
+    "Subhas Anandan": [
+      1,
+      "Yellow Ribbon Project",
+      "Subhas Anandan was a Singaporean criminal lawyer, who was known to have represented criminals in many high-profile cases that occurred in Singapore. Here, scan its most specific connections among local institutions, places and culture."
+    ],
+    "Will you (2007 song)": [
+      1,
+      "Yellow Ribbon Project",
+      "Will you — a topic in this corner of Wikipedia. It opens onto entertainment ground where names and productions connect, so scan its most specific connections."
+    ],
+    "Yellow ribbon": [
+      1,
+      "Yellow Ribbon Project",
+      "A yellow ribbon has various uses. Here, scan its most specific connections among national occasions, community causes and shared routines."
+    ],
     "Yellow Ribbon Singapore": [
       1,
       "Yellow Ribbon Project",
-      "The organisation behind the Yellow Ribbon campaign \u2014 it helps ex-offenders return to work. So close now \u2014 the finish is nearer than it seems."
+      "The organisation behind the Yellow Ribbon campaign — it helps ex-offenders return to work. Around it, the useful names sit among Singapore public life and everyday culture."
+    ],
+    "YRP": [
+      1,
+      "Yellow Ribbon Project",
+      "YRP may refer to:. That setting sits among well-connected topics with many outward links, so scan its most specific connections."
+    ],
+    "120 Squadron, Republic of Singapore Air Force": [
+      2,
+      "Singapore National Day Parade",
+      "An air force squadron — its aircraft and its role in the local air force. The connections here lead into bigger Singapore institutions and public services, with more specific names nearby."
+    ],
+    "125 Squadron, Republic of Singapore Air Force": [
+      2,
+      "Singapore National Day Parade",
+      "The 125 Squadron \"Starling\" is a helicopter squadron based at Sembawang Air Base, Republic of Singapore Air Force. That setting leads into public-order ground tied to ministries and national services and the tighter corners beside it."
+    ],
+    "127 Squadron, Republic of Singapore Air Force": [
+      2,
+      "National Day Parade",
+      "A page about getting around — roads, flights or the forces that use them. Around it, connections lead into bigger Singapore institutions and public services, where narrower connections can open up."
+    ],
+    "1819 Singapore Treaty": [
+      2,
+      "Singapore National Day Parade",
+      "The signing of the Treaty of Singapore on 6 February 1819 is officially recognised as the founding of modern-day Singapore. That ground leads into local institutions, places and culture, where narrower connections can open up."
+    ],
+    "1966 in Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "A year page — it gathers the local happenings of that year. Its world opens into heritage ground where years connect to landmarks and the tighter corners beside it."
+    ],
+    "1972 Pulau Ubin murder": [
+      2,
+      "Subhas Anandan",
+      "On 22 April 1972, Poon Sai Im, a 58-year-old provisions shop owner who lived on the island of Pulau Ubin, Singapore, was robbed and killed by two men, who had initially intended to rob her. This corner leads into local institutions, places and culture, where narrower connections can open up."
+    ],
+    "2015 in Singapore": [
+      2,
+      "Subhas Anandan",
+      "A year page — it gathers the local happenings of that year. That setting leads into local history and the institutions it produced and the tighter corners beside it."
+    ],
+    "2015 SEA Games": [
+      2,
+      "Singapore National Day Parade",
+      "The 2015 Southeast Asian Games, officially known as the 28th Southeast Asian Games, or the 28th SEA Games, and commonly known as Singapore 2015, were a Southeast Asian multi-sport event held by the city-state of… It opens onto sporting calendars, venues and local teams and the tighter corners beside it."
+    ],
+    "2015 SEA Games opening ceremony": [
+      2,
+      "Singapore National Day Parade",
+      "The opening ceremony of the 2015 Southeast Asian Games was held on Friday, 5 June 2015, beginning at 20:15 SST at the National Stadium in Singapore, the first major opening ceremony for a sporting event in the new venue. This corner leads into sporting calendars, venues and local teams and the tighter corners beside it."
+    ],
+    "2018 in Singapore": [
+      2,
+      "Singapore Prison Service",
+      "A year page — it gathers the local happenings of that year. Around it, connections lead into local history and the institutions it produced and the tighter corners beside it."
+    ],
+    "2019 in Singapore": [
+      2,
+      "National Day Parade",
+      "A year page — it gathers the local happenings of that year. Here, the trail leads into local history and the institutions it produced and the tighter corners beside it."
+    ],
+    "2020 in Singapore": [
+      2,
+      "National Day Parade",
+      "A year page — it gathers the local happenings of that year. It opens onto local history and the institutions it produced, with more specific names nearby."
+    ],
+    "2022 in Singapore": [
+      2,
+      "National Day Parade",
+      "A year page — it gathers the local happenings of that year. Around it, connections lead into past events tied to places and public life, with more specific names nearby."
+    ],
+    "53A (band)": [
+      2,
+      "Singapore National Day Parade",
+      "53A is a Singaporean pop/rock band formed by lead vocalist/rhythm guitarist Sara Wee and lead guitarist Alvin Khoo in 2003. This corner leads into music, broadcasts and the audiences around them, where narrower connections can open up."
+    ],
+    "Administrative law in Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "A page about administrative law — how public bodies are kept in check. Its world opens into law-and-governance ground tied to national institutions, with more specific names nearby."
+    ],
+    "Anthony Ler": [
+      2,
+      "Subhas Anandan",
+      "Anthony Ler Wee Teang was a Singaporean convicted murderer who hired a youth to murder his wife, 30-year-old real-estate agent Annie Leong Wai Mun, who was in the midst of a divorce with him. The connections here lead into streets, districts and landmarks with everyday life around them and the tighter corners beside it."
+    ],
+    "Armour (Singapore Army)": [
+      2,
+      "Singapore National Day Parade",
+      "Armour is the formation of the Singapore Army responsible for armoured warfare. It opens onto broader Singapore ground and the tighter corners beside it."
+    ],
+    "Article 12 of the Constitution of Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "A constitutional article — equality before the law. From here, the trail leads into courts, rights and the bodies that uphold them and the tighter corners beside it."
+    ],
+    "Article 15 of the Constitution of Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "A constitutional article — freedom of religion and its protections. Here, the trail leads into legal institutions and how public rules are applied and the tighter corners beside it."
+    ],
+    "Article 9 of the Constitution of Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "A constitutional article — liberty of the person and its protections. It opens onto legal institutions and how public rules are applied, where narrower connections can open up."
+    ],
+    "Attorney-General of Singapore": [
+      2,
+      "Singapore Prison Service",
+      "The attorney-general of Singapore is the public prosecutor of the Republic of Singapore and legal adviser to the Government of Singapore. This patch leads into local institutions, places and culture, with more specific names nearby."
+    ],
+    "Benjamin Kheng": [
+      2,
+      "National Day Parade",
+      "Benjamin Kheng is a Singaporean singer-songwriter, and former national swimmer. That setting leads into named figures and the circles they move in, with more specific names nearby."
+    ],
+    "Bukit Larangan": [
+      2,
+      "Singapore National Day Parade",
+      "Fort Canning Hill, or simply known as Fort Canning, is a prominent hill, about 48 metres high, in the southeast portion of Singapore, within the Museum planning area of the Central Area that borders Singapore's… That setting leads into streets, districts and landmarks with everyday life around them and the tighter corners beside it."
+    ],
+    "By-elections in Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "A page about by-elections here — when seats fall vacant and how they are filled. That ground leads into parliamentary and public-life ground, where narrower connections can open up."
+    ],
+    "Caning in Singapore": [
+      2,
+      "Singapore Prison Service",
+      "A form of corporal punishment used here — its history and its rules. From here, the trail leads into local institutions, places and culture and the tighter corners beside it."
+    ],
+    "Central Area, Singapore": [
+      2,
+      "National Day Parade",
+      "A place on the island — a town, district or the way the island is divided. Its world opens into named corners of the island and their nearby hubs, where narrower connections can open up."
+    ],
+    "Changi": [
+      2,
+      "Singapore Prison Service",
+      "Changi — a topic in this corner of Wikipedia. Here, the trail leads into routes, stations and the neighbourhoods they serve, with more specific names nearby."
+    ],
+    "Changi Prison": [
+      2,
+      "Singapore Prison Service",
+      "Changi Prison Complex, often known simply as Changi Prison, is a prison complex in the namesake district of Changi in the eastern part of Singapore. From here, the trail leads into lines and interchanges that tie districts together and the tighter corners beside it."
+    ],
+    "Channel 5 (Singaporean TV channel)": [
+      2,
+      "Singapore National Day Parade",
+      "Mediacorp 5 is an English-language free-to-air terrestrial television channel in Singapore, owned by the state-owned media conglomerate Mediacorp. Around it, connections lead into performers, programmes and public occasions, with more specific names nearby."
+    ],
+    "Chee Soon Juan": [
+      2,
+      "Singapore Prison Service",
+      "Chee Soon Juan is a Singaporean politician, activist, and former lecturer who has been the secretary-general of the Singapore Democratic Party since 1993. This patch leads into named figures and the circles they move in and the tighter corners beside it."
+    ],
+    "CNA (TV network)": [
+      2,
+      "Singapore National Day Parade",
+      "CNA is a Singapore-based multinational news channel owned by Mediacorp, the country's state-owned media conglomerate. Here, the trail leads into broader Singapore ground, with more specific names nearby."
+    ],
+    "Constitution of Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "The supreme law of the land — the document that sets out rights and government. That setting leads into legal institutions and how public rules are applied, with more specific names nearby."
+    ],
+    "Corporal": [
+      2,
+      "Singapore Prison Service",
+      "Corporal is a military rank in use by the armed forces of many countries. The connections here lead into state institutions and the places they run and the tighter corners beside it."
+    ],
+    "Court of Appeal of Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "The highest court here — the final word on appeals. That ground leads into courts, rights and the bodies that uphold them and the tighter corners beside it."
+    ],
+    "COVID-19 pandemic in Singapore": [
+      2,
+      "National Day Parade",
+      "A page about the pandemic years here — the outbreak, the measures and the recovery. Around it, connections lead into community wellbeing and the institutions around it, with more specific names nearby."
+    ],
+    "Culture of Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "A core page about life on the island. The connections here lead into national occasions, community causes and shared routines and the tighter corners beside it."
+    ],
+    "David Chong": [
+      2,
+      "Singapore Academy of Law",
+      "David Chong Kok Kong is a lawyer and business owner. That ground leads into commercial ground where firms and founders connect, with more specific names nearby."
+    ],
+    "David Marshall (Singaporean politician)": [
+      2,
+      "Singapore Academy of Law",
+      "David Saul Marshall was a Singaporean lawyer, politician, and diplomat who served as the first chief minister of Singapore from April 1955 to June 1956. Around it, connections lead into public lives tied to institutions and places and the tighter corners beside it."
+    ],
+    "Desmond Tan (politician)": [
+      2,
+      "Singapore National Day Parade",
+      "Desmond Tan Kok Ming is a Singaporean politician, union leader and former military officer. That setting leads into named figures and the circles they move in and the tighter corners beside it."
+    ],
+    "Dick Lee": [
+      2,
+      "Singapore National Day Parade",
+      "Dick Lee is a Singaporean singer-songwriter, playwright and film director. It opens onto music, broadcasts and the audiences around them, where narrower connections can open up."
+    ],
+    "Doctrine of bias in Singapore law": [
+      2,
+      "Singapore Academy of Law",
+      "A legal doctrine — when a decision-maker is seen as biased. Its world opens into law-and-governance ground tied to national institutions, with more specific names nearby."
+    ],
+    "East Coast Parkway murder": [
+      2,
+      "Subhas Anandan",
+      "On 20 September 1981, Kalingam Mariappan, a 45-year-old boilerman, was last seen entering a lorry with two men, after the three of them had drinks, and by a third man at the coffee shop. Here, the trail leads into busy ground where names and places gather and the tighter corners beside it."
+    ],
+    "Flag of Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "The island's flag — a national symbol page, squarely local. It opens onto Singapore public life and everyday culture and the tighter corners beside it."
+    ],
+    "Former City Hall, Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "Former City Hall — a neighbourhood on the island, its history and landmarks. That ground leads into heartland towns, neighbourhoods and local landmarks and the tighter corners beside it."
+    ],
+    "Fort Canning": [
+      2,
+      "Singapore National Day Parade",
+      "Fort Canning Hill, or simply known as Fort Canning, is a prominent hill, about 48 metres high, in the southeast portion of Singapore, within the Museum planning area of the Central Area that borders Singapore's… It opens onto named corners of the island and their nearby hubs, with more specific names nearby."
+    ],
+    "Fort Canning Hill": [
+      2,
+      "Singapore National Day Parade",
+      "The historic hill in the city centre — old, green and full of local history. Its world opens into broader, better-connected ground, with more specific names nearby."
+    ],
+    "Francis Thomas (politician)": [
+      2,
+      "Singapore Prison Service",
+      "Francis Thomas was an English-born Singaporean politician and educator who served as the first minister for communications and works from 1955 to 1959. This patch leads into people and the scenes around them and the tighter corners beside it."
+    ],
+    "Future developments in Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "Planned projects and changes ahead for the island — what is slated to be built or reshaped. That setting leads into broader Singapore ground, where narrower connections can open up."
+    ],
+    "Gan Eng Seng School": [
+      2,
+      "Singapore National Day Parade",
+      "Gan Eng Seng School is a co-educational government secondary school in Bukit Merah, Singapore. Its world opens into students, teachers and long-lived local institutions, with more specific names nearby."
+    ],
+    "Gardens by the Bay": [
+      2,
+      "National Day Parade",
+      "A futuristic nature park of supertrees, domes and waterfront gardens by the bay. That setting leads into Singapore public life and everyday culture and the tighter corners beside it."
+    ],
+    "General elections in Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "A page about the island's elections — voting, parties and results over the years. Here, the trail leads into government, parties and the people who lead them, where narrower connections can open up."
+    ],
+    "Germany": [
+      2,
+      "Rehabilitation (penology)",
+      "Germany, officially the Federal Republic of Germany, is a country in Western and Central Europe. That setting leads into well-connected topics with many outward links, where narrower connections can open up."
+    ],
+    "Gurmit Singh": [
+      2,
+      "National Day Parade",
+      "Gurmit Singh Virk, more commonly known simply as Gurmit Singh, is a Singaporean actor, comedian, and host. Here, the trail leads into public lives tied to institutions and places, where narrower connections can open up."
+    ],
+    "High Court of Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "The island's High Court — trials and appeals in the local courts. This patch leads into courts, rights and the bodies that uphold them and the tighter corners beside it."
+    ],
+    "History of Mediacorp": [
+      2,
+      "Singapore National Day Parade",
+      "Mediacorp was founded in 1936 as the British Malaya Broadcasting Corporation, although its history traces back to the first radio experiments in 1925. From here, the trail leads into performers, programmes and public occasions, where narrower connections can open up."
+    ],
+    "Home (Kit Chan song)": [
+      2,
+      "National Day Parade",
+      "\"Home\" is a Singaporean song produced by Kit Chan and composed by Dick Lee. That setting leads into entertainment ground where names and productions connect, with more specific names nearby."
+    ],
+    "Hwa Chong Institution": [
+      2,
+      "Singapore National Day Parade",
+      "Hwa Chong Institution is an independent secondary educational institution in Bukit Timah, Central Region, Singapore. That setting leads into heartland towns, neighbourhoods and local landmarks and the tighter corners beside it."
+    ],
+    "Hydro Sapiens": [
+      2,
+      "Singapore Arts Street",
+      "Singapore International Festival of Arts is an annual arts festival held in Singapore. That ground leads into island life, from neighbourhoods to national bodies and the tighter corners beside it."
+    ],
+    "In a Heartbeat (Sylvia Ratonel song)": [
+      2,
+      "Singapore National Day Parade",
+      "\"In a Heartbeat\" is a single by Singaporean artiste Sylvia Ratonel. That ground leads into music, broadcasts and the audiences around them and the tighter corners beside it."
+    ],
+    "Independence Day (Indonesia)": [
+      2,
+      "Singapore National Day Parade",
+      "The Independence Day of Indonesia (in Indonesian formally known as Hari Ulang Tahun Kemerdekaan Republik Indonesia shortened \"HUT RI\", or simply Hari Kemerdekaan, and colloquially referred by the people as… Its world opens into broader, better-connected ground, with more specific names nearby."
+    ],
+    "Indian Singaporean": [
+      2,
+      "Singapore Academy of Law",
+      "Indian Singaporeans are Singaporeans of Indian or broader South Asian ancestry. The connections here lead into island life, from neighbourhoods to national bodies, where narrower connections can open up."
+    ],
+    "Indian Singaporeans": [
+      2,
+      "Singapore Academy of Law",
+      "A page about one of the island's communities — its history, culture and everyday life. From here, the trail leads into national occasions, community causes and shared routines and the tighter corners beside it."
+    ],
+    "Individual physical proficiency test": [
+      2,
+      "Singapore Prison Service",
+      "The Individual Physical Proficiency Test is a standard physical fitness test used by the Singapore Armed Forces, Singapore Police Force and Singapore Civil Defence Force to assess the basic components of physical… This patch leads into bigger Singapore institutions and public services, where narrower connections can open up."
+    ],
+    "Internal Security Act (Singapore)": [
+      2,
+      "Singapore Academy of Law",
+      "A law about internal security — detention powers and their history here. Its world opens into bigger Singapore institutions and public services and the tighter corners beside it."
+    ],
+    "Ivan Heng": [
+      2,
+      "Singapore National Day Parade",
+      "Ivan Heng Ai Jin is a Singaporean actor and theatre director of Peranakan descent. That setting leads into performers, programmes and public occasions and the tighter corners beside it."
+    ],
+    "Jalan Besar Stadium": [
+      2,
+      "National Day Parade",
+      "A stadium in the city — football matches and community events. Here, the trail leads into sporting calendars, venues and local teams, where narrower connections can open up."
+    ],
+    "Jasmine Sokko": [
+      2,
+      "National Day Parade",
+      "Jasmine Wong Chu Qing, known professionally as Jasmine Sokko, is a Singaporean singer-songwriter and electronic music producer. This corner leads into entertainment ground where names and productions connect, with more specific names nearby."
+    ],
+    "JJ Lin": [
+      2,
+      "Singapore National Day Parade",
+      "Wayne Lim Junjie, professionally known as JJ Lin, is a Singaporean singer, songwriter, record producer, and businessman. From here, the trail leads into people and the scenes around them, where narrower connections can open up."
+    ],
+    "Joakim Gomez": [
+      2,
+      "National Day Parade",
+      "Joakim Jude Gomez is a Singaporean radio DJ and television presenter. That ground leads into performers, programmes and public occasions and the tighter corners beside it."
+    ],
+    "Johore Battery": [
+      2,
+      "Singapore Prison Service",
+      "The Johore Battery was a former British coastal artillery battery located in Changi on the easternmost side of mainland Singapore. Its world opens into named corners of the island and their nearby hubs and the tighter corners beside it."
+    ],
+    "Joi Chua": [
+      2,
+      "National Day Parade",
+      "Joi Chua Choon Kah is a Singaporean singer, songwriter, actress and entrepreneur. This corner leads into public lives tied to institutions and places and the tighter corners beside it."
+    ],
+    "Kallang": [
+      2,
+      "Singapore National Day Parade",
+      "A neighbourhood by the river, close to the city centre — a local place page, on home ground. This corner leads into well-known local places and neighbourhoods, where narrower connections can open up."
+    ],
+    "Kallang River body parts murder": [
+      2,
+      "Subhas Anandan",
+      "The Kallang River body parts murder was a murder and dismemberment case that occurred in Singapore in June 2005. This patch leads into parks, waterways and the districts beside them, where narrower connections can open up."
+    ],
+    "Ken Lim": [
+      2,
+      "Singapore National Day Parade",
+      "Ken Lim Chih Chiang is a Singaporean concept & campaign manager, concerts & event promoter, artist manager, composer, music producer & publisher. It opens onto entertainment ground where names and productions connect, with more specific names nearby."
+    ],
+    "Killing of Riana Agustina": [
+      2,
+      "Subhas Anandan",
+      "On 25 October 2005, 37-year-old Lim Ah Seng, a provision shop deliveryman, strangled his 26-year-old Indonesian Chinese common-law wife Riana Agustina to death in his flat in Bukit Merah, Singapore. Here, the trail leads into heartland towns, neighbourhoods and local landmarks and the tighter corners beside it."
+    ],
+    "Kit Chan": [
+      2,
+      "National Day Parade",
+      "Chan Kit Yee, known professionally as Kit Chan, is a Singaporean singer and actress. That setting leads into people and the scenes around them, with more specific names nearby."
+    ],
+    "Law of Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "An overview of the island's legal system — its courts, its laws and its sources. Around it, connections lead into law-and-governance ground tied to national institutions, where narrower connections can open up."
+    ],
+    "Leave (album)": [
+      2,
+      "Singapore National Day Parade",
+      "Leave is the fifth studio album by Singaporean singer Stefanie Sun, released on 21 May 2002 by Warner Music Taiwan. From here, the trail leads into entertainment ground where names and productions connect, where narrower connections can open up."
+    ],
+    "Linying (singer-songwriter)": [
+      2,
+      "Singapore National Day Parade",
+      "Linying is a Singaporean singer-songwriter. It opens onto public lives tied to institutions and places, with more specific names nearby."
+    ],
+    "List of Indian Singaporeans": [
+      2,
+      "Subhas Anandan",
+      "This is a list of prominent Indian Singaporeans who have made significant contributions nationally or internationally across various fields. The connections here lead into tidy categories where specific names sit side by side and the tighter corners beside it."
+    ],
+    "List of major crimes in Singapore (1990–1999)": [
+      2,
+      "Subhas Anandan",
+      "The following is a list of major crimes in Singapore that happened between 1990 and 1999. From here, the trail leads into tidy categories where specific names sit side by side, with more specific names nearby."
+    ],
+    "List of Malay Singaporeans": [
+      2,
+      "Singapore National Day Parade",
+      "This article contains a list of notable Malay Singaporeans, individuals of Malay ancestry who were born or naturalised in Singapore. That setting leads into organised local names and categories, where narrower connections can open up."
+    ],
+    "List of Singapore abbreviations": [
+      2,
+      "Singapore Academy of Law",
+      "This list of Singapore abbreviations sets out abbreviations that are commonly used in Singapore. That setting leads into grouped names that point toward narrower corners, where narrower connections can open up."
+    ],
+    "List of Singaporean patriotic songs": [
+      2,
+      "Will you (2007 song)",
+      "This article contains a list of Singaporean patriotic songs. From here, the trail leads into tidy categories where specific names sit side by side, where narrower connections can open up."
+    ],
+    "List of Singaporeans": [
+      2,
+      "Subhas Anandan",
+      "This is a list of Singaporeans, people who are identified with Singapore through residential, legal, historical, or cultural means, sorted by surnames/family names. Around it, connections lead into organised local names and categories and the tighter corners beside it."
+    ],
+    "Lloyd Valberg": [
+      2,
+      "Singapore National Day Parade",
+      "Lloyd Oscar Valberg was a Singaporean high jumper who became the first Singaporean to compete at the Olympic Games after he participated in the 1948 Summer Olympics that were held in London, United Kingdom. Here, the trail leads into broader Singapore ground and the tighter corners beside it."
+    ],
+    "Lyo and Merly": [
+      2,
+      "Singapore National Day Parade",
+      "Lyo and Merly were the official mascots of the inaugural 2010 Summer Youth Olympics held in Singapore. The connections here lead into island life, from neighbourhoods to national bodies, with more specific names nearby."
+    ],
+    "Majulah Singapura": [
+      2,
+      "Singapore National Day Parade",
+      "\"Majulah Singapura\" is the national anthem and motto of Singapore. This corner leads into broader Singapore ground and the tighter corners beside it."
+    ],
+    "Marina Bay, Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "The bayfront district in the city centre — waterfront, towers and gardens, all in one stretch. Its world opens into named corners of the island and their nearby hubs and the tighter corners beside it."
+    ],
+    "Masjid Kampong Holland": [
+      2,
+      "National Day Parade",
+      "Masjid Kampong Holland (lit. That ground leads into streets, districts and landmarks with everyday life around them, where narrower connections can open up."
+    ],
+    "Mathavakannan Kalimuthu": [
+      2,
+      "Singapore Prison Service",
+      "Mathavakannan Kalimuthu is a Singaporean who, together with his two friends, assaulted and murdered a gangster named Saravanan Michael Ramalingam on 26 May 1996. This patch leads into island life, from neighbourhoods to national bodies and the tighter corners beside it."
+    ],
+    "Mediacorp 5": [
+      2,
+      "Singapore National Day Parade",
+      "Mediacorp 5 is an English-language free-to-air terrestrial television channel in Singapore, owned by the state-owned media conglomerate Mediacorp. Around it, connections lead into entertainment ground where names and productions connect, where narrower connections can open up."
+    ],
+    "Ministry of Home Affairs (Singapore)": [
+      2,
+      "Singapore Prison Service",
+      "The ministry for home affairs — police, prisons and civil defence under one roof. The connections here lead into bigger Singapore institutions and public services, with more specific names nearby."
+    ],
+    "Ministry of Interior and Defence": [
+      2,
+      "Singapore National Day Parade",
+      "The Ministry of Interior and Defence was a ministry of the Government of Singapore. Its world opens into broader Singapore ground and the tighter corners beside it."
+    ],
+    "Murder of Huang Na": [
+      2,
+      "Singapore Academy of Law",
+      "Huang Na was an eight-year-old Chinese national residing in Pasir Panjang, Singapore, who disappeared on 10 October 2004. The connections here lead into streets, districts and landmarks with everyday life around them, with more specific names nearby."
+    ],
+    "Murder of Jagagevan Jayaram": [
+      2,
+      "Subhas Anandan",
+      "On 25 April 2006, at a playground in Ang Mo Kio, Singapore, 26-year-old Jagagevan Jayaram brought along a chopper and wanted to seek revenge on 26-year-old Sadayan Ajmeershah over a previous dispute, but it ended… Here, the trail leads into well-known local places and neighbourhoods, where narrower connections can open up."
+    ],
+    "Murder of Jeevitha Panippan": [
+      2,
+      "Subhas Anandan",
+      "On 7 July 2008, at Ang Mo Kio West Garden in Singapore, 22-year-old movement operator Pathip Selvan Sugumaran murdered his 18-year-old girlfriend and kindergarten teacher Jeevitha Panippan, who sustained 15 bodily… From here, the trail leads into heartland towns, neighbourhoods and local landmarks and the tighter corners beside it."
+    ],
+    "Murder of Manap Sarlip": [
+      2,
+      "Subhas Anandan",
+      "On 1 July 2007, 29-year-old Manap Sarlip was found murdered outside his flat at Whampoa, Singapore. This corner leads into island life, from neighbourhoods to national bodies and the tighter corners beside it."
+    ],
+    "Murder of Mohamed Azad": [
+      2,
+      "Subhas Anandan",
+      "Mohamed Azad s/o Mohamed Hussein, the editor of the Singapore Airlines's house magazine, was found murdered on 21 November 1974, five days after he was reported missing. It opens onto broader Singapore ground, where narrower connections can open up."
+    ],
+    "Murder of Wan Cheon Kem": [
+      2,
+      "Subhas Anandan",
+      "On 30 May 2006, 46-year-old lorry driver Wan Cheon Kem, who was delivering 2,700 mobile phones, was attacked by three armed robbers who robbed him of the phones and assaulted him by bludgeoning him on the head at… That ground leads into well-connected topics with many outward links, with more specific names nearby."
+    ],
+    "Music of Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "A page about music and performance on the island. It opens onto performers, programmes and public occasions, where narrower connections can open up."
+    ],
+    "Nathan Hartono": [
+      2,
+      "Singapore National Day Parade",
+      "Nathaniel Hartono is a Singaporean singer-songwriter and actor. It opens onto people and the scenes around them and the tighter corners beside it."
+    ],
+    "National Day (Singapore)": [
+      2,
+      "National Day Parade",
+      "The island's birthday — the day it marks its independence each year. From here, the trail leads into community causes, national institutions and shared routines, where narrower connections can open up."
+    ],
+    "National Pledge (Singapore)": [
+      2,
+      "Singapore National Day Parade",
+      "The National Pledge is an oath of allegiance to the Republic of Singapore. This corner leads into broader Singapore ground, with more specific names nearby."
+    ],
+    "National Stadium, Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "The island's big stadium — home to major matches, concerts and big occasions. The connections here lead into sporting calendars, venues and local teams and the tighter corners beside it."
+    ],
+    "National Stadium, Singapore (1973–2010)": [
+      2,
+      "Singapore National Day Parade",
+      "The former Singapore National Stadium was a multi-purpose stadium in Kallang, which opened in July 1973 and closed on 30 June 2007. It opens onto organised sport and the public places around it, with more specific names nearby."
+    ],
+    "National symbols of Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "National symbols of Singapore are the symbols that are used in Singapore to represent what is unique about the nation, reflecting different aspects of its cultural life and history. The connections here lead into local institutions, places and culture, where narrower connections can open up."
+    ],
+    "National Theatre, Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "The National Theatre was built on the slope of Fort Canning Park along River Valley Road in the Museum Planning Area of Singapore. Here, the trail leads into music, broadcasts and the audiences around them, with more specific names nearby."
+    ],
+    "Naval Base Secondary School": [
+      2,
+      "Subhas Anandan",
+      "Naval Base Secondary School is a co-educational government secondary school in Yishun, Singapore. Here, the trail leads into education ground tied to neighbourhoods and institutions, with more specific names nearby."
+    ],
+    "Naval Diving Unit (Singapore)": [
+      2,
+      "Singapore National Day Parade",
+      "The Naval Diving Unit, also referred to as the Naval Divers, is the special forces formation of the Republic of Singapore Navy responsible for conducting special operations from sea, air, and land. That setting leads into island life, from neighbourhoods to national bodies, where narrower connections can open up."
+    ],
+    "Non-constituency Member of Parliament": [
+      2,
+      "Singapore Academy of Law",
+      "A Non-constituency Member of Parliament is a member of an opposition political party in Singapore who, as stipulated in Article 39 of the Constitution and the Parliamentary Elections Act, is declared to have been… It opens onto government, parties and the people who lead them, with more specific names nearby."
+    ],
+    "NS Square": [
+      2,
+      "Singapore National Day Parade",
+      "NS Square is a future outdoor multi-purpose venue in the Downtown Core area of Marina Bay, Singapore, designed by local architectural firm WOHA, in collaboration with design firm, Populous. The connections here lead into heartland towns, neighbourhoods and local landmarks, where narrower connections can open up."
+    ],
+    "Old National Library Building": [
+      2,
+      "Singapore Prison Service",
+      "The former National Library Building was a library building at Stamford Road, located in the Museum Planning Area of Singapore, which housed the National Library. This corner leads into schools, learning and the communities around them, with more specific names nearby."
+    ],
+    "Ong Ah Chuan v Public Prosecutor": [
+      2,
+      "Singapore Academy of Law",
+      "Ong Ah Chuan v Public Prosecutor is a landmark decision delivered in 1980 by the Judicial Committee of the Privy Council on appeal from Singapore which deals with the constitutionality of section 15 of the Misuse of… This corner leads into island life, from neighbourhoods to national bodies and the tighter corners beside it."
+    ],
+    "Orang Seletar language": [
+      2,
+      "National Day Parade",
+      "Orang Seletar, also known as Slitar or Seletar, is a language of the Orang Laut of the south coast of the Malay Peninsula. Here, the trail leads into busy ground where names and places gather, where narrower connections can open up."
+    ],
+    "Organisation of the Government of Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "Organisation of the Government of Singapore — a topic in this corner of Wikipedia. Its world opens into government, parties and the people who lead them, with more specific names nearby."
+    ],
+    "Padang, Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "The Padang, formerly known as The Plain and The Esplanade, is an open playing field located within the Downtown Core of the Central Area in Singapore. That ground leads into national occasions, community causes and shared routines and the tighter corners beside it."
+    ],
+    "Parade": [
+      2,
+      "Singapore National Day Parade",
+      "A parade is a procession of people, usually organized along a street, often in costume, and often accompanied by marching bands, floats, or sometimes large balloons. That ground leads into streets, districts and landmarks with everyday life around them and the tighter corners beside it."
+    ],
+    "Parliament of Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "The Parliament of Singapore is the unicameral legislature of the Republic of Singapore, which exercises the legislative power of the country alongside the President of Singapore. The connections here lead into parliamentary and public-life ground and the tighter corners beside it."
+    ],
+    "People's Association": [
+      2,
+      "Singapore National Day Parade",
+      "The People's Association is a statutory board under the Ministry of Culture, Community and Youth of the Government of Singapore that oversees neighbourhood communities and social organisations. Here, the trail leads into Singapore public life and everyday culture, with more specific names nearby."
+    ],
+    "Police Coast Guard": [
+      2,
+      "Singapore Prison Service",
+      "The Police Coast Guard is a division of the Singapore Police Force that combines the functions of marine police and coast guard in Singapore. That ground leads into public-order ground tied to ministries and national services, where narrower connections can open up."
+    ],
+    "Protective Security Command": [
+      2,
+      "Singapore National Day Parade",
+      "The Protective Security Command is a specialist counter-terrorist police unit of the Singapore Police Force. It opens onto bigger Singapore institutions and public services, with more specific names nearby."
+    ],
+    "Quan Yi Fong": [
+      2,
+      "Subhas Anandan",
+      "Quan Yi Fong is a Singaporean host and actress. Around it, connections lead into people and the scenes around them and the tighter corners beside it."
+    ],
+    "Queenstown Stadium": [
+      2,
+      "National Day Parade",
+      "A stadium in Queenstown — sports and local events in the neighbourhood. This corner leads into organised sport and the public places around it, where narrower connections can open up."
+    ],
+    "Radio Singapore International": [
+      2,
+      "National Day Parade",
+      "The island's old international radio service — broadcasts to the region. Its world opens into performers, programmes and public occasions, with more specific names nearby."
+    ],
+    "Raffles Institution": [
+      2,
+      "Subhas Anandan",
+      "Raffles Institution is an independent educational institution in Singapore. Here, the trail leads into broader Singapore ground, with more specific names nearby."
+    ],
+    "Religion in Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "A round-up of the island's faiths — temples, churches, mosques and their communities. That ground leads into religious institutions, buildings and neighbourhoods and the tighter corners beside it."
+    ],
+    "Rendel Constitution": [
+      2,
+      "Singapore Academy of Law",
+      "The Constitution of the Republic of Singapore is the supreme law of Singapore. This patch leads into legal institutions and how public rules are applied, where narrower connections can open up."
+    ],
+    "Representative democracy in Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "Representative democracy in Singapore — a topic in this corner of Wikipedia. Its world opens into courts, rights and the bodies that uphold them, with more specific names nearby."
+    ],
+    "Royston Tan": [
+      2,
+      "Singapore National Day Parade",
+      "Royston Tan is a Singaporean filmmaker and actor. That setting leads into people and the scenes around them and the tighter corners beside it."
+    ],
+    "S$": [
+      2,
+      "Singapore National Day Parade",
+      "The Singapore dollar is the official currency of the Republic of Singapore. Here, the trail leads into broader Singapore ground and the tighter corners beside it."
+    ],
+    "S. R. Nathan": [
+      2,
+      "Singapore National Day Parade",
+      "Sellapan Ramanathan, often known as S. R. Nathan, was a Singaporean civil servant, diplomat and politician who served as the sixth president of Singapore between 1999 and 2011. That setting leads into people and the scenes around them, where narrower connections can open up."
+    ],
+    "S.R. Nathan": [
+      2,
+      "Singapore National Day Parade",
+      "Sellapan Ramanathan, often known as S. R. Nathan, was a Singaporean civil servant, diplomat and politician who served as the sixth president of Singapore between 1999 and 2011. Here, the trail leads into people and the scenes around them, where narrower connections can open up."
+    ],
+    "SAF Day Parade": [
+      2,
+      "Singapore National Day Parade",
+      "The SAF Day Parade is an annual military parade and ceremony of the Singapore Armed Forces held on 1 July in commemoration of the founding of the SAF. It is the second military parade in seniority to be held in… From here, the trail leads into bigger Singapore institutions and public services, where narrower connections can open up."
+    ],
+    "SAF Military Police Command": [
+      2,
+      "Singapore National Day Parade",
+      "The SAF Military Police Command (Chinese: 新加坡武装部队宪兵指挥部, Malay: Markas Polis Tentera Angkatan Bersenjata Singapura, Tamil: சிங்கப்பூர் ஆயுதப்பமட ராணுவ மபாலிஸ) is the military police formation of the Singapore Armed… It opens onto state institutions and the places they run and the tighter corners beside it."
+    ],
+    "Samsui women": [
+      2,
+      "Singapore National Day Parade",
+      "The Samsui women (simplified Chinese: 三水妇女; traditional Chinese: 三水婦女; pinyin: Sān shuǐ fùnǚ; Jyutping: saam1 seoi2 fu5 neoi5), best known for their Red Headscarf (simplified Chinese: 红头巾; traditional Chinese: 紅頭巾;… That ground leads into broader, better-connected ground, with more specific names nearby."
+    ],
+    "Sellapan Ramanathan": [
+      2,
+      "Singapore National Day Parade",
+      "Sellapan Ramanathan, often known as S. R. Nathan, was a Singaporean civil servant, diplomat and politician who served as the sixth president of Singapore between 1999 and 2011. Its world opens into public lives tied to institutions and places, with more specific names nearby."
+    ],
+    "Sergeant": [
+      2,
+      "Singapore Prison Service",
+      "Sergeant is a rank in use by the armed forces of many countries. This patch leads into state institutions and the places they run, with more specific names nearby."
+    ],
+    "Shawn Huang": [
+      2,
+      "National Day Parade",
+      "Shawn Huang Wei Zhong is a Singaporean politician. The connections here lead into people and the scenes around them and the tighter corners beside it."
+    ],
+    "Shigga Shay": [
+      2,
+      "Singapore National Day Parade",
+      "Pek Jin Shen, better known by his stage name Shigga Shay, is a Singaporean hip hop artist, songwriter, director and music producer. Around it, connections lead into music, broadcasts and the audiences around them and the tighter corners beside it."
+    ],
+    "Singapore Armed Forces Parachute Team": [
+      2,
+      "National Day Parade",
+      "The armed forces' parachute display team — free-fall jumps at national events. It opens onto state institutions and the places they run, with more specific names nearby."
+    ],
+    "Singapore Association for the Deaf": [
+      2,
+      "Singapore National Day Parade",
+      "The Singapore Association for the Deaf is a charitable organisation for the deaf and hard-of-hearing in Singapore founded in 1955. Around it, connections lead into island life, from neighbourhoods to national bodies, with more specific names nearby."
+    ],
+    "Singapore dollar": [
+      2,
+      "Singapore National Day Parade",
+      "The Singapore dollar is the official currency of the Republic of Singapore. Its world opens into broader Singapore ground, where narrower connections can open up."
+    ],
+    "Singapore Green Plan": [
+      2,
+      "Singapore National Day Parade",
+      "The the island Green Plan was created in 1992 to ensure that the economic growth model of the island does not compromise the environment. From here, the trail leads into commercial ground where firms and founders connect and the tighter corners beside it."
+    ],
+    "Singapore Idol": [
+      2,
+      "Singapore National Day Parade",
+      "Singapore Idol is a Singaporean reality television singing competition produced by MediaCorp Studios and FremantleMedia Operations BV. It began airing on MediaCorp Channel 5 on 9 August 2004 until 27 December 2009,… That ground leads into music, broadcasts and the audiences around them, with more specific names nearby."
+    ],
+    "Singapore International Festival of Arts": [
+      2,
+      "Singapore Arts Street",
+      "Singapore International Festival of Arts is an annual arts festival held in Singapore. That ground leads into broader Singapore ground, where narrower connections can open up."
+    ],
+    "Singapore national football team": [
+      2,
+      "Singapore National Day Parade",
+      "A national football side — its players, matches and record. Its world opens into organised sport and the public places around it, where narrower connections can open up."
+    ],
+    "Singapore Parliament": [
+      2,
+      "Singapore Academy of Law",
+      "The Parliament of Singapore is the unicameral legislature of the Republic of Singapore, which exercises the legislative power of the country alongside the President of Singapore. Around it, connections lead into government, parties and the people who lead them and the tighter corners beside it."
+    ],
+    "Singapore Police Force": [
+      2,
+      "Subhas Anandan",
+      "The Singapore Police Force is the national and principal law enforcement agency responsible for the prevention of crime and law enforcement in Singapore. From here, the trail leads into bigger Singapore institutions and public services, where narrower connections can open up."
+    ],
+    "Singapore Police Force Band": [
+      2,
+      "National Day Parade",
+      "The police force's band — music at parades and public ceremonies. That ground leads into state institutions and the places they run and the tighter corners beside it."
+    ],
+    "Singapore Symphony Orchestra": [
+      2,
+      "Singapore National Day Parade",
+      "The island's orchestra — a cultural institution page, in the same local arts world as the garden attraction's concerts and events. From here, the trail leads into local institutions, places and culture, where narrower connections can open up."
+    ],
+    "SMU Yong Pung How School of Law": [
+      2,
+      "Singapore Academy of Law",
+      "The SMU Yong Pung How School of Law, previously SMU School of Law, is one of the six schools within the Singapore Management University. That ground leads into education ground tied to neighbourhoods and institutions and the tighter corners beside it."
+    ],
+    "Song for Singapore": [
+      2,
+      "National Day Parade",
+      "A song for the island — written for a national celebration. It opens onto music, broadcasts and the audiences around them, with more specific names nearby."
+    ],
+    "SPOP Sing! season 1": [
+      2,
+      "Singapore National Day Parade",
+      "SPOP Sing!. From here, the trail leads into busy ground where names and places gather, with more specific names nearby."
+    ],
+    "Statutory boards of the Government of Singapore": [
+      2,
+      "Yellow Ribbon Singapore",
+      "Statutory boards of the Government of Singapore are semi-autonomous organisations created and tasked by government to perform a particular, usually operational, set of functions under legislation made by the Parliament of Singapore. That ground leads into government, parties and the people who lead them, with more specific names nearby."
+    ],
+    "Stefanie Sun": [
+      2,
+      "Singapore National Day Parade",
+      "Stefanie Sun Yanzi is a Chinese-Singaporean singer and songwriter. This patch leads into public lives tied to institutions and places and the tighter corners beside it."
+    ],
+    "Supreme Court of Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "Supreme Court of Singapore — a topic in this corner of Wikipedia. Here, the trail leads into courts, rights and the bodies that uphold them, with more specific names nearby."
+    ],
+    "Swiss Cottage Secondary School": [
+      2,
+      "Singapore National Day Parade",
+      "Swiss Cottage Secondary School is a co-educational government secondary school in Bukit Batok, Singapore. The connections here lead into schools, learning and the communities around them, with more specific names nearby."
+    ],
+    "Sylvia McCully": [
+      2,
+      "Singapore National Day Parade",
+      "Sylvia Anne McCully is a Singaporean ballet dancer, choreographer and dance instructor. The connections here lead into local institutions, places and culture, with more specific names nearby."
+    ],
+    "Taman Jurong": [
+      2,
+      "National Day Parade",
+      "A neighbourhood in Jurong — homes and community spaces in the west. The connections here lead into heartland towns, neighbourhoods and local landmarks and the tighter corners beside it."
+    ],
+    "Tanjong Katong MRT station": [
+      2,
+      "National Day Parade",
+      "A station in the east — trains serving the Katong area. This corner leads into lines and interchanges that tie districts together, where narrower connections can open up."
+    ],
+    "Television in Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "Television broadcasting in Singapore began on 15 February 1963. The connections here lead into entertainment ground where names and productions connect, with more specific names nearby."
+    ],
+    "The Float @ Marina Bay": [
+      2,
+      "National Day Parade",
+      "A floating stage on the bay — parades and performances on the water. This corner leads into busy ground where names and places gather and the tighter corners beside it."
+    ],
+    "The Noose (TV series)": [
+      2,
+      "Subhas Anandan",
+      "The Noose is a Singapore news satire sitcom produced by Mediacorp Channel 5, the country's English language channel. Around it, connections lead into broader Singapore ground, where narrower connections can open up."
+    ],
+    "The President's Pleasure (Singapore)": [
+      2,
+      "Singapore Academy of Law",
+      "A film set on the island — a local story on screen. That setting leads into performers, programmes and public occasions, with more specific names nearby."
+    ],
+    "The Road Ahead (song)": [
+      2,
+      "Singapore National Day Parade",
+      "\"The Road Ahead\" is a song created by Linying, Shabir Sulthan, Sezairi Sezali and Shye for the 2021 that topic. Around it, connections lead into performers, programmes and public occasions, with more specific names nearby."
+    ],
+    "The Sam Willows": [
+      2,
+      "Singapore National Day Parade",
+      "The Sam Willows is a four-member Singaporean pop band formed in 2011. Here, the trail leads into performers, programmes and public occasions, with more specific names nearby."
+    ],
+    "Timeline of the COVID-19 pandemic in Singapore (2020)": [
+      2,
+      "Singapore Prison Service",
+      "A month-by-month account of the pandemic year — how events unfolded on the island. This corner leads into social topics tied to support and public services, where narrower connections can open up."
+    ],
+    "Trisno": [
+      2,
+      "Singapore National Day Parade",
+      "Trisno Ishak, known professionally as Trisno, is a singer and teacher from Singapore. Here, the trail leads into public lives tied to institutions and places, with more specific names nearby."
+    ],
+    "Unmanned aircraft in Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "According to the Civil Aviation Authority of Singapore, an unmanned aircraft, commonly known as a drone, is operated without a pilot on board. This patch leads into business, trade and public economic life, with more specific names nearby."
+    ],
+    "Vehicle registration plates of Singapore": [
+      2,
+      "Singapore National Day Parade",
+      "Vehicle registration plates in Singapore are administered and issued by the Land Transport Authority. Around it, connections lead into island life, from neighbourhoods to national bodies and the tighter corners beside it."
+    ],
+    "Victoria School": [
+      2,
+      "National Day Parade",
+      "Victoria School is a government autonomous boys' secondary school in Siglap, Singapore. Its world opens into education ground tied to neighbourhoods and institutions and the tighter corners beside it."
+    ],
+    "Voting rights in Singapore": [
+      2,
+      "Singapore Academy of Law",
+      "Voting rights in Singapore — a topic in this corner of Wikipedia. This corner leads into legal institutions and how public rules are applied, with more specific names nearby."
+    ],
+    "Walter Woon": [
+      2,
+      "Singapore Academy of Law",
+      "Walter Woon Cheong Ming is a Singaporean lawyer who served as the fifth attorney-general of Singapore between 2008 and 2010. That ground leads into local institutions, places and culture and the tighter corners beside it."
+    ],
+    "Water Wally": [
+      2,
+      "Singapore National Day Parade",
+      "Water Wally is the official the island Public Utilities Board mascot. Around it, connections lead into well-connected topics with many outward links, where narrower connections can open up."
+    ],
+    "What Do You See?": [
+      2,
+      "Singapore National Day Parade",
+      "\"What Do You See?\" is a song by Singaporean band Electrico. That ground leads into entertainment ground where names and productions connect and the tighter corners beside it."
+    ],
+    "Xinyao": [
+      2,
+      "Singapore National Day Parade",
+      "Xinyao is a genre of songs originating from Singapore. Around it, connections lead into music, broadcasts and the audiences around them, where narrower connections can open up."
+    ],
+    "10th Parliament of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A past legislature of the island — its members, its sittings and the laws it passed. The connections here lead into government, parties and the people who lead them and the hubs around it."
+    ],
+    "11th Parliament of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A past legislature of the island — its members, its sittings and the laws it passed. That setting leads into civic institutions and national decision-making, a useful narrowing of the field."
+    ],
+    "12th Parliament of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A past legislature of the island — its members, its sittings and the laws it passed. From here, the trail leads into parliamentary and public-life ground and the hubs around it."
+    ],
+    "13th Parliament of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A past legislature of the island — its members, its sittings and the laws it passed. Around it, connections lead into civic institutions and national decision-making and the hubs around it."
+    ],
+    "14th Parliament of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A parliament term — the elected members who sat in that session. The connections here lead into government, parties and the people who lead them."
+    ],
+    "15th Parliament of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A parliament term — the elected members who sat in the following session. That setting leads into government, parties and the people who lead them."
+    ],
+    "1948 Singaporean general election": [
+      3,
+      "Parliament of Singapore",
+      "General elections were held in Singapore for the first time on 20 March 1948 to elect six members of the Legislative Council. This corner leads into parliamentary and public-life ground."
+    ],
+    "1950 in Singapore": [
+      3,
+      "2022 in Singapore",
+      "A year page — it gathers the local happenings of that year. It opens onto heritage ground where years connect to landmarks."
+    ],
+    "1951 Singaporean general election": [
+      3,
+      "Constitution of Singapore",
+      "An election page — the campaign, the candidates and the result. This corner leads into parliamentary and public-life ground and the hubs around it."
+    ],
+    "1953 in Singapore": [
+      3,
+      "2019 in Singapore",
+      "A year page — it gathers the local happenings of that year. That setting leads into local history and the institutions it produced, a useful narrowing of the field."
+    ],
+    "1955 Singaporean general election": [
+      3,
+      "Rendel Constitution",
+      "An early general election on the island — the parties, the results and what followed. The connections here lead into civic institutions and national decision-making and the hubs around it."
+    ],
+    "1959 Singaporean general election": [
+      3,
+      "Constitution of Singapore",
+      "General elections were held on 30 May 1959 to elect all 51 members of the Legislative Assembly. That ground leads into civic institutions and national decision-making, a useful narrowing of the field."
+    ],
+    "1961 in Singapore": [
+      3,
+      "David Marshall (Singaporean politician)",
+      "A year page — it gathers the local happenings of that year. Around it, connections lead into local history and the institutions it produced and the hubs around it."
+    ],
+    "1963 Singaporean general election": [
+      3,
+      "David Marshall (Singaporean politician)",
+      "A general election from the island's early years — the parties, the results and what followed. Here, the trail leads into civic institutions and national decision-making, a useful narrowing of the field."
+    ],
+    "1967 Singaporean presidential election": [
+      3,
+      "Constitution of Singapore",
+      "A presidential election on the island — the candidates and the result. From here, the trail leads into civic institutions and national decision-making."
+    ],
+    "1968 Singaporean general election": [
+      3,
+      "Internal Security Act (Singapore)",
+      "A general election year — a local politics page, on home ground. From here, the trail leads into parliamentary and public-life ground."
+    ],
+    "1970 in Singapore": [
+      3,
+      "Ministry of Interior and Defence",
+      "A year page — it gathers the local happenings of that year. Here, the trail leads into past events tied to places and public life, a useful narrowing of the field."
+    ],
+    "1970 Singaporean presidential election": [
+      3,
+      "Parliament of Singapore",
+      "An election page — the campaign, the candidates and the result. The connections here lead into civic institutions and national decision-making and the hubs around it."
+    ],
+    "1972 Singaporean general election": [
+      3,
+      "Parliament of Singapore",
+      "General elections were held in Singapore on 2 September 1972 to elect all 65 members of Parliament. This patch leads into civic institutions and national decision-making."
+    ],
+    "1976 Singaporean general election": [
+      3,
+      "Court of Appeal of Singapore",
+      "General elections were held in Singapore on 23 December 1976 to elect all 69 members of Parliament. It opens onto government, parties and the people who lead them, a useful narrowing of the field."
+    ],
+    "1980 Singaporean general election": [
+      3,
+      "Parliament of Singapore",
+      "General elections were held in Singapore on 23 December 1980 to elect all 75 members of Parliament. That ground leads into parliamentary and public-life ground."
+    ],
+    "1984 Singaporean general election": [
+      3,
+      "Parliament of Singapore",
+      "General elections were held in Singapore on 22 December 1984 to elect members of Parliament. This corner leads into government, parties and the people who lead them, a useful narrowing of the field."
+    ],
+    "1987 in Singapore": [
+      3,
+      "Singapore dollar",
+      "The following lists events that happened during 1987 in Singapore. That setting leads into past events tied to places and public life, a useful narrowing of the field."
+    ],
+    "1988 Singaporean general election": [
+      3,
+      "Constitution of Singapore",
+      "An election page — the campaign, the candidates and the result. The connections here lead into civic institutions and national decision-making."
+    ],
+    "1989 in Singapore": [
+      3,
+      "People's Association",
+      "A year page — it gathers the local happenings of that year. That ground leads into local history and the institutions it produced."
+    ],
+    "1991 in Singapore": [
+      3,
+      "S$",
+      "A year page — the local events and milestones of that year. The connections here lead into past events tied to places and public life, a useful narrowing of the field."
+    ],
+    "1991 Singaporean general election": [
+      3,
+      "Parliament of Singapore",
+      "A general election year — a local politics page, on home ground. This patch leads into parliamentary and public-life ground, a useful narrowing of the field."
+    ],
+    "1993 Singaporean presidential election": [
+      3,
+      "Constitution of Singapore",
+      "A presidential election on the island — the candidates and the result. This corner leads into parliamentary and public-life ground and the hubs around it."
+    ],
+    "1997 Singaporean general election": [
+      3,
+      "Parliament of Singapore",
+      "A general election year — the campaign, the results and the new parliament. From here, the trail leads into parliamentary and public-life ground, a useful narrowing of the field."
+    ],
+    "1st Legislative Assembly of Singapore": [
+      3,
+      "David Marshall (Singaporean politician)",
+      "The 1st Legislative Assembly of Singapore was a meeting of the Legislative Assembly of Singapore from 22 April 1955 until 31 March 1959. This patch leads into government, parties and the people who lead them, a useful narrowing of the field."
+    ],
+    "1st Parliament of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A past legislature of the island — its members, its sittings and the laws it passed. This patch leads into government, parties and the people who lead them."
+    ],
+    "2001 Singaporean general election": [
+      3,
+      "Parliament of Singapore",
+      "General elections were held in Singapore on 3 November 2001 to elect members of Parliament. This corner leads into civic institutions and national decision-making and the hubs around it."
+    ],
+    "2003 in Singapore": [
+      3,
+      "S.R. Nathan",
+      "A year page — it gathers the local happenings of that year. The connections here lead into past events tied to places and public life, a useful narrowing of the field."
+    ],
+    "2005 dengue outbreak in Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A year page — it gathers the local happenings of that year. It opens onto social topics tied to support and public services."
+    ],
+    "2005 in Singapore": [
+      3,
+      "Gardens by the Bay",
+      "A year page — it gathers the local happenings of that year, and the big garden attraction opened in the years after. That ground leads into local history and the institutions it produced, a useful narrowing of the field."
+    ],
+    "2005 Singaporean presidential election": [
+      3,
+      "Sellapan Ramanathan",
+      "A presidential election on the island — the candidates and the result. Its world opens into civic institutions and national decision-making and the hubs around it."
+    ],
+    "2006 Singaporean general election": [
+      3,
+      "Internal Security Act (Singapore)",
+      "General elections were held in Singapore on 6 May 2006 to elect members of Parliament. That ground leads into civic institutions and national decision-making and the hubs around it."
+    ],
+    "2010 in Singapore": [
+      3,
+      "Changi",
+      "A year page — it gathers the local happenings of that year. Its world opens into past events tied to places and public life and the hubs around it."
+    ],
+    "2011 in Singapore": [
+      3,
+      "Gardens by the Bay",
+      "A year page — it gathers the local happenings of that year. This patch leads into local history and the institutions it produced."
+    ],
+    "2011 Singaporean general election": [
+      3,
+      "Parliament of Singapore",
+      "An election page — the campaign, the candidates and the result. This corner leads into government, parties and the people who lead them, a useful narrowing of the field."
+    ],
+    "2011 Singaporean presidential election": [
+      3,
+      "Constitution of Singapore",
+      "A presidential election on the island — the candidates and the result. Its world opens into government, parties and the people who lead them."
+    ],
+    "2012 in Singapore": [
+      3,
+      "Gardens by the Bay",
+      "A year page — it gathers the local happenings of that year. That ground leads into heritage ground where years connect to landmarks."
+    ],
+    "2013 in Singapore": [
+      3,
+      "CNA (TV network)",
+      "A year page — it gathers the local happenings of that year. Its world opens into local history and the institutions it produced."
+    ],
+    "2014 Singapore Cup": [
+      3,
+      "Jalan Besar Stadium",
+      "A football cup competition — the season's knockout tournament. Around it, connections lead into sporting calendars, venues and local teams."
+    ],
+    "2015 Singaporean general election": [
+      3,
+      "Constitution of Singapore",
+      "A general election on the island — the parties, the candidates and the result. It opens onto civic institutions and national decision-making and the hubs around it."
+    ],
+    "2016 Geylang stabbing death": [
+      3,
+      "Court of Appeal of Singapore",
+      "A 2016 crime case in Geylang — a news story from the neighbourhood. This corner leads into social topics tied to support and public services, a useful narrowing of the field."
+    ],
+    "2016 in Singapore": [
+      3,
+      "High Court of Singapore",
+      "A year page — it gathers the local happenings of that year. Here, the trail leads into heritage ground where years connect to landmarks and the hubs around it."
+    ],
+    "2017 Singaporean presidential election": [
+      3,
+      "Constitution of Singapore",
+      "A presidential election on the island — the candidates and the result. The connections here lead into government, parties and the people who lead them, a useful narrowing of the field."
+    ],
+    "2018 North Korea–United States Singapore Summit": [
+      3,
+      "Gardens by the Bay",
+      "A page about the island's ties with another country. Around it, connections lead into companies, money and the institutions around them, a useful narrowing of the field."
+    ],
+    "2020 Singaporean general election": [
+      3,
+      "Constitution of Singapore",
+      "An election page — the campaign, the candidates and the result. This patch leads into civic institutions and national decision-making, a useful narrowing of the field."
+    ],
+    "2023 Albirex Niigata Singapore FC season": [
+      3,
+      "Jalan Besar Stadium",
+      "The 2023 season was Albirex Niigata Singapore FC's 20th consecutive season in the top flight of Singapore football and in the Singapore Premier League, having joined the league in 2004. The connections here lead into sporting calendars, venues and local teams and the hubs around it."
+    ],
+    "2023 in Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A year page — it gathers the local happenings of that year. Here, the trail leads into local history and the institutions it produced and the hubs around it."
+    ],
+    "2023 Singaporean presidential election": [
+      3,
+      "Constitution of Singapore",
+      "An election page — the campaign, the candidates and the result. This patch leads into parliamentary and public-life ground and the hubs around it."
+    ],
+    "2024 in Singapore": [
+      3,
+      "Central Area, Singapore",
+      "A year page — it gathers the local happenings of that year. This patch leads into heritage ground where years connect to landmarks and the hubs around it."
+    ],
+    "2025 in Singapore": [
+      3,
+      "Court of Appeal of Singapore",
+      "A year page — it gathers the local happenings of that year. Here, the trail leads into past events tied to places and public life and the hubs around it."
+    ],
+    "2025 in Singaporean football": [
+      3,
+      "Jalan Besar Stadium",
+      "An overview of the 2025 season of the competitive association football season in Singapore. That setting leads into competition ground with players, seasons and stadiums, a useful narrowing of the field."
+    ],
+    "2025 Singaporean general election": [
+      3,
+      "Constitution of Singapore",
+      "An election page — the campaign, the candidates and the result. Around it, connections lead into government, parties and the people who lead them."
+    ],
+    "2026–27 in Singaporean football": [
+      3,
+      "Jalan Besar Stadium",
+      "An overview of the 2026–27 season of the competitive association football season in Singapore. That ground leads into organised sport and the public places around it and the hubs around it."
+    ],
+    "2nd Legislative Assembly of Singapore": [
+      3,
+      "David Marshall (Singaporean politician)",
+      "The 2nd Legislative Assembly of Singapore was a meeting of the Legislative Assembly of Singapore which convened from 1 July 1959 to 3 September 1963. From here, the trail leads into parliamentary and public-life ground and the hubs around it."
+    ],
+    "2nd Parliament of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "The 2nd the legislature was a meeting of the the legislature. That ground leads into government, parties and the people who lead them, a useful narrowing of the field."
+    ],
+    "3rd Parliament of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A past legislature of the island — its members, its sittings and the laws it passed. This patch leads into parliamentary and public-life ground, a useful narrowing of the field."
+    ],
+    "4th Parliament of Singapore": [
+      3,
+      "By-elections in Singapore",
+      "A past legislature of the island — its members, its sittings and the laws it passed. From here, the trail leads into civic institutions and national decision-making and the hubs around it."
+    ],
+    "5th Parliament of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "The 5th the legislature was a meeting of the the legislature. It opens onto civic institutions and national decision-making."
+    ],
+    "6th Parliament of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A past legislature of the island — its members, its sittings and the laws it passed. This patch leads into parliamentary and public-life ground."
+    ],
+    "7th Parliament of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A past legislature of the island — its members, its sittings and the laws it passed. Its world opens into parliamentary and public-life ground, a useful narrowing of the field."
+    ],
+    "8th Parliament of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A past legislature of the island — its members, its sittings and the laws it passed. The connections here lead into parliamentary and public-life ground, a useful narrowing of the field."
+    ],
+    "9th Parliament of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A past legislature of the island — its members, its sittings and the laws it passed. This corner leads into parliamentary and public-life ground and the hubs around it."
+    ],
+    "Administrative divisions of Singapore": [
+      3,
+      "Central Area, Singapore",
+      "A place on the island — a town, district or the way the island is divided. Around it, connections lead into named corners of the island and their nearby hubs and the hubs around it."
+    ],
+    "Amoy Street, Singapore": [
+      3,
+      "National Day (Singapore)",
+      "A street in the city centre — old shophouses, offices and places to eat. This corner leads into heartland towns, neighbourhoods and local landmarks and the hubs around it."
+    ],
+    "Architecture of Singapore": [
+      3,
+      "Gardens by the Bay",
+      "A page about the island's buildings and design — the big garden domes are among the most striking structures here. That ground leads into national occasions, community causes and shared routines, a useful narrowing of the field."
+    ],
+    "Art and architecture on the Mass Rapid Transit (Singapore)": [
+      3,
+      "Tanjong Katong MRT station",
+      "A page about the island's buildings, gardens or landmarks. The connections here lead into lines and interchanges that tie districts together."
+    ],
+    "Audi Fashion Festival Singapore": [
+      3,
+      "Supreme Court of Singapore",
+      "The Audi Fashion Festival Singapore (or Singapore Fashion Week) is a series of annual fashion trade events held in Singapore since 1988. Around it, connections lead into creative design scenes and the businesses around them."
+    ],
+    "Bedok Reservoir": [
+      3,
+      "Hydro Sapiens",
+      "Bedok Reservoir (Malay: Empangan Bedok, Chinese: 勿洛蓄水池; pinyin: Wùluò Xùshuǐchí, Tamil: பெடோக் நீர்த்தேக்கம்) is a reservoir in the eastern part of Singapore, to the north of Bedok. Here, the trail leads into natural ground woven through towns and landmarks, a useful narrowing of the field."
+    ],
+    "Bidadari Resolutions": [
+      3,
+      "Indian Singaporeans",
+      "A set of resolutions adopted by the nascent Indian National Army in April 1942, declaring its formation and its aim to launch an armed struggle for Indian independence. Around it, connections lead into named corners of the island and their nearby hubs, a useful narrowing of the field."
+    ],
+    "Bishan Bus Interchange": [
+      3,
+      "Singapore dollar",
+      "Bishan Bus Interchange is a bus interchange serving Bishan, the island. Here, the trail leads into the island's transport web and the places along it."
+    ],
+    "Bishan Depot": [
+      3,
+      "S$",
+      "Bishan Depot is a depot of the Mass Rapid Transit in Bishan, the island. Around it, connections lead into routes, stations and the neighbourhoods they serve."
+    ],
+    "Bishan, Singapore": [
+      3,
+      "Raffles Institution",
+      "A heartland town in the middle of the island — a local neighbourhood page, on home ground. Its world opens into heartland towns, neighbourhoods and local landmarks, a useful narrowing of the field."
+    ],
+    "Buddhism in Singapore": [
+      3,
+      "Religion in Singapore",
+      "Buddhism in Singapore — a topic in this corner of Wikipedia. Around it, connections lead into local institutions, places and culture, a useful narrowing of the field."
+    ],
+    "Cabinet of Singapore": [
+      3,
+      "Constitution of Singapore",
+      "The Cabinet of Singapore forms the executive branch of the Government of Singapore together with the President. It opens onto civic institutions and national decision-making."
+    ],
+    "Capital punishment in Singapore": [
+      3,
+      "Law of Singapore",
+      "The death penalty in local law — the offences, cases and debate around it. Here, the trail leads into local institutions, places and culture."
+    ],
+    "Central Region, Singapore": [
+      3,
+      "Central Area, Singapore",
+      "The city-centre region — it covers the downtown districts and the southern waterfront, the side of town where the big garden sits. The connections here lead into heartland towns, neighbourhoods and local landmarks."
+    ],
+    "Central Singapore": [
+      3,
+      "Central Area, Singapore",
+      "Central Singapore may refer to the following places in Singapore:. The connections here lead into local institutions, places and culture, a useful narrowing of the field."
+    ],
+    "Chinatown, Singapore": [
+      3,
+      "Central Area, Singapore",
+      "A historic district in the city centre — old shophouses, temples and hawker streets, right in the local world. It opens onto well-known local places and neighbourhoods and the hubs around it."
+    ],
+    "Circle Line (Singapore)": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "A piece of the train network — a line, a station, or how fares work. It opens onto local institutions, places and culture, a useful narrowing of the field."
+    ],
+    "Clementi, Singapore": [
+      3,
+      "Indian Singaporeans",
+      "A heartland town in the west — a local neighbourhood page, on home ground. That ground leads into heartland towns, neighbourhoods and local landmarks."
+    ],
+    "Climate change in Singapore": [
+      3,
+      "Marina Bay, Singapore",
+      "the island adopts a proactive long-term effort in addressing rising sea-levels, temperature increases due to global warming, and reducing greenhouse gas emissions. That setting leads into green and waterside corners of the island, a useful narrowing of the field."
+    ],
+    "Community gardening in Singapore": [
+      3,
+      "COVID-19 pandemic in Singapore",
+      "Community gardening in Singapore — a topic in this corner of Wikipedia. That ground leads into island life, from neighbourhoods to national bodies and the hubs around it."
+    ],
+    "Constituencies of Singapore": [
+      3,
+      "General elections in Singapore",
+      "A page about the island's electoral divisions — constituencies and their boundaries. Here, the trail leads into parliamentary and public-life ground."
+    ],
+    "Constitution and Malaysia (Singapore Amendment) Act 1965": [
+      3,
+      "National Day (Singapore)",
+      "A 1965 law that paved the way for the island's independence. It opens onto law-and-governance ground tied to national institutions and the hubs around it."
+    ],
+    "Death in Singapore": [
+      3,
+      "Changi Prison",
+      "Deaths in the island offset the population increase from live births. That ground leads into public-health and community ground and the hubs around it."
+    ],
+    "Demographics of Singapore": [
+      3,
+      "Indian Singaporean",
+      "A page about who lives here — the island's communities and how the population is made up. Here, the trail leads into national occasions, community causes and shared routines."
+    ],
+    "Deputy Prime Minister of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "The deputy prime minister of Singapore is the deputy head of government of the Republic of Singapore, and a key political ally of the prime minister. It opens onto local institutions, places and culture."
+    ],
+    "Desmond Lee (Singaporean politician)": [
+      3,
+      "Supreme Court of Singapore",
+      "A cabinet minister — housing, national development and his career in politics. The connections here lead into people and the scenes around them, a useful narrowing of the field."
+    ],
+    "Diana Pang (Singaporean politician)": [
+      3,
+      "People's Association",
+      "Diana Pang Li Yen is a Singaporean business executive. This corner leads into companies, money and the institutions around them and the hubs around it."
+    ],
+    "Dover, Singapore": [
+      3,
+      "Central Area, Singapore",
+      "A residential area in the west — homes, schools and quiet streets. This patch leads into named corners of the island and their nearby hubs."
+    ],
+    "East Region, Singapore": [
+      3,
+      "Changi",
+      "The East Region is one of the five regions in the city-state of Singapore. That setting leads into well-known local places and neighbourhoods, a useful narrowing of the field."
+    ],
+    "East–West Line (Singapore)": [
+      3,
+      "Changi",
+      "One of the island's train lines — it runs right across the island, east to west. That setting leads into local institutions, places and culture and the hubs around it."
+    ],
+    "Economic statistics of Singapore": [
+      3,
+      "Singapore dollar",
+      "This article contains economic statistics of the country Singapore. Its world opens into business, trade and public economic life."
+    ],
+    "Economy of Singapore": [
+      3,
+      "Singapore dollar",
+      "A page about how the island earns its living — trade, finance and tourism, the world the big attractions sit in. That ground leads into business, trade and public economic life."
+    ],
+    "Elections Department Singapore": [
+      3,
+      "Ministry of Home Affairs (Singapore)",
+      "The body that runs the island's elections — a local institution page. Here, the trail leads into parliamentary and public-life ground, a useful narrowing of the field."
+    ],
+    "Elections in Singapore": [
+      3,
+      "Constitution of Singapore",
+      "Elections in Singapore comprise two types: parliamentary and presidential elections. Its world opens into government, parties and the people who lead them, a useful narrowing of the field."
+    ],
+    "Electoral boundary changes of the 2020 Singaporean general election": [
+      3,
+      "Parliament of Singapore",
+      "How the electoral map was redrawn before the 2020 vote — new boundaries and wards. Here, the trail leads into civic institutions and national decision-making and the hubs around it."
+    ],
+    "Electoral boundary changes of the 2025 Singaporean general election": [
+      3,
+      "Changi",
+      "A general election on the island — the parties, the candidates and the result. From here, the trail leads into parliamentary and public-life ground, a useful narrowing of the field."
+    ],
+    "Embassy of Singapore, Tokyo": [
+      3,
+      "Gardens by the Bay",
+      "A page about the island's ties with another country. Here, the trail leads into commercial ground where firms and founders connect, a useful narrowing of the field."
+    ],
+    "Emerald Hill, Singapore": [
+      3,
+      "Raffles Institution",
+      "A quiet residential enclave near Orchard Road — old houses and a village feel. This patch leads into streets, districts and landmarks with everyday life around them."
+    ],
+    "Energy in Singapore": [
+      3,
+      "Singapore Green Plan",
+      "Energy in the island is critically influenced by its strategic position in maritime Southeast Asia, nestled between Malaysia and the the island Strait, near essential maritime routes like the Straits of Malacca and… The connections here lead into local institutions, places and culture, a useful narrowing of the field."
+    ],
+    "Enterprise Singapore": [
+      3,
+      "Parliament of Singapore",
+      "Enterprise Singapore (EnterpriseSG) is a statutory board under the Ministry of Energy, Trade and Industry of the Government of Singapore. Around it, connections lead into companies, money and the institutions around them and the hubs around it."
+    ],
+    "Esplanade, Singapore": [
+      3,
+      "Padang, Singapore",
+      "A page about the island's buildings, gardens or landmarks. Its world opens into national occasions, community causes and shared routines, a useful narrowing of the field."
+    ],
+    "Exclusion of judicial review in Singapore law": [
+      3,
+      "Administrative law in Singapore",
+      "A page about when court review of public decisions is limited. From here, the trail leads into legal institutions and how public rules are applied and the hubs around it."
+    ],
+    "Fares and ticketing on the Mass Rapid Transit (Singapore)": [
+      3,
+      "Voting rights in Singapore",
+      "A piece of the train network — a line, a station, or how fares work. That ground leads into lines and interchanges that tie districts together and the hubs around it."
+    ],
+    "Fettering of discretion in Singapore administrative law": [
+      3,
+      "Administrative law in Singapore",
+      "A legal doctrine — when officials tie their own hands on a decision. Here, the trail leads into legal institutions and how public rules are applied, a useful narrowing of the field."
+    ],
+    "Floods in Singapore": [
+      3,
+      "Central Area, Singapore",
+      "A page about flooding on the island — past floods and how they were handled. Its world opens into natural ground woven through towns and landmarks, a useful narrowing of the field."
+    ],
+    "Flora of Singapore": [
+      3,
+      "Gardens by the Bay",
+      "A page about the island's buildings, gardens or landmarks. That ground leads into natural ground woven through towns and landmarks."
+    ],
+    "Foreign relations of Singapore": [
+      3,
+      "Germany",
+      "A page about the island's ties with other countries — a core local topic. That setting leads into business, trade and public economic life."
+    ],
+    "Foreign territories in Singapore": [
+      3,
+      "Fort Canning",
+      "Foreign countries own territory in the island that still fall under the island's sovereignty and are subjected to the island's laws and jurisdiction. The connections here lead into local institutions, places and culture and the hubs around it."
+    ],
+    "Former cemeteries in Singapore": [
+      3,
+      "Bukit Larangan",
+      "A number of former cemeteries in Singapore were cleared of graves with the land redeveloped during the second half of the twentieth century. This corner leads into broader Singapore ground and the hubs around it."
+    ],
+    "Gabriel Lam (Singaporean politician)": [
+      3,
+      "Parliament of Singapore",
+      "Gabriel Lam (Singaporean politician) — a topic in this corner of Wikipedia. Its world opens into public lives tied to institutions and places, a useful narrowing of the field."
+    ],
+    "Geography of Singapore": [
+      3,
+      "Central Area, Singapore",
+      "A page about the island itself — its shape, coasts and districts, the ground the big garden sits on. Around it, connections lead into broader Singapore ground."
+    ],
+    "Government of Singapore": [
+      3,
+      "Constitution of Singapore",
+      "The government of Singapore is defined by the Constitution of the Republic of Singapore to consist of the president and the executive. Here, the trail leads into civic institutions and national decision-making and the hubs around it."
+    ],
+    "History of the Mass Rapid Transit (Singapore)": [
+      3,
+      "Central Area, Singapore",
+      "The story of the island's train network — how it grew line by line over the decades. This patch leads into the island's transport web and the places along it, a useful narrowing of the field."
+    ],
+    "Holland Village, Singapore": [
+      3,
+      "Masjid Kampong Holland",
+      "A village-like neighbourhood in the west — cafes, shops and a well-known food street. That setting leads into named corners of the island and their nearby hubs."
+    ],
+    "Human rights in Singapore": [
+      3,
+      "Constitution of Singapore",
+      "Since Singapore's independence in 1965, the human rights of Singaporeans have been set out in the that topic and include rights found in subsequent amendments and referendums. From here, the trail leads into local institutions, places and culture, a useful narrowing of the field."
+    ],
+    "Illegality in Singapore administrative law": [
+      3,
+      "Administrative law in Singapore",
+      "A legal doctrine — when a public decision goes beyond its lawful power. The connections here lead into courts, rights and the bodies that uphold them and the hubs around it."
+    ],
+    "Immigration to Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A page about people moving here to live and work — who comes, and under what rules. Here, the trail leads into island life, from neighbourhoods to national bodies and the hubs around it."
+    ],
+    "Indian National Army in Singapore": [
+      3,
+      "Central Area, Singapore",
+      "The Indian National Army (INA) was a Japanese sponsored Indian military wing in Southeast Asia during the World War II, particularly active in Singapore, that was officially formed in April 1942 and disbanded in August 1945. That ground leads into island life, from neighbourhoods to national bodies and the hubs around it."
+    ],
+    "Indonesia–Singapore relations": [
+      3,
+      "National Day (Singapore)",
+      "The ties between the island and its large southern neighbour — diplomacy, trade and shared history. It opens onto companies, money and the institutions around them, a useful narrowing of the field."
+    ],
+    "Japan–Singapore relations": [
+      3,
+      "Changi Prison",
+      "The island's ties with Japan — diplomacy, trade and shared history. This patch leads into companies, money and the institutions around them and the hubs around it."
+    ],
+    "Johor Bahru–Singapore Rapid Transit System": [
+      3,
+      "Parliament of Singapore",
+      "Johor Bahru–Singapore Rapid Transit System — a topic in this corner of Wikipedia. It opens onto broader Singapore ground and the hubs around it."
+    ],
+    "Judicial system of Singapore": [
+      3,
+      "Constitution of Singapore",
+      "Judicial system of Singapore — a topic in this corner of Wikipedia. That setting leads into island life, from neighbourhoods to national bodies, a useful narrowing of the field."
+    ],
+    "Kaki Bukit, Singapore": [
+      3,
+      "Changi",
+      "Kaki Bukit — a neighbourhood on the island, its history and landmarks. That setting leads into heartland towns, neighbourhoods and local landmarks, a useful narrowing of the field."
+    ],
+    "Khatib, Singapore": [
+      3,
+      "Parliament of Singapore",
+      "Khatib — a neighbourhood on the island, its history and landmarks. That setting leads into streets, districts and landmarks with everyday life around them."
+    ],
+    "Kuala Lumpur–Singapore high-speed rail": [
+      3,
+      "Singapore dollar",
+      "The Kuala Lumpur–the island high speed rail is a proposed high-speed rail line linking Kuala Lumpur, Malaysia with Jurong East, the island. Its world opens into routes, stations and the neighbourhoods they serve."
+    ],
+    "Languages of Singapore": [
+      3,
+      "Gardens by the Bay",
+      "The languages spoken on the island — official languages and everyday speech. Around it, connections lead into national occasions, community causes and shared routines and the hubs around it."
+    ],
+    "Lavender, Singapore": [
+      3,
+      "Jalan Besar Stadium",
+      "Lavender — a neighbourhood on the island, its history and landmarks. That ground leads into streets, districts and landmarks with everyday life around them and the hubs around it."
+    ],
+    "Leader of the House (Singapore)": [
+      3,
+      "Parliament of Singapore",
+      "The minister who runs parliament's daily business — scheduling debates and guiding bills. From here, the trail leads into commercial ground where firms and founders connect and the hubs around it."
+    ],
+    "Leader of the Opposition (Singapore)": [
+      3,
+      "Parliament of Singapore",
+      "Leader of the Opposition (Singapore) — a topic in this corner of Wikipedia. Here, the trail leads into broader Singapore ground and the hubs around it."
+    ],
+    "Legislative Assembly of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "A past legislature of the island — its members, its sittings and the laws it passed. From here, the trail leads into civic institutions and national decision-making."
+    ],
+    "Legislative Council of Singapore": [
+      3,
+      "Parliament of Singapore",
+      "The Legislative Council of the Colony of Singapore was the legislative council of Singapore that assisted the governor in making laws in the colony. Its world opens into local institutions, places and culture."
+    ],
+    "LGBTQ pride events in Singapore": [
+      3,
+      "National Day (Singapore)",
+      "A page about the island's pride events — their history and how they are marked. That ground leads into community causes, national institutions and shared routines."
+    ],
+    "Lists of members of parliament in Singapore": [
+      3,
+      "Constitution of Singapore",
+      "Lists of the members of parliament here — who sat in each term. Its world opens into parliamentary and public-life ground and the hubs around it."
+    ],
+    "Little India, Singapore": [
+      3,
+      "Indian Singaporean",
+      "Little India is an ethnic enclave in the island located east of the the island River, across from Chinatown, and north of Kampong Glam. This corner leads into heartland towns, neighbourhoods and local landmarks, a useful narrowing of the field."
+    ],
+    "Long Island (Singapore)": [
+      3,
+      "Changi",
+      "Long Island is a proposed land reclamation work in Singapore, situated off the coast of the seaside East Coast Park. This patch leads into local institutions, places and culture and the hubs around it."
+    ],
+    "MacPherson, Singapore": [
+      3,
+      "People's Association",
+      "MacPherson — a neighbourhood on the island, its history and landmarks. This corner leads into heartland towns, neighbourhoods and local landmarks, a useful narrowing of the field."
+    ],
+    "Malaysia–Singapore Points of Agreement of 1990": [
+      3,
+      "Singapore Parliament",
+      "Malaysia–the island Points of Agreement of 1990 is an agreement between the Southeast Asian countries of Malaysia and the island over the issue of the future of the railway land along the the island–Kranji Railway in… This patch leads into island life, from neighbourhoods to national bodies and the hubs around it."
+    ],
+    "Malaysia–Singapore relations": [
+      3,
+      "National Day (Singapore)",
+      "The ties between the island and its northern neighbour — a close and complicated relationship. That ground leads into business, trade and public economic life."
+    ],
+    "Mark Lee (Singaporean actor)": [
+      3,
+      "Taman Jurong",
+      "A local actor and comedian — a familiar face on screen and stage. This corner leads into public lives tied to institutions and places and the hubs around it."
+    ],
+    "Mass Rapid Transit (Singapore)": [
+      3,
+      "Central Area, Singapore",
+      "The island's train network — lines, stations and how it all connects. That setting leads into lines and interchanges that tie districts together."
+    ],
+    "Middle Road, Singapore": [
+      3,
+      "Central Area, Singapore",
+      "Middle Road is a road in the Central Area of Singapore, stretching along the Downtown Core and Rochor planning areas. Here, the trail leads into heartland towns, neighbourhoods and local landmarks, a useful narrowing of the field."
+    ],
+    "Millenia Singapore": [
+      3,
+      "Marina Bay, Singapore",
+      "Millenia Singapore is an integrated landmark development of Pontiac Land Group, nested in the Downtown Core of Singapore. Here, the trail leads into island life, from neighbourhoods to national bodies, a useful narrowing of the field."
+    ],
+    "Monetary Authority of Singapore": [
+      3,
+      "Singapore dollar",
+      "The Monetary Authority of the island, is the central bank and financial regulatory authority of the island. The connections here lead into business, trade and public economic life and the hubs around it."
+    ],
+    "Mountbatten, Singapore": [
+      3,
+      "Kallang",
+      "Mountbatten — a neighbourhood on the island, its history and landmarks. That setting leads into well-known local places and neighbourhoods and the hubs around it."
+    ],
+    "National Biodiversity Centre (Singapore)": [
+      3,
+      "Germany",
+      "The National Biodiversity Centre (abbr.: NBC; Chinese: 国家生物多样性中心; Malay: Pusat Kepelbagaian Bio Nasional; Tamil: தேசிய பல்வகை உயிரியல் நிலையம்) is a branch of the National Parks Board and serves as the island's… That setting leads into local institutions, places and culture, a useful narrowing of the field."
+    ],
+    "Nature Society (Singapore)": [
+      3,
+      "Singapore Green Plan",
+      "The Nature Society the island is a non-government, non-profit organisation centered towards the preservation and appreciation of the island's natural heritage, as well as that of the surrounding region. From here, the trail leads into natural ground woven through towns and landmarks."
+    ],
+    "New towns of Singapore": [
+      3,
+      "Central Area, Singapore",
+      "New towns of Singapore — a topic in this corner of Wikipedia. It opens onto broader Singapore ground."
+    ],
+    "Oil industry in Singapore": [
+      3,
+      "Singapore dollar",
+      "The oil industry in the island is accountable for part of the country's economy, with the country being dubbed the \"undisputed oil hub in Asia.\" In 2007, the island exported approximately 68,100,000 tonnes of oil. The connections here lead into commercial ground where firms and founders connect, a useful narrowing of the field."
+    ],
+    "Outline of Singapore": [
+      3,
+      "Constitution of Singapore",
+      "An overview page — a structured guide to the island's topics. This patch leads into tidy categories where specific names sit side by side and the hubs around it."
+    ],
+    "Police Tactical Unit (Singapore)": [
+      3,
+      "Singapore Police Force",
+      "The police tactical unit — specialist officers for high-risk operations. Here, the trail leads into public-order ground tied to ministries and national services."
+    ],
+    "Politics of Singapore": [
+      3,
+      "Internal Security Act (Singapore)",
+      "A page about how the island is governed — parties, elections and public life. From here, the trail leads into parliamentary and public-life ground, a useful narrowing of the field."
+    ],
+    "Queenstown, Singapore": [
+      3,
+      "Central Area, Singapore",
+      "A planning area and satellite residential town on the south-western fringe of Singapore's Central Region. That setting leads into streets, districts and landmarks with everyday life around them and the hubs around it."
+    ],
+    "Republic of Singapore Air Force": [
+      3,
+      "127 Squadron, Republic of Singapore Air Force",
+      "The island's air force — aircraft, bases and its role in defence. That setting leads into bigger Singapore institutions and public services and the hubs around it."
+    ],
+    "School of the Arts, Singapore": [
+      3,
+      "Naval Base Secondary School",
+      "School of the Arts — a neighbourhood on the island, its history and landmarks. The connections here lead into students, teachers and long-lived local institutions."
+    ],
+    "Security on the Mass Rapid Transit (Singapore)": [
+      3,
+      "Singapore Police Force",
+      "How the train network is kept safe, from patrols to station security checks. This corner leads into the island's transport web and the places along it and the hubs around it."
+    ],
+    "Shangri-La Hotel, Singapore": [
+      3,
+      "Singapore dollar",
+      "A hotel in the city — a well-known stay near Orchard Road. This patch leads into well-known local places and neighbourhoods."
+    ],
+    "Singapore": [
+      3,
+      "Gardens by the Bay",
+      "The hub page for everything local — it's the natural ground to head for. Its world opens into Singapore institutions, places and culture, a useful narrowing of the field."
+    ],
+    "Singapore Armed Forces Best Unit Competition": [
+      3,
+      "127 Squadron, Republic of Singapore Air Force",
+      "An armed forces competition — units judged on readiness and performance. Around it, connections lead into state institutions and the places they run."
+    ],
+    "Singapore Indoor Stadium": [
+      3,
+      "Kallang",
+      "The Singapore Indoor Stadium, known exonymously as the Indoor Stadium, is an indoor arena located in that topic, Singapore. This corner leads into competition ground with players, seasons and stadiums, a useful narrowing of the field."
+    ],
+    "Singapore One Rail": [
+      3,
+      "Singapore dollar",
+      "A rail operator running train services on the island. Around it, connections lead into routes, stations and the neighbourhoods they serve, a useful narrowing of the field."
+    ],
+    "Under One Roof (Singaporean TV series)": [
+      3,
+      "Channel 5 (Singaporean TV channel)",
+      "Under One Roof — a topic in this corner of Wikipedia. That setting leads into island life, from neighbourhoods to national bodies and the hubs around it."
+    ],
+    "Visa policy of Singapore": [
+      3,
+      "Germany",
+      "Visa policy of Singapore — a topic in this corner of Wikipedia. That setting leads into broader Singapore ground."
+    ],
+    "Visual art of Singapore": [
+      3,
+      "Fort Canning Hill",
+      "A page about the island's visual arts — its painters, sculptors and galleries. Around it, connections lead into local institutions, places and culture and the hubs around it."
+    ],
+    "Western Islands, Singapore": [
+      3,
+      "S$",
+      "Western Islands — a neighbourhood on the island, its history and landmarks. The connections here lead into streets, districts and landmarks with everyday life around them and the hubs around it."
+    ],
+    "Whampoa, Singapore": [
+      3,
+      "Kallang",
+      "Whampoa — a neighbourhood on the island, its history and landmarks. That ground leads into well-known local places and neighbourhoods and the hubs around it."
+    ],
+    "1962 Singaporean integration referendum": [
+      4,
+      "Singapore",
+      "1962 the islandan integration referendum — a topic in this corner of Wikipedia. From here, the trail leads into local institutions, places and culture and the wider hubs beyond it."
+    ],
+    "1967 Singaporean by-elections": [
+      4,
+      "1968 Singaporean general election",
+      "The 1967 by-elections were held on 7 March 1967, precipitated following a series of resignations of Barisan Sosialis's MPs which occurred the year before on 5 December 1966. Its world opens into parliamentary and public-life ground, a broad patch to explore from."
+    ],
+    "1990 Singapore Open": [
+      4,
+      "Singapore Indoor Stadium",
+      "The 1990 Singapore Open, also known as the Konica Cup, was a badminton tournament held in Singapore. Here, the trail leads into organised sport and the public places around it, where broader connections can open up."
+    ],
+    "1991 Singapore Open": [
+      4,
+      "Singapore Indoor Stadium",
+      "The 1991 Singapore Open, also known as the Konica Cup, was a badminton tournament held in Singapore. The connections here lead into sporting calendars, venues and local teams, where broader connections can open up."
+    ],
+    "1992 Singapore Open": [
+      4,
+      "Singapore Indoor Stadium",
+      "The 1992 Singapore Open, also known as the Konica Cup, was a badminton tournament held in Singapore. The connections here lead into sporting calendars, venues and local teams, a broad patch to explore from."
+    ],
+    "1992–93 Singapore construction site murders": [
+      4,
+      "Singapore",
+      "A notorious murder case from the early 1990s — the crime, the trial and the sentence. This corner leads into local institutions, places and culture, where broader connections can open up."
+    ],
+    "1994 Singapore Open": [
+      4,
+      "Singapore Indoor Stadium",
+      "The 1994 Singapore Open, also known as the Konica Cup, was a badminton tournament held in Singapore. Its world opens into sporting calendars, venues and local teams and the wider hubs beyond it."
+    ],
+    "1995 Singapore Open": [
+      4,
+      "Singapore Indoor Stadium",
+      "The 1995 Singapore Open, also known as the Konica Cup, was a badminton tournament held in Singapore. This corner leads into competition ground with players, seasons and stadiums, a broad patch to explore from."
+    ],
+    "1996 in Singapore": [
+      4,
+      "1997 Singaporean general election",
+      "A year page — the local events and milestones of that year. It opens onto heritage ground where years connect to landmarks and the wider hubs beyond it."
+    ],
+    "1997 Singapore Open": [
+      4,
+      "Singapore Indoor Stadium",
+      "The 1997 Singapore Open, also known as the Konica Cup, was a badminton tournament held in Singapore. Its world opens into organised sport and the public places around it, a broad patch to explore from."
+    ],
+    "1998 Singapore Open (badminton)": [
+      4,
+      "Singapore Indoor Stadium",
+      "The 1998 Singapore Open, also known as the Konica Cup, was a badminton tournament held in Singapore. This corner leads into competition ground with players, seasons and stadiums and the wider hubs beyond it."
+    ],
+    "1999 Singapore Open": [
+      4,
+      "Singapore Indoor Stadium",
+      "The 1999 Singapore Open, also known as the Konica Cup, was a badminton tournament held in Singapore. This patch leads into competition ground with players, seasons and stadiums, a broad patch to explore from."
+    ],
+    "2001 Singapore Open (badminton)": [
+      4,
+      "Singapore Indoor Stadium",
+      "The 2001 Singapore Open was a badminton tournament held in Singapore. It opens onto sporting calendars, venues and local teams, where broader connections can open up."
+    ],
+    "2002 Singapore Open (badminton)": [
+      4,
+      "Singapore",
+      "The 2002 the island Open was a badminton tournament held in the island. Its world opens into sporting calendars, venues and local teams and the wider hubs beyond it."
+    ],
+    "3rd Legislative Assembly of Singapore": [
+      4,
+      "1st Parliament of Singapore",
+      "A past legislature of the island — its members, its sittings and the laws it passed. Its world opens into government, parties and the people who lead them, where broader connections can open up."
+    ],
+    "Admiralty, Singapore": [
+      4,
+      "Singapore",
+      "A place on the island — a town, district or the way the island is divided. The connections here lead into named corners of the island and their nearby hubs, where broader connections can open up."
+    ],
+    "Agriculture in Singapore": [
+      4,
+      "Singapore",
+      "Farming and food production on the island — a small sector beside the city around it. Around it, connections lead into island life, from neighbourhoods to national bodies, where broader connections can open up."
+    ],
+    "Alexandra Hill, Singapore": [
+      4,
+      "Singapore",
+      "Alexandra Hill — a neighbourhood on the island, its history and landmarks. This corner leads into heartland towns, neighbourhoods and local landmarks, a broad patch to explore from."
+    ],
+    "Alexandra, Singapore": [
+      4,
+      "Singapore",
+      "A district in the south-west — old estates, parks and a canal running through it. Here, the trail leads into named corners of the island and their nearby hubs, where broader connections can open up."
+    ],
+    "Anson, Singapore": [
+      4,
+      "Singapore",
+      "Anson — a neighbourhood on the island, its history and landmarks. Around it, connections lead into well-known local places and neighbourhoods, a broad patch to explore from."
+    ],
+    "Balestier": [
+      4,
+      "Singapore",
+      "Balestier (traditional Chinese: 馬里士他; simplified Chinese: 马里士他) is a sub zone located in the planning area of Novena in the Central Region of the island. That setting leads into streets, districts and landmarks with everyday life around them, where broader connections can open up."
+    ],
+    "Bidadari Garden": [
+      4,
+      "Singapore",
+      "A memorial garden that once stood along Veron Road, commemorating a former cemetery. Here, the trail leads into natural ground woven through towns and landmarks, where broader connections can open up."
+    ],
+    "Bidadari Park": [
+      4,
+      "Nature Society (Singapore)",
+      "The Bidadari Park is a wooded urban park located at Bidadari, bounded by Bidadari Park Drive and Upper Aljunied Road, in Singapore. From here, the trail leads into parks, waterways and the districts beside them, where broader connections can open up."
+    ],
+    "Bidadari, Singapore": [
+      4,
+      "Central Region, Singapore",
+      "Bidadari is a housing estate and a subzone of Toa Payoh planning area, in the Central Region of Singapore. The connections here lead into heartland towns, neighbourhoods and local landmarks and the wider hubs beyond it."
+    ],
+    "Branch Line (Singapore)": [
+      4,
+      "East–West Line (Singapore)",
+      "A piece of the train network — a line, a station, or how fares work. Around it, connections lead into local institutions, places and culture and the wider hubs beyond it."
+    ],
+    "Build-to-Order (Singapore)": [
+      4,
+      "Singapore",
+      "Build-to-Order (the island) — a topic in this corner of Wikipedia. This corner leads into commercial ground where firms and founders connect and the wider hubs beyond it."
+    ],
+    "Capella Resort, Singapore": [
+      4,
+      "2018 North Korea–United States Singapore Summit",
+      "A resort on Sentosa — a luxury stay among the island's greenery. From here, the trail leads into business, trade and public economic life and the wider hubs beyond it."
+    ],
+    "Centralised institutes (Singapore)": [
+      4,
+      "Singapore",
+      "A type of pre-university school — the centralised institutes that once served the island. That setting leads into island life, from neighbourhoods to national bodies, where broader connections can open up."
+    ],
+    "Chinese language romanisation in Singapore": [
+      4,
+      "Singapore",
+      "The romanisation of the Chinese languages in the island is not dictated by a single policy, nor is its policy implementation consistent, as the local Chinese community is composed of a myriad of topolect groups. This patch leads into national occasions, community causes and shared routines, where broader connections can open up."
+    ],
+    "Coastal tourism in Singapore": [
+      4,
+      "Singapore",
+      "A page about the island's beaches and coastal spots — where visitors go by the sea. That ground leads into business, trade and public economic life, where broader connections can open up."
+    ],
+    "Commonwealth, Singapore": [
+      4,
+      "Singapore",
+      "Commonwealth — a neighbourhood on the island, its history and landmarks. This patch leads into well-known local places and neighbourhoods, a broad patch to explore from."
+    ],
+    "Everton Park, Singapore": [
+      4,
+      "Singapore",
+      "Everton Park — a neighbourhood on the island, its history and landmarks. From here, the trail leads into parks, waterways and the districts beside them and the wider hubs beyond it."
+    ],
+    "Expressways of Singapore": [
+      4,
+      "Singapore",
+      "The island's highways — a local infrastructure page, on home ground. That setting leads into lines and interchanges that tie districts together and the wider hubs beyond it."
+    ],
+    "Fernvale, Singapore": [
+      4,
+      "Singapore",
+      "Fernvale is a neighbourhood of Sengkang New Town in the island. That ground leads into well-known local places and neighbourhoods, where broader connections can open up."
+    ],
+    "Food Bank Singapore": [
+      4,
+      "Singapore",
+      "Food Bank the island — a topic in this corner of Wikipedia. It opens onto community causes, national institutions and shared routines and the wider hubs beyond it."
+    ],
+    "Girl Guides Singapore": [
+      4,
+      "Singapore",
+      "Girl Guides the island is the national Guiding organisation of the island. From here, the trail leads into community causes, national institutions and shared routines and the wider hubs beyond it."
+    ],
+    "HarbourFront (Singapore)": [
+      4,
+      "Singapore",
+      "HarbourFront (the island) — a topic in this corner of Wikipedia. That setting leads into island life, from neighbourhoods to national bodies, a broad patch to explore from."
+    ],
+    "Hill Street, Singapore": [
+      4,
+      "Singapore",
+      "Hill Street — a neighbourhood on the island, its history and landmarks. Here, the trail leads into heartland towns, neighbourhoods and local landmarks, a broad patch to explore from."
+    ],
+    "Holland Road, Singapore": [
+      4,
+      "Queenstown, Singapore",
+      "A road in the west — shops, homes and eateries along it. That setting leads into heartland towns, neighbourhoods and local landmarks, a broad patch to explore from."
+    ],
+    "Jalan Bukit Merah, Singapore": [
+      4,
+      "Singapore",
+      "Jalan Bukit Merah — a neighbourhood on the island, its history and landmarks. The connections here lead into well-known local places and neighbourhoods and the wider hubs beyond it."
+    ],
+    "Johor–Singapore Causeway": [
+      4,
+      "Singapore",
+      "The Johor–the island Causeway is a 1.056-kilometre (0.66 mi) causeway across the Straits of Johor. The connections here lead into routes, stations and the neighbourhoods they serve, a broad patch to explore from."
+    ],
+    "Kembangan, Singapore": [
+      4,
+      "East Region, Singapore",
+      "Kembangan — a neighbourhood on the island, its history and landmarks. Here, the trail leads into named corners of the island and their nearby hubs, where broader connections can open up."
+    ],
+    "Kopitiam": [
+      4,
+      "Singapore",
+      "The old-school coffee shop — toast, eggs and hot drinks, a morning ritual for many here. This patch leads into busy ground where names and places gather, where broader connections can open up."
+    ],
+    "Kovan, Singapore": [
+      4,
+      "Singapore",
+      "A place on the island — a town, district or the way the island is divided. This patch leads into named corners of the island and their nearby hubs, where broader connections can open up."
+    ],
+    "Light Rail Transit (Singapore)": [
+      4,
+      "Singapore",
+      "The Light Rail Transit system, locally known by the initialism LRT, is a group of three people mover systems in the island which act as feeder services to the heavy rail Mass Rapid Transit (MRT) and together form the core of the country's rail transport services. Its world opens into lines and interchanges that tie districts together, where broader connections can open up."
+    ],
+    "List of companies of Singapore": [
+      4,
+      "Singapore",
+      "the island is a sovereign island country in maritime Southeast Asia. That setting leads into grouped names that point toward narrower corners and the wider hubs beyond it."
+    ],
+    "List of Singaporeans by net worth": [
+      4,
+      "Singapore",
+      "This is a list of the island-based billionaires  based on an annual assessment of wealth and assets compiled and published by Forbes magazine. Around it, connections lead into tidy categories where specific names sit side by side, where broader connections can open up."
+    ],
+    "Loyang, Singapore": [
+      4,
+      "East Region, Singapore",
+      "Loyang — a neighbourhood on the island, its history and landmarks. From here, the trail leads into named corners of the island and their nearby hubs, where broader connections can open up."
+    ],
+    "Marymount, Singapore": [
+      4,
+      "Bishan, Singapore",
+      "A residential subzone in the central part of the island. Its world opens into well-known local places and neighbourhoods, a broad patch to explore from."
+    ],
+    "Mount Vernon, Singapore": [
+      4,
+      "Circle Line (Singapore)",
+      "Mount Vernon — a neighbourhood on the island, its history and landmarks. Around it, connections lead into streets, districts and landmarks with everyday life around them, a broad patch to explore from."
+    ],
+    "Newton railway station, Singapore": [
+      4,
+      "Singapore",
+      "Newton railway station was a railway station on the the island–Kranji Railway, serving Newton from 1903 to 1932. It opens onto lines and interchanges that tie districts together, where broader connections can open up."
+    ],
+    "North Region, Singapore": [
+      4,
+      "Singapore",
+      "North Region — a neighbourhood on the island, its history and landmarks. That setting leads into named corners of the island and their nearby hubs, a broad patch to explore from."
+    ],
+    "Old Airport Road, Singapore": [
+      4,
+      "Singapore",
+      "Old Airport Road — a neighbourhood on the island, its history and landmarks. That setting leads into routes, stations and the neighbourhoods they serve, where broader connections can open up."
+    ],
+    "Pioneer, Singapore": [
+      4,
+      "Singapore",
+      "Pioneer is a planning area located in the West Region of the island, named after Pioneer Road. It opens onto well-known local places and neighbourhoods, a broad patch to explore from."
+    ],
+    "Queen Street, Singapore": [
+      4,
+      "Singapore",
+      "Queen Street — a neighbourhood on the island, its history and landmarks. That ground leads into heartland towns, neighbourhoods and local landmarks and the wider hubs beyond it."
+    ],
+    "Rail transport in Singapore": [
+      4,
+      "Circle Line (Singapore)",
+      "Rail transport in Singapore mainly consists of a passenger urban rail transit system spanning the entire city-state: a rapid transit system collectively known as the Mass Rapid Transit (MRT) system operated by the two biggest public transport operators SMRT Trains (SMRT Corporation) and SBS Transit, as well as several Light Rail Transit (LRT) rubber-tyred automated guideway transit lines also operated by both companies. It opens onto the island's transport web and the places along it, a broad patch to explore from."
+    ],
+    "Safety on the Mass Rapid Transit (Singapore)": [
+      4,
+      "Singapore",
+      "The safety of the Mass Rapid Transit (MRT) system in the island was questioned by the public after several accidents on the system during the 1980s and 1990s. That setting leads into routes, stations and the neighbourhoods they serve, where broader connections can open up."
+    ],
+    "Saint Joseph's Church, Bukit Timah": [
+      4,
+      "Former cemeteries in Singapore",
+      "A Catholic church in the west of the island, serving the surrounding neighbourhoods. Its world opens into community ground shaped by worship and heritage and the wider hubs beyond it."
+    ],
+    "Singapore Green Plan 2030": [
+      4,
+      "Singapore",
+      "A national sustainability plan released on 10 February 2021, setting targets for the year 2030. This corner leads into island life, from neighbourhoods to national bodies, a broad patch to explore from."
+    ],
+    "Singapore Improvement Trust": [
+      4,
+      "Government of Singapore",
+      "Singapore Improvement Trust — a topic in this corner of Wikipedia. It opens onto local institutions, places and culture, a broad patch to explore from."
+    ],
+    "Singapore University of Technology and Design": [
+      4,
+      "Singapore",
+      "the island University of Technology and Design — a topic in this corner of Wikipedia. Here, the trail leads into schools, learning and the communities around them, where broader connections can open up."
+    ],
+    "Singapore Weiqi Association": [
+      4,
+      "Singapore",
+      "The the island Weiqi Association (Chinese: 新加坡围棋协会; pinyin: Xīnjiāpō Wéiqí Xiéhuì), abbreviated as SWA, is a Go association and sports governing body in the island. Around it, connections lead into island life, from neighbourhoods to national bodies, where broader connections can open up."
+    ],
+    "Singapore women's national under-20 football team": [
+      4,
+      "Singapore",
+      "The the island women's national under-20 football team most recently participated at the 2024 AFC U-20 Women's Asian Cup qualification. From here, the trail leads into competition ground with players, seasons and stadiums, a broad patch to explore from."
+    ],
+    "Suicide in Singapore": [
+      4,
+      "Death in Singapore",
+      "Suicide cases in Singapore have been rising in recent years, with rates of suicide increasing for all demographics. It opens onto social topics tied to support and public services and the wider hubs beyond it."
+    ],
+    "Teh tarik": [
+      4,
+      "Singapore",
+      "Pulled milk tea, frothed by pouring it between cups — the kopitiam classic. It opens onto busy ground where names and places gather, where broader connections can open up."
+    ],
+    "Tengah, Singapore": [
+      4,
+      "Singapore",
+      "Tengah — a neighbourhood on the island, its history and landmarks. The connections here lead into streets, districts and landmarks with everyday life around them and the wider hubs beyond it."
+    ],
+    "Teochew cuisine": [
+      4,
+      "Singapore",
+      "A page about the food of one of the island's Chinese communities — hawker dishes and family recipes, in the local food world. The connections here lead into well-connected topics with many outward links, where broader connections can open up."
+    ],
+    "Thai Express (Singapore)": [
+      4,
+      "Singapore",
+      "Thai Express is a chain of restaurants serving Thai cuisine. That setting leads into local institutions, places and culture, a broad patch to explore from."
+    ],
+    "The Star, Singapore": [
+      4,
+      "Singapore",
+      "The Star is a 15-storey mixed-use complex in one-north, the island. This patch leads into well-known local places and neighbourhoods, where broader connections can open up."
+    ],
+    "Track gauge in Singapore": [
+      4,
+      "Circle Line (Singapore)",
+      "Track gauge in Singapore — a topic in this corner of Wikipedia. That setting leads into local institutions, places and culture, a broad patch to explore from."
+    ],
+    "Transport in Singapore": [
+      4,
+      "Singapore",
+      "A page about getting around the island — trains, buses, roads and the harbour. That ground leads into routes, stations and the neighbourhoods they serve and the wider hubs beyond it."
+    ],
+    "West Coast, Singapore": [
+      4,
+      "Singapore",
+      "West Coast is a subzone located in the town of Clementi, the western part of the island. It opens onto well-known local places and neighbourhoods and the wider hubs beyond it."
+    ],
+    "West Region, Singapore": [
+      4,
+      "Singapore",
+      "The West Region is one of the five regions in the city-state of the island. Around it, connections lead into streets, districts and landmarks with everyday life around them, a broad patch to explore from."
+    ],
+    "Women in Singaporean politics": [
+      4,
+      "1968 Singaporean general election",
+      "Historically, women's involvement in Singapore's political landscape was limited. It opens onto government, parties and the people who lead them and the wider hubs beyond it."
+    ],
+    "Yuhua, Singapore": [
+      4,
+      "1984 Singaporean general election",
+      "Yuhua, officially Joo Hwa until the 1980s, is a subzone region located in the town of Jurong East, Singapore. It opens onto well-known local places and neighbourhoods, a broad patch to explore from."
+    ],
+    "Yunnan, Singapore": [
+      4,
+      "2020 Singaporean general election",
+      "Yunnan is a subzone located in the town of Jurong West in the West Region of Singapore. Here, the trail leads into well-known local places and neighbourhoods and the wider hubs beyond it."
+    ],
+    "Henderson Hill, Singapore": [
+      5,
+      "Jalan Bukit Merah, Singapore",
+      "Henderson Hill — a neighbourhood on the island, its history and landmarks. This patch leads into heartland towns, neighbourhoods and local landmarks and the wider hubs beyond it."
+    ],
+    "Hitachi small-type monorail (Sentosa Express)": [
+      5,
+      "Rail transport in Singapore",
+      "Hitachi small-type monorail (Sentosa Express) — a topic in this corner of Wikipedia. It opens onto broader, better-connected ground and the wider hubs beyond it."
+    ],
+    "Holland Road railway station": [
+      5,
+      "Holland Road, Singapore",
+      "Holland Road railway station was a railway station on the Singapore–Kranji Railway from 1903 to 1930. Here, the trail leads into the island's transport web and the places along it and the wider hubs beyond it."
+    ],
+    "Kampong Tiong Bahru": [
+      5,
+      "Jalan Bukit Merah, Singapore",
+      "Kampong Tiong Bahru — a topic in this corner of Wikipedia. The connections here lead into broader, better-connected ground and the wider hubs beyond it."
+    ],
+    "Ring roads in Singapore": [
+      5,
+      "Admiralty, Singapore",
+      "There are several ring roads in Singapore which aid relieving congestion on arterial road running through a town or area. This corner leads into streets, districts and landmarks with everyday life around them, where broader connections can open up."
+    ],
+    "Vinhomes Times City": [
+      5,
+      "Thai Express (Singapore)",
+      "Vinhomes Times City, commonly referred to as Times City, is an urban complex in Hanoi invested by Vingroup, with a total ground area of 360,367 to 360,500 sqm, total floor area of about 2,181,298 m2 to 2,205,595 m² commenced construction in 2011, with total estimated investment capital of 23,883 billion to 30,308 billion đồng. This patch leads into streets, districts and landmarks with everyday life around them, where broader connections can open up."
     ]
   }
 }
