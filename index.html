@@ -1526,7 +1526,7 @@
          would expose the wrap's 24px top padding instead. */
       #playTop { transition: transform .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, max-height .38s cubic-bezier(.22,1,.36,1), padding-top .38s ease-out, padding-bottom .38s ease-out, border-width .38s ease-out; max-height: 90px; overflow: hidden; }
       body.sb-searching #playTop { transform: translateY(-110%); opacity: 0; pointer-events: none; max-height: 0; padding-top: 0; padding-bottom: 0; border-width: 0; }
-      #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #flipModeTag, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .dyk-card, #articleArea .excerpt {
+      #pathTrail, #targetBanner, #coachBox, #practiceNote, #flipModeTag, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .dyk-card, #articleArea .excerpt {
         overflow: hidden;
         transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, transform .38s cubic-bezier(.22,1,.36,1), padding-top .38s ease-out, padding-bottom .38s ease-out, margin-top .38s ease-out, margin-bottom .38s ease-out, border-width .38s ease-out;
       }
@@ -1534,7 +1534,6 @@
       #targetBanner { max-height: 220px; }
       #coachBox { max-height: 180px; }
       #practiceNote { max-height: 180px; }
-      #pastPracticeEyebrow { max-height: 40px; }
       #flipModeTag { max-height: 40px; }
       #clicksNote { max-height: 120px; }
       #articleArea .article-title { max-height: 120px; }
@@ -1542,13 +1541,13 @@
       #articleArea .dyk-card { max-height: 220px; }
       #articleArea .excerpt { max-height: 220px; }
       body.sb-searching #pathTrail, body.sb-searching #targetBanner, body.sb-searching #coachBox,
-      body.sb-searching #practiceNote, body.sb-searching #pastPracticeEyebrow, body.sb-searching #flipModeTag, body.sb-searching #clicksNote,
+      body.sb-searching #practiceNote, body.sb-searching #flipModeTag, body.sb-searching #clicksNote,
       body.sb-searching #articleArea .article-title, body.sb-searching #articleArea .wiki-link, body.sb-searching #articleArea .dyk-card, body.sb-searching #articleArea .excerpt {
         max-height: 0; opacity: 0; transform: translateY(-6px);
         padding-top: 0; padding-bottom: 0; margin-top: 0; margin-bottom: 0; border-width: 0;
       }
       @media (prefers-reduced-motion: reduce) {
-        #playTop, #sbActions, #sbSearch, #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #flipModeTag, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .dyk-card, #articleArea .excerpt, .play-actions { transition: none; }
+        #playTop, #sbActions, #sbSearch, #pathTrail, #targetBanner, #coachBox, #practiceNote, #flipModeTag, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .dyk-card, #articleArea .excerpt, .play-actions { transition: none; }
       }
 
       /* ---------- Experimental settings page (Screen 27) ---------- */
@@ -1568,15 +1567,6 @@
         margin: 14px 0 0; color: var(--ink);
       }
       .clicks-note .icon { color: var(--accent); margin-right: 2px; }
-      /* Practice eyebrow pill — the "Practice · <date> · Won't
-         count" label above the practice banner on a past
-         puzzle's play screen (Screen 11 of the mockups). */
-      .practice-eyebrow {
-        display: inline-flex; align-items: center; gap: 6px;
-        background: var(--chip); border: 1px solid var(--chip-line); border-radius: 999px;
-        padding: 5px 10px; font-family: var(--mono); font-size: 11px; font-weight: 700;
-        letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 14px 0 0;
-      }
       /* Practice note — pale blue and quiet, below the stats bar. */
       .practice-note {
         margin: 14px 0 0; padding: 13px 15px; border-radius: 14px;
@@ -2635,7 +2625,6 @@
             <span class="dl-item"><span class="dl-dot green" aria-hidden="true"></span>Target</span>
           </div>
         </div>
-        <p class="practice-eyebrow" id="pastPracticeEyebrow" hidden></p>
         <p class="clicks-note" id="clicksNote" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6.8 1.4L9.8 19z" /></svg> Every tap counts, and there's no going back — so choose each tap wisely!</p>
         <p class="practice-note" id="practiceNote" hidden>Practice — won't count<span class="sub" id="practiceNoteSub">Today's scored attempt is already done. This run is just practice — it won't change your official result or share card.</span></p>
 
@@ -7527,19 +7516,8 @@
         // first article renders. The daily puzzle never shows either.
         $("clicksNote").hidden = race.id !== "tutorial";
         var practiceNoteEl = $("practiceNote");
-        var pastEyebrowEl = $("pastPracticeEyebrow");
         var flipModeTagEl = $("flipModeTag");
         if (flipModeTagEl) flipModeTagEl.hidden = !isFlipRace(race);
-        if (pastEyebrowEl) {
-          if (race.id === "past") {
-            var ebDate = dateFromKey(race.date);
-            pastEyebrowEl.textContent = (isFlipRace(race) ? "Flip · Practice · " : "Practice · ") + (ebDate ? fmtDate(ebDate) : race.date) + " · Won't count";
-            pastEyebrowEl.hidden = false;
-          } else {
-            pastEyebrowEl.hidden = true;
-            pastEyebrowEl.textContent = "";
-          }
-        }
         if (practiceNoteEl) {
           practiceNoteEl.hidden = !state.isPractice;
           var pSub = $("practiceNoteSub");
