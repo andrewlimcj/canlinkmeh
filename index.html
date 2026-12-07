@@ -4740,6 +4740,88 @@
          A confirmed-absent reply (null) deletes any stale cached
          rank for that date/mode, so the pill hides instead of
          showing a record that no longer exists. */
+      /* Reset hack (Andrew, 7 Dec 2026): if today's server rank
+         is CONFIRMED absent — a successful rank fetch whose reply
+         omits today for this mode — and a local finished attempt
+         for today still exists, remove that mode's local official
+         attempt + history entry so the day can be replayed as the
+         official attempt. Normal and Flip are independent: each
+         mode's confirmed absence only ever touches its own records.
+         Safeguards, all required:
+         - today only (past days are never touched);
+         - the loaded puzzle really is today's, and the stored
+           attempt's start/target match it (no fallback-puzzle
+           mismatch at boot);
+         - a finished local attempt exists for that mode;
+         - the attempt is at least 5 minutes old, so KV list lag
+           or an in-flight/retried rank submission right after a
+           finish can never wipe a just-finished attempt (offline
+           or error replies never reach here — they throw and are
+           caught below, leaving every record intact). */
+      var RANK_ABSENT_RESET_MIN_AGE_MS = 5 * 60 * 1000;
+      function storedRecordSavedAt(key) {
+        try {
+          if (!key) return null;
+          var raw = window.localStorage.getItem(key);
+          if (!raw) return null;
+          var data = JSON.parse(raw);
+          return (data && typeof data.savedAt === "number") ? data.savedAt : null;
+        } catch (e) { return null; }
+      }
+      function maybeResetTodayAttemptIfRankAbsent(dateKey, mode) {
+        mode = rankModeNorm(mode);
+        try {
+          var today = sgTodayKey();
+          if (dateKey !== today || dateKey < RANK_LAUNCH_DATE) return false;
+          if (!currentPuzzle || currentPuzzle.date !== today) return false;
+          var race = mode === "flip" ? dailyFlipRace() : DAILY;
+          if (!race || race.start !== (mode === "flip" ? currentPuzzle.end : currentPuzzle.start) ||
+              race.target !== (mode === "flip" ? currentPuzzle.start : currentPuzzle.end)) return false;
+          var official = loadOfficial(race);
+          var history = loadHistory();
+          var entry = null;
+          for (var i = 0; i < history.length; i++) {
+            if (history[i].date === today && (history[i].mode === "flip" ? "flip" : "normal") === mode) { entry = history[i]; break; }
+          }
+          var officialFinished = !!(official && official.outcome === "finished");
+          var entryFinished = !!(entry && entry.outcome === "finished" && entry.start === race.start && entry.target === race.target);
+          if (!officialFinished && !entryFinished) return false;
+          /* Age from the official record first (best record for a
+             legacy attempt), else the history entry's raw savedAt.
+             No trustworthy timestamp = no reset. */
+          var savedAt = storedRecordSavedAt(officialKeyForRace(race));
+          if (savedAt == null) savedAt = storedRecordSavedAt(bestKeyForRace(race));
+          if (savedAt == null && entryFinished) {
+            try {
+              var rawHist = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || "[]");
+              if (Array.isArray(rawHist)) {
+                for (var h = 0; h < rawHist.length; h++) {
+                  var re = rawHist[h];
+                  if (re && re.date === today && (re.mode === "flip" ? "flip" : "normal") === mode && typeof re.savedAt === "number") { savedAt = re.savedAt; break; }
+                }
+              }
+            } catch (e) { /* no timestamp — no reset below */ }
+          }
+          if (savedAt == null || Date.now() - savedAt < RANK_ABSENT_RESET_MIN_AGE_MS) return false;
+          /* Clear official + best + gave-up for this race/mode:
+             loadOfficial() migrates a legacy best/gave-up back
+             into an official result, and history backfill would
+             resurrect the entry, so all three must go. */
+          var keys = [officialKeyForRace(race), bestKeyForRace(race), gaveUpKeyForRace(race)];
+          for (var k = 0; k < keys.length; k++) {
+            if (keys[k]) window.localStorage.removeItem(keys[k]);
+          }
+          if (entry) {
+            var kept = [];
+            for (var j = 0; j < history.length; j++) {
+              if (history[j].date === today && (history[j].mode === "flip" ? "flip" : "normal") === mode) continue;
+              kept.push(history[j]);
+            }
+            if (kept.length !== history.length) saveHistoryList(kept);
+          }
+          return true;
+        } catch (e) { return false; }
+      }
       function ensureRanksForDates(dates, mode) {
         mode = rankModeNorm(mode);
         if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return;
@@ -4758,6 +4840,7 @@
           rankInFlight[rankCacheKey(need[n], mode)] = true;
         }
         fetchRankPage(need, mode).then(function (res) {
+          var resetTodayAttempt = false;
           for (var j = 0; j < need.length; j++) {
             var cKey = rankCacheKey(need[j], mode);
             delete rankInFlight[cKey];
@@ -4774,11 +4857,23 @@
               if (todayBoardCaches[mode] && todayBoardCaches[mode].date === need[j]) todayBoardCaches[mode] = null;
               if (typeof submitBoardCache !== "undefined" && submitBoardCache && submitBoardCache.date === need[j] && rankModeNorm(submitBoardCache.mode) === mode) submitBoardCache = null;
               if (typeof localBoardSnapshot !== "undefined" && localBoardSnapshot && localBoardSnapshot.date === need[j] && rankModeNorm(localBoardSnapshot.mode) === mode) localBoardSnapshot = null;
+              if (maybeResetTodayAttemptIfRankAbsent(need[j], mode)) resetTodayAttempt = true;
             }
           }
           saveRankCache();
           paintRankPills();
           paintFinishRank();
+          if (resetTodayAttempt) {
+            /* Rebuild the home surfaces from the cleared records:
+               daily card back to Play, Flip lock re-evaluated, and
+               streak/history recalculated without today's entry
+               for the reset mode. The refresh re-fetches today's
+               rank once more; with the attempt gone that confirmed
+               absence is a no-op, so it cannot loop. */
+            refreshDailyBest();
+            if (typeof refreshFlipCard === "function") refreshFlipCard();
+            refreshHistory();
+          }
           if (rankBoardDate && !$("rankScreen").hidden) fetchRankBoard(rankBoardDate, 0, null, false, rankBoardMode);
         }).catch(function () {
           for (var k2 = 0; k2 < need.length; k2++) delete rankInFlight[rankCacheKey(need[k2], mode)];
