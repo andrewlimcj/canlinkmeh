@@ -3197,7 +3197,7 @@
         var official = loadOfficial(race);
         var bestWrap = $("dailyFlipBest"), bestTextEl = $("dailyFlipBestText");
         if (bestWrap && bestTextEl) {
-          if (official && official.outcome === "finished") { bestTextEl.textContent = "You cracked today's puzzle in " + bestText(official) + "."; bestWrap.hidden = false; }
+          if (official && official.outcome === "finished") { bestTextEl.textContent = "Linked in " + bestText(official); bestWrap.hidden = false; }
           else bestWrap.hidden = true;
         }
         var play = $("playDailyFlip");
@@ -3594,7 +3594,7 @@
         if (official) {
           if (official.outcome === "finished") {
             if (wrap && textEl) {
-              textEl.textContent = "You cracked today's puzzle in " + bestText(official) + ".";
+              textEl.textContent = "Linked in " + bestText(official);
               wrap.hidden = false;
             }
             if (gaveWrap) gaveWrap.hidden = true;
