@@ -1728,12 +1728,12 @@
       .changelog-body li { margin: 0 0 8px; }
       .changelog-body li::marker { color: var(--accent); }
       .changelog-body li strong { color: var(--ink); }
-      /* ---------- What's new popup — search launch (Screen 33) ----------
-         One-time popup on the first home visit on or after 5 Dec 2026.
+      /* ---------- What's new popup — See also launch (Screen 35) ----------
+         One-time popup on the first home visit on or after 7 Dec 2026.
          Same modal shell as How to Play; the illustration reuses the
-         live search-bar styles so the pill looks exactly like the game.
-         No preview button or preview bar here — those live in the
-         preview app only. */
+         live link-group and chip styles so it looks like the game.
+         No date badge, no preview button or preview bar here — those
+         live in the preview app only. */
       .wn-overlay { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(18, 28, 42, .55); }
       .wn-modal { width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--surface); border-radius: 20px; box-shadow: 0 18px 40px rgba(10, 20, 35, 0.32); }
       .wn-spark { width: 30px; height: 30px; border-radius: 50%; flex: none; background: #fff; color: var(--accent); font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; }
@@ -1752,6 +1752,10 @@
       .wn-search-query { flex: 1; min-width: 0; font-size: 16px; line-height: 1.25; color: var(--ink); white-space: nowrap; overflow: hidden; }
       .wn-search-count { font-size: 12px; font-weight: 600; color: var(--ink-faint); margin: 10px 2px; }
       .wn-note { background: var(--accent-soft); border: 1px solid #c9daf5; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); margin: 0 0 16px; }
+      .wn-illus-title { font-size: 17px; font-weight: 800; line-height: 1.25; color: var(--ink); margin: 0 0 4px; }
+      .wn-illus-sub { font-size: 12.5px; line-height: 1.45; color: var(--ink-faint); margin: 0 0 10px; }
+      .wn-illus .link-group { margin: 0; }
+      .wn-chip-highlight { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 800; box-shadow: 0 0 0 3px rgba(30, 99, 200, 0.28); }
       #btsScreen .graph-sub { max-width: 62ch; }
       #btsScreen .bts-explain {
         background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
@@ -2735,6 +2739,10 @@
           <button type="button" class="howto-close" id="changelogClose" aria-label="Close What's new"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         </div>
         <div class="howto-body changelog-body">
+          <h3>7 Dec 2026</h3>
+          <ul>
+            <li><strong>“See also” links count now</strong> — Wikipedia’s related-topic lists now appear as tappable chips too, alongside links in the article text. Navboxes, references and external links still don’t count.</li>
+          </ul>
           <h3>5 Dec 2026</h3>
           <ul>
             <li><strong>Search is here</strong> — scroll down and the bottom bar becomes a search bar — type a few letters to filter the links on the page, then tap the one you want.</li>
@@ -2776,11 +2784,10 @@
       </div>
     </div>
 
-    <!-- ============ WHAT'S NEW POPUP — rankings launch (Screen 21, view 2) ============
-         Shows once per user on the first home visit on or after 4 Dec 2026;
-         never before 4 Dec. Dismissing (✕, overlay tap, Escape) sets a
-         localStorage flag and it never shows again. No Got it button, no
-         date badge, no third illustration. -->
+    <!-- ============ WHAT'S NEW POPUP — See also launch (Screen 35) ============
+         Shows once per user on the first home visit on or after 7 Dec 2026;
+         never before 7 Dec. Dismissing (Got it, ✕, overlay tap, Escape)
+         sets a localStorage flag and it never shows again. No date badge. -->
     <div class="wn-overlay" id="wnOverlay" hidden>
       <div class="wn-modal" role="dialog" aria-modal="true" aria-labelledby="wnTitle">
         <div class="modal-head">
@@ -2789,23 +2796,22 @@
           <button type="button" class="howto-close" id="wnClose" aria-label="Close What's new popup"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         </div>
         <div class="wn-body">
-          <h3 class="wn-title" id="wnTitle">Search is <span class="blue">here</span></h3>
+          <h3 class="wn-title" id="wnTitle">&ldquo;See also&rdquo; links count <span class="blue">now</span></h3>
           <div class="wn-illus" aria-hidden="true">
-            <div class="sb-search">
-              <span class="sb-search-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg></span>
-              <span class="wn-search-query">mee</span>
-              <span class="sb-count">2 matches</span>
-              <span class="sb-clear"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></span>
-              <span class="sb-hint-pill">Hint</span>
-            </div>
-            <p class="wn-search-count">2 matches · 32 links on this page</p>
-            <div class="chips">
-              <span class="chip">Lor mee</span>
-              <span class="chip">Hokkien mee</span>
+            <p class="wn-illus-title">Singapore</p>
+            <p class="wn-illus-sub">A new link group on the article</p>
+            <div class="link-group">
+              <p class="group-head">See also</p>
+              <div class="chips">
+                <span class="chip wn-chip-highlight">Outline of Singapore</span>
+                <span class="chip">Index of Singapore-related articles</span>
+              </div>
             </div>
           </div>
-          <p class="wn-lede">Long articles can have <b>dozens of links</b> to scroll through. Now you can search them instead of scrolling.</p>
-          <p class="wn-lede">While you play, <b>scroll down and the bottom bar becomes a search bar</b>. Type a few letters to filter the links on the page, then tap the one you want.</p>
+          <p class="wn-lede">Wikipedia articles end with a <b>&ldquo;See also&rdquo; list of related topics</b>. From today, those links appear as tappable chips too, alongside links in the article text.</p>
+          <p class="wn-lede"><b>Why weren&rsquo;t they there before?</b> We treated &ldquo;See also&rdquo; as curated end matter, like navboxes and references, rather than part of the article text — partly to avoid related-topic shortcuts.</p>
+          <p class="wn-lede"><b>Why now?</b> A week of puzzles showed players hitting dead ends and odd table or list detours while the sensible hop sat in &ldquo;See also&rdquo;. Related topics are exactly what CanLinkMeh is about, so that hop should count.</p>
+          <p class="wn-note">Navboxes, references and external links still don&rsquo;t count. Today&rsquo;s puzzle is still <b>4 clicks minimum</b>.</p>
           <button type="button" class="btn primary block" id="wnGotIt">Got it</button>
         </div>
       </div>
@@ -8999,15 +9005,15 @@ function btsInit(btsData) {
         if (e.key === "Escape") closeChangelog();
       });
 
-      /* ---------- What's New popup — search launch (Screen 33) ----------
+      /* ---------- What's New popup — See also launch (Screen 35) ----------
          Shows once per user on the first home visit on or after
-         WN_LAUNCH_DATE (5 Dec 2026), never before. The flag is set
+         WN_LAUNCH_DATE (7 Dec 2026), never before. The flag is set
          on every dismissal path (Got it, ✕, overlay tap, Escape) and
-         the popup never shows again. It replaces the retired rankings
-         popup (key canlinkmeh:whatsnew-rankings:v1) — this is a new
+         the popup never shows again. It replaces the retired search
+         popup (key canlinkmeh:whatsnew-search:v1) — this is a new
          key, so it shows even to players who already saw that one. */
-      var WN_SEEN_KEY = "canlinkmeh:whatsnew-search:v1";
-      var WN_LAUNCH_DATE = "2026-12-05";
+      var WN_SEEN_KEY = "canlinkmeh:whatsnew-seealso:v1";
+      var WN_LAUNCH_DATE = "2026-12-07";
       var wnLastFocus = null;
       function wnSeen() {
         try { return !!window.localStorage.getItem(WN_SEEN_KEY); } catch (e) { return false; }
