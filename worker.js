@@ -12,6 +12,66 @@
 //                     Rate-limited: max 3 per IP per hour.
 //   - GET  /feedback — public list, newest first, with average rating
 //                     and 5★–1★ counts. No auth needed to read.
+//   - POST /rank — submit one anonymous score for TODAY's daily puzzle
+//                     (Singapore date). Body: {date, deviceId, clicks,
+//                     hints, timeSeconds}. One entry per device ID per
+//                     date — a second submission never overwrites the
+//                     first. Returns the player's rank, the day's total
+//                     and the top 10. Rank order: combined score
+//                     (clicks + hints, lowest wins), then fewest
+//                     clicks, then fastest time. Rate-limited:
+//                     max 5 per IP per hour. No names, no IPs stored
+//                     with the score — the IP is only hashed for the
+//                     rate limit, as with feedback.
+//                     Optional mode: body {mode: "flip"} (or
+//                     ?mode=flip) submits to the separate flip board
+//                     for that date instead of the normal board; the
+//                     same device may hold one entry on each board.
+//                     mode absent or "normal" is the normal board,
+//                     exactly as before. Any other mode is a 400 —
+//                     it never falls back to the normal board. Every
+//                     /rank response echoes mode: "normal" | "flip"
+//                     (including each days[] entry), so the game can
+//                     tell a Worker without flip support (which would
+//                     ignore mode=flip and answer with no mode field)
+//                     from one that honoured it.
+//   - GET  /rank?date=YYYY-MM-DD[&deviceId=...] — the top 10 for one
+//                     day, plus that device's rank when deviceId is
+//                     given. Boards start 2026-12-04 (the first ranked
+//                     day); 30 Nov–3 Dec have no boards. A day's board
+//                     freezes at end of day (SGT): submissions are
+//                     accepted only for the current Singapore date.
+//                     Add &mode=flip for that day's flip board.
+//   - GET  /rank?deviceId=...&dates=d1,d2,... — Screen 20: one call
+//                     for a whole history page (up to 5 dates).
+//                     Returns {deviceId, days: [{date, rank, total}]}
+//                     — rank + total only, no top 10s, and only for
+//                     the dates where this device has an entry.
+//                     Dates before launch or in the future are
+//                     skipped; an empty days list is a 200, not an
+//                     error. Add &mode=flip for flip-board ranks.
+//   - GET  /admin/rank-device?date=YYYY-MM-DD&rank=N[&mode=flip] — admin only.
+//                     Look up the device ID behind one rank on one
+//                     day's board (e.g. find your own device ID from
+//                     your rank). REQUIRES admin key: header
+//                     X-Admin-Key must equal the FEEDBACK_ADMIN_KEY
+//                     secret, same as DELETE /feedback. date defaults
+//                     to today (SGT); rank is 1-based and required.
+//                     Returns {date, rank, total, deviceId, clicks,
+//                     hints, timeSeconds}. This de-anonymises that
+//                     one board position, so keep the key secret and
+//                     never call this from the game.
+//   - GET  /experiments?deviceId=... — is this device whitelisted
+//                     for experimental features? Reads the KV key
+//                     "experiments:whitelist" (a JSON array of device
+//                     IDs; missing key means nobody). Returns
+//                     {deviceId, whitelisted}. Public read — it only
+//                     answers about the one device ID asked, never
+//                     the whole list.
+//   - POST /admin/experiments-whitelist — admin only. Replace the
+//                     experiments whitelist. Body: {deviceIds: [...]}
+//                     (32-hex device IDs). REQUIRES admin key, same
+//                     as DELETE /feedback. Returns {ok, count}.
 //   - DELETE /feedback?id=<id> — delete one feedback entry. REQUIRES
 //                     admin key: header X-Admin-Key must equal the
 //                     FEEDBACK_ADMIN_KEY secret set in the Worker
@@ -66,10 +126,18 @@
 //     first time ever. So the free tier comfortably covers roughly
 //     200-300 plays/day. Past that, POST /play starts failing with 429/500
 //     and the game silently stops counting (it never breaks the game).
+//     Unique visitors are deduped by the game's fixed device ID since
+//     3 Dec 2026 (stored totalUnique, 143, stays the baseline); calls
+//     without a deviceId fall back to the IP hash as before.
 //     If the game ever goes viral, upgrade to Workers Paid ($5/month,
 //     10M reads / 1M writes included) or move the counter to a Durable
 //     Object, which is designed for exact counters. No code change in the
 //     game is needed — only the Worker.
+//   - Rankings (POST/GET /rank, from 4 Dec 2026): one KV write per new
+//     score plus one rate-limit write; each POST/GET lists and reads
+//     that day's rank: keys (up to a few hundred reads on a busy day),
+//     so a popular day costs noticeably more KV reads than /stats.
+//     Duplicate submissions cost reads only — no write, no overwrite.
 //   - KV is eventually consistent and this counter is read-modify-write,
 //     so two plays landing in the same second can occasionally lose one
 //     count, and the GET totals can lag the true value by up to ~60s.
@@ -173,6 +241,169 @@ function num(value) {
   return Number.isFinite(n) ? n : 0;
 }
 
+// --- Anonymous daily rankings ------------------------------------------
+// One entry per device ID per date per mode, stored as
+//   rank:<date>:<deviceId>       = {clicks, hints, timeSeconds, submittedAt}
+//   rank:flip:<date>:<deviceId>  = same shape, for the flip board
+// The flip prefix can never collide with a normal board: normal keys
+// have a date (starting with a digit) where flip keys have "flip", so
+// listing one board's prefix never returns the other board's entries.
+// No names, no IPs: the IP is only SHA-256 hashed for the rate limit
+// (as with feedback) and never stored with the score. Boards are
+// per-day and freeze at end of day (SGT) — submissions are accepted
+// only for the current Singapore date. Rankings launch at midnight
+// at the start of 4 Dec 2026 SGT; 30 Nov–3 Dec have no boards.
+const RANK_LAUNCH_DATE = "2026-12-04";
+const RANK_MAX_CLICKS = 20;
+const RANK_MAX_TIME_SECONDS = 86400; // 24h — anything longer is nonsense
+const RANK_MIN_TIME_1_CLICK_SECONDS = 5; // a 1-click solve faster than this is impossible
+const RANK_MAX_SUBMITS_PER_IP_PER_HOUR = 5;
+
+// Ranking mode: absent / empty / "normal" is the normal board, "flip"
+// is the separate flip board. Anything else returns null so callers
+// reject it with a 400 rather than silently using the normal board.
+function parseRankMode(raw) {
+  if (raw === undefined || raw === null || raw === "" || raw === "normal") {
+    return "normal";
+  }
+  if (raw === "flip") return "flip";
+  return null;
+}
+
+// KV key prefix for one date's board in one mode. Normal keeps the
+// original "rank:<date>:" prefix exactly; flip inserts "flip:" so
+// the two boards' keys never share a listing prefix.
+function rankKeyPrefix(date, mode) {
+  return mode === "flip" ? "rank:flip:" + date + ":" : "rank:" + date + ":";
+}
+
+// True only for a real calendar date in YYYY-MM-DD form.
+function isRealDateStr(s) {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+// Device IDs are the game's fixed per-device IDs from localStorage
+// (opaque strings, e.g. UUIDs). Accept any non-empty token-like ID;
+// reject anything missing, blank, absurdly long, or containing
+// characters that could smuggle path/KV trickery.
+function isValidDeviceId(id) {
+  return (
+    typeof id === "string" &&
+    id.trim().length >= 6 &&
+    id.trim().length <= 128 &&
+    /^[A-Za-z0-9][A-Za-z0-9\-_.]*$/.test(id.trim())
+  );
+}
+
+// Validate a POST /rank body. Returns an error string, or null if OK.
+// Trust-based beyond this: there is no route proof, so a plausible
+// score is accepted at face value.
+function rankProblem(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return "a JSON object {date, deviceId, clicks, hints, timeSeconds} is required";
+  }
+  if (parseRankMode(body.mode) === null) {
+    return "mode must be 'normal' or 'flip'";
+  }
+  if (!isRealDateStr(body.date)) {
+    return "date must be a real date in YYYY-MM-DD form";
+  }
+  if (body.date < RANK_LAUNCH_DATE) {
+    return "rankings start 4 Dec 2026 — there is no board before then";
+  }
+  const today = todayStr();
+  if (body.date > today) {
+    return "date is in the future";
+  }
+  if (body.date !== today) {
+    return "that day's board is closed — rankings only accept today's date";
+  }
+  if (!isValidDeviceId(body.deviceId)) {
+    return "a valid deviceId is required";
+  }
+  if (!Number.isInteger(body.clicks) || body.clicks < 1 || body.clicks > RANK_MAX_CLICKS) {
+    return "clicks must be a whole number from 1 to 20";
+  }
+  if (!Number.isInteger(body.hints) || body.hints < 0 || body.hints > RANK_MAX_CLICKS) {
+    return "hints must be a whole number from 0 to 20";
+  }
+  if (
+    typeof body.timeSeconds !== "number" ||
+    !Number.isFinite(body.timeSeconds) ||
+    body.timeSeconds < 0 ||
+    body.timeSeconds > RANK_MAX_TIME_SECONDS
+  ) {
+    return "timeSeconds must be a number of seconds from 0 to 86400";
+  }
+  if (body.clicks === 1 && body.timeSeconds < RANK_MIN_TIME_1_CLICK_SECONDS) {
+    return "that time is too fast for a 1-click solve";
+  }
+  return null;
+}
+
+// Rank order: combined score (clicks + hints, lowest wins), then
+// fewest clicks, then fastest time. submittedAt breaks exact ties
+// deterministically (earlier wins).
+function rankCompare(a, b) {
+  return (
+    (a.clicks + a.hints) - (b.clicks + b.hints) ||
+    a.clicks - b.clicks ||
+    a.timeSeconds - b.timeSeconds ||
+    (a.submittedAt || 0) - (b.submittedAt || 0)
+  );
+}
+
+// All entries for one date's board in one mode, best first. Each
+// entry carries its deviceId (from the key) plus the stored score
+// fields. mode defaults to "normal" (the original board).
+async function getRankBoard(env, date, mode = "normal") {
+  const prefix = rankKeyPrefix(date, mode);
+  const entries = [];
+  let cursor;
+  do {
+    const page = await env.COUNTERS.list({ prefix, cursor });
+    for (const key of page.keys) {
+      const raw = await env.COUNTERS.get(key.name);
+      if (!raw) continue;
+      try {
+        const e = JSON.parse(raw);
+        if (
+          e &&
+          Number.isInteger(e.clicks) &&
+          Number.isInteger(e.hints) &&
+          Number.isFinite(e.timeSeconds)
+        ) {
+          entries.push({
+            deviceId: key.name.slice(prefix.length),
+            clicks: e.clicks,
+            hints: e.hints,
+            timeSeconds: e.timeSeconds,
+            submittedAt: e.submittedAt || 0,
+          });
+        }
+      } catch (err) {
+        // Skip a bad entry rather than failing the whole board.
+      }
+    }
+    cursor = page.cursor;
+  } while (cursor);
+  entries.sort(rankCompare);
+  return entries;
+}
+
+// Public shape for the leaderboard: rank + score only, never deviceId.
+function rankTop(entries) {
+  return entries.slice(0, 10).map((e, i) => ({
+    rank: i + 1,
+    clicks: e.clicks,
+    hints: e.hints,
+    timeSeconds: e.timeSeconds,
+  }));
+}
+
 async function getTotals(env) {
   const today = todayStr();
   const [totalRaw, dayRaw] = await Promise.all([
@@ -242,30 +473,45 @@ export default {
       }
 
       let kind = "daily";
+      let deviceId = null;
       try {
         const body = await request.json();
         if (body && (body.kind === "daily" || body.kind === "tutorial")) {
           kind = body.kind;
         }
+        if (body && isValidDeviceId(body.deviceId)) {
+          deviceId = body.deviceId.trim();
+        }
       } catch (e) {
         // Empty / malformed body: treat as a daily play, don't fail.
       }
 
-      // Visitor identity: hash of IP + SGT date. Raw IP is never stored.
+      // Visitor identity: the game's fixed random device ID (the same
+      // one rankings use, canlinkmeh:device-id:v1), sent with POST /play
+      // since 3 Dec 2026. It survives wifi <-> mobile-data switches, so
+      // one player counts once however they connect. The stored
+      // totalUnique (143 at 3 Dec 2026) stays the baseline; from here on
+      // it only grows for device IDs never seen before. A device first
+      // seen after the switch counts once more even if that person played
+      // before the switch under IP counting — a small one-time inflation
+      // that cannot be backfilled, because old plays carry no device ID.
+      // Calls with no (or an invalid) deviceId — e.g. old cached game
+      // versions — fall back to the previous IP-hash identity, so they
+      // still count and never break.
       // request.headers.get("CF-Connecting-IP") is set by Cloudflare.
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
       const today = todayStr();
       const visitorHash = await sha256Hex(ip + "|" + today);
-      // Ever identity: hash of IP ALONE (no date) — used only for the
-      // all-time unique count, so a player returning on a later day is
-      // NOT counted as a new unique player. The stored totalUnique is
-      // the baseline (49 at 1 Dec 2026, the sum of daily uniques before
-      // this fix, since the old ever-hash included the date); from here
-      // on, totalUnique only grows for IPs never seen before. Returning
-      // pre-fix players will count once more on their first return —
-      // a small one-time inflation that cannot be backfilled, because
-      // the old seen: keys were daily hashes.
+      // Ever identity (IP fallback only): hash of IP ALONE (no date).
       const everHash = await sha256Hex(ip);
+      // Dedupe keys: device IDs (32 hex) can never collide with the old
+      // IP-hash keys (64 hex), so the same "u:" / "seen:" prefixes are
+      // safe to reuse — "seen:" + deviceId is a different key from
+      // "seen:" + sha256(ip), and likewise for "u:".
+      const todayKey = deviceId
+        ? "u:" + today + ":" + deviceId
+        : "u:" + today + ":" + visitorHash;
+      const everKey = deviceId ? "seen:" + deviceId : "seen:" + everHash;
 
       // Light rate limit: max 10 plays per visitor per minute. The key
       // expires after 2 minutes, so it costs one extra KV write per play
@@ -280,8 +526,8 @@ export default {
         const [totalRaw, dayRaw, seenToday, seenEver] = await Promise.all([
           env.COUNTERS.get("total"),
           env.COUNTERS.get("day:" + today),
-          env.COUNTERS.get("u:" + today + ":" + visitorHash),
-          env.COUNTERS.get("seen:" + everHash),
+          env.COUNTERS.get(todayKey),
+          env.COUNTERS.get(everKey),
         ]);
         const total = totalRaw ? JSON.parse(totalRaw) : { totalPlays: 0, totalUnique: 0 };
         const day = dayRaw ? JSON.parse(dayRaw) : { plays: 0, unique: 0 };
@@ -301,12 +547,12 @@ export default {
         if (isNewToday) {
           // Expires after ~2 days; only needed to dedupe "today".
           writes.push(
-            env.COUNTERS.put("u:" + today + ":" + visitorHash, "1", { expirationTtl: 172800 })
+            env.COUNTERS.put(todayKey, "1", { expirationTtl: 172800 })
           );
         }
         if (isNewEver) {
-          // Kept forever: marks this visitor hash as counted in totalUnique.
-          writes.push(env.COUNTERS.put("seen:" + everHash, "1"));
+          // Kept forever: marks this visitor as counted in totalUnique.
+          writes.push(env.COUNTERS.put(everKey, "1"));
         }
         await Promise.all(writes);
 
@@ -432,6 +678,316 @@ export default {
       }
     }
 
+    // --- Anonymous daily rankings ------------------------------------
+    // POST /rank — submit one score for TODAY's daily puzzle.
+    // Body: {date: "YYYY-MM-DD", deviceId, clicks, hints, timeSeconds},
+    // plus optional mode: "flip" for the flip board (mode absent or
+    // "normal" is the normal board; ?mode=flip is also accepted, but
+    // body and query must not disagree). One entry per device ID per
+    // date per mode: a second submission from the same device for the
+    // same date and mode is kept out — it returns the existing
+    // entry's rank instead of overwriting it (replays don't count).
+    // Response: {ok, date, mode, rank, total, top: [...]} where top
+    // is the top 10 as {rank, clicks, hints, timeSeconds}. mode is
+    // always echoed so the game can detect a Worker that ignored it.
+    if (request.method === "POST" && url.pathname === "/rank") {
+      const origin = request.headers.get("Origin");
+      if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+        return json({ error: "origin not allowed" }, 403);
+      }
+      let body;
+      try {
+        body = await request.json();
+      } catch (e) {
+        return json({ error: "invalid JSON" }, 400);
+      }
+      const problem = rankProblem(body);
+      if (problem) return json({ error: problem }, 400);
+
+      // Mode may come from the body (preferred) or the query string;
+      // if both are given they must agree. rankProblem has already
+      // validated body.mode; an invalid or conflicting query mode is
+      // rejected here, never silently treated as the normal board.
+      const queryModeRaw = url.searchParams.get("mode");
+      const queryMode = parseRankMode(queryModeRaw);
+      if (queryMode === null) {
+        return json({ error: "mode must be 'normal' or 'flip'" }, 400);
+      }
+      const bodyMode = parseRankMode(body.mode);
+      const queryModePresent = queryModeRaw !== null && queryModeRaw !== "";
+      const bodyModePresent =
+        body.mode !== undefined && body.mode !== null && body.mode !== "";
+      if (queryModePresent && bodyModePresent && queryMode !== bodyMode) {
+        return json({ error: "mode in body and query disagree" }, 400);
+      }
+      const mode = bodyModePresent ? bodyMode : queryMode;
+
+      const date = body.date;
+      const deviceId = body.deviceId.trim();
+      const key = rankKeyPrefix(date, mode) + deviceId;
+
+      // Rate limit: max 5 submissions per IP per hour (same pattern
+      // as feedback), shared across normal and flip submissions.
+      // Checked before the duplicate lookup so a flood
+      // of repeat posts can't make the Worker list the board each time.
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const rlKey = "rank-rl:" + (await sha256Hex(ip)).slice(0, 16) + ":" + Math.floor(Date.now() / 3600000);
+      const rlCount = num(await env.COUNTERS.get(rlKey));
+      if (rlCount >= RANK_MAX_SUBMITS_PER_IP_PER_HOUR) {
+        return json({ error: "too many — please try again later" }, 429);
+      }
+
+      try {
+        // Duplicate: the first submission stands, replays don't count.
+        // Return the board as it stands, without writing or burning
+        // the rate-limit allowance.
+        const existingRaw = await env.COUNTERS.get(key);
+        if (existingRaw) {
+          const board = await getRankBoard(env, date, mode);
+          const rank = board.findIndex((e) => e.deviceId === deviceId) + 1;
+          return json({
+            ok: true,
+            duplicate: true,
+            date,
+            mode,
+            rank: rank || null,
+            total: board.length,
+            top: rankTop(board),
+          });
+        }
+
+        const entry = {
+          clicks: body.clicks,
+          hints: body.hints,
+          timeSeconds: body.timeSeconds,
+          submittedAt: Date.now(),
+        };
+        await Promise.all([
+          env.COUNTERS.put(key, JSON.stringify(entry)),
+          env.COUNTERS.put(rlKey, String(rlCount + 1), { expirationTtl: 3600 }),
+        ]);
+
+        const board = await getRankBoard(env, date, mode);
+        // KV is eventually consistent: if the just-written entry has
+        // not shown up in the list yet, merge it in so the player's
+        // own rank is still right.
+        if (!board.some((e) => e.deviceId === deviceId)) {
+          board.push({ deviceId, ...entry });
+          board.sort(rankCompare);
+        }
+        const rank = board.findIndex((e) => e.deviceId === deviceId) + 1;
+        return json({
+          ok: true,
+          date,
+          mode,
+          rank: rank || null,
+          total: board.length,
+          top: rankTop(board),
+        });
+      } catch (e) {
+        return json({ error: "could not save score, try again later" }, 503);
+      }
+    }
+
+    // GET /rank?date=YYYY-MM-DD[&deviceId=...][&mode=flip] — the top
+    // 10 for one day (the flip board with mode=flip; mode absent or
+    // "normal" is the normal board, any other mode is a 400). date
+    // defaults to today (SGT). Boards exist from
+    // 2026-12-04 onward; earlier or future dates are rejected.
+    // When deviceId is supplied, the response also carries that
+    // player's rank (null when they have no entry that day).
+    // Every response echoes mode, so the game can detect a Worker
+    // that ignored mode=flip (no mode field in its answer).
+    if (request.method === "GET" && url.pathname === "/rank") {
+      const mode = parseRankMode(url.searchParams.get("mode"));
+      if (mode === null) {
+        return json({ error: "mode must be 'normal' or 'flip'" }, 400);
+      }
+      // Multi-day ranks (Screen 20): GET /rank?deviceId=...&dates=d1,d2,...
+      // (add &mode=flip for flip-board ranks). One call for a whole
+      // history page (up to 5 dates). Returns
+      // {deviceId, mode, days: [{date, mode, rank, total}]} — rank + total only,
+      // no top 10s, and only for the dates where this device has an
+      // entry on a board that exists. Dates before the 4 Dec launch
+      // or in the future are skipped (no board); a malformed date
+      // or deviceId is a 400. An empty days list is a 200, not an
+      // error — a device with no entries on those days simply has
+      // no ranks to show.
+      const datesParam = url.searchParams.get("dates");
+      if (datesParam !== null) {
+        const deviceId = (url.searchParams.get("deviceId") || "").trim();
+        if (!isValidDeviceId(deviceId)) {
+          return json({ error: "a valid deviceId is required" }, 400);
+        }
+        const seen = {};
+        const dates = [];
+        for (const part of datesParam.split(",")) {
+          const d = part.trim();
+          if (!d || seen[d]) continue;
+          seen[d] = 1;
+          if (!isRealDateStr(d)) {
+            return json({ error: "dates must be real dates in YYYY-MM-DD form" }, 400);
+          }
+          dates.push(d);
+          if (dates.length >= 5) break;
+        }
+        if (!dates.length) {
+          return json({ error: "at least one date is required" }, 400);
+        }
+        try {
+          const days = [];
+          for (const d of dates) {
+            if (d < RANK_LAUNCH_DATE || d > todayStr()) continue;
+            const board = await getRankBoard(env, d, mode);
+            const rank = board.findIndex((e) => e.deviceId === deviceId) + 1;
+            if (rank) days.push({ date: d, mode, rank, total: board.length });
+          }
+          return json({ deviceId, mode, days });
+        } catch (e) {
+          return json({ error: "rankings unavailable" }, 500);
+        }
+      }
+      const date = url.searchParams.get("date") || todayStr();
+      if (!isRealDateStr(date)) {
+        return json({ error: "date must be a real date in YYYY-MM-DD form" }, 400);
+      }
+      if (date < RANK_LAUNCH_DATE) {
+        return json({ error: "rankings start 4 Dec 2026 — there is no board before then" }, 400);
+      }
+      if (date > todayStr()) {
+        return json({ error: "date is in the future" }, 400);
+      }
+      const deviceId = url.searchParams.get("deviceId") || "";
+      try {
+        const board = await getRankBoard(env, date, mode);
+        const result = { date, mode, total: board.length, top: rankTop(board) };
+        if (deviceId) {
+          const rank = board.findIndex((e) => e.deviceId === deviceId) + 1;
+          result.rank = rank || null;
+        }
+        return json(result);
+      } catch (e) {
+        return json({ error: "rankings unavailable" }, 500);
+      }
+    }
+
+    // GET /admin/rank-device?date=YYYY-MM-DD&rank=N[&mode=flip] — admin only.
+    // Look up the device ID behind one rank on one day's board
+    // (the flip board with mode=flip; any other mode is a 400).
+    // (e.g. find your own device ID from your rank). REQUIRES admin
+    // key: header X-Admin-Key must equal the FEEDBACK_ADMIN_KEY
+    // Worker secret, same as DELETE /feedback. date defaults to
+    // today (SGT); rank is 1-based and required. Returns {date,
+    // mode, rank, total, deviceId, clicks, hints, timeSeconds}. This
+    // de-anonymises that one board position — anyone with the key
+    // can map any rank to a device ID — so keep the key secret and
+    // never call this from the game.
+    if (request.method === "GET" && url.pathname === "/admin/rank-device") {
+      const adminKey = env.FEEDBACK_ADMIN_KEY;
+      if (!adminKey) {
+        return json({ error: "admin is not configured — set the FEEDBACK_ADMIN_KEY secret in the Worker first" }, 503);
+      }
+      const supplied = request.headers.get("X-Admin-Key") || "";
+      if (supplied !== adminKey) {
+        return json({ error: "not authorized" }, 401);
+      }
+      const mode = parseRankMode(url.searchParams.get("mode"));
+      if (mode === null) {
+        return json({ error: "mode must be 'normal' or 'flip'" }, 400);
+      }
+      const date = url.searchParams.get("date") || todayStr();
+      if (!isRealDateStr(date)) {
+        return json({ error: "date must be a real date in YYYY-MM-DD form" }, 400);
+      }
+      if (date < RANK_LAUNCH_DATE) {
+        return json({ error: "rankings start 4 Dec 2026 — there is no board before then" }, 400);
+      }
+      if (date > todayStr()) {
+        return json({ error: "date is in the future" }, 400);
+      }
+      const rank = Number(url.searchParams.get("rank"));
+      if (!Number.isInteger(rank) || rank < 1) {
+        return json({ error: "rank must be a whole number of 1 or more" }, 400);
+      }
+      try {
+        const board = await getRankBoard(env, date, mode);
+        const entry = board[rank - 1];
+        if (!entry) {
+          return json({ error: "no entry at rank " + rank + " — only " + board.length + " on the board" }, 404);
+        }
+        return json({
+          date,
+          mode,
+          rank,
+          total: board.length,
+          deviceId: entry.deviceId,
+          clicks: entry.clicks,
+          hints: entry.hints,
+          timeSeconds: entry.timeSeconds,
+        });
+      } catch (e) {
+        return json({ error: "rankings unavailable" }, 500);
+      }
+    }
+
+    // --- Experimental features whitelist -------------------------------
+    // GET /experiments?deviceId=... — is this device whitelisted for
+    // experimental features (e.g. the search bar)? Reads the KV key
+    // "experiments:whitelist", a JSON array of device IDs; a missing
+    // key means nobody is whitelisted. Public read, but it only
+    // answers about the one device ID asked — never the whole list.
+    if (request.method === "GET" && url.pathname === "/experiments") {
+      const deviceId = (url.searchParams.get("deviceId") || "").trim();
+      if (!isValidDeviceId(deviceId)) {
+        return json({ error: "a valid deviceId is required" }, 400);
+      }
+      try {
+        const raw = await env.COUNTERS.get("experiments:whitelist");
+        const list = raw ? JSON.parse(raw) : [];
+        const whitelisted = Array.isArray(list) && list.includes(deviceId);
+        return json({ deviceId, whitelisted });
+      } catch (e) {
+        return json({ error: "whitelist unavailable" }, 500);
+      }
+    }
+
+    // POST /admin/experiments-whitelist — admin only. Replace the
+    // experiments whitelist. Body: {deviceIds: [...]} of 32-hex
+    // device IDs. REQUIRES admin key: header X-Admin-Key must equal
+    // the FEEDBACK_ADMIN_KEY Worker secret, same as DELETE /feedback.
+    if (request.method === "POST" && url.pathname === "/admin/experiments-whitelist") {
+      const adminKey = env.FEEDBACK_ADMIN_KEY;
+      if (!adminKey) {
+        return json({ error: "admin is not configured — set the FEEDBACK_ADMIN_KEY secret in the Worker first" }, 503);
+      }
+      const supplied = request.headers.get("X-Admin-Key") || "";
+      if (supplied !== adminKey) {
+        return json({ error: "not authorized" }, 401);
+      }
+      let body;
+      try {
+        body = await request.json();
+      } catch (e) {
+        return json({ error: "invalid JSON" }, 400);
+      }
+      const ids = body && body.deviceIds;
+      // Strict 32-hex: the game's device IDs are 32 hex chars. (The
+      // shared isValidDeviceId helper is deliberately lenient — it
+      // also accepts old IP-hash fallbacks — so it must not be used
+      // here, or junk IDs could land on the whitelist.)
+      if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string" && /^[0-9a-f]{32}$/i.test(id.trim()))) {
+        return json({ error: "deviceIds must be an array of 32-hex device IDs" }, 400);
+      }
+      const clean = [...new Set(ids.map((id) => id.trim()))];
+      try {
+        await env.COUNTERS.put("experiments:whitelist", JSON.stringify(clean));
+        return json({ ok: true, count: clean.length });
+      } catch (e) {
+        return json({ error: "could not save whitelist" }, 503);
+      }
+    }
+
     return json({ error: "not found — use GET /stats or POST /play" }, 404);
   },
+
 };

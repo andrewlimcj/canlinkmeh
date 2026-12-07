@@ -254,6 +254,33 @@
          pushed to the right end and never wraps below it. */
       #dailyCard .card-tag { flex-wrap: nowrap; }
       #dailyCard #dailyRankPill { margin: 0 0 0 auto; }
+
+      /* Flip experiment (Screen 37): whole daily card turns over. */
+      .flip-scene { perspective: 1200px; margin: 0 0 18px; }
+      .flip-inner { display: grid; transform-style: preserve-3d; transition: transform .65s cubic-bezier(.22,1,.36,1); }
+      .flip-scene.is-flipped .flip-inner { transform: rotateY(180deg); }
+      .flip-face { grid-area: 1 / 1; margin: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+      .flip-back { transform: rotateY(180deg); border-color: #f0c9a8; background: #fffaf3; }
+      .flip-back .card-tag { color: var(--orange-ink); }
+      .flip-btn { display:inline-flex; align-items:center; gap:5px; flex:none; margin-left:auto; background:#fff3e6; border:1.5px solid var(--dot-orange); color:var(--orange-ink); border-radius:999px; padding:7px 11px; min-height:0; font:inherit; font-size:13px; font-weight:800; line-height:1.2; cursor:pointer; }
+      .flip-btn[hidden] { display:none; }
+      .flip-btn:disabled { opacity:.45; cursor:default; }
+      .flip-btn .icon { width:15px; height:15px; }
+      #dailyCard .flip-btn + #dailyRankPill, #dailyFlipCard .flip-btn + #dailyFlipRankPill { margin-left:0; }
+      .card-rank-pill.flip-rank-pill { border-color:var(--dot-orange); color:var(--orange-ink); }
+      .card-rank-pill.flip-rank-pill .rank-icon { color:var(--orange-ink); }
+      .rank-card.flip-rank-card:not(.rank-card-first) { border-color:#f0c9a8; background:#fffaf3; }
+      .rank-card.flip-rank-card:not(.rank-card-first) .rank-icon { color:var(--orange-ink); }
+      .past-flip-btn { flex:none; display:inline-flex; align-items:center; gap:5px; background:#fff3e6; border:1.5px solid var(--dot-orange); color:var(--orange-ink); border-radius:999px; padding:7px 10px; min-height:36px; font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; }
+      .past-flip-btn .icon { width:14px; height:14px; }
+      .past-row-wrap { display:flex; gap:8px; align-items:stretch; }
+      .past-row-wrap .past-row { flex:1; min-width:0; }
+      .exp-flip-card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px; }
+      .exp-flip-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+      .exp-flip-card p { font-size:13.5px; line-height:1.55; color:var(--ink-soft); margin:6px 0 0; }
+      .exp-toggle { flex:none; border:1.5px solid var(--accent); background:transparent; color:var(--accent); border-radius:999px; padding:7px 12px; min-height:36px; font-weight:800; cursor:pointer; }
+      .exp-toggle[aria-pressed="true"] { background:var(--accent); color:#fff; }
+      @media (prefers-reduced-motion: reduce) { .flip-inner { transition:none; } }
       .rank-slot { display: block; }
       .rank-slot:empty { display: none; }
       .history-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; }
@@ -2131,8 +2158,9 @@
           <button class="btn primary block" id="tutStartBtn"><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Start tutorial</button>
         </div>
 
-        <div class="card" id="dailyCard">
-          <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyDate"></span><button class="card-rank-pill" id="dailyRankPill" type="button" hidden></button></p>
+        <div class="flip-scene" id="dailyFlipScene"><div class="flip-inner" id="dailyFlipInner">
+        <div class="card flip-face flip-front" id="dailyCard">
+          <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyDate"></span><button class="flip-btn" id="dailyFlipBtn" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</button><button class="card-rank-pill" id="dailyRankPill" type="button" hidden></button></p>
           <p class="pair"><span class="pair-start-lab">Start at</span><span class="from" id="dailyStartWord">Teh tarik</span><span class="pair-finish-lab">Finish at</span><span class="to finish-word-card" id="dailyEndWord">Haw Par Villa</span></p>
           <p class="blurb" id="dailyBlurb">The frothy pulled tea you order at the kopitiam. The colourful theme park in Pasir Panjang full of statues and old Chinese stories. On the surface they have nothing in common — your mission is to prove otherwise, one link at a time. The target word always appears in&nbsp;<strong>bold green</strong>, so it's easy to spot.</p>
           <p class="daily-best" id="dailyBest" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4" /><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4.5A2.5 2.5 0 0 0 7 11M17 6h2.5A2.5 2.5 0 0 1 17 11" /></svg><span id="dailyBestText"></span></p>
@@ -2140,6 +2168,14 @@
           <button class="btn primary block" id="playDaily"><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today's puzzle</button>
           <button class="btn block btn-past" id="pastPuzzlesBtn" type="button" hidden>Past puzzles <span class="past-count" id="pastCount" aria-hidden="true"></span><span class="past-chev" aria-hidden="true">&rsaquo;</span></button>
         </div>
+        <div class="card flip-face flip-back" id="dailyFlipCard" aria-hidden="true">
+          <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyFlipDate"></span><button class="flip-btn" id="dailyFlipBackBtn" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</button><button class="card-rank-pill flip-rank-pill" id="dailyFlipRankPill" type="button" hidden></button></p>
+          <p class="pair"><span class="pair-start-lab">Start at</span><span class="from" id="dailyFlipStartWord"></span><span class="pair-finish-lab">Finish at</span><span class="to finish-word-card" id="dailyFlipEndWord"></span></p>
+          <p class="blurb" id="dailyFlipBlurb"></p>
+          <p class="daily-best" id="dailyFlipBest" hidden><span id="dailyFlipBestText"></span></p>
+          <button class="btn primary block" id="playDailyFlip" type="button"><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today's puzzle</button>
+        </div>
+        </div></div>
 
         <section class="history" id="historyCard">
           <h2 class="history-title">Your streak so far</h2>
@@ -2575,8 +2611,9 @@
           <p class="hint-box">Experimental features aren&rsquo;t available on this device yet — they&rsquo;re being tried out with a small group first.</p>
         </div>
         <div id="expList">
-          <div style="border:1.5px dashed #d8d2c0;border-radius:16px;padding:14px;text-align:center;">
-            <p style="font-size:13.5px;line-height:1.55;color:var(--ink-soft);margin:0;"><b style="color:var(--ink);">More experiments will appear here.</b><br/>No experiments right now — new ideas will be added to this page as they are ready to try.</p>
+          <div class="exp-flip-card">
+            <div class="exp-flip-head"><b>Flip</b><button class="exp-toggle" id="expFlipToggle" type="button" aria-pressed="false">Off</button></div>
+            <p>After finishing today's puzzle, flip the daily card and play the same two words in reverse, with its own ranking. Past puzzles can be flipped in practice. Your normal streak is unchanged.</p>
           </div>
         </div>
       </section>
@@ -3015,6 +3052,7 @@
           blurbEl.innerHTML = (lead ? esc(lead) + " " : "") +
             "On the surface they have nothing in common — your mission is to prove otherwise, one link at a time. The target word always appears in&nbsp;<strong>bold green</strong>, so it's easy to spot.";
         }
+        if (typeof refreshFlipCard === "function") refreshFlipCard();
       }
       /* Fetch data:application/json;base64,eyJwdXp6bGVzIjpbeyJjYW5GaW5pc2hJbiI6NCwiY2x1ZXMiOnsiZW5kIjoiVGhlIGNvbG91cmZ1bCB0aGVtZSBwYXJrIGluIFBhc2lyIFBhbmphbmcgZnVsbCBvZiBzdGF0dWVzIGFuZCBvbGQgQ2hpbmVzZSBzdG9yaWVzLiIsInN0YXJ0IjoiVGhlIGZyb3RoeSBwdWxsZWQgdGVhIHlvdSBvcmRlciBhdCB0aGUga29waXRpYW0uIn0sImRhdGUiOiIyMDI2LTExLTMwIiwiZW5kIjoiSGF3IFBhciBWaWxsYSIsInN0YXJ0Qmx1cmIiOiJUaGUgZnJvdGh5IHB1bGxlZCB0ZWEgeW91IG9yZGVyIGF0IHRoZSBrb3BpdGlhbS4iLCJlbmRCbHVyYiI6IlRoZSBjb2xvdXJmdWwgdGhlbWUgcGFyayBpbiBQYXNpciBQYW5qYW5nIGZ1bGwgb2Ygc3RhdHVlcyBhbmQgb2xkIENoaW5lc2Ugc3Rvcmllcy4iLCJoaW50V2h5cyI6eyJQdWJsaWMgaG91c2luZyBpbiBTaW5nYXBvcmUiOiJRdWVlbnN0b3duIGlzIG9uZSBvZiBTaW5nYXBvcmUncyBvbGRlc3QgSERCIGVzdGF0ZXMuIiwiUXVlZW5zdG93biwgU2luZ2Fwb3JlIjoiSGF3IFBhciBWaWxsYSBzaXRzIGluIFF1ZWVuc3Rvd24sIGluIFBhc2lyIFBhbmphbmcuIiwiU2luZ2Fwb3JlIjoiTW9zdCBTaW5nYXBvcmVhbnMgbGl2ZSBpbiBIREIgZmxhdHMgXHUyMDE0IHB1YmxpYyBob3VzaW5nIGlzIHRoZSB3YXkgaW50byB0aGUgaGVhcnRsYW5kcy4iLCJUZWggdGFyaWsiOiJUZWggdGFyaWsgaXMgYSBTaW5nYXBvcmUga29waXRpYW0gc3RhcGxlIFx1MjAxNCBzdGFydCB3aWRlLCBTaW5nYXBvcmUgaXMgdGhlIGh1Yi4ifSwicm91dGUiOlsiVGVoIHRhcmlrIiwiU2luZ2Fwb3JlIiwiUHVibGljIGhvdXNpbmcgaW4gU2luZ2Fwb3JlIiwiUXVlZW5zdG93biwgU2luZ2Fwb3JlIiwiSGF3IFBhciBWaWxsYSJdLCJzdGFydCI6IlRlaCB0YXJpayJ9LHsiY2FuRmluaXNoSW4iOjMsImNsdWVzIjp7ImVuZCI6IlRoZSB3YXRlcmZyb250IGdhcmRlbiB3aXRoIGdpYW50IHN1cGVydHJlZXMuIiwic3RhcnQiOiJUaGUgZnJlc2ggc3ByaW5nIHJvbGwgd3JhcHBlZCBpbiBhIHNvZnQgc2tpbi4ifSwiZGF0ZSI6IjIwMjYtMTItMDEiLCJlbmQiOiJHYXJkZW5zIGJ5IHRoZSBCYXkiLCJzdGFydEJsdXJiIjoiVGhlIGZyZXNoIHNwcmluZyByb2xsIHdyYXBwZWQgaW4gYSBzb2Z0IHNraW4uIiwiZW5kQmx1cmIiOiJUaGUgd2F0ZXJmcm9udCBnYXJkZW4gd2l0aCBnaWFudCBzdXBlcnRyZWVzLiIsImhpbnRXaHlzIjp7IlBvcGlhaCI6IlBvcGlhaCBpcyBhIFRlb2NoZXcgc3ByaW5nIHJvbGwgXHUyMDE0IHpvb20gb3V0IHRvIHRoZSBjdWlzaW5lLiIsIlNpbmdhcG9yZSI6IkdhcmRlbnMgYnkgdGhlIEJheSBpcyBvbmUgb2YgU2luZ2Fwb3JlJ3MgYmlnIGF0dHJhY3Rpb25zLCBsaXN0ZWQgcmlnaHQgb24gdGhlIFNpbmdhcG9yZSBwYWdlLiIsIlRlb2NoZXcgY3Vpc2luZSI6IlRlb2NoZXcgZm9vZCBpcyBwYXJ0IG9mIFNpbmdhcG9yZSdzIGZvb2Qgc3RvcnkgXHUyMDE0IGdvIHRvIFNpbmdhcG9yZS4ifSwicm91dGUiOlsiUG9waWFoIiwiVGVvY2hldyBjdWlzaW5lIiwiU2luZ2Fwb3JlIiwiR2FyZGVucyBieSB0aGUgQmF5Il0sInN0YXJ0IjoiUG9waWFoIn0seyJjYW5GaW5pc2hJbiI6NCwiY2x1ZXMiOnsiZW5kIjoiVGhlIG1ham9yIHJvYWQgaW4gdGhlIERvd250b3duIENvcmUsIGZyb20gRXUgVG9uZyBTZW4gU3RyZWV0IHRvIFN0YW1mb3JkIFJvYWQuIiwic3RhcnQiOiJUaGUgc3BpY3kgY29jb251dCBub29kbGUgc291cC4ifSwiZGF0ZSI6IjIwMjYtMTItMDIiLCJlbmQiOiJIaWxsIFN0cmVldCwgU2luZ2Fwb3JlIiwic3RhcnRCbHVyYiI6IlRoZSBzcGljeSBjb2NvbnV0IG5vb2RsZSBzb3VwLiIsImVuZEJsdXJiIjoiVGhlIG1ham9yIHJvYWQgaW4gdGhlIERvd250b3duIENvcmUsIGZyb20gRXUgVG9uZyBTZW4gU3RyZWV0IHRvIFN0YW1mb3JkIFJvYWQuIiwiaGludFdoeXMiOnsiTGFrc2EiOiJMYWtzYSBpcyBhIFNpbmdhcG9yZSBkaXNoIFx1MjAxNCBzdGFydCB3aWRlIHdpdGggU2luZ2Fwb3JlLiIsIlNpbmdhcG9yZSI6IkZvcnQgQ2FubmluZyBIaWxsIGlzIGEgaGlzdG9yaWMgaGlsbCByaWdodCBpbiB0aGUgY2l0eSBjZW50cmUuIiwiRm9ydCBDYW5uaW5nIEhpbGwiOiJUaGUgQXJtZW5pYW4gQ2h1cmNoIHNpdHMgbmVhciBGb3J0IENhbm5pbmcgSGlsbCBcdTIwMTQgYW4gb2xkIGxhbmRtYXJrIG9uIHRoZSB3YXkuIiwiQXJtZW5pYW4gQ2h1cmNoLCBTaW5nYXBvcmUiOiJIaWxsIFN0cmVldCBydW5zIHJpZ2h0IGJ5IHRoZSBBcm1lbmlhbiBDaHVyY2guIn0sInJvdXRlIjpbIkxha3NhIiwiU2luZ2Fwb3JlIiwiRm9ydCBDYW5uaW5nIEhpbGwiLCJBcm1lbmlhbiBDaHVyY2gsIFNpbmdhcG9yZSIsIkhpbGwgU3RyZWV0LCBTaW5nYXBvcmUiXSwic3RhcnQiOiJMYWtzYSJ9LHsiY2FuRmluaXNoSW4iOjQsImNsdWVzIjp7ImVuZCI6IlRoZSBpZGVudGl0eSBjYXJkIGV2ZXJ5IFNpbmdhcG9yZSBjaXRpemVuIGFuZCBwZXJtYW5lbnQgcmVzaWRlbnQgY2FycmllcyBcdTIwMTQgcHJvb2Ygb2Ygd2hvIHlvdSBhcmUuIiwic3RhcnQiOiJUaGUgY29udGFnaW91cyBkaXNlYXNlIHRoYXQgY2F1c2VkIHRoZSBwYW5kZW1pYyBcdTIwMTQgYSB2aXJ1cyB0aGF0IGNoYW5nZWQgZGFpbHkgbGlmZSBhcm91bmQgdGhlIHdvcmxkLiJ9LCJkYXRlIjoiMjAyNi0xMi0wMyIsImVuZCI6Ik5hdGlvbmFsIFJlZ2lzdHJhdGlvbiBJZGVudGl0eSBDYXJkIiwic3RhcnRCbHVyYiI6IlRoZSBjb250YWdpb3VzIGRpc2Vhc2UgdGhhdCBjYXVzZWQgdGhlIHBhbmRlbWljIFx1MjAxNCBhIHZpcnVzIHRoYXQgY2hhbmdlZCBkYWlseSBsaWZlIGFyb3VuZCB0aGUgd29ybGQuIiwiZW5kQmx1cmIiOiJUaGUgaWRlbnRpdHkgY2FyZCBldmVyeSBTaW5nYXBvcmUgY2l0aXplbiBhbmQgcGVybWFuZW50IHJlc2lkZW50IGNhcnJpZXMgXHUyMDE0IHByb29mIG9mIHdobyB5b3UgYXJlLiIsImhpbnRXaHlzIjp7IkNPVklELTE5IjoiQ09WSUQtMTkgdGVzdGluZyBpcyBob3cgdGhlIHZpcnVzIHdhcyB0cmFja2VkIFx1MjAxNCBsb29rIGZvciB0aGUgdGVzdGluZyBwYWdlLiIsIkNPVklELTE5IHRlc3RpbmciOiJUaGUgU2luZ2Fwb3JlIG91dGJyZWFrIHBhZ2UgZm9sbG93cyBmcm9tIHRlc3RpbmcgXHUyMDE0IGxvb2sgZm9yIHRoZSBsb2NhbCBwYW5kZW1pYyBwYWdlLiIsIkNPVklELTE5IHBhbmRlbWljIGluIFNpbmdhcG9yZSI6IlRyYWNlVG9nZXRoZXIgd2FzIHRoZSBhcHAgYmVoaW5kIHRoZSBwYW5kZW1pYyByZXNwb25zZSBcdTIwMTQgbG9vayBmb3IgdGhlIGNvbnRhY3QtdHJhY2luZyBhcHAuIiwiVHJhY2VUb2dldGhlciI6IlRyYWNlVG9nZXRoZXIgbGlua3MgdG8gdGhlIG5hdGlvbmFsIGlkZW50aXR5IGNhcmQgZm9yIHZlcmlmaWNhdGlvbiBcdTIwMTQgbG9vayBmb3IgaXQuIn0sInJvdXRlIjpbIkNPVklELTE5IiwiQ09WSUQtMTkgdGVzdGluZyIsIkNPVklELTE5IHBhbmRlbWljIGluIFNpbmdhcG9yZSIsIlRyYWNlVG9nZXRoZXIiLCJOYXRpb25hbCBSZWdpc3RyYXRpb24gSWRlbnRpdHkgQ2FyZCJdLCJzdGFydCI6IkNPVklELTE5In0seyJjYW5GaW5pc2hJbiI6NCwiY2x1ZXMiOnsiZW5kIjoiU2luZ2Fwb3JlJ3MgcmVjeWNsZWQgZHJpbmtpbmcgd2F0ZXIsIGNsZWFuZWQgYW5kIHB1cmlmaWVkIGZyb20gdHJlYXRlZCB3YXN0ZXdhdGVyLiIsInN0YXJ0IjoiVGhlIHNtYWxsIG5laWdoYm91cmhvb2QgcHJvdmlzaW9uIHNob3Agd2hlcmUgeW91IGJ1eSBkYWlseSBlc3NlbnRpYWxzLiJ9LCJkYXRlIjoiMjAyNi0xMi0wNCIsImVuZCI6Ik5FV2F0ZXIiLCJzdGFydEJsdXJiIjoiVGhlIHNtYWxsIG5laWdoYm91cmhvb2QgcHJvdmlzaW9uIHNob3Agd2hlcmUgeW91IGJ1eSBkYWlseSBlc3NlbnRpYWxzLiIsImVuZEJsdXJiIjoiU2luZ2Fwb3JlJ3MgcmVjeWNsZWQgZHJpbmtpbmcgd2F0ZXIsIGNsZWFuZWQgYW5kIHB1cmlmaWVkIGZyb20gdHJlYXRlZCB3YXN0ZXdhdGVyLiIsImhpbnRXaHlzIjp7Ik1hbWEgc2hvcCI6IkEgbWFtYSBzaG9wIGlzIGEgU2luZ2Fwb3JlIGluc3RpdHV0aW9uIFx1MjAxNCBzdGFydCB3aWRlIHdpdGggU2luZ2Fwb3JlLiIsIlNpbmdhcG9yZSI6IlNpbmdhcG9yZSdzIHdhdGVyIHN0b3J5IGlzIHBhcnQgb2YgaXRzIGVjb25vbXkgXHUyMDE0IGxvb2sgZm9yIHRoZSBlY29ub215IHBhZ2UuIiwiRWNvbm9teSBvZiBTaW5nYXBvcmUiOiJEZXNhbGluYXRpb24gaXMgcGFydCBvZiB0aGUgd2F0ZXIgZWNvbm9teSBcdTIwMTQgbG9vayBmb3IgdGhlIGRlc2FsaW5hdGlvbiBwYWdlLiIsIkRlc2FsaW5hdGlvbiI6IlRoZSByZWN5Y2xlZCBkcmlua2luZyB3YXRlciBpcyBtYWRlIHRoaXMgd2F5IFx1MjAxNCBsb29rIGZvciB0aGUgcHVyaWZpZWQgd2F0ZXIuIn0sInJvdXRlIjpbIk1hbWEgc2hvcCIsIlNpbmdhcG9yZSIsIkVjb25vbXkgb2YgU2luZ2Fwb3JlIiwiRGVzYWxpbmF0aW9uIiwiTkVXYXRlciJdLCJzdGFydCI6Ik1hbWEgc2hvcCJ9LHsiY2FuRmluaXNoSW4iOjQsImNsdWVzIjp7ImVuZCI6IlRoZSBicmFpc2VkIHBvcmsgbm9vZGxlIHNlcnZlZCBpbiBhIHRoaWNrLCBzdGFyY2h5IGdyYXZ5LiIsInN0YXJ0IjoiVGhlIGZ1dHVyaXN0aWMgZ2FyZGVuIG9mIHN1cGVydHJlZXMgYnkgdGhlIGJheS4ifSwiZGF0ZSI6IjIwMjYtMTItMDUiLCJlbmQiOiJMb3IgbWVlIiwic3RhcnRCbHVyYiI6IlRoZSBmdXR1cmlzdGljIGdhcmRlbiBvZiBzdXBlcnRyZWVzIGJ5IHRoZSBiYXkuIiwiZW5kQmx1cmIiOiJUaGUgYnJhaXNlZCBwb3JrIG5vb2RsZSBzZXJ2ZWQgaW4gYSB0aGljaywgc3RhcmNoeSBncmF2eS4iLCJoaW50V2h5cyI6eyJHYXJkZW5zIGJ5IHRoZSBCYXkiOiJHYXJkZW5zIGJ5IHRoZSBCYXkgaXMgb25lIG9mIFNpbmdhcG9yZSdzIGJpZyBhdHRyYWN0aW9ucyBcdTIwMTQgc3RhcnQgd2lkZSB3aXRoIFNpbmdhcG9yZSwgdGhlIGh1YiBwYWdlIGZvciBldmVyeXRoaW5nIGxvY2FsLiIsIlNpbmdhcG9yZSI6IlNpbmdhcG9yZSdzIGhpc3RvcnkgaG9sZHMgdGhlIG5leHQgc3RlcCBcdTIwMTQgdGhlIDEzIE1heSBpbmNpZGVudCBpcyBhIGtleSBkYXRlIGluIHRoZSBzdG9yeS4iLCIxMyBNYXkgaW5jaWRlbnQiOiJUaGUgMTMgTWF5IGluY2lkZW50IGlzIHRpZWQgdG8gdGhlIE1hbGF5c2lhbiBDaGluZXNlIGNvbW11bml0eSBcdTIwMTQgdGhhdCdzIHRoZSB3YXkgaW4uIiwiTWFsYXlzaWFuIENoaW5lc2UiOiJMb3IgbWVlIGlzIGEgTWFsYXlzaWFuIENoaW5lc2UgZmF2b3VyaXRlIFx1MjAxNCBsb29rIGZvciB0aGUgbm9vZGxlIGRpc2ggYW1vbmcgdGhlIGZvb2QgbGlua3MuIn0sInJvdXRlIjpbIkdhcmRlbnMgYnkgdGhlIEJheSIsIlNpbmdhcG9yZSIsIjEzIE1heSBpbmNpZGVudCIsIk1hbGF5c2lhbiBDaGluZXNlIiwiTG9yIG1lZSJdLCJzdGFydCI6IkdhcmRlbnMgYnkgdGhlIEJheSJ9LHsiY2FuRmluaXNoSW4iOjQsImNsdWVzIjp7ImVuZCI6IlRoZSByYWctYW5kLWJvbmUgbWFuIHdobyBidXlzIHlvdXIgb2xkIG5ld3NwYXBlcnMgYW5kIHVud2FudGVkIHRoaW5ncy4iLCJzdGFydCI6IlRoZSBmZWFyIG9mIGxvc2luZyBvdXQgdGhhdCBoYXMgeW91IHF1ZXVpbmcgYmVmb3JlIHRoZSBkb29ycyBvcGVuLiJ9LCJkYXRlIjoiMjAyNi0xMi0wNiIsImVuZCI6IkthcnVuZyBndW5pIiwic3RhcnRCbHVyYiI6IlRoZSBmZWFyIG9mIGxvc2luZyBvdXQgdGhhdCBoYXMgeW91IHF1ZXVpbmcgYmVmb3JlIHRoZSBkb29ycyBvcGVuLiIsImVuZEJsdXJiIjoiVGhlIHJhZy1hbmQtYm9uZSBtYW4gd2hvIGJ1eXMgeW91ciBvbGQgbmV3c3BhcGVycyBhbmQgdW53YW50ZWQgdGhpbmdzLiIsImhpbnRXaHlzIjp7IktpYXN1IjoiS2lhc3UgaXMgYSBTaW5nbGlzaCB3b3JkIE1lZGlhY29ycCBoZWxwZWQgbWFrZSBmYW1vdXMgXHUyMDE0IHN0YXJ0IHdpdGggdGhlIGJyb2FkY2FzdGVyLiIsIk1lZGlhY29ycCI6IlJhaW50cmVlIFBpY3R1cmVzIHdhcyBNZWRpYWNvcnAncyBmaWxtIGFybSBcdTIwMTQgbG9vayBmb3IgdGhlIGZpbG0gY29tcGFueS4iLCJSYWludHJlZSBQaWN0dXJlcyI6IkhvbWVydW4gd2FzIGEgUmFpbnRyZWUgUGljdHVyZXMgZmlsbSBcdTIwMTQgbG9vayBmb3IgdGhlIGZpbG0uIiwiSG9tZXJ1biAoZmlsbSkiOiJUaGUga2FydW5nIGd1bmkgbWFuIGZlYXR1cmVzIGluIEhvbWVydW4gXHUyMDE0IGxvb2sgZm9yIHRoZSByYWctYW5kLWJvbmUgbWFuLiJ9LCJyb3V0ZSI6WyJLaWFzdSIsIk1lZGlhY29ycCIsIlJhaW50cmVlIFBpY3R1cmVzIiwiSG9tZXJ1biAoZmlsbSkiLCJLYXJ1bmcgZ3VuaSJdLCJzdGFydCI6IktpYXN1In0seyJjYW5GaW5pc2hJbiI6NCwiY2x1ZXMiOnsic3RhcnQiOiJUaGUgcHJvamVjdCBoZWxwaW5nIGV4LW9mZmVuZGVycyByZWJ1aWxkIHRoZWlyIGxpdmVzIGFuZCBmaW5kIGEgc2Vjb25kIGNoYW5jZS4iLCJlbmQiOiJUaGUgU2luZ2Fwb3JlIGZhc2hpb24gbGFiZWwgZmFtb3VzIGZvciBpdHMgc2hvZXMgYW5kIGhhbmRiYWdzLiJ9LCJkYXRlIjoiMjAyNi0xMi0wNyIsImVuZCI6IkNoYXJsZXMgJiBLZWl0aCIsInN0YXJ0Qmx1cmIiOiJUaGUgcHJvamVjdCBoZWxwaW5nIGV4LW9mZmVuZGVycyByZWJ1aWxkIHRoZWlyIGxpdmVzIGFuZCBmaW5kIGEgc2Vjb25kIGNoYW5jZS4iLCJlbmRCbHVyYiI6IlRoZSBTaW5nYXBvcmUgZmFzaGlvbiBsYWJlbCBmYW1vdXMgZm9yIGl0cyBzaG9lcyBhbmQgaGFuZGJhZ3MuIiwiaGludFdoeXMiOnsiWWVsbG93IFJpYmJvbiBQcm9qZWN0IjoiU2luZ2Fwb3JlIFByaXNvbiBTZXJ2aWNlIHJ1bnMgdGhlIFllbGxvdyBSaWJib24gUHJvamVjdCBcdTIwMTQgbG9vayBmb3IgdGhlIHByaXNvbiBzZXJ2aWNlLiIsIlNpbmdhcG9yZSBQcmlzb24gU2VydmljZSI6IlRoZSBVbml0ZWQgU3RhdGVzIGlzIGxpbmtlZCBmcm9tIFNpbmdhcG9yZSBQcmlzb24gU2VydmljZSBcdTIwMTQgbG9vayBmb3IgaXQuIiwiVW5pdGVkIFN0YXRlcyI6IkRlc2lnbmVyIGxhYmVsIGlzIGxpbmtlZCBmcm9tIHRoZSBVbml0ZWQgU3RhdGVzIFx1MjAxNCBsb29rIGZvciBpdC4iLCJEZXNpZ25lciBsYWJlbCI6IkNoYXJsZXMgJiBLZWl0aCBpcyBhIGRlc2lnbmVyIGxhYmVsIFx1MjAxNCBsb29rIGZvciB0aGUgYnJhbmQuIn0sInJvdXRlIjpbIlllbGxvdyBSaWJib24gUHJvamVjdCIsIlNpbmdhcG9yZSBQcmlzb24gU2VydmljZSIsIlVuaXRlZCBTdGF0ZXMiLCJEZXNpZ25lciBsYWJlbCIsIkNoYXJsZXMgJiBLZWl0aCJdLCJzdGFydCI6IlllbGxvdyBSaWJib24gUHJvamVjdCJ9LHsiY2FuRmluaXNoSW4iOjQsImNsdWVzIjp7ImVuZCI6IlRoZSBOYXRpb25hbCBEYXkgc29uZyBhYm91dCBzdGFuZGluZyB0b2dldGhlciBhcyBvbmUgcGVvcGxlLiIsInN0YXJ0IjoiVGhlIHJ1c3RpYyBpc2xhbmQgb2ZmIENoYW5naSwgcmVhY2hlZCBieSBidW1ib2F0LiJ9LCJkYXRlIjoiMjAyNi0xMi0wOCIsImVuZCI6IkNvdW50IE9uIE1lLCBTaW5nYXBvcmUiLCJzdGFydEJsdXJiIjoiVGhlIHJ1c3RpYyBpc2xhbmQgb2ZmIENoYW5naSwgcmVhY2hlZCBieSBidW1ib2F0LiIsImVuZEJsdXJiIjoiVGhlIE5hdGlvbmFsIERheSBzb25nIGFib3V0IHN0YW5kaW5nIHRvZ2V0aGVyIGFzIG9uZSBwZW9wbGUuIiwiaGludFdoeXMiOnsiUHVsYXUgVWJpbiI6IlB1bGF1IFViaW4gaXMgcGFydCBvZiBTaW5nYXBvcmUgXHUyMDE0IHN0YXJ0IHdpZGUgd2l0aCBTaW5nYXBvcmUuIiwiU2luZ2Fwb3JlIjoiTmF0aW9uYWwgRGF5IGlzIFNpbmdhcG9yZSdzIGJpZyBkYXkgXHUyMDE0IGxvb2sgZm9yIHRoZSBOYXRpb25hbCBEYXkgcGFnZS4iLCJOYXRpb25hbCBEYXkgKFNpbmdhcG9yZSkiOiJUaGUgcGF0cmlvdGljIHNvbmdzIGFyZSBsaXN0ZWQgb24gdGhlIE5hdGlvbmFsIERheSBwYWdlIFx1MjAxNCBsb29rIGZvciB0aGUgbGlzdC4iLCJMaXN0IG9mIFNpbmdhcG9yZWFuIHBhdHJpb3RpYyBzb25ncyI6IkNvdW50IE9uIE1lLCBTaW5nYXBvcmUgaXMgb24gdGhlIGxpc3Qgb2YgcGF0cmlvdGljIHNvbmdzLiJ9LCJyb3V0ZSI6WyJQdWxhdSBVYmluIiwiU2luZ2Fwb3JlIiwiTmF0aW9uYWwgRGF5IChTaW5nYXBvcmUpIiwiTGlzdCBvZiBTaW5nYXBvcmVhbiBwYXRyaW90aWMgc29uZ3MiLCJDb3VudCBPbiBNZSwgU2luZ2Fwb3JlIl0sInN0YXJ0IjoiUHVsYXUgVWJpbiJ9LHsiY2FuRmluaXNoSW4iOjQsImNsdWVzIjp7ImVuZCI6IlRoZSBjYW1wYWlnbiBnaXZpbmcgZXgtb2ZmZW5kZXJzIGEgc2Vjb25kIGNoYW5jZS4iLCJzdGFydCI6IlRoZSB0cmFkaXRpb25hbCBjb2ZmZWUgc2hvcCB3aGVyZSB5b3Ugb3JkZXIga29waSBhbmQga2F5YSB0b2FzdC4ifSwiZGF0ZSI6IjIwMjYtMTItMDkiLCJlbmQiOiJZZWxsb3cgUmliYm9uIFByb2plY3QiLCJzdGFydEJsdXJiIjoiVGhlIHRyYWRpdGlvbmFsIGNvZmZlZSBzaG9wIHdoZXJlIHlvdSBvcmRlciBrb3BpIGFuZCBrYXlhIHRvYXN0LiIsImVuZEJsdXJiIjoiVGhlIGNhbXBhaWduIGdpdmluZyBleC1vZmZlbmRlcnMgYSBzZWNvbmQgY2hhbmNlLiIsImhpbnRXaHlzIjp7IktvcGl0aWFtIjoiQSBrb3BpdGlhbSBpcyBhIFNpbmdhcG9yZSBpbnN0aXR1dGlvbiBcdTIwMTQgc3RhcnQgd2lkZSB3aXRoIFNpbmdhcG9yZS4iLCJTaW5nYXBvcmUiOiJHYXJkZW5zIGJ5IHRoZSBCYXkgaXMgb25lIG9mIFNpbmdhcG9yZSdzIGJpZyBhdHRyYWN0aW9ucyBcdTIwMTQgbG9vayBmb3IgdGhlIGdhcmRlbi4iLCJHYXJkZW5zIGJ5IHRoZSBCYXkiOiJUaGUgTmF0aW9uYWwgRGF5IFBhcmFkZSBoYXMgYmVlbiBoZWxkIGF0IEdhcmRlbnMgYnkgdGhlIEJheSBcdTIwMTQgbG9vayBmb3IgdGhlIHBhcmFkZS4iLCJOYXRpb25hbCBEYXkgUGFyYWRlIjoiVGhlIFllbGxvdyBSaWJib24gUHJvamVjdCBpcyBwYXJ0IG9mIHRoZSBOYXRpb25hbCBEYXkgUGFyYWRlIFx1MjAxNCBsb29rIGZvciB0aGUgY2FtcGFpZ24uIn0sInJvdXRlIjpbIktvcGl0aWFtIiwiU2luZ2Fwb3JlIiwiR2FyZGVucyBieSB0aGUgQmF5IiwiTmF0aW9uYWwgRGF5IFBhcmFkZSIsIlllbGxvdyBSaWJib24gUHJvamVjdCJdLCJzdGFydCI6IktvcGl0aWFtIn1dfQ== and apply today's puzzle from it.
          Any failure — no fetch, a bad reply, no valid entries —
@@ -3071,6 +3109,78 @@
       var ICON_FLAG = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg>';
       var ICON_RESTART = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>';
       var ICON_SHARE = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7l4-3 4 3" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>';
+
+      /* ---------- Flip experiment (Screen 37) ----------
+         Whitelisted + toggled on in Experimental settings only.
+         A flip race keeps id daily/past (so play/search/hints work
+         unchanged) and carries mode:"flip"; reversed start/target
+         naturally separate best/official localStorage keys. */
+      var FLIP_EXP_KEY = "canlinkmeh:exp:flip:v1";
+      var flipCardFlipped = false;
+      var flipRankSupported = null; // null unknown, true/false from Worker mode echo
+      function isFlipRace(race) { return !!(race && race.mode === "flip"); }
+      function flipExpEnabled() {
+        try { return window.localStorage.getItem(FLIP_EXP_KEY) === "1"; } catch (e) { return false; }
+      }
+      function flipAvailable() { return !!(typeof expWhitelisted !== "undefined" && expWhitelisted && flipExpEnabled()); }
+      function flipRaceForEntry(entry, id) {
+        return {
+          id: id, mode: "flip", date: entry.date,
+          start: entry.end, target: entry.start, targetTitle: entry.start,
+          par: null, route: [], hints: {}, hintWhys: {},
+          startBlurb: entry.endBlurb || "", endBlurb: entry.startBlurb || ""
+        };
+      }
+      function dailyFlipRace() { return flipRaceForEntry(currentPuzzle, "daily"); }
+      function setFlipSide(flipped) {
+        flipCardFlipped = !!flipped;
+        var scene = $("dailyFlipScene"), front = $("dailyCard"), back = $("dailyFlipCard");
+        if (scene) scene.classList.toggle("is-flipped", flipCardFlipped);
+        if (front) { front.setAttribute("aria-hidden", flipCardFlipped ? "true" : "false"); if ("inert" in front) front.inert = flipCardFlipped; }
+        if (back) { back.setAttribute("aria-hidden", flipCardFlipped ? "false" : "true"); if ("inert" in back) back.inert = !flipCardFlipped; }
+      }
+      function refreshFlipCard() {
+        var btn = $("dailyFlipBtn"), backBtn = $("dailyFlipBackBtn");
+        var avail = flipAvailable();
+        if (!avail) { if (btn) btn.hidden = true; if (backBtn) backBtn.hidden = true; setFlipSide(false); return; }
+        var entry = currentPuzzle;
+        var normalOfficial = loadOfficial(DAILY);
+        var unlocked = !!(normalOfficial && normalOfficial.outcome === "finished");
+        if (btn) { btn.hidden = false; btn.disabled = !unlocked; btn.setAttribute("aria-label", unlocked ? "Flip today's puzzle" : "Flip unlocks after finishing today's puzzle"); btn.title = unlocked ? "Flip" : "Finish today's puzzle to unlock Flip"; }
+        if (backBtn) backBtn.hidden = false;
+        var dEl = $("dailyFlipDate"); if (dEl) { var pd = dateFromKey(entry.date); dEl.textContent = pd ? fmtDate(pd) : entry.date; }
+        var sw = $("dailyFlipStartWord"); if (sw) sw.textContent = entry.end;
+        var ew = $("dailyFlipEndWord"); if (ew) ew.textContent = entry.start;
+        var bl = $("dailyFlipBlurb");
+        if (bl) {
+          var lead = ((entry.endBlurb || "") + " " + (entry.startBlurb || "")).trim();
+          bl.innerHTML = (lead ? esc(lead) + " " : "") + "Same two words, reversed — Wikipedia links are not symmetric, so this is a different puzzle. The target word always appears in&nbsp;<strong>bold green</strong>, so it's easy to spot.";
+        }
+        var race = dailyFlipRace();
+        var official = loadOfficial(race);
+        var bestWrap = $("dailyFlipBest"), bestTextEl = $("dailyFlipBestText");
+        if (bestWrap && bestTextEl) {
+          if (official && official.outcome === "finished") { bestTextEl.textContent = "You cracked today's puzzle in " + bestText(official) + "."; bestWrap.hidden = false; }
+          else bestWrap.hidden = true;
+        }
+        var play = $("playDailyFlip");
+        if (play) play.innerHTML = official
+          ? '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>Practice again — won\'t count'
+          : '<svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today\'s puzzle';
+        if (!unlocked && flipCardFlipped) setFlipSide(false);
+      }
+      function toggleDailyFlip() {
+        if (!flipAvailable()) return;
+        if (!flipCardFlipped) {
+          var normalOfficial = loadOfficial(DAILY);
+          if (!normalOfficial || normalOfficial.outcome !== "finished") return;
+        }
+        setFlipSide(!flipCardFlipped);
+      }
+      function startPastFlip(entry) {
+        if (!flipAvailable() || !isValidPuzzleEntry(entry)) return;
+        startRace(flipRaceForEntry(entry, "past"));
+      }
       var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen"), graphScreen = $("graphScreen"), historyShareScreen = $("historyShareScreen"), btsScreen = $("btsScreen"), rankScreen = $("rankScreen"), expScreen = $("expScreen");
 
       function fmtDate(d) {
@@ -3787,7 +3897,7 @@
         } catch (e) { /* storage unavailable — nothing to migrate */ }
       }
       function recordHistory(race, result) {
-        if (!race || race.id !== "daily" || !result) return;
+        if (!race || race.id !== "daily" || isFlipRace(race) || !result) return;
         try {
           var key = todayKey();
           var list = loadHistory();
@@ -4020,6 +4130,9 @@
       var RANK_LAUNCH_DATE = "2026-12-04";
       var DEVICE_ID_KEY = "canlinkmeh:device-id:v1";
       var RANK_CACHE_KEY = "canlinkmeh:rankpages:v1";
+      function rankModeNorm(mode) { return mode === "flip" ? "flip" : "normal"; }
+      function rankCacheKey(dateKey, mode) { return rankModeNorm(mode) === "flip" ? dateKey + ":flip" : dateKey; }
+      function rankModeForRace(race) { return isFlipRace(race) ? "flip" : "normal"; }
       function getDeviceId() {
         try {
           var id = window.localStorage.getItem(DEVICE_ID_KEY);
@@ -4115,11 +4228,20 @@
       }
       /* One single-day board GET. Throws on a network or HTTP
          failure; resolves to the parsed JSON otherwise. */
-      function fetchRankBoardJson(dateKey) {
-        return fetch(WORKER_URL + "/rank?date=" + encodeURIComponent(dateKey) + "&deviceId=" + encodeURIComponent(getDeviceId()))
+      function fetchRankBoardJson(dateKey, mode) {
+        mode = rankModeNorm(mode);
+        return fetch(WORKER_URL + "/rank?date=" + encodeURIComponent(dateKey) + "&deviceId=" + encodeURIComponent(getDeviceId()) + (mode === "flip" ? "&mode=flip" : ""))
           .then(function (res) {
             if (!res || !res.ok) throw new Error("rank HTTP " + (res && res.status));
             return res.json();
+          }).then(function (data) {
+            if (mode === "flip") {
+              // Undeployed Worker ignores mode and echoes nothing:
+              // never treat its normal board as the Flip board.
+              if (!data || data.mode !== "flip") { flipRankSupported = false; throw new Error("flip ranking not deployed"); }
+              flipRankSupported = true;
+            }
+            return data;
           });
       }
       /* Today's board, fetched once per page load when a race
@@ -4132,28 +4254,29 @@
          leaves it null: the finish falls back to the POST +
          retried GET, and nothing on the page breaks or shows an
          error. */
-      var todayBoardCache = null;
+      var todayBoardCaches = { normal: null, flip: null };
       /* idle → a fetch may run; pending → one is in flight (a
          second call does not re-fetch); done → a board is cached.
          A failed attempt returns to idle, so a later race start
          tries again instead of giving up on the cached board. */
-      var todayBoardPrefetchState = "idle";
-      function prefetchTodayBoard() {
-        if (todayBoardPrefetchState !== "idle") return;
+      var todayBoardPrefetchStates = { normal: "idle", flip: "idle" };
+      function prefetchTodayBoard(mode) {
+        mode = rankModeNorm(mode);
+        if (todayBoardPrefetchStates[mode] !== "idle") return;
         if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return;
         var dateKey = sgTodayKey();
         if (!dateKey || dateKey < RANK_LAUNCH_DATE) return;
-        todayBoardPrefetchState = "pending";
-        fetchRankBoardJson(dateKey).then(function (data) {
+        todayBoardPrefetchStates[mode] = "pending";
+        fetchRankBoardJson(dateKey, mode).then(function (data) {
           var board = parseRankBoard(data);
           if (board) {
-            todayBoardCache = { date: dateKey, total: board.total, top: board.top, rank: board.rank };
-            todayBoardPrefetchState = "done";
+            todayBoardCaches[mode] = { date: dateKey, mode: mode, total: board.total, top: board.top, rank: board.rank };
+            todayBoardPrefetchStates[mode] = "done";
           } else {
-            todayBoardPrefetchState = "idle";
+            todayBoardPrefetchStates[mode] = "idle";
           }
         }).catch(function () {
-          todayBoardPrefetchState = "idle";
+          todayBoardPrefetchStates[mode] = "idle";
           /* silent: finish falls back to POST + GET */
         });
       }
@@ -4179,7 +4302,9 @@
          combined score, then clicks, then time), and the local rank is
          that count + 1. The cached board holds at most the top
          10, so a linear scan is trivial — no binary search. */
-      function paintOptimisticRank(dateKey, clicks, hints, timeMs) {
+      function paintOptimisticRank(dateKey, clicks, hints, timeMs, mode) {
+        mode = rankModeNorm(mode);
+        var todayBoardCache = todayBoardCaches[mode];
         if (!todayBoardCache || todayBoardCache.date !== dateKey) return false;
         var timeSeconds = Math.max(0, Math.round((timeMs || 0) / 1000));
         var own = { clicks: clicks, hints: hints, timeSeconds: timeSeconds };
@@ -4221,8 +4346,8 @@
           for (var s = 0; s < snapTop.length; s++) snapTop[s].rank = s + 1;
           snapTop = snapTop.slice(0, 10);
         }
-        localBoardSnapshot = { date: dateKey, rank: rank, total: total, top: snapTop };
-        rankOptimistic[dateKey] = { rank: rank, total: total };
+        localBoardSnapshot = { date: dateKey, mode: mode, rank: rank, total: total, top: snapTop };
+        rankOptimistic[rankCacheKey(dateKey, mode)] = { rank: rank, total: total };
         paintFinishRank();
         return true;
       }
@@ -4265,13 +4390,18 @@
       /* One call for a whole set of dates — the history page on
          show. Returns {date: {rank, total}} for the dates that
          have a board and an entry for this device. */
-      function fetchRankPage(dates) {
+      function fetchRankPage(dates, mode) {
+        mode = rankModeNorm(mode);
         var q = dates.map(function (d) { return encodeURIComponent(d); }).join(",");
-        return fetch(WORKER_URL + "/rank?deviceId=" + encodeURIComponent(getDeviceId()) + "&dates=" + q)
+        return fetch(WORKER_URL + "/rank?deviceId=" + encodeURIComponent(getDeviceId()) + "&dates=" + q + (mode === "flip" ? "&mode=flip" : ""))
           .then(function (res) {
             if (!res || !res.ok) throw new Error("rank HTTP " + (res && res.status));
             return res.json();
           }).then(function (data) {
+            if (mode === "flip") {
+              if (!data || data.mode !== "flip") { flipRankSupported = false; throw new Error("flip ranking not deployed"); }
+              flipRankSupported = true;
+            }
             var out = {};
             var days = (data && Array.isArray(data.days)) ? data.days : [];
             for (var i = 0; i < days.length; i++) {
@@ -4296,8 +4426,9 @@
          than 30 seconds after the last fetch re-fetches today
          as normal, and a fetch still in flight after 30 seconds
          is superseded by a fresh one. */
-      var rankTodayFetchedAt = 0;
-      function ensureRanksForDates(dates) {
+      var rankTodayFetchedAt = { normal: 0, flip: 0 };
+      function ensureRanksForDates(dates, mode) {
+        mode = rankModeNorm(mode);
         if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return;
         var today = sgTodayKey();
         var need = [];
@@ -4305,29 +4436,29 @@
           var k = dates[i];
           if (!k || k < RANK_LAUNCH_DATE) continue;
           if (k === today) {
-            if (Date.now() - rankTodayFetchedAt < 30000) continue;
+            if (Date.now() - rankTodayFetchedAt[mode] < 30000) continue;
             need.push(k);
             continue;
           }
-          if (rankCache[k] || rankInFlight[k]) continue;
+          if (rankCache[rankCacheKey(k, mode)] || rankInFlight[rankCacheKey(k, mode)]) continue;
           need.push(k);
         }
         if (!need.length) return;
         for (var n = 0; n < need.length; n++) {
-          rankInFlight[need[n]] = true;
-          if (need[n] === today) rankTodayFetchedAt = Date.now();
+          rankInFlight[rankCacheKey(need[n], mode)] = true;
+          if (need[n] === today) rankTodayFetchedAt[mode] = Date.now();
         }
-        fetchRankPage(need).then(function (res) {
+        fetchRankPage(need, mode).then(function (res) {
           for (var j = 0; j < need.length; j++) {
-            delete rankInFlight[need[j]];
-            if (res && res[need[j]]) rankCache[need[j]] = res[need[j]];
+            delete rankInFlight[rankCacheKey(need[j], mode)];
+            if (res && res[need[j]]) rankCache[rankCacheKey(need[j], mode)] = res[need[j]];
           }
           saveRankCache();
           paintRankPills();
           paintFinishRank();
-          if (rankBoardDate && !$("rankScreen").hidden) fetchRankBoard(rankBoardDate);
+          if (rankBoardDate && !$("rankScreen").hidden) fetchRankBoard(rankBoardDate, 0, null, false, rankBoardMode);
         }).catch(function () {
-          for (var k2 = 0; k2 < need.length; k2++) delete rankInFlight[need[k2]];
+          for (var k2 = 0; k2 < need.length; k2++) delete rankInFlight[rankCacheKey(need[k2], mode)];
         });
       }
       function rankPillInner(dateKey, rk) {
@@ -4383,6 +4514,20 @@
             pill.innerHTML = "";
           }
         }
+        var flipPill = $("dailyFlipRankPill");
+        if (flipPill) {
+          var fKey = sgTodayKey();
+          var fOfficial = flipAvailable() ? loadOfficial(dailyFlipRace()) : null;
+          var fRk = rankCache[rankCacheKey(fKey, "flip")];
+          if (fOfficial && fOfficial.outcome === "finished" && fKey >= RANK_LAUNCH_DATE && fRk && flipRankSupported !== false) {
+            flipPill.innerHTML = rankPillInner(fKey, fRk);
+            flipPill.setAttribute("aria-label", rankPillLabel(fKey, fRk));
+            flipPill.hidden = false;
+          } else {
+            flipPill.hidden = true; flipPill.innerHTML = "";
+            if (fOfficial && fOfficial.outcome === "finished" && flipAvailable() && flipRankSupported !== false) ensureRanksForDates([fKey], "flip");
+          }
+        }
       }
       /* Submit one official daily finish. Returns a promise of
          the live rank, or null on any failure. Callers never
@@ -4396,13 +4541,22 @@
          Worker merges a just-written entry into its own reply
          when the KV list lags, so the POST rank is already
          correct immediately.) */
-      function submitRankForOfficial(date, clicks, hints, timeMs) {
+      function submitRankForOfficial(date, clicks, hints, timeMs, mode) {
+        mode = rankModeNorm(mode);
         if (!date || date < RANK_LAUNCH_DATE) return Promise.resolve(null);
         if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return Promise.resolve(null);
+        if (mode === "flip" && flipRankSupported !== true) {
+          // Verify Worker echoes mode before POSTing, so an
+          // undeployed Worker can never receive a Flip score
+          // on the normal board.
+          return fetchRankBoardJson(date, "flip").then(function () {
+            return submitRankForOfficial(date, clicks, hints, timeMs, "flip");
+          }).catch(function () { return null; });
+        }
         var timeSeconds = Math.max(0, Math.round((timeMs || 0) / 1000));
         return fetch(WORKER_URL + "/rank", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ date: date, deviceId: getDeviceId(), clicks: clicks, hints: hints, timeSeconds: timeSeconds })
+          body: JSON.stringify({ date: date, mode: mode, deviceId: getDeviceId(), clicks: clicks, hints: hints, timeSeconds: timeSeconds })
         }).then(function (res) {
           if (!res || !res.ok) throw new Error("rank HTTP " + (res && res.status));
           return res.json();
@@ -4410,12 +4564,12 @@
           var snap = parseRankResponse(data);
           if (snap) {
             /* Server rank wins over any optimistic local rank. */
-            delete rankOptimistic[date];
+            delete rankOptimistic[rankCacheKey(date, mode)];
             localBoardSnapshot = null;
-            submitBoardCache = { date: date, rank: snap.rank, total: snap.total, top: snap.top };
-            rankCache[date] = { rank: snap.rank, total: snap.total };
+            submitBoardCache = { date: date, mode: mode, rank: snap.rank, total: snap.total, top: snap.top };
+            rankCache[rankCacheKey(date, mode)] = { rank: snap.rank, total: snap.total };
             saveRankCache();
-            onFinishRankServer(date, snap);
+            onFinishRankServer(date, snap, mode);
             paintRankPills();
             refreshDailyShareCard();
             return snap;
@@ -4427,7 +4581,7 @@
              times instead of re-posting: the finish rank card
              appears as soon as the entry surfaces, and nothing is
              submitted twice. */
-          return retryGetRankAfterSubmit(date, 0);
+          return retryGetRankAfterSubmit(date, 0, mode);
         }).catch(function () {
           return null;
         });
@@ -4436,31 +4590,32 @@
          rank yet. Up to 3 GETs, ~15s total. Resolves to the snap
          once the entry surfaces, or null if it never does. */
       var SUBMIT_RANK_RETRY_MS = [5000, 10000];
-      function retryGetRankAfterSubmit(date, attempt) {
-        return fetchRankBoardJson(date).then(function (data) {
+      function retryGetRankAfterSubmit(date, attempt, mode) {
+        mode = rankModeNorm(mode);
+        return fetchRankBoardJson(date, mode).then(function (data) {
           var snap = parseRankResponse(data);
           if (snap) {
             /* Server rank wins over any optimistic local rank. */
-            delete rankOptimistic[date];
+            delete rankOptimistic[rankCacheKey(date, mode)];
             localBoardSnapshot = null;
-            submitBoardCache = { date: date, rank: snap.rank, total: snap.total, top: snap.top };
-            rankCache[date] = { rank: snap.rank, total: snap.total };
+            submitBoardCache = { date: date, mode: mode, rank: snap.rank, total: snap.total, top: snap.top };
+            rankCache[rankCacheKey(date, mode)] = { rank: snap.rank, total: snap.total };
             saveRankCache();
-            onFinishRankServer(date, snap);
+            onFinishRankServer(date, snap, mode);
             paintRankPills();
             refreshDailyShareCard();
             return snap;
           }
           if (attempt < SUBMIT_RANK_RETRY_MS.length) {
             return new Promise(function (resolve) {
-              setTimeout(function () { resolve(retryGetRankAfterSubmit(date, attempt + 1)); }, SUBMIT_RANK_RETRY_MS[attempt]);
+              setTimeout(function () { resolve(retryGetRankAfterSubmit(date, attempt + 1, mode)); }, SUBMIT_RANK_RETRY_MS[attempt]);
             });
           }
           return null;
         }).catch(function () {
           if (attempt < SUBMIT_RANK_RETRY_MS.length) {
             return new Promise(function (resolve) {
-              setTimeout(function () { resolve(retryGetRankAfterSubmit(date, attempt + 1)); }, SUBMIT_RANK_RETRY_MS[attempt]);
+              setTimeout(function () { resolve(retryGetRankAfterSubmit(date, attempt + 1, mode)); }, SUBMIT_RANK_RETRY_MS[attempt]);
             });
           }
           return null;
@@ -4490,22 +4645,40 @@
          then local snapshot, then the GET with retry. */
       var submitBoardCache = null;
       var localBoardSnapshot = null;
-      function boardSnapshotFor(dateKey) {
-        if (submitBoardCache && submitBoardCache.date === dateKey) return submitBoardCache;
-        if (localBoardSnapshot && localBoardSnapshot.date === dateKey) return localBoardSnapshot;
+      function boardSnapshotFor(dateKey, mode) {
+        mode = rankModeNorm(mode);
+        if (submitBoardCache && submitBoardCache.date === dateKey && rankModeNorm(submitBoardCache.mode) === mode) return submitBoardCache;
+        if (localBoardSnapshot && localBoardSnapshot.date === dateKey && rankModeNorm(localBoardSnapshot.mode) === mode) return localBoardSnapshot;
+        return null;
+      }
+      function rankEntryFor(dateKey, mode) {
+        mode = rankModeNorm(mode);
+        if (mode === "flip") {
+          var entryPuzzle = null;
+          for (var i = 0; i < allPuzzles.length; i++) { if (allPuzzles[i].date === dateKey) { entryPuzzle = allPuzzles[i]; break; } }
+          if (!entryPuzzle && currentPuzzle && currentPuzzle.date === dateKey) entryPuzzle = currentPuzzle;
+          if (!entryPuzzle) return null;
+          var race = flipRaceForEntry(entryPuzzle, dateKey === sgTodayKey() ? "daily" : "past");
+          var official = loadOfficial(race);
+          if (!official) return null;
+          return { date: dateKey, start: race.start, target: race.target, outcome: official.outcome, clicks: official.clicks, hints: official.hints, timeMs: official.timeMs };
+        }
+        var hist = loadHistory();
+        for (var j = 0; j < hist.length; j++) { if (hist[j].date === dateKey) return hist[j]; }
         return null;
       }
       var rankBoardDate = null;
-      function openRankBoard(dateKey) {
+      var rankBoardMode = "normal";
+      function openRankBoard(dateKey, mode) {
         if (!dateKey) return;
+        mode = rankModeNorm(mode);
         rankBoardDate = dateKey;
-        var hist = loadHistory();
-        var entry = null;
-        for (var i = 0; i < hist.length; i++) { if (hist[i].date === dateKey) { entry = hist[i]; break; } }
+        rankBoardMode = mode;
+        var entry = rankEntryFor(dateKey, mode);
         var titleEl = $("rankTitle"), subEl = $("rankSub"), bodyEl = $("rankBoardBody");
         var d = dateFromKey(dateKey);
         var isToday = dateKey === sgTodayKey();
-        if (titleEl) titleEl.textContent = (d ? fmtDate(d) : dateKey) + " ranking";
+        if (titleEl) titleEl.textContent = (mode === "flip" ? "Flip · " : "") + (d ? fmtDate(d) : dateKey) + " ranking";
         if (!entry || entry.outcome !== "finished") {
           if (subEl) subEl.textContent = "";
           if (bodyEl) bodyEl.innerHTML = '<p class="past-page-sub">This day\u2019s ranking isn\u2019t available.</p>';
@@ -4522,17 +4695,17 @@
            still refreshes in the background below, and the display
            corrects if the server board has moved on. Without a
            snapshot the GET path with retry runs as before. */
-        var snap0 = boardSnapshotFor(dateKey);
+        var snap0 = boardSnapshotFor(dateKey, mode);
         if (snap0) {
           var snap = { rank: snap0.rank, total: snap0.total, top: snap0.top, date: dateKey, clicks: entry.clicks, hints: entry.hints, timeSeconds: Math.max(0, Math.round((entry.timeMs || 0) / 1000)) };
           show("rank");
           paintRankBoard(snap, entry, isToday);
-          fetchRankBoard(dateKey, 0, null, true);
+          fetchRankBoard(dateKey, 0, null, true, mode);
           return;
         }
         if (bodyEl) bodyEl.innerHTML = '<p class="past-page-sub">Loading the ranking\u2026</p>';
         show("rank");
-        fetchRankBoard(dateKey);
+        fetchRankBoard(dateKey, 0, null, false, mode);
       }
       /* A fresh board open bumps the token; a retry only proceeds
          while its token is still current, so a newer open (or a
@@ -4551,27 +4724,26 @@
          may repaint when the server board lands, but it must never
          paint an error or a still-recording note over the board
          that is already on screen. */
-      function fetchRankBoard(dateKey, attempt, lastBoard, background) {
+      function fetchRankBoard(dateKey, attempt, lastBoard, background, mode) {
+        mode = rankModeNorm(mode);
         if (attempt === undefined) attempt = 0;
         if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) { if (!background) renderRankBoardError(dateKey); return; }
         if (attempt === 0) rankBoardToken++;
         var myToken = rankBoardToken;
-        fetchRankBoardJson(dateKey)
+        fetchRankBoardJson(dateKey, mode)
           .then(function (data) {
-            if (rankBoardDate !== dateKey || myToken !== rankBoardToken) return;
+            if (rankBoardDate !== dateKey || rankBoardMode !== mode || myToken !== rankBoardToken) return;
             var board = parseRankBoard(data);
             if (!board) throw new Error("rank reply unusable");
             if (board.rank != null) {
               var snap = board;
-              var hist = loadHistory();
-              var entry = null;
-              for (var i = 0; i < hist.length; i++) { if (hist[i].date === dateKey) { entry = hist[i]; break; } }
+              var entry = rankEntryFor(dateKey, mode);
               if (!entry || entry.outcome !== "finished") { if (!background) renderRankBoardError(dateKey); return; }
               snap.date = dateKey;
               snap.clicks = entry.clicks;
               snap.hints = entry.hints;
               snap.timeSeconds = Math.max(0, Math.round((entry.timeMs || 0) / 1000));
-              rankCache[dateKey] = { rank: snap.rank, total: snap.total };
+              rankCache[rankCacheKey(dateKey, mode)] = { rank: snap.rank, total: snap.total };
               saveRankCache();
               paintRankBoard(snap, entry, dateKey === sgTodayKey());
               return;
@@ -4581,7 +4753,7 @@
                finish. Retry while the loading line stays up. */
             if (attempt < RANK_BOARD_RETRY_MS.length) {
               setTimeout(function () {
-                if (rankBoardDate === dateKey && myToken === rankBoardToken) fetchRankBoard(dateKey, attempt + 1, board, background);
+                if (rankBoardDate === dateKey && rankBoardMode === mode && myToken === rankBoardToken) fetchRankBoard(dateKey, attempt + 1, board, background, mode);
               }, RANK_BOARD_RETRY_MS[attempt]);
               return;
             }
@@ -4592,17 +4764,15 @@
                loaded fine. A background refresh leaves the
                painted board alone instead. */
             if (background) return;
-            var hist2 = loadHistory();
-            var entry2 = null;
-            for (var j = 0; j < hist2.length; j++) { if (hist2[j].date === dateKey) { entry2 = hist2[j]; break; } }
+            var entry2 = rankEntryFor(dateKey, mode);
             if (!entry2 || entry2.outcome !== "finished") { renderRankBoardError(dateKey); return; }
             paintRankBoardPending(board, entry2, dateKey === sgTodayKey());
           }).catch(function () {
-            if (rankBoardDate !== dateKey || myToken !== rankBoardToken) return;
+            if (rankBoardDate !== dateKey || rankBoardMode !== mode || myToken !== rankBoardToken) return;
             if (attempt < RANK_BOARD_RETRY_MS.length) {
               var boardSoFar = lastBoard || null;
               setTimeout(function () {
-                if (rankBoardDate === dateKey && myToken === rankBoardToken) fetchRankBoard(dateKey, attempt + 1, boardSoFar, background);
+                if (rankBoardDate === dateKey && rankBoardMode === mode && myToken === rankBoardToken) fetchRankBoard(dateKey, attempt + 1, boardSoFar, background, mode);
               }, RANK_BOARD_RETRY_MS[attempt]);
               return;
             }
@@ -4613,9 +4783,7 @@
                painted board alone instead. */
             if (background) return;
             if (lastBoard) {
-              var hist3 = loadHistory();
-              var entry3 = null;
-              for (var k = 0; k < hist3.length; k++) { if (hist3[k].date === dateKey) { entry3 = hist3[k]; break; } }
+              var entry3 = rankEntryFor(dateKey, mode);
               if (!entry3 || entry3.outcome !== "finished") { renderRankBoardError(dateKey); return; }
               paintRankBoardPending(lastBoard, entry3, dateKey === sgTodayKey());
               return;
@@ -4825,27 +4993,32 @@
          with no score line. Days before the 4 Dec launch have
          no board, so the card stays hidden there. */
       var finishRankDate = null;
+      var finishRankMode = "normal";
       function paintFinishRank() {
         var card = $("finishRankCard");
         if (!card) return;
         finishRankDate = null;
+        finishRankMode = "normal";
         var r = state.race;
         if (!r || r.id !== "daily" || lastFinishKind !== "win") { card.hidden = true; return; }
         var dateKey = keyDateForRace(r);
         if (!dateKey || dateKey < RANK_LAUNCH_DATE) { card.hidden = true; return; }
-        var rk = rankCache[dateKey] || rankOptimistic[dateKey];
-        if (!rk) { card.hidden = true; ensureRanksForDates([dateKey]); return; }
+        var mode = rankModeForRace(r);
+        var cacheKey = rankCacheKey(dateKey, mode);
+        var rk = rankCache[cacheKey] || rankOptimistic[cacheKey];
+        if (!rk) { card.hidden = true; if (mode !== "flip" || flipRankSupported !== false) ensureRanksForDates([dateKey], mode); return; }
         /* The reveal owns the card while it is pending or
            playing: the server rank has not landed yet (the card
            stays hidden instead of flashing the local guess), or
            the staged animation is running and a background
            repaint must not disturb it. */
-        if (finishRankReveal.pendingDate === dateKey) { card.hidden = true; return; }
-        if (finishRankReveal.playing && finishRankReveal.date === dateKey) return;
+        if (finishRankReveal.pendingDate === cacheKey) { card.hidden = true; return; }
+        if (finishRankReveal.playing && finishRankReveal.date === dateKey && rankModeNorm(finishRankReveal.mode) === mode) return;
         resetFinishRankReveal();
         var isToday = dateKey === sgTodayKey();
         var isFirst = isToday && rk.rank === 1;
         card.classList.toggle("rank-card-first", !!isFirst);
+        card.classList.toggle("flip-rank-card", mode === "flip");
         var big = $("finishRankBig"), liveEl = $("finishRankLive");
         var liveLine = '<span class="finish-rank-live"><span class="rank-live-dot" aria-hidden="true"></span>Live</span> — for now, your rank can still move as more people finish today.';
         if (isFirst) {
@@ -4862,6 +5035,7 @@
           card.setAttribute("aria-label", "See the ranking board: you ranked number " + rk.rank + " of " + rk.total);
         }
         finishRankDate = dateKey;
+        finishRankMode = mode;
         card.hidden = false;
       }
 
@@ -4908,19 +5082,20 @@
       /* The server rank never landed: clear the pending flag and
          paint the card settled from whatever rank is available
          (optimistic local rank, or hidden per the existing rule). */
-      function finishRankRevealFallback(date) {
-        if (finishRankReveal.pendingDate !== date) return;
+      function finishRankRevealFallback(date, mode) {
+        if (finishRankReveal.pendingDate !== rankCacheKey(date, mode)) return;
         finishRankReveal.pendingDate = null;
         paintFinishRank();
       }
       /* The server rank landed. If this is the fresh scored
          finish still on screen, play the reveal with the real
          rank/total; otherwise paint settled as today. */
-      function onFinishRankServer(date, snap) {
-        if (finishRankReveal.pendingDate === date && snap && snap.rank != null && snap.total != null) {
+      function onFinishRankServer(date, snap, mode) {
+        mode = rankModeNorm(mode);
+        if (finishRankReveal.pendingDate === rankCacheKey(date, mode) && snap && snap.rank != null && snap.total != null) {
           var finishEl = $("finishScreen");
-          if (finishEl && !finishEl.hidden && state.race && state.race.id === "daily" && keyDateForRace(state.race) === date) {
-            playFinishRankReveal(date, snap.rank, snap.total);
+          if (finishEl && !finishEl.hidden && state.race && state.race.id === "daily" && rankModeForRace(state.race) === mode && keyDateForRace(state.race) === date) {
+            playFinishRankReveal(date, snap.rank, snap.total, mode);
             return;
           }
         }
@@ -4989,6 +5164,9 @@
           ? "You are number 1 of " + total + ", live for now. See today's top 10"
           : "You are number " + rank + " of " + total + " players, live for now. See today's top 10");
         finishRankDate = finishRankReveal.date;
+        finishRankMode = rankModeNorm(finishRankReveal.mode);
+        var cardEl = $("finishRankCard");
+        if (cardEl) cardEl.classList.toggle("flip-rank-card", finishRankMode === "flip");
       }
       function finishRankRevealFinish() {
         finishRankRevealClearTimers();
@@ -4997,13 +5175,14 @@
         if (!card || !card.classList.contains("fr-settled")) finishRankRevealSettle();
         finishRankReveal.playing = false;
       }
-      function playFinishRankReveal(dateKey, rank, total) {
+      function playFinishRankReveal(dateKey, rank, total, mode) {
         var card = $("finishRankCard");
         var big = $("finishRankBig"), liveEl = $("finishRankLive");
         if (!card || !big || !liveEl) { finishRankReveal.pendingDate = null; paintFinishRank(); return; }
         var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         finishRankReveal.pendingDate = null;
         finishRankReveal.date = dateKey;
+        finishRankReveal.mode = rankModeNorm(mode);
         finishRankReveal.rank = rank;
         finishRankReveal.total = total;
         if (reduced) { paintFinishRank(); return; }
@@ -5274,15 +5453,25 @@
           var d = dateFromKey(e.date);
           var status = pastStatusFor(e);
           var longDate = d ? d.toLocaleDateString("en-SG", { day: "numeric", month: "long" }) : e.date;
-          html += '<button type="button" class="past-row" data-past-date="' + esc(e.date) + '" aria-label="Replay ' +
+          html += '<div class="past-row-wrap"><button type="button" class="past-row" data-past-date="' + esc(e.date) + '" aria-label="Replay ' +
             esc(longDate) + ", " + esc(e.start) + " to " + esc(e.end) + ', in practice. ' + esc(status.aria) + '">' +
             '<span class="past-main"><span class="past-top"><span class="past-date">' + esc(d ? fmtDate(d) : e.date) + '</span>' +
             '<span class="past-status' + (status.cls ? " " + status.cls : "") + '">' + esc(status.text) + '</span></span>' +
             '<span class="past-route">' + esc(e.start) + ' <span class="past-arrow">&rarr;</span> <span class="past-finish">' + esc(e.end) + '</span></span>' +
             '<span class="past-action">Play in practice &rsaquo;</span></span>' +
-            '<span class="past-chevron" aria-hidden="true">&rsaquo;</span></button>';
+            '<span class="past-chevron" aria-hidden="true">&rsaquo;</span></button>' +
+            (flipAvailable() ? '<button type="button" class="past-flip-btn" data-past-flip-date="' + esc(e.date) + '" aria-label="Flip ' + esc(longDate) + ' puzzle in practice"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</button>' : '') + '</div>';
         });
         listEl.innerHTML = html;
+        var flipRows = listEl.querySelectorAll("[data-past-flip-date]");
+        for (var fr = 0; fr < flipRows.length; fr++) {
+          flipRows[fr].addEventListener("click", function () {
+            var date = this.getAttribute("data-past-flip-date");
+            for (var j = 0; j < allPuzzles.length; j++) {
+              if (allPuzzles[j].date === date) { startPastFlip(allPuzzles[j]); return; }
+            }
+          });
+        }
         var rows = listEl.querySelectorAll("[data-past-date]");
         for (var r = 0; r < rows.length; r++) {
           rows[r].addEventListener("click", function () {
@@ -5320,13 +5509,15 @@
          built from its puzzles.json entry. */
       function raceHintMap(race) {
         if (!race) return {};
-        if (race.id === "daily") return DAILY_HINTS;
+        if (race.hints && Object.keys(race.hints).length) return race.hints;
+        if (race.id === "daily") return isFlipRace(race) ? {} : DAILY_HINTS;
         if (race.id === "past") return race.hints || {};
         return {};
       }
       function raceHintWhyMap(race) {
         if (!race) return {};
-        if (race.id === "daily") return DAILY_HINT_WHY;
+        if (race.hintWhys && Object.keys(race.hintWhys).length) return race.hintWhys;
+        if (race.id === "daily") return isFlipRace(race) ? {} : DAILY_HINT_WHY;
         if (race.id === "past") return race.hintWhys || {};
         if (race.id === "tutorial") return TUT_HINT_WHY;
         return {};
@@ -5343,6 +5534,12 @@
       /* The "official result hasn't changed" box on a past
          practice finish screen (Screen 11 of the mockups). */
       function pastOfficialBoxHtml(r, runDesc) {
+        if (isFlipRace(r)) {
+          var fd = dateFromKey(r.date);
+          var flabel = fd ? fmtDate(fd) : r.date;
+          return "<b>Practice — won\'t count</b>" + esc(runDesc) +
+            " doesn\'t update your best, history, streak, ranking or share card for " + esc(flabel) + ".";
+        }
         var d = dateFromKey(r.date);
         var dlabel = d ? fmtDate(d) : r.date;
         var official = state.practiceOfficial || loadOfficial(r);
@@ -5651,7 +5848,7 @@
         // no logo and no back button in it.
         document.body.classList.toggle("playing", screen === "play");
         if (screen === "home") {
-          refreshDailyBest(); refreshHistory(); renderPastPuzzles(); refreshLiveStats();
+          refreshDailyBest(); refreshHistory(); renderPastPuzzles(); refreshLiveStats(); refreshFlipCard();
         }
         playScreen.classList.remove("is-scrolled");
         window.scrollTo(0, 0);
@@ -5929,10 +6126,22 @@
         if (location.hash !== "#experiments") location.hash = "#experiments";
         showExp();
       }
+      function paintExpFlipToggle() {
+        var t = $("expFlipToggle"); if (!t) return;
+        var on = flipExpEnabled();
+        t.textContent = on ? "On" : "Off";
+        t.setAttribute("aria-pressed", on ? "true" : "false");
+      }
       function expInit() {
         var back = $("expBackBtn");
         if (back) back.addEventListener("click", goHome);
-        checkExpWhitelisted().then(mountExpFlask);
+        var t = $("expFlipToggle");
+        if (t) t.addEventListener("click", function () {
+          try { window.localStorage.setItem(FLIP_EXP_KEY, flipExpEnabled() ? "0" : "1"); } catch (e) {}
+          paintExpFlipToggle(); refreshFlipCard(); renderPastPuzzles();
+        });
+        paintExpFlipToggle();
+        checkExpWhitelisted().then(function () { mountExpFlask(); refreshFlipCard(); renderPastPuzzles(); });
       }
       /* The hint button's original markup, saved by the hint code
          below when it swaps the button to "Hint ✓". */
@@ -6797,7 +7006,7 @@
         // load — see prefetchTodayBoard) so the finish rank card
         // can be painted instantly from a local calculation.
         // Never delays the race or the first article.
-        prefetchTodayBoard();
+        if (race && race.id === "daily") prefetchTodayBoard(rankModeForRace(race));
         // A new run invalidates any page still loading from the old one.
         state.runId += 1;
         var run = state.runId;
@@ -6854,7 +7063,7 @@
         if (pastEyebrowEl) {
           if (race.id === "past") {
             var ebDate = dateFromKey(race.date);
-            pastEyebrowEl.textContent = "Practice · " + (ebDate ? fmtDate(ebDate) : race.date) + " · Won't count";
+            pastEyebrowEl.textContent = (isFlipRace(race) ? "Flip · Practice · " : "Practice · ") + (ebDate ? fmtDate(ebDate) : race.date) + " · Won't count";
             pastEyebrowEl.hidden = false;
           } else {
             pastEyebrowEl.hidden = true;
@@ -6873,7 +7082,9 @@
             var pnLabel = pnDate ? fmtDate(pnDate) : race.date;
             var pnPair = race.start + " → " + race.target;
             var pnOfficial = state.practiceOfficial;
-            if (pnOfficial && pnOfficial.outcome === "finished") {
+            if (isFlipRace(race)) {
+              pSub.textContent = "You\'re playing " + pnLabel + ": " + pnPair + " in practice. This run won\'t change your best, history, streak, ranking or share card.";
+            } else if (pnOfficial && pnOfficial.outcome === "finished") {
               pSub.textContent = "You're replaying " + pnLabel + ": " + pnPair + " in practice. Your official result for that day is " +
                 pnOfficial.clicks + (pnOfficial.clicks === 1 ? " click" : " clicks") +
                 " — this run won't change it, or your best, history, streak or share card.";
@@ -6885,7 +7096,7 @@
               pSub.textContent = "You're playing " + pnLabel + ": " + pnPair + " in practice. You have no official result for that day yet — this run won't create one, or change your best, history, streak or share card.";
             }
           } else if (pSub && state.isPractice && state.practiceOfficial) {
-            pSub.textContent = "Today's scored attempt is already done: " + officialResultText(state.practiceOfficial) + ". This run is just practice — it won't change your official result or share card.";
+            pSub.textContent = (isFlipRace(race) ? "Today's Flip scored attempt is already done: " : "Today's scored attempt is already done: ") + officialResultText(state.practiceOfficial) + ". This run is just practice — it won't change your official " + (isFlipRace(race) ? "Flip " : "") + "result or share card.";
           }
         }
         $("coachBox").hidden = true;
@@ -6981,7 +7192,7 @@
         } else {
           challenge = "Can you beat " + clicks + (clicks === 1 ? " click" : " clicks") + " in " + time + "?";
         }
-        return "CanLinkMeh — " + fmtDateWithYear(new Date()) + "\n" +
+        return "CanLinkMeh — " + fmtDateWithYear(new Date()) + (isFlipRace(r) ? " · Flip" : "") + "\n" +
           r.start + " → " + r.target + "\n" +
           clickDots(clicks, path, true) + " " +
           clicks + (clicks === 1 ? " click" : " clicks") + " • " + time + " • " + hints + "\n" +
@@ -7018,7 +7229,8 @@
         if (!r || r.id !== "daily" || lastFinishKind !== "win" || state.isPractice) return "";
         var dateKey = keyDateForRace(r);
         if (!dateKey || dateKey < RANK_LAUNCH_DATE) return "";
-        var rk = rankCache[dateKey] || rankOptimistic[dateKey];
+        var cacheKey = rankCacheKey(dateKey, rankModeForRace(r));
+        var rk = rankCache[cacheKey] || rankOptimistic[cacheKey];
         if (!rk || rk.rank == null || rk.total == null) return "";
         var stamp = lastFinishAt ? finishStamp(lastFinishAt) : "";
         if (!stamp) return "";
@@ -7034,7 +7246,7 @@
         setShareCard(shareText());
       }
       function giveUpTextForResult(r, clicks, timeMs, hintsUsed, hasStats, path) {
-        var head = "CanLinkMeh — " + fmtDateWithYear(new Date()) + "\n" +
+        var head = "CanLinkMeh — " + fmtDateWithYear(new Date()) + (isFlipRace(r) ? " · Flip" : "") + "\n" +
           r.start + " → " + r.target + "\n";
         if (!hasStats) return head + "Gave up" + "\n" + "Play today's puzzle · canlinkmeh.fyi";
         var dots = clickDots(clicks, path);
@@ -7099,7 +7311,7 @@
 
       function giveUpCardText(loadFailed) {
         var r = state.race;
-        var head = "CanLinkMeh — " + fmtDateWithYear(new Date()) + (r.id === "tutorial" ? " · Tutorial (practice — not a daily result)" : "") + "\n" +
+        var head = "CanLinkMeh — " + fmtDateWithYear(new Date()) + (r.id === "tutorial" ? " · Tutorial (practice — not a daily result)" : (isFlipRace(r) ? " · Flip" : "")) + "\n" +
           r.start + " → " + r.target + "\n";
         if (loadFailed) return head + "Couldn't load the article — no clicks played" + "\n" + "Play today's puzzle · canlinkmeh.fyi";
         var dots = clickDots(state.clicks, state.path);
@@ -7329,10 +7541,11 @@
                instead of flashing the local guess. If the POST
                (or a retried GET) never lands, the chained
                fallback paints the card settled as today. */
-            finishRankReveal.pendingDate = keyDateForRace(r);
-            paintOptimisticRank(keyDateForRace(r), thisResult.clicks, thisResult.hints, thisResult.timeMs);
-            submitRankForOfficial(keyDateForRace(r), thisResult.clicks, thisResult.hints, thisResult.timeMs).then(function (snap) {
-              if (!snap) finishRankRevealFallback(keyDateForRace(r));
+            var rankMode = rankModeForRace(r);
+            finishRankReveal.pendingDate = rankCacheKey(keyDateForRace(r), rankMode);
+            paintOptimisticRank(keyDateForRace(r), thisResult.clicks, thisResult.hints, thisResult.timeMs, rankMode);
+            submitRankForOfficial(keyDateForRace(r), thisResult.clicks, thisResult.hints, thisResult.timeMs, rankMode).then(function (snap) {
+              if (!snap) finishRankRevealFallback(keyDateForRace(r), rankMode);
             });
           }
           state.practiceOfficial = { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, hasStats: true, path: state.path.slice() };
@@ -7344,7 +7557,7 @@
           thisResult = { clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed };
         }
         var datelineEl = $("finishDateline");
-        datelineEl.textContent = tutorial ? "SOLVED · TUTORIAL" : (practice ? "SOLVED · PRACTICE · " + practiceDatelineDate(r).toUpperCase() : "SOLVED · DAILY · " + fmtDate(new Date()).toUpperCase());
+        datelineEl.textContent = tutorial ? "SOLVED · TUTORIAL" : (practice ? "SOLVED · " + (isFlipRace(r) ? "FLIP · " : "") + "PRACTICE · " + practiceDatelineDate(r).toUpperCase() : "SOLVED · " + (isFlipRace(r) ? "FLIP" : "DAILY") + " · " + fmtDate(new Date()).toUpperCase());
         datelineEl.className = "eyebrow green";
         $("finishTitle").textContent = "You did it! " + r.target + " reached.";
         $("finishTrophy").hidden = false;
@@ -7443,7 +7656,7 @@
         lastFinishLoadFailed = !!loadFailed;
         lastFinishAt = null;
         var datelineEl2 = $("finishDateline");
-        datelineEl2.textContent = tutorial ? "PUZZLE OVER · TUTORIAL" : (practice && !loadFailed ? "PUZZLE OVER · PRACTICE · " + practiceDatelineDate(r).toUpperCase() : "PUZZLE OVER · DAILY · " + fmtDate(new Date()).toUpperCase());
+        datelineEl2.textContent = tutorial ? "PUZZLE OVER · TUTORIAL" : (practice && !loadFailed ? "PUZZLE OVER · " + (isFlipRace(r) ? "FLIP · " : "") + "PRACTICE · " + practiceDatelineDate(r).toUpperCase() : "PUZZLE OVER · " + (isFlipRace(r) ? "FLIP" : "DAILY") + " · " + fmtDate(new Date()).toUpperCase());
         datelineEl2.className = "eyebrow red";
         $("finishTitle").textContent = loadFailed ? "Couldn't load the article." : (state.clicks === 0 ? "No worries — the puzzle will be here when you're ready." : "So close — don't give up yet!");
         $("finishTrophy").hidden = true;
@@ -7573,8 +7786,8 @@
           tutorial: tutorial,
           giveUp: effGiveUp,
           loadFailed: effLoadFailed,
-          header: "CanLinkMeh — " + (tutorial ? "Tutorial" : fmtDateWithYear(new Date())),
-          kicker: tutorial ? "Tutorial · " + fmtDateWithYear(new Date()) : "Daily puzzle · " + fmtDateWithYear(new Date()),
+          header: "CanLinkMeh — " + (tutorial ? "Tutorial" : fmtDateWithYear(new Date()) + (isFlipRace(r) ? " · Flip" : "")),
+          kicker: tutorial ? "Tutorial · " + fmtDateWithYear(new Date()) : (isFlipRace(r) ? "Flip · " : "Daily puzzle · ") + fmtDateWithYear(new Date()),
           dateLabel: fmtDateWithYear(new Date()),
           start: r.start,
           target: r.target,
@@ -8081,6 +8294,10 @@
       }
 
       $("playDaily").addEventListener("click", playDailyRace);
+      if ($("dailyFlipBtn")) $("dailyFlipBtn").addEventListener("click", toggleDailyFlip);
+      if ($("dailyFlipBackBtn")) $("dailyFlipBackBtn").addEventListener("click", toggleDailyFlip);
+      if ($("playDailyFlip")) $("playDailyFlip").addEventListener("click", function () { var n = loadOfficial(DAILY); if (flipAvailable() && n && n.outcome === "finished") startRace(dailyFlipRace()); });
+      if ($("dailyFlipRankPill")) $("dailyFlipRankPill").addEventListener("click", function () { openRankBoard(sgTodayKey(), "flip"); });
       $("pastPuzzlesBtn").addEventListener("click", function () { show("past"); });
       $("pastBackBtn").addEventListener("click", goHome);
       $("viewGraphBtn").addEventListener("click", graphOpenViaHash);
@@ -9722,7 +9939,8 @@ function btsInit(btsData) {
          real BFS distances instead and never uses this scoring —
          see pickDistHint below. */
       function idealPathTitles() {
-        if (state.race && state.race.id === "daily") return DAILY_IDEAL_PATH.slice();
+        if (state.race && Array.isArray(state.race.route) && state.race.route.length) return state.race.route.slice();
+        if (state.race && state.race.id === "daily") return isFlipRace(state.race) ? [] : DAILY_IDEAL_PATH.slice();
         if (state.race && state.race.id === "past") return (state.race.route || []).slice();
         if (state.race && state.race.id === "tutorial") {
           var path = [TUTORIAL.start];
@@ -9907,7 +10125,7 @@ function btsInit(btsData) {
       function loadDistancesForRace(race, run) {
         if (!race || (race.id !== "daily" && race.id !== "past" && race.id !== "tutorial")) return;
         if (race.id !== "tutorial" && !race.date) return;
-        var distUrl = race.id === "tutorial" ? "assets/dist-tutorial.json" : "assets/dist-" + race.date + ".json";
+        var distUrl = race.id === "tutorial" ? "assets/dist-tutorial.json" : "assets/dist-" + race.date + (isFlipRace(race) ? "-flip" : "") + ".json";
         fetch(distUrl, { credentials: "omit" }).then(function (res) {
           if (!res.ok) throw new Error("no distance data for this puzzle");
           return res.json();
@@ -9943,6 +10161,22 @@ function btsInit(btsData) {
           });
           state.hintDistMap = map;
           state.distFileLoaded = true;
+          if (isFlipRace(race) && state.race) {
+            var startEntry = data.dist[race.start];
+            if (startEntry && typeof startEntry[0] === "number") state.race.par = startEntry[0];
+            // Derive ideal route from next pointers for hint fallback.
+            var route = [race.start], seenRoute = {}, cur = race.start;
+            seenRoute[normTitle(cur)] = 1;
+            while (data.dist[cur] && typeof data.dist[cur][1] === "string" && !seenRoute[normTitle(data.dist[cur][1])]) {
+              cur = data.dist[cur][1]; route.push(cur); seenRoute[normTitle(cur)] = 1;
+              if (normTitle(cur) === normTitle(race.target)) break;
+            }
+            if (route.length > 1 && normTitle(route[route.length - 1]) === normTitle(race.target)) {
+              state.race.route = route;
+              state.race.hints = {};
+              for (var ri = 0; ri < route.length - 1; ri++) state.race.hints[route[ri]] = route[ri + 1];
+            }
+          }
           // The progress dots colour by these distances — repaint
           // them now in case an article rendered before the file
           // arrived and its unknown dots are still red.
@@ -10170,8 +10404,7 @@ function btsInit(btsData) {
           return;
         }
         var next = null;
-        if (state.race.id === "daily") next = DAILY_HINTS[state.currentTitle] || null;
-        if (state.race.id === "past") next = (state.race.hints || {})[state.currentTitle] || null;
+        if (state.race.id === "daily" || state.race.id === "past") next = raceHintMap(state.race)[state.currentTitle] || null;
         if (state.race.id === "tutorial") next = TUT_ROUTE[state.currentTitle] || null;
         // NEVER hint a visited page: if the ideal next step is
         // already in "Your steps so far", it is not a hint at
@@ -10480,7 +10713,7 @@ function btsInit(btsData) {
       var dailyRankPillEl = $("dailyRankPill");
       if (dailyRankPillEl) dailyRankPillEl.addEventListener("click", function () { openRankBoard(sgTodayKey()); });
       var finishRankCardEl = $("finishRankCard");
-      if (finishRankCardEl) finishRankCardEl.addEventListener("click", function () { if (finishRankDate) openRankBoard(finishRankDate); });
+      if (finishRankCardEl) finishRankCardEl.addEventListener("click", function () { if (finishRankDate) openRankBoard(finishRankDate, finishRankMode); });
       /* Tap-to-skip for the rank reveal (Screen 20 View 8): while
          the reveal is playing, a tap on the card settles it at
          once — captured on the finish screen so it runs before
