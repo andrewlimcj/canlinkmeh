@@ -277,13 +277,13 @@
         box-shadow: 0 14px 24px rgba(200, 90, 0, 0.20), 0 3px 7px rgba(90, 70, 20, 0.14);
       }
       .flip-face { grid-area: 1 / 1; margin: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-      .flip-back { transform: rotateY(180deg); border-color: #f0c9a8; background: #fffaf3; }
+      .flip-back { display: flex; flex-direction: column; transform: rotateY(180deg); border-color: #f0c9a8; background: #fffaf3; }
       .flip-back .card-tag { color: var(--orange-ink); }
       .flip-btn { display:inline-flex; align-items:center; gap:5px; flex:none; margin-left:auto; background:#fff3e6; border:1.5px solid var(--dot-orange); color:var(--orange-ink); border-radius:999px; padding:7px 11px; min-height:0; font:inherit; font-size:13px; font-weight:800; line-height:1.2; cursor:pointer; }
       .flip-btn[hidden] { display:none; }
       .flip-btn:disabled { opacity:.45; cursor:default; }
       .flip-btn .icon { width:15px; height:15px; }
-      .flip-back .btn.primary { background:var(--orange-ink); }
+      .flip-back .btn.primary { background:var(--orange-ink); margin-top:auto; }
       .card-rank-pill.flip-rank-pill { border-color:var(--dot-orange); color:var(--orange-ink); }
       .card-rank-pill.flip-rank-pill .rank-icon { color:var(--orange-ink); }
       .rank-card.flip-rank-card:not(.rank-card-first) { border-color:#f0c9a8; background:#fffaf3; }
