@@ -2271,7 +2271,7 @@
         <div class="split">
           <div class="body-text">
             <p>Every daily puzzle has a <b>dist file</b> (short for <i>distance</i>): a list of Wikipedia pages, each with one number — how many clicks that page is from the finish.</p>
-            <p>While you play, the game looks up the page you're on. If it's in the file, your dot is coloured by its number: green on the finish itself, yellow one click away, orange two away, red three or more. If a page isn't in the file at all, the game honestly doesn't know how close you are.</p>
+            <p>While you play, the game looks up the page you're on. If it's in the file, your dot is coloured by its number: green on the finish itself, yellow one click away, orange two away, red three or more. If a page isn't in the file at all, the game honestly doesn't know how close you are, so that dot stays red.</p>
             <p>Here is the top of the real file for the 2 Dec puzzle. The five route pages come first — notice their numbers count down 4, 3, 2, 1, 0 as you walk the route to the finish.</p>
           </div>
           <div class="card file-card" id="dist-card" role="img" aria-label="Illustration of the dist file for 2 Dec 2026: Laksa is 4 clicks from the finish, Singapore 3, Fort Canning Hill 2, Armenian Church 1, Hill Street 0, plus 79 more pages.">
@@ -3259,8 +3259,8 @@
                 // card's dots can use true distances later (see
                 // clickDotIndices). Internal only — the card itself
                 // still shows dots, never the route. Records saved
-                // before this was kept have no path: their dots fall
-                // back to the positional colours.
+                // before this was kept have no path: their unknown
+                // dots use the red fallback.
                 path: Array.isArray(data.path) ? data.path : null
               };
             }
@@ -3650,8 +3650,8 @@
               // share card (Screen 13) can rebuild its coloured
               // dots later. Internal only — the card itself still
               // shows dots, never the route. Entries saved before
-              // this was kept have no path: their dots fall back
-              // to the positional colours.
+              // this was kept have no path: their unknown dots
+              // use the red fallback.
               path: Array.isArray(e.path) ? e.path : null
             });
           }
@@ -5011,10 +5011,9 @@
          underneath and a "‹ Home" back arrow. The route itself
          is never shown. Unlike the finish screen's card, this
          card shows NO coloured dots: for a past day the true
-         distance colours were never stored, and the positional
-         colours (red → orange → yellow cycling by click
-         position) could misrepresent how close that day's steps
-         actually were — so the dots row is dropped entirely
+         distance colours were never stored, and painting every
+         unknown step red could misrepresent how close that day's
+         steps actually were — so the dots row is dropped entirely
          here, in both the text card and the share image. The
          finish screen's card keeps its dots, unchanged. */
       var historyShareTextCache = "";
@@ -6227,16 +6226,12 @@
          its distance to the target from the dist file — 3 or
          more away red, 2 orange, 1 yellow, the target itself
          green. The click dots come straight from
-         clickDotIndices; it is asked for one click more than
-         the run has so far, because its positional fallback
-         paints a finished run's last dot green — mid-run the
-         latest click must not borrow that green, so the extra index is
-         computed only to keep the real clicks on the fallback
-         cycle (red → orange → yellow by position) when a page
-         has no dist entry, and is then dropped. The start page
-         is not a click, so its dot is coloured by its own
-         distance via pageDistance, with position 0 of the same
-         fallback cycle (red) when it has no entry. */
+         clickDotIndices. A page with no dist entry always uses
+         the red fallback; it never cycles through orange and
+         yellow by position. The start page is not a click, so
+         its dot is coloured by its own distance via
+         pageDistance, with the same red fallback when it has
+         no entry. */
       var PLAY_DOT_CLASSES = ["red", "orange", "yellow", "green"];
       function playDotIndices() {
         var n = state.path.length;
@@ -6245,8 +6240,8 @@
         var startDist = pageDistance(state.path[0]);
         out.push(startDist == null ? 0
           : startDist >= 3 ? 0 : startDist === 2 ? 1 : startDist === 1 ? 2 : 3);
-        var clickIdx = clickDotIndices(state.path, n);
-        for (var i = 0; i < n - 1; i++) out.push(clickIdx[i]);
+        var clickIdx = clickDotIndices(state.path, n - 1);
+        for (var i = 0; i < clickIdx.length; i++) out.push(clickIdx[i]);
         return out;
       }
 
@@ -6371,7 +6366,7 @@
           var isPastPracticeRoute = !!(state.race && state.race.id === "past");
           title.textContent = lastFinishKind === "giveup" ? "Your steps so far" : (isPastPracticeRoute ? "Your practice route" : "Your route");
         }
-        var idx = clickDotIndices(state.path, Math.max(0, state.path.length - 1));
+        var idx = clickDotIndices(state.path, Math.max(0, state.path.length - 1), lastFinishKind !== "giveup");
         var html = "";
         for (var i = 0; i < state.path.length; i++) {
           var color = i === 0 ? "#1c2430" : (ROUTE_DOT_HEX[idx[i - 1]] || "#1a9e4b");
@@ -6837,19 +6832,22 @@
          Fallback, per dot: if no dist file loaded for this puzzle
          (the tutorial, or a daily whose file is missing), or the
          landed page has no distance entry (off the mapped
-         pages), that dot keeps the old positional colour — warm
-         colours cycle red → orange → yellow across the run and
-         the last dot is green (2 clicks 🔴🟢, 4 clicks
-         🔴🟠🟡🟢). A page visited twice keeps the colour of its
-         first visit instead of cycling again.
+         pages), that dot is always red. Unknown pages never
+         cycle through orange and yellow by position, because
+         that would falsely imply the player is getting closer.
+         The one exception is not a fallback: on a finished run
+         the last click is known to have landed on the target,
+         so that dot stays green even if the target has no dist
+         entry or an old stored result has no path.
          Colour indices: 0 red, 1 orange, 2 yellow, 3 green.
          path is the run's page titles: path[0] is the start page
          (not a click) and path[i + 1] is where click i + 1
          landed. A stored official result carries its own path;
          a result with no path at all (saved before paths were
-         kept) falls back positionally throughout. Distances are
-         used only to pick colours — never printed anywhere. */
-      function clickDotIndices(path, n) {
+         kept) uses the red fallback for its unknown steps.
+         Distances are used only to pick colours — never printed
+         anywhere. */
+      function clickDotIndices(path, n, finished) {
         var out = [];
         var map = state.distFileLoaded ? state.hintDistMap : null;
         for (var i = 0; i < n; i++) {
@@ -6860,25 +6858,15 @@
               idx = e[0] >= 3 ? 0 : e[0] === 2 ? 1 : e[0] === 1 ? 2 : 3;
             }
           }
-          if (idx == null && path && path[i + 1] != null) {
-            /* A revisited page keeps the colour of its first visit:
-               the fallback cycles by click position, so without this
-               the same off-map page would change colour on a second
-               visit — and turn green as the last click. */
-            var t = normTitle(path[i + 1]);
-            for (var j = 0; j < i; j++) {
-              if (path[j + 1] != null && normTitle(path[j + 1]) === t) { idx = out[j]; break; }
-            }
-          }
-          if (idx == null) idx = i === n - 1 ? 3 : i % 3;
+          if (idx == null) idx = finished && i === n - 1 ? 3 : 0;
           out.push(idx);
         }
         return out;
       }
-      function clickDots(n, path) {
+      function clickDots(n, path, finished) {
         if (!n || n < 1) return "";
         var emoji = ["🔴", "🟠", "🟡", "🟢"];
-        var idx = clickDotIndices(path, n);
+        var idx = clickDotIndices(path, n, finished);
         var out = "";
         for (var i = 0; i < idx.length; i++) out += emoji[idx[i]];
         return out;
@@ -6897,7 +6885,7 @@
         }
         return "CanLinkMeh — " + fmtDateWithYear(new Date()) + "\n" +
           r.start + " → " + r.target + "\n" +
-          clickDots(clicks, path) + " " +
+          clickDots(clicks, path, true) + " " +
           clicks + (clicks === 1 ? " click" : " clicks") + " • " + time + " • " + hints + "\n" +
           challenge + "\n" +
           "Play today's puzzle · canlinkmeh.fyi";
@@ -7322,7 +7310,7 @@
         setShareCard(r.id === "past" ? "" : tutorial
           ? "CanLinkMeh — Tutorial (practice — not a daily result)\n" +
             r.start + " → " + r.target + "\n" +
-            clickDots(state.clicks, state.path) + " " +
+            clickDots(state.clicks, state.path, true) + " " +
             "Finished in " + state.clicks + (state.clicks === 1 ? " click" : " clicks") + " • " + fmtTime(state.elapsedMs) +
             " • " + state.hintsUsed + (state.hintsUsed === 1 ? " hint" : " hints") + "\n" +
             "Play today's puzzle · canlinkmeh.fyi"
@@ -7452,12 +7440,12 @@
       /* Canvas colours for the click dots — the same per-click
          colours as the emoji dots in the text card, from the same
          clickDotIndices: true distance from the dist file where
-         known (3+ red, 2 orange, 1 yellow, 0 green), positional
-         fallback per dot otherwise. */
-      function clickDotColors(n, path) {
+         known (3+ red, 2 orange, 1 yellow, 0 green), red
+         fallback per unknown dot otherwise. */
+      function clickDotColors(n, path, finished) {
         if (!n || n < 1) return [];
         var hex = ["#d92b2b", "#e8710a", "#f0b90b", "#1a9e4b"];
-        var idx = clickDotIndices(path, n);
+        var idx = clickDotIndices(path, n, finished);
         var out = [];
         for (var i = 0; i < idx.length; i++) out.push(hex[idx[i]]);
         return out;
@@ -7659,7 +7647,7 @@
         // entirely, exactly as its text card does; the finish
         // screen's image keeps them, coloured as before.
         var dotsY = pillY + pillH + 46;
-        var colors = d.noDots ? [] : clickDotColors(d.clicks, d.path);
+        var colors = d.noDots ? [] : clickDotColors(d.clicks, d.path, !d.giveUp && !d.loadFailed);
         if (colors.length) {
           var gap = 18;
           var radius = Math.min(21, (W - (colors.length - 1) * gap) / (colors.length * 2));
@@ -9833,7 +9821,7 @@ function btsInit(btsData) {
           // Hill Street, Singapore — is ignored entirely: the race
           // then behaves exactly as if no dist file existed (the
           // generic scoring hint with no stored rationale, and the
-          // positional-gradient dots), until a matching file ships.
+          // red-fallback dots), until a matching file ships.
           if (normTitle(data.target || "") !== normTitle(race.target)) return;
           var map = buildRouteDistMap();
           Object.keys(data.dist).forEach(function (title) {
@@ -9857,7 +9845,7 @@ function btsInit(btsData) {
           state.distFileLoaded = true;
           // The progress dots colour by these distances — repaint
           // them now in case an article rendered before the file
-          // arrived and its dots are still on the fallback cycle.
+          // arrived and its unknown dots are still red.
           renderPath();
         }).catch(function () {
           // No distance file for this puzzle (or it failed to
