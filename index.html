@@ -4233,32 +4233,40 @@
         }
         if (emptyEl) emptyEl.hidden = total !== 0;
         listEl.hidden = total === 0;
-        /* Paginated streak (Screen 20): 5 played days at a time,
+        /* Paginated streak (Screen 20): 5 entries at a time,
            newest first — today down to the first puzzle day
-           (30 Nov). Only days with an official result appear;
+           (30 Nov). Only entries with an official result appear;
            unplayed days get no row (the old 7-day window's
            "Not played" rows are gone). The window is clamped to
            the first puzzle date: days before the bank began had
-           no daily puzzle, so no row is invented for them. */
+           no daily puzzle, so no row is invented for them.
+           Pagination counts individual entries, not days: a
+           completed Flip is its own entry, so a day with both
+           a normal and a Flip result contributes two entries
+           (normal first, Flip under it) and the pair can split
+           across pages — each page still shows at most 5 rows
+           and the total includes Flip entries. */
         var byDate = {};
         for (var i = 0; i < history.length; i++) {
           if (!byDate[history[i].date]) byDate[history[i].date] = [];
           byDate[history[i].date].push(history[i]); // normal first, Flip under it
         }
         var sgBase = dateFromKey(sgTodayKey()) || new Date();
-        var days = [];
+        var allEntries = [];
         for (var d = 0; d < 12 * 30; d++) {
           var day = new Date(sgBase.getFullYear(), sgBase.getMonth(), sgBase.getDate());
           day.setDate(day.getDate() - d);
           var key = dateKeyFor(day);
           if (key < puzzleBankStartKey) break;
-          if (byDate[key]) days.push(byDate[key]);
+          if (byDate[key]) {
+            for (var bx = 0; bx < byDate[key].length; bx++) allEntries.push(byDate[key][bx]);
+          }
         }
-        var pageCount = days.length ? Math.ceil(days.length / HISTORY_PAGE_SIZE) : 0;
+        var pageCount = allEntries.length ? Math.ceil(allEntries.length / HISTORY_PAGE_SIZE) : 0;
         if (historyPage >= pageCount) historyPage = Math.max(0, pageCount - 1);
         var startIdx = historyPage * HISTORY_PAGE_SIZE;
-        var endIdx = Math.min(days.length, startIdx + HISTORY_PAGE_SIZE);
-        var pageDays = days.slice(startIdx, endIdx);
+        var endIdx = Math.min(allEntries.length, startIdx + HISTORY_PAGE_SIZE);
+        var pageEntries = allEntries.slice(startIdx, endIdx);
         /* The page's rows. Screen 13's three lines — the date
            alone on line 1, the start → end words on line 2
            underneath, and the stats on line 3 underneath that.
@@ -4269,10 +4277,6 @@
            is filled in by paintRankPills() from the cache; a
            finished day whose rank hasn't arrived yet stays empty
            until the one call for this page lands. */
-        var pageEntries = [];
-        for (var pe = 0; pe < pageDays.length; pe++) {
-          for (var px = 0; px < pageDays[pe].length; px++) pageEntries.push(pageDays[pe][px]);
-        }
         var html = "";
         for (var idx = 0; idx < pageEntries.length; idx++) {
           var entry = pageEntries[idx];
@@ -4309,7 +4313,7 @@
           } else {
             var hasNewer = historyPage > 0;
             var hasOlder = historyPage < pageCount - 1;
-            pagerEl.innerHTML = '<div class="history-pager"><span class="pager-count">Showing <b>' + pageDays.length + "</b> of <b>" + days.length + "</b></span><span class=\"pager-btns\">" +
+            pagerEl.innerHTML = '<div class="history-pager"><span class="pager-count">Showing <b>' + pageEntries.length + "</b> of <b>" + allEntries.length + "</b></span><span class=\"pager-btns\">" +
               '<button class="pager-btn' + (hasNewer ? "" : " is-off") + '" type="button" data-page="newer"' + (hasNewer ? "" : " disabled") + ">&lsaquo; Newer</button>" +
               '<button class="pager-btn' + (hasOlder ? "" : " is-off") + '" type="button" data-page="older"' + (hasOlder ? "" : " disabled") + ">Older &rsaquo;</button>" +
               "</span></div>";
