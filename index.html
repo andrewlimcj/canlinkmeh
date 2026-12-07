@@ -255,10 +255,29 @@
       #dailyCard .card-tag { flex-wrap: nowrap; }
       #dailyCard #dailyRankPill { margin: 0 0 0 auto; }
 
-      /* Flip experiment (Screen 37): whole daily card turns over. */
-      .flip-scene { perspective: 1200px; margin: 0 0 18px; }
+      /* Flip experiment (Screen 37): whole daily card turns over.
+         Pressing Flip lifts the two words off the card on little
+         orange-edged pills, turns the card beneath them, then the
+         words cross to each other's places, flip edge-on and land
+         in each other's colours. About a second; pressing Flip on
+         the other side runs it back. Reduced motion: instant swap. */
+      .flip-scene { perspective: 1400px; margin: 0 0 18px; position: relative; }
       .flip-inner { display: grid; transform-style: preserve-3d; transition: transform .65s cubic-bezier(.22,1,.36,1); }
+      .flip-scene.flip-animating .flip-inner { transition: transform .48s cubic-bezier(.22,1,.36,1); }
       .flip-scene.is-flipped .flip-inner { transform: rotateY(180deg); }
+      .flip-scene.flip-words-off .pair .from,
+      .flip-scene.flip-words-off .finish-word-card { opacity: 0; }
+      .flip-float-layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; perspective: 700px; }
+      .flip-float-word {
+        position: absolute; margin: 0; padding: 3px 9px; line-height: 1.2; white-space: nowrap;
+        max-width: calc(100vw - 48px); overflow: hidden; text-overflow: ellipsis;
+        border: 1.5px solid transparent; border-radius: 999px; background: transparent;
+        transform-origin: center center; will-change: transform, opacity;
+      }
+      .flip-float-word.lifted {
+        background: #fffaf0; border-color: #e8a04c;
+        box-shadow: 0 14px 24px rgba(200, 90, 0, 0.20), 0 3px 7px rgba(90, 70, 20, 0.14);
+      }
       .flip-face { grid-area: 1 / 1; margin: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
       .flip-back { transform: rotateY(180deg); border-color: #f0c9a8; background: #fffaf3; }
       .flip-back .card-tag { color: var(--orange-ink); }
@@ -280,7 +299,7 @@
       .exp-flip-card p { font-size:13.5px; line-height:1.55; color:var(--ink-soft); margin:6px 0 0; }
       .exp-toggle { flex:none; border:1.5px solid var(--accent); background:transparent; color:var(--accent); border-radius:999px; padding:7px 12px; min-height:36px; font-weight:800; cursor:pointer; }
       .exp-toggle[aria-pressed="true"] { background:var(--accent); color:#fff; }
-      @media (prefers-reduced-motion: reduce) { .flip-inner { transition:none; } }
+      @media (prefers-reduced-motion: reduce) { .flip-inner { transition:none; } .flip-float-layer { display:none; } }
       .rank-slot { display: block; }
       .rank-slot:empty { display: none; }
       .history-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; }
@@ -3117,6 +3136,7 @@
          naturally separate best/official localStorage keys. */
       var FLIP_EXP_KEY = "canlinkmeh:exp:flip:v1";
       var flipCardFlipped = false;
+      var flipAnimating = false;
       var flipRankSupported = null; // null unknown, true/false from Worker mode echo
       function isFlipRace(race) { return !!(race && race.mode === "flip"); }
       function flipExpEnabled() {
@@ -3169,13 +3189,124 @@
           : '<svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today\'s puzzle';
         if (!unlocked && flipCardFlipped) setFlipSide(false);
       }
+      function flipPrefersReducedMotion() {
+        return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      }
+      function animatedToggleDailyFlip() {
+        var goingFlipped = !flipCardFlipped;
+        var scene = $("dailyFlipScene");
+        var startEl = $(goingFlipped ? "dailyStartWord" : "dailyFlipStartWord");
+        var finishEl = $(goingFlipped ? "dailyEndWord" : "dailyFlipEndWord");
+        if (!scene || !startEl || !finishEl || !startEl.textContent || !finishEl.textContent) {
+          setFlipSide(goingFlipped);
+          return;
+        }
+        flipAnimating = true;
+        scene.classList.add("flip-animating");
+        var sceneRect = scene.getBoundingClientRect();
+        var layer = document.createElement("div");
+        layer.className = "flip-float-layer";
+        layer.setAttribute("aria-hidden", "true");
+        scene.appendChild(layer);
+        function makeClone(el, other, arc) {
+          var r = el.getBoundingClientRect();
+          var o = other.getBoundingClientRect();
+          var cs = window.getComputedStyle(el);
+          var ocs = window.getComputedStyle(other);
+          var c = document.createElement("p");
+          c.className = "flip-float-word";
+          c.textContent = el.textContent;
+          c.style.left = (r.left - sceneRect.left - 10.5) + "px";
+          c.style.top = (r.top - sceneRect.top - 4.5) + "px";
+          c.style.fontFamily = cs.fontFamily;
+          c.style.fontSize = cs.fontSize;
+          c.style.fontWeight = cs.fontWeight;
+          c.style.letterSpacing = cs.letterSpacing;
+          c.style.color = cs.color;
+          c._arc = arc;
+          c._dy = o.top - r.top;
+          c._base = "translate(" + (arc * 0.35) + "px," + (c._dy - 12) + "px)";
+          c._landColor = ocs.color;
+          c._landSize = ocs.fontSize;
+          c._landWeight = ocs.fontWeight;
+          layer.appendChild(c);
+          return c;
+        }
+        var clones = [makeClone(startEl, finishEl, -7), makeClone(finishEl, startEl, 7)];
+        scene.classList.add("flip-words-off");
+        function later(fn, ms) { setTimeout(fn, ms); }
+        /* 1 — the words lift off the card. */
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            clones.forEach(function (c) {
+              c.classList.add("lifted");
+              c.style.transition = "transform 0.16s ease-out, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease";
+              c.style.transform = "translate(" + c._arc + "px,-14px) scale(1.05)";
+            });
+          });
+        });
+        /* 2 — the card turns over; the words cross to each other's places. */
+        later(function () {
+          setFlipSide(goingFlipped);
+          clones.forEach(function (c) {
+            c.style.transition = "transform 0.48s cubic-bezier(0.22, 1, 0.36, 1)";
+            c.style.transform = c._base + " scale(1.05)";
+          });
+        }, 160);
+        /* 3 — the words flip edge-on, then swap size, weight and colour
+           through Flip orange. */
+        later(function () {
+          clones.forEach(function (c) {
+            c.style.transition = "transform 0.11s ease-in";
+            c.style.transform = c._base + " scale(1.05) rotateX(88deg)";
+          });
+        }, 660);
+        later(function () {
+          clones.forEach(function (c) {
+            c.style.transition = "none";
+            c.style.transform = c._base + " rotateX(-88deg)";
+            c.style.fontSize = c._landSize;
+            c.style.fontWeight = c._landWeight;
+            c.style.color = "#c85a00";
+            c.style.boxShadow = "0 12px 22px rgba(200, 90, 0, 0.32), 0 3px 7px rgba(90, 70, 20, 0.14)";
+            void c.offsetWidth;
+            c.style.transition = "transform 0.13s ease-out, color 0.26s ease, box-shadow 0.2s ease";
+            c.style.transform = "translate(" + (c._arc * 0.35) + "px," + (c._dy - 8) + "px)";
+            c.style.color = c._landColor;
+          });
+        }, 780);
+        /* 4 — and land, the pills dissolving as they settle. */
+        later(function () {
+          clones.forEach(function (c) {
+            c.style.transition = "transform 0.14s ease-out, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease";
+            c.style.transform = "translate(0px," + c._dy + "px)";
+            c.style.backgroundColor = "transparent";
+            c.style.borderColor = "transparent";
+            c.style.boxShadow = "none";
+          });
+        }, 930);
+        later(function () {
+          scene.classList.remove("flip-words-off");
+          clones.forEach(function (c) {
+            c.style.transition = "opacity 0.09s ease";
+            c.style.opacity = "0";
+          });
+        }, 1000);
+        later(function () {
+          if (layer.parentNode) layer.parentNode.removeChild(layer);
+          scene.classList.remove("flip-animating");
+          scene.classList.remove("flip-words-off");
+          flipAnimating = false;
+        }, 1100);
+      }
       function toggleDailyFlip() {
-        if (!flipAvailable()) return;
+        if (!flipAvailable() || flipAnimating) return;
         if (!flipCardFlipped) {
           var normalOfficial = loadOfficial(DAILY);
           if (!normalOfficial || normalOfficial.outcome !== "finished") return;
         }
-        setFlipSide(!flipCardFlipped);
+        if (flipPrefersReducedMotion()) { setFlipSide(!flipCardFlipped); return; }
+        animatedToggleDailyFlip();
       }
       function startPastFlip(entry) {
         if (!flipAvailable() || !isValidPuzzleEntry(entry)) return;
