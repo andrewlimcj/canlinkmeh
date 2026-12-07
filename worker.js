@@ -61,6 +61,17 @@
 //                     hints, timeSeconds}. This de-anonymises that
 //                     one board position, so keep the key secret and
 //                     never call this from the game.
+//   - DELETE /admin/rank?date=YYYY-MM-DD&(rank=N|deviceId=...)[&mode=flip]
+//                     — admin only. Delete ONE ranking entry: the
+//                     entry at that rank, or that device's entry
+//                     (if both are given they must match). REQUIRES
+//                     admin key, same as DELETE /feedback. date
+//                     defaults to today (SGT). Returns {ok, date,
+//                     mode, rank, total, clicks, hints,
+//                     timeSeconds} with total after deletion; the
+//                     device ID is never echoed. Only that board
+//                     entry is removed — the experiments whitelist
+//                     and the other mode's board are untouched.
 //   - GET  /experiments?deviceId=... — is this device whitelisted
 //                     for experimental features? Reads the KV key
 //                     "experiments:whitelist" (a JSON array of device
@@ -86,9 +97,11 @@
 //   VPNs and carrier NAT will under-count; one person on two networks in a
 //   day will over-count. Good enough for a fun side project.
 //
-//   There is NO reset/delete endpoint on purpose: nothing public can wipe
-//   the counts. To reset, delete the keys in the Cloudflare dashboard
-//   (Workers & Pages -> KV -> your namespace) or via wrangler.
+//   There is NO public reset/delete endpoint on purpose: nothing public
+//   can wipe the counts. The only deletes are the admin-key ones above
+//   (one feedback entry, one ranking entry). To reset counts, delete
+//   the keys in the Cloudflare dashboard (Workers & Pages -> KV ->
+//   your namespace) or via wrangler.
 //
 // HOW TO DEPLOY (dashboard, no command line needed)
 //   1. Log in to https://dash.cloudflare.com/ -> Workers & Pages (left menu)
@@ -921,6 +934,91 @@ export default {
           rank,
           total: board.length,
           deviceId: entry.deviceId,
+          clicks: entry.clicks,
+          hints: entry.hints,
+          timeSeconds: entry.timeSeconds,
+        });
+      } catch (e) {
+        return json({ error: "rankings unavailable" }, 500);
+      }
+    }
+
+    // DELETE /admin/rank?date=YYYY-MM-DD&(rank=N|deviceId=...)[&mode=flip]
+    // — admin only. Delete ONE ranking entry from one day's board
+    // (the flip board with mode=flip; any other mode is a 400): the
+    // entry currently at rank N, or the given device's entry. If
+    // both rank and deviceId are given they must refer to the same
+    // entry. REQUIRES admin key: header X-Admin-Key must equal the
+    // FEEDBACK_ADMIN_KEY Worker secret, same as DELETE /feedback.
+    // date defaults to today (SGT). Returns {ok, date, mode, rank,
+    // total, clicks, hints, timeSeconds} where rank is the deleted
+    // entry's rank and total is the board size after deletion. The
+    // device ID is never echoed. Only that one board key is
+    // deleted — the experiments whitelist, the other mode's board,
+    // and every other entry are untouched. Never call from the game.
+    if (request.method === "DELETE" && url.pathname === "/admin/rank") {
+      const adminKey = env.FEEDBACK_ADMIN_KEY;
+      if (!adminKey) {
+        return json({ error: "admin is not configured — set the FEEDBACK_ADMIN_KEY secret in the Worker first" }, 503);
+      }
+      const supplied = request.headers.get("X-Admin-Key") || "";
+      if (supplied !== adminKey) {
+        return json({ error: "not authorized" }, 401);
+      }
+      const mode = parseRankMode(url.searchParams.get("mode"));
+      if (mode === null) {
+        return json({ error: "mode must be 'normal' or 'flip'" }, 400);
+      }
+      const date = url.searchParams.get("date") || todayStr();
+      if (!isRealDateStr(date)) {
+        return json({ error: "date must be a real date in YYYY-MM-DD form" }, 400);
+      }
+      if (date < RANK_LAUNCH_DATE) {
+        return json({ error: "rankings start 4 Dec 2026 — there is no board before then" }, 400);
+      }
+      if (date > todayStr()) {
+        return json({ error: "date is in the future" }, 400);
+      }
+      const rankParam = url.searchParams.get("rank");
+      const deviceId = (url.searchParams.get("deviceId") || "").trim();
+      let rank = null;
+      if (rankParam !== null && rankParam !== "") {
+        rank = Number(rankParam);
+        if (!Number.isInteger(rank) || rank < 1) {
+          return json({ error: "rank must be a whole number of 1 or more" }, 400);
+        }
+      }
+      if (deviceId && !isValidDeviceId(deviceId)) {
+        return json({ error: "a valid deviceId is required" }, 400);
+      }
+      if (rank === null && !deviceId) {
+        return json({ error: "rank or deviceId is required" }, 400);
+      }
+      try {
+        const board = await getRankBoard(env, date, mode);
+        let index = -1;
+        if (deviceId) {
+          index = board.findIndex((e) => e.deviceId === deviceId);
+          if (index === -1) {
+            return json({ error: "no entry for that device on the board" }, 404);
+          }
+          if (rank !== null && rank !== index + 1) {
+            return json({ error: "rank and deviceId do not match — that device is at rank " + (index + 1) }, 400);
+          }
+        } else {
+          index = rank - 1;
+          if (!board[index]) {
+            return json({ error: "no entry at rank " + rank + " — only " + board.length + " on the board" }, 404);
+          }
+        }
+        const entry = board[index];
+        await env.COUNTERS.delete(rankKeyPrefix(date, mode) + entry.deviceId);
+        return json({
+          ok: true,
+          date,
+          mode,
+          rank: index + 1,
+          total: board.length - 1,
           clicks: entry.clicks,
           hints: entry.hints,
           timeSeconds: entry.timeSeconds,
