@@ -6169,19 +6169,28 @@
         });
       }
 
-      /* Resolve a title through redirects to its canonical article title. */
-      function canonicalTitle(title) {
-        var params = { action: "query", format: "json", redirects: "1", titles: title };
+      /* Resolve a title through redirects to its canonical article
+         title, and collect every known redirect alias pointing at
+         it. A finish chip may use an alias (e.g. "Crystal Jade
+         Culinary Concept Holdings" for Crystal Jade); those chips
+         must still light up green as the FINISH. */
+      function canonicalTitleAndAliases(title) {
+        var params = { action: "query", format: "json", redirects: "1",
+                       prop: "redirects", rdnamespace: "0", rdlimit: "max",
+                       titles: title };
         function pick(data) {
           var pages = data && data.query && data.query.pages;
-          if (!pages) return title;
+          if (!pages) return { title: title, aliases: [] };
           var keys = Object.keys(pages);
-          if (!keys.length || keys[0] === "-1") return title;
-          return pages[keys[0]].title || title;
+          if (!keys.length || keys[0] === "-1") return { title: title, aliases: [] };
+          var page = pages[keys[0]] || {};
+          var aliases = (page.redirects || []).map(function (r) { return r.title; })
+            .filter(function (t) { return !!t; });
+          return { title: page.title || title, aliases: aliases };
         }
         return fetchWithTimeout(apiUrl(params), 10000).then(pick)
           .catch(function () { return jsonp(apiUrl(params), 10000).then(pick); })
-          .catch(function () { return title; });
+          .catch(function () { return { title: title, aliases: [] }; });
       }
 
       /* ---------- Main-body extraction ----------
@@ -7161,6 +7170,10 @@
         var n = normTitle(t);
         if (n === normTitle(state.race.targetTitle) ||
             n === normTitle(state.race.target)) return true;
+        var aliases = state.race.targetAliases || [];
+        for (var ai = 0; ai < aliases.length; ai++) {
+          if (n === normTitle(aliases[ai])) return true;
+        }
         /* Known alias: the finish chip may read the long form
            while the race target is the short form (or the other
            way round, once the target is canonicalised). Treat
@@ -7583,9 +7596,12 @@
         // then load the start article. The timer starts only when that
         // article is on screen (see loadArticle), so a slow connection
         // never eats into the player's time.
-        canonicalTitle(race.targetTitle).then(function (canon) {
+        canonicalTitleAndAliases(race.targetTitle).then(function (resolved) {
           if (run !== state.runId) return; // a newer run has taken over
-          state.race = Object.assign({}, race, { targetTitle: canon });
+          state.race = Object.assign({}, race, {
+            targetTitle: resolved.title,
+            targetAliases: resolved.aliases
+          });
           state.loading = false;
           loadArticle(race.start, false);
         });
