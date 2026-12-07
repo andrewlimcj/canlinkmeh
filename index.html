@@ -243,17 +243,18 @@
         display: inline-flex; align-items: center; gap: 6px; flex: none;
         background: transparent; border: 1.5px solid var(--accent); color: var(--accent);
         border-radius: 999px; padding: 7px 13px 7px 11px; min-height: 0;
-        font: inherit; font-size: 13.5px; font-weight: 800; line-height: 1.2; margin-top: 12px;
+        font: inherit; font-size: 13.5px; font-weight: 800; line-height: 1.2; margin: 0;
         cursor: pointer;
       }
       .card-rank-pill:active { background: var(--accent-soft); }
       .card-rank-pill .rank-icon { color: var(--accent); }
       .card-rank-pill[hidden] { display: none; }
-      /* Daily-card pill sits on the header line, right end (same pill,
-         only the position): the header is one flex line, the pill is
-         pushed to the right end and never wraps below it. */
-      #dailyCard .card-tag { flex-wrap: nowrap; }
-      #dailyCard #dailyRankPill { margin: 0 0 0 auto; }
+      /* Daily-card ranking pills sit below the primary/practice
+         button, right-aligned, so the date and Flip button have
+         the header line to themselves. The row collapses while
+         its pill is hidden. */
+      .daily-rank-row { display: flex; justify-content: flex-end; margin-top: 12px; }
+      .daily-rank-row:has(> .card-rank-pill[hidden]) { display: none; }
 
       /* Flip experiment (Screen 37): whole daily card turns over.
          Pressing Flip lifts the two words off the card on little
@@ -285,7 +286,7 @@
       .flip-btn[hidden] { display:none; }
       .flip-btn:disabled { opacity:.45; cursor:default; }
       .flip-btn .icon { width:15px; height:15px; }
-      #dailyCard .flip-btn + #dailyRankPill, #dailyFlipCard .flip-btn + #dailyFlipRankPill { margin-left:0; }
+      .flip-back .btn.primary { background:var(--orange-ink); }
       .card-rank-pill.flip-rank-pill { border-color:var(--dot-orange); color:var(--orange-ink); }
       .card-rank-pill.flip-rank-pill .rank-icon { color:var(--orange-ink); }
       .rank-card.flip-rank-card:not(.rank-card-first) { border-color:#f0c9a8; background:#fffaf3; }
@@ -2191,20 +2192,22 @@
 
         <div class="flip-scene" id="dailyFlipScene"><div class="flip-inner" id="dailyFlipInner">
         <div class="card flip-face flip-front" id="dailyCard">
-          <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyDate"></span><button class="flip-btn" id="dailyFlipBtn" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</button><button class="card-rank-pill" id="dailyRankPill" type="button" hidden></button></p>
+          <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyDate"></span><button class="flip-btn" id="dailyFlipBtn" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</button></p>
           <p class="pair"><span class="pair-start-lab">Start at</span><span class="from" id="dailyStartWord">Teh tarik</span><span class="pair-finish-lab">Finish at</span><span class="to finish-word-card" id="dailyEndWord">Haw Par Villa</span></p>
           <p class="blurb" id="dailyBlurb">The frothy pulled tea you order at the kopitiam. The colourful theme park in Pasir Panjang full of statues and old Chinese stories. On the surface they have nothing in common — your mission is to prove otherwise, one link at a time. The target word always appears in&nbsp;<strong>bold green</strong>, so it's easy to spot.</p>
           <p class="daily-best" id="dailyBest" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4" /><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4.5A2.5 2.5 0 0 0 7 11M17 6h2.5A2.5 2.5 0 0 1 17 11" /></svg><span id="dailyBestText"></span></p>
           <p class="daily-gaveup" id="dailyGaveUp" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5v-17" /><path d="M5 4.5h13l-2.6 4 2.6 4H5" /></svg><span id="dailyGaveUpText">You gave up on today's puzzle — but it's not over yet: you're welcome to try again.</span></p>
           <button class="btn primary block" id="playDaily"><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today's puzzle</button>
+          <div class="daily-rank-row"><button class="card-rank-pill" id="dailyRankPill" type="button" hidden></button></div>
           <button class="btn block btn-past" id="pastPuzzlesBtn" type="button" hidden>Past puzzles <span class="past-count" id="pastCount" aria-hidden="true"></span><span class="past-chev" aria-hidden="true">&rsaquo;</span></button>
         </div>
         <div class="card flip-face flip-back" id="dailyFlipCard" aria-hidden="true">
-          <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyFlipDate"></span><button class="flip-btn" id="dailyFlipBackBtn" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</button><button class="card-rank-pill flip-rank-pill" id="dailyFlipRankPill" type="button" hidden></button></p>
+          <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyFlipDate"></span><button class="flip-btn" id="dailyFlipBackBtn" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</button></p>
           <p class="pair"><span class="pair-start-lab">Start at</span><span class="from" id="dailyFlipStartWord"></span><span class="pair-finish-lab">Finish at</span><span class="to finish-word-card" id="dailyFlipEndWord"></span></p>
           <p class="blurb" id="dailyFlipBlurb"></p>
           <p class="daily-best" id="dailyFlipBest" hidden><span id="dailyFlipBestText"></span></p>
           <button class="btn primary block" id="playDailyFlip" type="button"><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today's puzzle</button>
+          <div class="daily-rank-row"><button class="card-rank-pill flip-rank-pill" id="dailyFlipRankPill" type="button" hidden></button></div>
         </div>
         </div></div>
 
