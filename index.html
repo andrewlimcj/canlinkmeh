@@ -320,36 +320,9 @@
       .flip-mode-tag { display:inline-flex; align-items:center; gap:6px; background:var(--orange-ink); color:#fff; border-radius:999px; padding:5px 11px; font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.1em; margin:10px 0 12px; }
       .past-row-wrap { position:relative; }
       .past-row-wrap .past-row { width:100%; }
-      .exp-flip-card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px 18px 18px; }
-      .exp-flip-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
-      .exp-pill { display:inline-flex; align-items:center; background:#fdf3d3; border:1px solid #ecd9a0; color:#8a6d1a; border-radius:999px; padding:5px 11px; font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; line-height:1.3; }
-      .exp-flip-card h3 { font-size:17.5px; font-weight:800; letter-spacing:-0.01em; line-height:1.3; margin:12px 0 0; }
-      .exp-flip-card p { font-size:14.5px; line-height:1.55; color:var(--ink-soft); margin:6px 0 0; }
-      .exp-flip-preview { display:flex; align-items:center; gap:8px; background:#f7f2e7; border:1px solid var(--line); border-radius:14px; padding:12px; margin:14px 0 2px; }
-      .exp-flip-mini { position:relative; flex:1 1 0; min-width:0; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 11px 11px; }
-      .exp-flip-mini.is-flipped { background:#fffaf3; border-color:#f0c9a3; }
-      .exp-flip-mini.is-flipped .exp-flip-mini-word { padding-right:44px; }
-      .exp-flip-mini-label { display:block; font-family:var(--mono); font-size:8.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); line-height:1.3; }
-      .exp-flip-mini-label.is-finish { color:var(--good-dark); margin-top:7px; }
-      .exp-flip-mini-word { display:block; font-size:14px; font-weight:800; letter-spacing:-0.01em; line-height:1.25; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-      .exp-flip-mini-word.is-finish { color:var(--good-dark); }
-      .exp-flip-mini-pill { position:absolute; top:8px; right:8px; display:inline-flex; align-items:center; gap:3px; background:#fff3e6; border:1px solid var(--dot-orange); color:var(--orange-ink); border-radius:999px; padding:2px 7px; font-size:9.5px; font-weight:800; line-height:1.3; }
-      .exp-flip-mini-pill .icon { width:10px; height:10px; }
-      .exp-flip-swap { flex:none; display:flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:var(--orange-ink); color:#fff; }
-      .exp-flip-swap .icon { width:16px; height:16px; }
-      @media (max-width: 380px) { .exp-flip-preview { gap:6px; padding:10px; } .exp-flip-mini { padding:9px; } .exp-flip-mini-word { font-size:12.5px; } .exp-flip-swap { width:26px; height:26px; } }
-      .exp-toggle { position:relative; flex:none; width:56px; height:32px; min-height:32px; border:1px solid #ddd2b8; background:#e9e1cc; border-radius:999px; padding:0; cursor:pointer; transition:background .2s ease, border-color .2s ease; }
-      .exp-toggle::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(28,36,48,.25); transition:transform .2s ease; }
-      .exp-toggle[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); }
-      .exp-toggle[aria-pressed="true"]::after { transform:translateX(24px); }
       .exp-more { border:1.5px dashed #d8cfae; border-radius:18px; padding:20px 18px; text-align:center; }
       .exp-more b { display:block; font-size:15px; font-weight:800; line-height:1.4; }
       .exp-more p { font-size:14px; line-height:1.55; color:var(--ink-soft); margin:6px 0 0; }
-      .exp-info { display:flex; gap:8px; font-size:13.5px; line-height:1.6; color:var(--ink-soft); margin:4px 2px 0; }
-      .exp-info .exp-info-icon { flex:none; color:var(--ink-faint); }
-      .exp-turnoff { width:100%; background:#fff; border:1px solid var(--line); border-radius:14px; padding:15px 18px; min-height:0; font:inherit; font-size:15.5px; font-weight:800; color:var(--ink); cursor:pointer; }
-      .exp-turnoff:disabled { opacity:.5; cursor:default; }
-      @media (prefers-reduced-motion: reduce) { .exp-toggle, .exp-toggle::after { transition:none; } }
       @media (prefers-reduced-motion: reduce) { .flip-inner { transition:none; } .flip-float-layer { display:none; } }
       .rank-slot { display: block; }
       .rank-slot:empty { display: none; }
@@ -1850,6 +1823,31 @@
       .wn-illus-sub { font-size: 12.5px; line-height: 1.45; color: var(--ink-faint); margin: 0 0 10px; }
       .wn-illus .link-group { margin: 0; }
       .wn-chip-highlight { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 800; box-shadow: 0 0 0 3px rgba(30, 99, 200, 0.28); }
+      /* What's new popup — Flip launch (Screen 38): same shell,
+         recoloured in Flip orange, mini card turning over. */
+      .modal-head.wn-flip-head { background: var(--orange-ink); }
+      .wn-flip-head .wn-spark { color: var(--orange-ink); }
+      .wn-title .orange { color: var(--orange-ink); }
+      .wn-bullets { margin: 0 0 16px; padding-left: 20px; color: var(--ink-soft); font-size: 14px; line-height: 1.55; }
+      .wn-bullets li { margin: 0 0 8px; }
+      .wn-bullets li::marker { color: var(--dot-orange); }
+      .wn-bullets b { color: var(--ink); }
+      .wn-flipstage { perspective: 900px; max-width: 302px; margin: 2px auto 0; }
+      .wn-minicard { display: grid; transform-style: preserve-3d; animation: wn-cardflip 7s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .wn-mini-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fff; border: 1px solid #e7dfca; border-radius: 14px; padding: 11px 13px 12px; box-shadow: 0 6px 16px rgba(90, 70, 20, 0.08); text-align: left; }
+      .wn-mini-back { background: #fffaf0; border-color: #e8b98a; transform: rotateY(180deg); }
+      .wn-mini-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 9px; }
+      .wn-mini-eyebrow { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); display: inline-flex; align-items: center; gap: 5px; }
+      .wn-mini-eyebrow.orange { color: var(--orange-ink); }
+      .wn-mini-pill { display: inline-flex; align-items: center; gap: 4px; background: var(--orange-ink); color: #fff; border-radius: 999px; padding: 3px 8px; font-size: 10px; font-weight: 800; line-height: 1.2; flex: none; }
+      .wn-mini-pill.back { background: #fff; color: var(--orange-ink); border: 1.5px solid var(--orange-ink); padding: 2px 8px; }
+      .wn-mini-label { font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; color: var(--ink-faint); margin: 0 0 1px; }
+      .wn-mini-label.green { color: var(--good-dark); }
+      .wn-mini-word { font-size: 16.5px; font-weight: 700; line-height: 1.2; margin: 0 0 8px; }
+      .wn-mini-word.finish { font-size: 17.5px; font-weight: 800; color: var(--good-dark); margin: 0; }
+      @keyframes wn-cardflip { 0%, 30% { transform: rotateY(0deg); } 47%, 80% { transform: rotateY(180deg); } 97%, 100% { transform: rotateY(360deg); } }
+      .btn.wn-flip-gotit { background: var(--orange-ink); }
+      @media (prefers-reduced-motion: reduce) { .wn-minicard { animation: none; } }
       #btsScreen .graph-sub { max-width: 62ch; }
       #btsScreen .bts-explain {
         background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
@@ -2686,33 +2684,10 @@
           <p class="hint-box">Experimental features aren&rsquo;t available on this device yet — they&rsquo;re being tried out with a small group first.</p>
         </div>
         <div id="expList">
-          <div class="exp-flip-card">
-            <div class="exp-flip-head"><span class="exp-pill">Experimental</span><button class="exp-toggle" id="expFlipToggle" type="button" aria-pressed="false" aria-label="Flip the daily puzzle"></button></div>
-            <h3>Flip the daily puzzle</h3>
-            <p>Play today&rsquo;s words in reverse with its own ranking.</p>
-            <div class="exp-flip-preview" role="img" aria-label="Illustration of the daily card flipping so the start and finish words swap places">
-              <div class="exp-flip-mini" aria-hidden="true">
-                <span class="exp-flip-mini-label">Start at</span>
-                <span class="exp-flip-mini-word">Kiasu</span>
-                <span class="exp-flip-mini-label is-finish">Finish at</span>
-                <span class="exp-flip-mini-word is-finish">Karung guni</span>
-              </div>
-              <span class="exp-flip-swap" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg></span>
-              <div class="exp-flip-mini is-flipped" aria-hidden="true">
-                <span class="exp-flip-mini-pill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</span>
-                <span class="exp-flip-mini-label">Start at</span>
-                <span class="exp-flip-mini-word">Karung guni</span>
-                <span class="exp-flip-mini-label is-finish">Finish at</span>
-                <span class="exp-flip-mini-word is-finish">Kiasu</span>
-              </div>
-            </div>
-          </div>
           <div class="exp-more">
             <b>More experiments will appear here.</b>
-            <p>This is the only one for now — new ideas will be added to this page as they are ready to try.</p>
+            <p>New ideas will be added to this page as they are ready to try.</p>
           </div>
-          <p class="exp-info"><span class="exp-info-icon" aria-hidden="true">&#9432;</span><span>Turn it off and the game is exactly as it is today. You can change this at any time — even mid-day.</span></p>
-          <button class="exp-turnoff" id="expFlipTurnOff" type="button" disabled>Turn it off</button>
         </div>
       </section>
 
@@ -2877,6 +2852,10 @@
           <button type="button" class="howto-close" id="changelogClose" aria-label="Close What's new"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         </div>
         <div class="howto-body changelog-body">
+          <h3>8 Dec 2026</h3>
+          <ul>
+            <li><strong>Flip is here</strong> — finish the daily puzzle, then tap Flip to play the same two words reversed, with its own ranking. Your streak is unchanged.</li>
+          </ul>
           <h3>7 Dec 2026</h3>
           <ul>
             <li><strong>“See also” links count now</strong> — Wikipedia’s related-topic lists now appear as tappable chips too, alongside links in the article text. Navboxes, references and external links still don’t count.</li>
@@ -2926,35 +2905,52 @@
       </div>
     </div>
 
-    <!-- ============ WHAT'S NEW POPUP — See also launch (Screen 35) ============
-         Shows once per user on the first home visit on or after 7 Dec 2026;
-         never before 7 Dec. Dismissing (Got it, ✕, overlay tap, Escape)
+    <!-- ============ WHAT'S NEW POPUP — Flip launch (Screen 38) ============
+         Shows once per user on the first home visit on or after 8 Dec 2026;
+         never before 8 Dec. Dismissing (Got it, ✕, overlay tap, Escape)
          sets a localStorage flag and it never shows again. No date badge. -->
     <div class="wn-overlay" id="wnOverlay" hidden>
       <div class="wn-modal" role="dialog" aria-modal="true" aria-labelledby="wnTitle">
-        <div class="modal-head">
+        <div class="modal-head wn-flip-head">
           <span class="wn-spark" aria-hidden="true">✦</span>
           <h2>What&rsquo;s new</h2>
           <button type="button" class="howto-close" id="wnClose" aria-label="Close What's new popup"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         </div>
         <div class="wn-body">
-          <h3 class="wn-title" id="wnTitle">&ldquo;See also&rdquo; links count <span class="blue">now</span></h3>
+          <h3 class="wn-title" id="wnTitle">Today&rsquo;s puzzle, <span class="orange">flipped</span></h3>
+          <p class="wn-lede">A second daily puzzle starts today: the <b>same two words, reversed</b> — start and finish swapped. But Wikipedia links don&rsquo;t run backwards, so the way back is a <b>whole different route</b>.</p>
           <div class="wn-illus" aria-hidden="true">
-            <p class="wn-illus-title">Singapore</p>
-            <p class="wn-illus-sub">A new link group on the article</p>
-            <div class="link-group">
-              <p class="group-head">See also</p>
-              <div class="chips">
-                <span class="chip wn-chip-highlight">Outline of Singapore</span>
-                <span class="chip">Index of Singapore-related articles</span>
+            <div class="wn-flipstage">
+              <div class="wn-minicard">
+                <div class="wn-mini-face wn-mini-front">
+                  <div class="wn-mini-top">
+                    <span class="wn-mini-eyebrow">DAILY PUZZLE · 8 DEC</span>
+                    <span class="wn-mini-pill"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3.5-3.5"/><path d="M20 17H7l3.5 3.5"/></svg>Flip</span>
+                  </div>
+                  <p class="wn-mini-label">START AT</p>
+                  <p class="wn-mini-word">Singapore Crocodile Farm</p>
+                  <p class="wn-mini-label green">FINISH AT</p>
+                  <p class="wn-mini-word finish">Crystal Jade</p>
+                </div>
+                <div class="wn-mini-face wn-mini-back">
+                  <div class="wn-mini-top">
+                    <span class="wn-mini-eyebrow orange"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3.5-3.5"/><path d="M20 17H7l3.5 3.5"/></svg>DAILY PUZZLE · 8 DEC</span>
+                    <span class="wn-mini-pill back"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3.5-3.5"/><path d="M20 17H7l3.5 3.5"/></svg>Flip</span>
+                  </div>
+                  <p class="wn-mini-label">START AT</p>
+                  <p class="wn-mini-word">Crystal Jade</p>
+                  <p class="wn-mini-label green">FINISH AT</p>
+                  <p class="wn-mini-word finish">Singapore Crocodile Farm</p>
+                </div>
               </div>
             </div>
           </div>
-          <p class="wn-lede">Wikipedia articles end with a <b>&ldquo;See also&rdquo; list of related topics</b>. From today, those links appear as tappable chips too, alongside links in the article text.</p>
-          <p class="wn-lede"><b>Why weren&rsquo;t they there before?</b> We treated &ldquo;See also&rdquo; as curated end matter, like navboxes and references, rather than part of the article text — partly to avoid related-topic shortcuts.</p>
-          <p class="wn-lede"><b>Why now?</b> A week of puzzles showed players hitting dead ends and odd table or list detours while the sensible hop sat in &ldquo;See also&rdquo;. Related topics are exactly what CanLinkMeh is about, so that hop should count.</p>
-          <p class="wn-note">Navboxes, references and external links still don&rsquo;t count.</p>
-          <button type="button" class="btn primary block" id="wnGotIt">Got it</button>
+          <ul class="wn-bullets">
+            <li><b>Unlocks after the daily.</b> Finish today&rsquo;s normal puzzle first — until then, the Flip&rsquo;s Play button stays locked.</li>
+            <li><b>A ranking of its own.</b> Flip finishes are ranked on a separate Flip board — your normal rank never mixes with it.</li>
+            <li><b>Your streak is safe.</b> Flip is a bonus puzzle: playing it, or skipping it, never changes your streak.</li>
+          </ul>
+          <button type="button" class="btn primary block wn-flip-gotit" id="wnGotIt">Got it</button>
         </div>
       </div>
     </div>
@@ -3208,20 +3204,16 @@
       var ICON_RESTART = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>';
       var ICON_SHARE = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7l4-3 4 3" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>';
 
-      /* ---------- Flip experiment (Screen 37) ----------
-         Whitelisted + toggled on in Experimental settings only.
+      /* ---------- Flip mode (Screen 37, launched 8 Dec 2026) ----------
+         Available to every player — no whitelist, no toggle.
          A flip race keeps id daily/past (so play/search/hints work
          unchanged) and carries mode:"flip"; reversed start/target
          naturally separate best/official localStorage keys. */
-      var FLIP_EXP_KEY = "canlinkmeh:exp:flip:v1";
       var flipCardFlipped = false;
       var flipAnimating = false;
       var flipRankSupported = null; // null unknown, true/false from Worker mode echo
       function isFlipRace(race) { return !!(race && race.mode === "flip"); }
-      function flipExpEnabled() {
-        try { return window.localStorage.getItem(FLIP_EXP_KEY) === "1"; } catch (e) { return false; }
-      }
-      function flipAvailable() { return !!(typeof expWhitelisted !== "undefined" && expWhitelisted && flipExpEnabled()); }
+      function flipAvailable() { return true; }
       function flipRaceForEntry(entry, id) {
         return {
           id: id, mode: "flip", date: entry.date,
@@ -6597,25 +6589,9 @@
         if (location.hash !== "#experiments") location.hash = "#experiments";
         showExp();
       }
-      function paintExpFlipToggle() {
-        var t = $("expFlipToggle"); if (!t) return;
-        var on = flipExpEnabled();
-        t.setAttribute("aria-pressed", on ? "true" : "false");
-        var off = $("expFlipTurnOff");
-        if (off) off.disabled = !on;
-      }
-      function setFlipExp(on) {
-        try { window.localStorage.setItem(FLIP_EXP_KEY, on ? "1" : "0"); } catch (e) {}
-        paintExpFlipToggle(); refreshFlipCard(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles();
-      }
       function expInit() {
         var back = $("expBackBtn");
         if (back) back.addEventListener("click", goHome);
-        var t = $("expFlipToggle");
-        if (t) t.addEventListener("click", function () { setFlipExp(!flipExpEnabled()); });
-        var off = $("expFlipTurnOff");
-        if (off) off.addEventListener("click", function () { setFlipExp(false); });
-        paintExpFlipToggle();
         checkExpWhitelisted().then(function () { mountExpFlask(); refreshFlipCard(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles(); });
       }
       /* The hint button's original markup, saved by the hint code
@@ -8856,10 +8832,7 @@
          point sets its hash (a real history entry, so the browser
          back button steps back through the pages); the single
          hashchange handler does the showing, so a refresh or a
-         shared link lands straight on the page. The Flip past page
-         stays behind the experimental gate (whitelisted + toggled
-         on): a direct link on any other device lands Home with the
-         hash cleared. */
+         shared link lands straight on the page. */
       function btsOpenViaHash() {
         if (location.hash === "#behind-the-scenes") return;
         location.hash = "#behind-the-scenes";
@@ -8877,16 +8850,9 @@
         if (location.hash === "#past-flip-puzzles") { showFlipPastRoute(); return; }
         location.hash = "#past-flip-puzzles";
       }
-      /* The whitelist check is async, so the Flip route waits for
-         it before showing anything (every screen starts hidden, so
-         a gated-out device never sees the page flash). If the hash
-         moved on while waiting, the newer route wins. */
       function showFlipPastRoute() {
-        checkExpWhitelisted().then(function () {
-          if (location.hash !== "#past-flip-puzzles") return;
-          if (flipAvailable()) { renderFlipPastPuzzles(); show("flipPast"); }
-          else goHome();
-        });
+        if (location.hash !== "#past-flip-puzzles") return;
+        renderFlipPastPuzzles(); show("flipPast");
       }
       window.addEventListener("hashchange", function () {
         if (location.hash === "#behind-the-scenes") { show("bts"); return; }
@@ -9833,15 +9799,15 @@ function btsInit(btsData) {
         if (e.key === "Escape") closeChangelog();
       });
 
-      /* ---------- What's New popup — See also launch (Screen 35) ----------
+      /* ---------- What's New popup — Flip launch (Screen 38) ----------
          Shows once per user on the first home visit on or after
-         WN_LAUNCH_DATE (7 Dec 2026), never before. The flag is set
+         WN_LAUNCH_DATE (8 Dec 2026), never before. The flag is set
          on every dismissal path (Got it, ✕, overlay tap, Escape) and
-         the popup never shows again. It replaces the retired search
-         popup (key canlinkmeh:whatsnew-search:v1) — this is a new
-         key, so it shows even to players who already saw that one. */
-      var WN_SEEN_KEY = "canlinkmeh:whatsnew-seealso:v1";
-      var WN_LAUNCH_DATE = "2026-12-07";
+         the popup never shows again. It replaces the See also popup
+         (key canlinkmeh:whatsnew-seealso:v1) — this is a new key, so
+         it shows even to players who already saw that one. */
+      var WN_SEEN_KEY = "canlinkmeh:whatsnew-flip:v1";
+      var WN_LAUNCH_DATE = "2026-12-08";
       var wnLastFocus = null;
       function wnSeen() {
         try { return !!window.localStorage.getItem(WN_SEEN_KEY); } catch (e) { return false; }
