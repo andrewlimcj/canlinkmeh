@@ -288,15 +288,11 @@
       .card-rank-pill.flip-rank-pill .rank-icon { color:var(--orange-ink); }
       .rank-card.flip-rank-card:not(.rank-card-first) { border-color:#f0c9a8; background:#fffaf3; }
       .rank-card.flip-rank-card:not(.rank-card-first) .rank-icon { color:var(--orange-ink); }
-      .past-flip-btn { position:absolute; right:12px; bottom:10px; z-index:2; display:inline-flex; align-items:center; gap:5px; background:#fff3e6; border:1.5px solid var(--dot-orange); color:var(--orange-ink); border-radius:999px; padding:5px 10px; min-height:30px; font:inherit; font-size:12.5px; font-weight:800; line-height:1.2; cursor:pointer; }
-      .past-flip-btn .icon { width:14px; height:14px; }
       /* Screen 37 play screen: solid orange FLIP MODE tag, left,
          after the steps trail and before the coach banner. */
       .flip-mode-tag { display:inline-flex; align-items:center; gap:6px; background:var(--orange-ink); color:#fff; border-radius:999px; padding:5px 11px; font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.1em; margin:10px 0 12px; }
       .past-row-wrap { position:relative; }
       .past-row-wrap .past-row { width:100%; }
-      .past-row-wrap.has-flip .past-action { padding-right:82px; }
-      .past-row-wrap.has-flip .past-chevron { display:none; }
       .exp-flip-card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px 18px 18px; }
       .exp-flip-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
       .exp-pill { display:inline-flex; align-items:center; background:#fdf3d3; border:1px solid #ecd9a0; color:#8a6d1a; border-radius:999px; padding:5px 11px; font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; line-height:1.3; }
@@ -5608,25 +5604,15 @@
           var d = dateFromKey(e.date);
           var status = pastStatusFor(e);
           var longDate = d ? d.toLocaleDateString("en-SG", { day: "numeric", month: "long" }) : e.date;
-          html += '<div class="past-row-wrap' + (flipAvailable() ? ' has-flip' : '') + '"><button type="button" class="past-row" data-past-date="' + esc(e.date) + '" aria-label="Replay ' +
+          html += '<div class="past-row-wrap"><button type="button" class="past-row" data-past-date="' + esc(e.date) + '" aria-label="Replay ' +
             esc(longDate) + ", " + esc(e.start) + " to " + esc(e.end) + ', in practice. ' + esc(status.aria) + '">' +
             '<span class="past-main"><span class="past-top"><span class="past-date">' + esc(d ? fmtDate(d) : e.date) + '</span>' +
             '<span class="past-status' + (status.cls ? " " + status.cls : "") + '">' + esc(status.text) + '</span></span>' +
             '<span class="past-route">' + esc(e.start) + ' <span class="past-arrow">&rarr;</span> <span class="past-finish">' + esc(e.end) + '</span></span>' +
             '<span class="past-action">Play in practice &rsaquo;</span></span>' +
-            '<span class="past-chevron" aria-hidden="true">&rsaquo;</span></button>' +
-            (flipAvailable() ? '<button type="button" class="past-flip-btn" data-past-flip-date="' + esc(e.date) + '" aria-label="Flip ' + esc(longDate) + ' puzzle in practice"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</button>' : '') + '</div>';
+            '<span class="past-chevron" aria-hidden="true">&rsaquo;</span></button></div>';
         });
         listEl.innerHTML = html;
-        var flipRows = listEl.querySelectorAll("[data-past-flip-date]");
-        for (var fr = 0; fr < flipRows.length; fr++) {
-          flipRows[fr].addEventListener("click", function () {
-            var date = this.getAttribute("data-past-flip-date");
-            for (var j = 0; j < allPuzzles.length; j++) {
-              if (allPuzzles[j].date === date) { startPastFlip(allPuzzles[j]); return; }
-            }
-          });
-        }
         var rows = listEl.querySelectorAll("[data-past-date]");
         for (var r = 0; r < rows.length; r++) {
           rows[r].addEventListener("click", function () {
