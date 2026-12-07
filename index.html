@@ -9999,15 +9999,23 @@ function btsInit(btsData) {
         return "It’s a useful bridge into " + ground + ", where broader connections can open up.";
       }
       /* Attach the bridge sentence to a hint rationale.
-         Stored dist rationales end with a generic warmer
-         sentence; that sentence is replaced by the bridge
-         so the hint stays two sentences. Hand-written
-         ideal-route rationales (one sentence, no generic
-         warmer ending) simply gain the bridge after them. */
+         Dist files with tailored bridges (7 Dec 2026
+         onwards) store the bridge as the rationale's
+         second sentence, opening with one of the tailored
+         starters below; those are shown as-is, never
+         replaced or duplicated. Older stored rationales
+         end with a generic warmer sentence, which is
+         replaced by the template bridge so the hint stays
+         two sentences. Hand-written ideal-route
+         rationales (one sentence, no generic warmer
+         ending) simply gain the template bridge. */
       function withDirectionalBridge(title, why, dist, sgRank) {
         if (!why || typeof why !== "string") return why;
         if (typeof dist === "number" && dist <= 0) return why;
         if (/useful bridge into|bridges into|sits in the right patch of topics/.test(why)) return why;
+        var lastSentence = why.trim().split(/\.\s+/).pop() || "";
+        if (/^(?:From here,|That ground|It opens onto|This corner|Around it,|The connections here|Its world|That setting|This patch|Here,)/.test(lastSentence) &&
+            !/\b(go narrower|narrow in|trade broad|start wide|broad pages|more specific pages are the way|smaller topics are the way)\b/i.test(lastSentence)) return why;
         var base = why.trim();
         var lastBreak = base.lastIndexOf(". ");
         if (lastBreak !== -1) {
