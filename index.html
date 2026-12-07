@@ -229,6 +229,12 @@
       .rank-row.you .rank-pos { color: var(--accent-ink); }
       .rank-row.you .rank-time { color: var(--accent-ink); }
       .rank-you-tag { flex: none; background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; border-radius: 999px; padding: 3px 8px; }
+      /* Flip board only: the player's own row highlights orange;
+         everything else (Home link, #1 green card) is unchanged. */
+      #rankScreen.is-flip .rank-row.you { background: #fff3e6; border-color: var(--dot-orange); }
+      #rankScreen.is-flip .rank-row.you .rank-pos { color: var(--orange-ink); }
+      #rankScreen.is-flip .rank-row.you .rank-time { color: var(--orange-ink); }
+      #rankScreen.is-flip .rank-you-tag { background: var(--orange-ink); }
       .rank-gap { text-align: center; font-size: 14px; letter-spacing: 3px; color: #b9ac8a; padding: 4px 0 2px; line-height: 1; margin: 0; }
       .rank-you-label { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--ink-faint); margin: 0 2px 6px; }
       .rank-you-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 6px 8px; margin: 0 0 12px; }
@@ -468,6 +474,8 @@
       }
       #rankBoardBody .cc-you-glow { box-shadow: 0 0 0 4px rgba(30, 99, 200, 0.22); }
       #rankBoardBody .cc-you-settled { box-shadow: 0 0 0 0 rgba(30, 99, 200, 0); transition: box-shadow 0.85s ease; }
+      #rankScreen.is-flip #rankBoardBody .cc-you-glow { box-shadow: 0 0 0 4px rgba(232, 113, 10, 0.22); }
+      #rankScreen.is-flip #rankBoardBody .cc-you-settled { box-shadow: 0 0 0 0 rgba(232, 113, 10, 0); }
       @media (prefers-reduced-motion: reduce) {
         #rankBoardBody .cc-item.cc-in { transition: none; }
         #rankBoardBody .cc-item.cc-you-pop { animation: none; }
@@ -5084,6 +5092,7 @@
         mode = rankModeNorm(mode);
         rankBoardDate = dateKey;
         rankBoardMode = mode;
+        if (rankScreen) rankScreen.classList.toggle("is-flip", mode === "flip");
         var entry = rankEntryFor(dateKey, mode);
         var titleEl = $("rankTitle"), subEl = $("rankSub"), bodyEl = $("rankBoardBody");
         var d = dateFromKey(dateKey);
