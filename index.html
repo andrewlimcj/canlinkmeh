@@ -284,6 +284,13 @@
       .flip-btn:disabled { opacity:.45; cursor:default; }
       .flip-btn .icon { width:15px; height:15px; }
       .flip-back .btn.primary { background:var(--orange-ink); margin-top:auto; }
+      .btn-past-flip { border:1.5px solid var(--dot-orange); background:#fffaf3; color:var(--orange-ink); }
+      .btn-past-flip .past-count { color:var(--orange-ink); }
+      .btn-past-flip .past-chev { color:var(--dot-orange); }
+      #flipPastScreen .back-link, #flipPastScreen .past-date, #flipPastScreen .past-action { color:var(--orange-ink); }
+      #flipPastScreen .past-page-title { color:var(--orange-ink); }
+      #flipPastScreen .past-row { border-color:#f0c9a8; background:#fffaf3; }
+      #flipPastScreen .past-chevron { color:var(--dot-orange); }
       .card-rank-pill.flip-rank-pill { border-color:var(--dot-orange); color:var(--orange-ink); }
       .card-rank-pill.flip-rank-pill .rank-icon { color:var(--orange-ink); }
       .rank-card.flip-rank-card:not(.rank-card-first) { border-color:#f0c9a8; background:#fffaf3; }
@@ -2205,6 +2212,7 @@
           <p class="blurb" id="dailyFlipBlurb"></p>
           <p class="daily-best" id="dailyFlipBest" hidden><span id="dailyFlipBestText"></span><button class="card-rank-pill flip-rank-pill" id="dailyFlipRankPill" type="button" hidden></button></p>
           <button class="btn primary block" id="playDailyFlip" type="button"><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today's puzzle</button>
+          <button class="btn block btn-past btn-past-flip" id="flipPastPuzzlesBtn" type="button" hidden>Past puzzles <span class="past-count" id="flipPastCount" aria-hidden="true"></span><span class="past-chev" aria-hidden="true">&rsaquo;</span></button>
         </div>
         </div></div>
 
@@ -2232,6 +2240,17 @@
         <h2 class="past-page-title">Past puzzles</h2>
         <p class="past-page-sub">Newest first. Tap any puzzle to replay it in <b>practice only</b> — it won't change your official result for that day. <b>Future puzzles never appear here</b>, so nothing is spoiled.</p>
         <div class="past-list" id="pastList"></div>
+        <p class="past-page-foot">A new row is added each morning, so this page just keeps scrolling as the days add up. Only days that have already been the daily are listed.</p>
+      </section>
+
+      <!-- ============ FLIP PAST PUZZLES ============ -->
+      <section id="flipPastScreen" hidden>
+        <div class="back-bar">
+          <button class="back-link" type="button" id="flipPastBackBtn"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> Home</button>
+        </div>
+        <h2 class="past-page-title">Past puzzles</h2>
+        <p class="past-page-sub">Newest first. Tap any puzzle to replay it reversed in <b>practice only</b> — it won't change your official result for that day. <b>Future puzzles never appear here</b>, so nothing is spoiled.</p>
+        <div class="past-list" id="flipPastList"></div>
         <p class="past-page-foot">A new row is added each morning, so this page just keeps scrolling as the days add up. Only days that have already been the daily are listed.</p>
       </section>
 
@@ -3205,7 +3224,7 @@
         }
         var play = $("playDailyFlip");
         if (play) play.innerHTML = official
-          ? '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>Practice again — won\'t count'
+          ? '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>Practice — won\'t count'
           : '<svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today\'s puzzle';
         if (!unlocked && flipCardFlipped) setFlipSide(false);
       }
@@ -3332,7 +3351,7 @@
         if (!flipAvailable() || !isValidPuzzleEntry(entry)) return;
         startRace(flipRaceForEntry(entry, "past"));
       }
-      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen"), graphScreen = $("graphScreen"), historyShareScreen = $("historyShareScreen"), btsScreen = $("btsScreen"), rankScreen = $("rankScreen"), expScreen = $("expScreen");
+      var homeScreen = $("homeScreen"), playScreen = $("playScreen"), finishScreen = $("finishScreen"), pastScreen = $("pastScreen"), flipPastScreen = $("flipPastScreen"), graphScreen = $("graphScreen"), historyShareScreen = $("historyShareScreen"), btsScreen = $("btsScreen"), rankScreen = $("rankScreen"), expScreen = $("expScreen");
 
       function fmtDate(d) {
         return d.toLocaleDateString("en-SG", { day: "numeric", month: "short" });
@@ -5623,6 +5642,57 @@
           });
         }
       }
+      function flipPastStatusFor(entry) {
+        var official = loadOfficial(flipRaceForEntry(entry, "past"));
+        if (official && official.outcome === "finished") {
+          return {
+            text: official.clicks + (official.clicks === 1 ? " click" : " clicks"), cls: "",
+            aria: "Official result " + official.clicks + (official.clicks === 1 ? " click." : " clicks.")
+          };
+        }
+        return { text: "Not played", cls: "muted", aria: "Not played." };
+      }
+      function renderFlipPastPuzzles() {
+        var btn = $("flipPastPuzzlesBtn");
+        var listEl = $("flipPastList");
+        if (!btn || !listEl) return;
+        var today = sgTodayKey();
+        var past = [];
+        for (var i = 0; i < allPuzzles.length; i++) {
+          var e = allPuzzles[i];
+          if (e.date >= today) continue;
+          if (DAILY && e.date === DAILY.date && e.start === DAILY.start && e.end === DAILY.target) continue;
+          past.push(e);
+        }
+        past.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+        btn.hidden = !flipAvailable() || past.length === 0;
+        if (!past.length) { listEl.innerHTML = ""; return; }
+        $("flipPastCount").textContent = "· " + past.length;
+        btn.setAttribute("aria-label", "Open the Flip Past puzzles page. " + past.length + (past.length === 1 ? " past puzzle." : " past puzzles."));
+        var html = "";
+        past.forEach(function (e) {
+          var d = dateFromKey(e.date);
+          var status = flipPastStatusFor(e);
+          var longDate = d ? d.toLocaleDateString("en-SG", { day: "numeric", month: "long" }) : e.date;
+          html += '<div class="past-row-wrap"><button type="button" class="past-row" data-flip-past-date="' + esc(e.date) + '" aria-label="Replay ' +
+            esc(longDate) + ", " + esc(e.end) + " to " + esc(e.start) + ', in practice. ' + esc(status.aria) + '">' +
+            '<span class="past-main"><span class="past-top"><span class="past-date">' + esc(d ? fmtDate(d) : e.date) + '</span>' +
+            '<span class="past-status' + (status.cls ? " " + status.cls : "") + '">' + esc(status.text) + '</span></span>' +
+            '<span class="past-route">' + esc(e.end) + ' <span class="past-arrow">&rarr;</span> <span class="past-finish">' + esc(e.start) + '</span></span>' +
+            '<span class="past-action">Play in practice &rsaquo;</span></span>' +
+            '<span class="past-chevron" aria-hidden="true">&rsaquo;</span></button></div>';
+        });
+        listEl.innerHTML = html;
+        var rows = listEl.querySelectorAll("[data-flip-past-date]");
+        for (var r = 0; r < rows.length; r++) {
+          rows[r].addEventListener("click", function () {
+            var date = this.getAttribute("data-flip-past-date");
+            for (var j = 0; j < allPuzzles.length; j++) {
+              if (allPuzzles[j].date === date) { startPastFlip(allPuzzles[j]); return; }
+            }
+          });
+        }
+      }
       /* Build the practice race for a past puzzle entry and start
          it on the normal play screen. The race carries its own
          date, ideal route and hint maps (built from the entry,
@@ -5972,6 +6042,7 @@
         if (screen !== "rank") cancelRankCascade();
         homeScreen.hidden = screen !== "home";
         pastScreen.hidden = screen !== "past";
+        if (flipPastScreen) flipPastScreen.hidden = screen !== "flipPast";
         graphScreen.hidden = screen !== "graph";
         btsScreen.hidden = screen !== "bts";
         historyShareScreen.hidden = screen !== "historyShare";
@@ -5989,7 +6060,7 @@
         // no logo and no back button in it.
         document.body.classList.toggle("playing", screen === "play");
         if (screen === "home") {
-          refreshDailyBest(); refreshHistory(); renderPastPuzzles(); refreshLiveStats(); refreshFlipCard();
+          refreshDailyBest(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles(); refreshLiveStats(); refreshFlipCard();
         }
         playScreen.classList.remove("is-scrolled");
         window.scrollTo(0, 0);
@@ -6276,7 +6347,7 @@
       }
       function setFlipExp(on) {
         try { window.localStorage.setItem(FLIP_EXP_KEY, on ? "1" : "0"); } catch (e) {}
-        paintExpFlipToggle(); refreshFlipCard(); renderPastPuzzles();
+        paintExpFlipToggle(); refreshFlipCard(); renderPastPuzzles(); renderFlipPastPuzzles();
       }
       function expInit() {
         var back = $("expBackBtn");
@@ -6286,7 +6357,7 @@
         var off = $("expFlipTurnOff");
         if (off) off.addEventListener("click", function () { setFlipExp(false); });
         paintExpFlipToggle();
-        checkExpWhitelisted().then(function () { mountExpFlask(); refreshFlipCard(); renderPastPuzzles(); });
+        checkExpWhitelisted().then(function () { mountExpFlask(); refreshFlipCard(); renderPastPuzzles(); renderFlipPastPuzzles(); });
       }
       /* The hint button's original markup, saved by the hint code
          below when it swaps the button to "Hint ✓". */
@@ -8430,7 +8501,7 @@
           migrateGaveUpUnlock();
           refreshDailyBest();
           refreshHistory();
-          renderPastPuzzles();
+          renderPastPuzzles(); renderFlipPastPuzzles();
           // Prefetch the start articles so the first load is faster
           // — most of a short game would otherwise be the spinner.
           prefetchStartArticles();
@@ -8446,6 +8517,8 @@
       if ($("playDailyFlip")) $("playDailyFlip").addEventListener("click", function () { var n = loadOfficial(DAILY); if (flipAvailable() && n && n.outcome === "finished") startRace(dailyFlipRace()); });
       if ($("dailyFlipRankPill")) $("dailyFlipRankPill").addEventListener("click", function () { openRankBoard(sgTodayKey(), "flip"); });
       $("pastPuzzlesBtn").addEventListener("click", function () { show("past"); });
+      if ($("flipPastPuzzlesBtn")) $("flipPastPuzzlesBtn").addEventListener("click", function () { if (flipAvailable()) { renderFlipPastPuzzles(); show("flipPast"); } });
+      if ($("flipPastBackBtn")) $("flipPastBackBtn").addEventListener("click", goHome);
       $("pastBackBtn").addEventListener("click", goHome);
       $("viewGraphBtn").addEventListener("click", graphOpenViaHash);
       $("graphBackBtn").addEventListener("click", goHome);
