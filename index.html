@@ -5752,7 +5752,7 @@
           rows[r].addEventListener("click", function () {
             var date = this.getAttribute("data-past-date");
             for (var j = 0; j < allPuzzles.length; j++) {
-              if (allPuzzles[j].date === date) { startPastPuzzle(allPuzzles[j]); return; }
+              if (allPuzzles[j].date === date) { history.replaceState(null, "", location.pathname + location.search); startPastPuzzle(allPuzzles[j]); return; }
             }
           });
         }
@@ -5803,7 +5803,7 @@
           rows[r].addEventListener("click", function () {
             var date = this.getAttribute("data-flip-past-date");
             for (var j = 0; j < allPuzzles.length; j++) {
-              if (allPuzzles[j].date === date) { startPastFlip(allPuzzles[j]); return; }
+              if (allPuzzles[j].date === date) { history.replaceState(null, "", location.pathname + location.search); startPastFlip(allPuzzles[j]); return; }
             }
           });
         }
@@ -8631,8 +8631,8 @@
       if ($("dailyFlipBackBtn")) $("dailyFlipBackBtn").addEventListener("click", toggleDailyFlip);
       if ($("playDailyFlip")) $("playDailyFlip").addEventListener("click", function () { var n = loadOfficial(DAILY); if (flipAvailable() && n && n.outcome === "finished") startRace(dailyFlipRace()); });
       if ($("dailyFlipRankPill")) $("dailyFlipRankPill").addEventListener("click", function () { openRankBoard(sgTodayKey(), "flip"); });
-      $("pastPuzzlesBtn").addEventListener("click", function () { show("past"); });
-      if ($("flipPastPuzzlesBtn")) $("flipPastPuzzlesBtn").addEventListener("click", function () { if (flipAvailable()) { renderFlipPastPuzzles(); show("flipPast"); } });
+      $("pastPuzzlesBtn").addEventListener("click", pastOpenViaHash);
+      if ($("flipPastPuzzlesBtn")) $("flipPastPuzzlesBtn").addEventListener("click", flipPastOpenViaHash);
       if ($("flipPastBackBtn")) $("flipPastBackBtn").addEventListener("click", goHome);
       $("pastBackBtn").addEventListener("click", goHome);
       $("viewGraphBtn").addEventListener("click", graphOpenViaHash);
@@ -8694,12 +8694,17 @@
       }
 
       /* Hash links: canlinkmeh.fyi/#behind-the-scenes,
-         canlinkmeh.fyi/#our-journey and canlinkmeh.fyi/#experiments.
+         canlinkmeh.fyi/#our-journey, canlinkmeh.fyi/#experiments,
+         canlinkmeh.fyi/#past-puzzles and
+         canlinkmeh.fyi/#past-flip-puzzles.
          These are the only hashes the game reads. Each page's entry
          point sets its hash (a real history entry, so the browser
          back button steps back through the pages); the single
          hashchange handler does the showing, so a refresh or a
-         shared link lands straight on the page. */
+         shared link lands straight on the page. The Flip past page
+         stays behind the experimental gate (whitelisted + toggled
+         on): a direct link on any other device lands Home with the
+         hash cleared. */
       function btsOpenViaHash() {
         if (location.hash === "#behind-the-scenes") return;
         location.hash = "#behind-the-scenes";
@@ -8708,11 +8713,33 @@
         if (location.hash === "#our-journey") return;
         location.hash = "#our-journey";
       }
+      function pastOpenViaHash() {
+        if (location.hash === "#past-puzzles") { renderPastPuzzles(); show("past"); return; }
+        location.hash = "#past-puzzles";
+      }
+      function flipPastOpenViaHash() {
+        if (!flipAvailable()) return;
+        if (location.hash === "#past-flip-puzzles") { showFlipPastRoute(); return; }
+        location.hash = "#past-flip-puzzles";
+      }
+      /* The whitelist check is async, so the Flip route waits for
+         it before showing anything (every screen starts hidden, so
+         a gated-out device never sees the page flash). If the hash
+         moved on while waiting, the newer route wins. */
+      function showFlipPastRoute() {
+        checkExpWhitelisted().then(function () {
+          if (location.hash !== "#past-flip-puzzles") return;
+          if (flipAvailable()) { renderFlipPastPuzzles(); show("flipPast"); }
+          else goHome();
+        });
+      }
       window.addEventListener("hashchange", function () {
         if (location.hash === "#behind-the-scenes") { show("bts"); return; }
         if (location.hash === "#our-journey") { show("graph"); return; }
         if (location.hash === "#experiments") { showExp(); return; }
-        if (!btsScreen.hidden || !graphScreen.hidden || !expScreen.hidden) show("home");
+        if (location.hash === "#past-puzzles") { renderPastPuzzles(); show("past"); return; }
+        if (location.hash === "#past-flip-puzzles") { showFlipPastRoute(); return; }
+        if (!btsScreen.hidden || !graphScreen.hidden || !expScreen.hidden || !pastScreen.hidden || (flipPastScreen && !flipPastScreen.hidden)) show("home");
       });
 
 function btsInit(btsData) {
@@ -11184,10 +11211,11 @@ function btsInit(btsData) {
         }
         if (reduced) { setStage(4); return; }
         /* A direct load onto a sub-page (#experiments, #our-journey,
-           #behind-the-scenes) opens on that page, so the home-page
-           flourish would only ghost over the wrong screen — settle
-           the wordmark at once instead. */
-        if (location.hash === "#experiments" || location.hash === "#our-journey" || location.hash === "#behind-the-scenes") { setStage(4); return; }
+           #behind-the-scenes, #past-puzzles, #past-flip-puzzles)
+           opens on that page, so the home-page flourish would only
+           ghost over the wrong screen — settle the wordmark at
+           once instead. */
+        if (location.hash === "#experiments" || location.hash === "#our-journey" || location.hash === "#behind-the-scenes" || location.hash === "#past-puzzles" || location.hash === "#past-flip-puzzles") { setStage(4); return; }
         setStage(0);
         setTimeout(function () { setStage(1); }, 800);
         setTimeout(function () { setStage(2); }, 1350);
@@ -11212,6 +11240,8 @@ function btsInit(btsData) {
       if (location.hash === "#behind-the-scenes") show("bts");
       else if (location.hash === "#our-journey") show("graph");
       else if (location.hash === "#experiments") showExp();
+      else if (location.hash === "#past-puzzles") { renderPastPuzzles(); show("past"); }
+      else if (location.hash === "#past-flip-puzzles") showFlipPastRoute();
       else show("home");
       // First home visit on or after 5 Dec gets the search popup once;
       // a deep-link landing on another page doesn't fire it (Home isn't
