@@ -1104,6 +1104,10 @@
       .article-title { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; margin: 0 0 4px; overflow-wrap: break-word; }
       .wiki-link { font-size: 13.5px; margin: 0; }
       .wiki-link a { color: var(--link); text-decoration: underline; font-weight: 600; }
+      .dyk-card { background: var(--cream); border: 1px solid var(--share-line); border-radius: 14px; padding: 12px 14px; margin: 10px 0 2px; }
+      .dyk-card h3 { font-size: 13px; font-weight: 800; letter-spacing: .02em; margin: 0 0 5px; color: var(--ink); }
+      .dyk-card p { font-size: 14px; line-height: 1.55; color: var(--article-ink); margin: 0 0 8px; }
+      .dyk-card .wiki-link { font-size: 13px; }
       .excerpt { color: var(--article-ink); font-size: 14.5px; line-height: 1.6; margin: 12px 0 18px; }
       mark.target-in-text { background: var(--good-bg); color: var(--good-dark); font-weight: 800; padding: 0 3px; border-radius: 4px; }
 
@@ -1431,7 +1435,7 @@
          would expose the wrap's 24px top padding instead. */
       #playTop { transition: transform .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, max-height .38s cubic-bezier(.22,1,.36,1), padding-top .38s ease-out, padding-bottom .38s ease-out, border-width .38s ease-out; max-height: 90px; overflow: hidden; }
       body.sb-searching #playTop { transform: translateY(-110%); opacity: 0; pointer-events: none; max-height: 0; padding-top: 0; padding-bottom: 0; border-width: 0; }
-      #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .excerpt {
+      #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .dyk-card, #articleArea .excerpt {
         overflow: hidden;
         transition: max-height .38s cubic-bezier(.22,1,.36,1), opacity .38s ease-out, transform .38s cubic-bezier(.22,1,.36,1), padding-top .38s ease-out, padding-bottom .38s ease-out, margin-top .38s ease-out, margin-bottom .38s ease-out, border-width .38s ease-out;
       }
@@ -1443,15 +1447,16 @@
       #clicksNote { max-height: 120px; }
       #articleArea .article-title { max-height: 120px; }
       #articleArea .wiki-link { max-height: 40px; }
+      #articleArea .dyk-card { max-height: 220px; }
       #articleArea .excerpt { max-height: 220px; }
       body.sb-searching #pathTrail, body.sb-searching #targetBanner, body.sb-searching #coachBox,
       body.sb-searching #practiceNote, body.sb-searching #pastPracticeEyebrow, body.sb-searching #clicksNote,
-      body.sb-searching #articleArea .article-title, body.sb-searching #articleArea .wiki-link, body.sb-searching #articleArea .excerpt {
+      body.sb-searching #articleArea .article-title, body.sb-searching #articleArea .wiki-link, body.sb-searching #articleArea .dyk-card, body.sb-searching #articleArea .excerpt {
         max-height: 0; opacity: 0; transform: translateY(-6px);
         padding-top: 0; padding-bottom: 0; margin-top: 0; margin-bottom: 0; border-width: 0;
       }
       @media (prefers-reduced-motion: reduce) {
-        #playTop, #sbActions, #sbSearch, #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .excerpt, .play-actions { transition: none; }
+        #playTop, #sbActions, #sbSearch, #pathTrail, #targetBanner, #coachBox, #practiceNote, #pastPracticeEyebrow, #clicksNote, #articleArea .article-title, #articleArea .wiki-link, #articleArea .dyk-card, #articleArea .excerpt, .play-actions { transition: none; }
       }
 
       /* ---------- Experimental settings page (Screen 27) ---------- */
@@ -2743,6 +2748,7 @@
             <li><strong>Give up removed</strong> — Restart tries again and Home leaves the run, so the extra button is gone. If you gave up today before this change, your official attempt is unlocked again.</li>
             <li><strong>Hints favour Singapore pages</strong> — when a Singapore-related page is nearly as close to the finish, the hint now points there instead of a less sensible detour.</li>
             <li><strong>Hints explain the bridge</strong> — hint reasons now say what kind of ground the suggested page leads into, without giving away the route.</li>
+            <li><strong>Did you know?</strong> — Singapore-related pages now carry a small extra fact beyond the article preview, so you can learn as you link.</li>
           </ul>
           <h3>5 Dec 2026</h3>
           <ul>
@@ -3049,7 +3055,8 @@
         runId: 0, loadFailed: false, pendingClick: false,
         accumulatedMs: 0, activeSince: null,
         isPractice: false, practiceOfficial: null,
-        hintDistMap: null, distFileLoaded: false
+        hintDistMap: null, distFileLoaded: false,
+        didYouKnow: null, didYouKnowPromise: null
       };
 
       var $ = function (id) { return document.getElementById(id); };
@@ -6525,6 +6532,38 @@
         return out;
       }
 
+      function didYouKnowKey(t) {
+        return normTitle(t).replace(/[^a-z0-9]+/g, " ").trim();
+      }
+      function didYouKnowHtml(current) {
+        var link = '<p class="wiki-link"><a href="https://en.wikipedia.org/wiki/' +
+          encodeURIComponent(current.replace(/ /g, "_")) + '" target="_blank" rel="noopener">Read the full article on Wikipedia</a></p>';
+        var blurb = state.didYouKnow ? state.didYouKnow[didYouKnowKey(current)] : null;
+        if (!blurb) return link;
+        return '<section class="dyk-card" aria-label="Did you know?"><h3>Did you know?</h3><p>' +
+          esc(blurb) + '</p>' + link + '</section>';
+      }
+      function loadDidYouKnow() {
+        if (state.didYouKnowPromise) return state.didYouKnowPromise;
+        state.didYouKnowPromise = fetch("assets/did-you-know.json", { credentials: "omit" }).then(function (res) {
+          if (!res.ok) throw new Error("no did-you-know data");
+          return res.json();
+        }).then(function (data) {
+          var map = {};
+          if (data && typeof data === "object") {
+            Object.keys(data).forEach(function (title) {
+              if (typeof data[title] === "string" && data[title].trim()) map[didYouKnowKey(title)] = data[title].trim();
+            });
+          }
+          state.didYouKnow = map;
+          var slot = $("dykSlot");
+          if (slot && slot.getAttribute("data-title")) slot.innerHTML = didYouKnowHtml(slot.getAttribute("data-title"));
+        }).catch(function () {
+          state.didYouKnow = {};
+        });
+        return state.didYouKnowPromise;
+      }
+
       function renderArticle(parse, body) {
         var current = parse.title;
         var uniqueLinks = {};
@@ -6544,8 +6583,7 @@
 
         var html = "";
         html += '<h2 class="article-title">' + esc(current) + '</h2>';
-        html += '<p class="wiki-link"><a href="https://en.wikipedia.org/wiki/' +
-          encodeURIComponent(current.replace(/ /g, "_")) + '" target="_blank" rel="noopener">Read the full article on Wikipedia</a></p>';
+        html += '<div id="dykSlot" data-title="' + esc(current) + '">' + didYouKnowHtml(current) + '</div>';
         if (body.excerpt) html += '<p class="excerpt">' + highlightTargetInText(esc(body.excerpt)) + '</p>';
 
         // The banner above the article carries the finish-on-page
@@ -6794,6 +6832,7 @@
         state.hintDistMap = null;
         state.distFileLoaded = false;
         loadDistancesForRace(race, run);
+        loadDidYouKnow();
         state.finished = false;
         state.currentTitle = null;
         state.startedAt = null;
