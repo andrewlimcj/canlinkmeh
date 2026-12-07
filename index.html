@@ -3248,8 +3248,8 @@
         var entry = currentPuzzle;
         var normalOfficial = loadOfficial(DAILY);
         var unlocked = !!(normalOfficial && normalOfficial.outcome === "finished");
-        if (btn) { btn.hidden = false; btn.disabled = !unlocked; btn.setAttribute("aria-label", unlocked ? "Flip today's puzzle" : "Flip unlocks after finishing today's puzzle"); btn.title = unlocked ? "Flip" : "Finish today's puzzle to unlock Flip"; }
-        if (backBtn) backBtn.hidden = false;
+        if (btn) { btn.hidden = false; btn.disabled = false; btn.setAttribute("aria-label", "Flip today's puzzle"); btn.title = "Flip"; }
+        if (backBtn) { backBtn.hidden = false; backBtn.disabled = false; backBtn.setAttribute("aria-label", "Flip today's puzzle back"); backBtn.title = "Flip"; }
         var dEl = $("dailyFlipDate"); if (dEl) { var pd = dateFromKey(entry.date); dEl.textContent = pd ? fmtDate(pd) : entry.date; }
         var sw = $("dailyFlipStartWord"); if (sw) sw.textContent = entry.end;
         var ew = $("dailyFlipEndWord"); if (ew) ew.textContent = entry.start;
@@ -3266,10 +3266,14 @@
           else bestWrap.hidden = true;
         }
         var play = $("playDailyFlip");
-        if (play) play.innerHTML = official
-          ? '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>Practice — won\'t count'
-          : '<svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today\'s puzzle';
-        if (!unlocked && flipCardFlipped) setFlipSide(false);
+        if (play) {
+          play.disabled = !unlocked;
+          play.innerHTML = !unlocked
+            ? 'Complete the normal puzzle first'
+            : official
+              ? '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>Practice — won\'t count'
+              : '<svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today\'s puzzle';
+        }
       }
       function flipPrefersReducedMotion() {
         return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -3383,10 +3387,6 @@
       }
       function toggleDailyFlip() {
         if (!flipAvailable() || flipAnimating) return;
-        if (!flipCardFlipped) {
-          var normalOfficial = loadOfficial(DAILY);
-          if (!normalOfficial || normalOfficial.outcome !== "finished") return;
-        }
         if (flipPrefersReducedMotion()) { setFlipSide(!flipCardFlipped); return; }
         animatedToggleDailyFlip();
       }
