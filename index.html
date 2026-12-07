@@ -168,6 +168,19 @@
       .history-stats { display: block; font-size: 13.5px; font-weight: 800; line-height: 1.45; color: var(--ink); margin: 2px 0 0; overflow-wrap: break-word; }
       .history-stats.is-gaveup { color: var(--danger); }
       .history-stats.is-empty { color: var(--ink-faint); font-weight: 600; }
+      /* A completed Flip is an extra orange row for the same day,
+         under that day's normal row — it never adds a streak day. */
+      .history-row.is-flip { border-color: #f0c9a8; background: #fffaf3; }
+      .history-row.is-flip .history-date { color: var(--orange-ink); }
+      .history-flip-tag {
+        display: inline-flex; align-items: center; margin-left: 8px; vertical-align: 2px;
+        background: var(--orange-ink); color: #fff; border-radius: 999px; padding: 2px 8px;
+        font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .1em;
+      }
+      .history-share-btn.is-flip { color: var(--orange-ink); }
+      .rank-snap-pill.is-flip { border-color: var(--dot-orange); color: var(--orange-ink); }
+      .rank-snap-pill.is-flip .rank-icon { color: var(--orange-ink); }
+      .rank-snap-pill.is-flip:active { background: #fff3e6; }
       /* Share icon (Screen 13) — a small, quiet button on the far
          right of every history row that has a result. Tapping it
          opens that day's share card page; rows with no result
@@ -3917,10 +3930,12 @@
             var e = arr[i];
             if (!e || typeof e.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) continue;
             if (e.outcome !== "finished" && e.outcome !== "gaveup") continue;
-            if (seen[e.date]) continue; // one entry per day — first one wins
-            seen[e.date] = 1;
+            var mode = e.mode === "flip" ? "flip" : "normal";
+            if (seen[e.date + ":" + mode]) continue; // one entry per day per mode — first one wins
+            seen[e.date + ":" + mode] = 1;
             out.push({
               date: e.date,
+              mode: mode,
               start: typeof e.start === "string" ? e.start : "",
               target: typeof e.target === "string" ? e.target : "",
               clicks: typeof e.clicks === "number" ? e.clicks : 0,
@@ -3949,7 +3964,7 @@
               path: Array.isArray(e.path) ? e.path : null
             });
           }
-          out.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+          out.sort(function (a, b) { if (a.date !== b.date) return a.date < b.date ? 1 : -1; return (a.mode === "flip" ? 1 : 0) - (b.mode === "flip" ? 1 : 0); });
           return out;
         } catch (e) { return []; }
       }
@@ -4036,7 +4051,7 @@
           var history = loadHistory();
           var historyGaveUp = false;
           for (var i = 0; i < history.length; i++) {
-            if (history[i].date === today && history[i].outcome === "gaveup" &&
+            if (history[i].date === today && history[i].mode !== "flip" && history[i].outcome === "gaveup" &&
                 history[i].start === DAILY.start && history[i].target === DAILY.target) {
               historyGaveUp = true;
             }
@@ -4058,7 +4073,7 @@
             var kept = [];
             for (var h = 0; h < history.length; h++) {
               var e = history[h];
-              if (e.date === today && e.outcome === "gaveup" &&
+              if (e.date === today && e.mode !== "flip" && e.outcome === "gaveup" &&
                   e.start === DAILY.start && e.target === DAILY.target) continue;
               kept.push(e);
             }
@@ -4067,15 +4082,21 @@
         } catch (e) { /* storage unavailable — nothing to migrate */ }
       }
       function recordHistory(race, result) {
-        if (!race || race.id !== "daily" || isFlipRace(race) || !result) return;
+        if (!race || race.id !== "daily" || !result) return;
+        var mode = isFlipRace(race) ? "flip" : "normal";
+        // Only a completed Flip joins the streak/history, as an
+        // extra entry for the same day (see refreshHistory: the
+        // streak and games-played counts stay day-based).
+        if (mode === "flip" && result.outcome !== "finished") return;
         try {
           var key = todayKey();
           var list = loadHistory();
           for (var i = 0; i < list.length; i++) {
-            if (list[i].date === key) return;
+            if (list[i].date === key && (list[i].mode === "flip" ? "flip" : "normal") === mode) return;
           }
           list.push({
             date: key,
+            mode: mode,
             start: race.start,
             target: race.target,
             clicks: result.clicks,
@@ -4086,7 +4107,7 @@
             path: result.path || null,
             savedAt: Date.now()
           });
-          list.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+          list.sort(function (a, b) { if (a.date !== b.date) return a.date < b.date ? 1 : -1; return (a.mode === "flip" ? 1 : 0) - (b.mode === "flip" ? 1 : 0); });
           saveHistoryList(list);
         } catch (e) { /* storage unavailable — history simply isn't kept */ }
       }
@@ -4096,26 +4117,68 @@
          reconstructed — their per-day keys only ever held today
          at the time — so history honestly starts from here. */
       function backfillHistoryFromOfficial() {
-        var official = loadOfficial(DAILY);
-        if (!official) return;
         var list = loadHistory();
-        var key = todayKey();
-        for (var i = 0; i < list.length; i++) {
-          if (list[i].date === key) return;
+        var changed = false;
+        function hasEntry(date, mode) {
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].date === date && (list[i].mode === "flip" ? "flip" : "normal") === mode) return true;
+          }
+          return false;
         }
-        list.push({
-          date: key,
-          start: DAILY.start,
-          target: DAILY.target,
-          clicks: official.clicks,
-          timeMs: official.timeMs,
-          hints: official.hints,
-          outcome: official.outcome,
-          hasStats: !!official.hasStats,
-          path: official.path || null,
-          savedAt: Date.now()
-        });
-        list.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+        var official = loadOfficial(DAILY);
+        var key = todayKey();
+        if (official && !hasEntry(key, "normal")) {
+          list.push({
+            date: key,
+            mode: "normal",
+            start: DAILY.start,
+            target: DAILY.target,
+            clicks: official.clicks,
+            timeMs: official.timeMs,
+            hints: official.hints,
+            outcome: official.outcome,
+            hasStats: !!official.hasStats,
+            path: official.path || null,
+            savedAt: Date.now()
+          });
+          changed = true;
+        }
+        /* Backfill completed Flip officials too — including one
+           finished before Flip joined the history (e.g. today's),
+           which lives only in its official localStorage record.
+           Existence of that record is the proof it was played, so
+           this does not depend on the experiment toggle/whitelist
+           having resolved yet. Future banked puzzles are skipped. */
+        var entries = (typeof allPuzzles !== "undefined" && Array.isArray(allPuzzles)) ? allPuzzles.slice() : [];
+        if (typeof currentPuzzle !== "undefined" && currentPuzzle && currentPuzzle.date) {
+          var haveCurrent = false;
+          for (var c = 0; c < entries.length; c++) { if (entries[c].date === currentPuzzle.date) haveCurrent = true; }
+          if (!haveCurrent) entries.push(currentPuzzle);
+        }
+        var today = sgTodayKey();
+        for (var e = 0; e < entries.length; e++) {
+          var entry = entries[e];
+          if (!entry || !entry.date || entry.date > today || hasEntry(entry.date, "flip")) continue;
+          var race = flipRaceForEntry(entry, entry.date === today ? "daily" : "past");
+          var flipOfficial = loadOfficial(race);
+          if (!flipOfficial || flipOfficial.outcome !== "finished") continue;
+          list.push({
+            date: entry.date,
+            mode: "flip",
+            start: race.start,
+            target: race.target,
+            clicks: flipOfficial.clicks,
+            timeMs: flipOfficial.timeMs,
+            hints: flipOfficial.hints,
+            outcome: "finished",
+            hasStats: !!flipOfficial.hasStats,
+            path: flipOfficial.path || null,
+            savedAt: Date.now()
+          });
+          changed = true;
+        }
+        if (!changed) return;
+        list.sort(function (a, b) { if (a.date !== b.date) return a.date < b.date ? 1 : -1; return (a.mode === "flip" ? 1 : 0) - (b.mode === "flip" ? 1 : 0); });
         saveHistoryList(list);
       }
       /* Days in a row played, counting today if played. If today
@@ -4155,7 +4218,12 @@
         if (!summaryEl || !listEl) return;
         backfillHistoryFromOfficial();
         var history = loadHistory();
-        var total = history.length;
+        /* Day-based counts: a Flip row is an extra entry for a
+           day already counted, so neither the streak nor the
+           games-played total grows because of it. */
+        var playedDays = {};
+        for (var pd = 0; pd < history.length; pd++) playedDays[history[pd].date] = 1;
+        var total = Object.keys(playedDays).length;
         var streak = computeStreak(history);
         if (total === 0) {
           summaryEl.textContent = "No games played yet — your streak starts today!";
@@ -4173,7 +4241,10 @@
            the first puzzle date: days before the bank began had
            no daily puzzle, so no row is invented for them. */
         var byDate = {};
-        for (var i = 0; i < history.length; i++) byDate[history[i].date] = history[i];
+        for (var i = 0; i < history.length; i++) {
+          if (!byDate[history[i].date]) byDate[history[i].date] = [];
+          byDate[history[i].date].push(history[i]); // normal first, Flip under it
+        }
         var sgBase = dateFromKey(sgTodayKey()) || new Date();
         var days = [];
         for (var d = 0; d < 12 * 30; d++) {
@@ -4198,22 +4269,28 @@
            is filled in by paintRankPills() from the cache; a
            finished day whose rank hasn't arrived yet stays empty
            until the one call for this page lands. */
+        var pageEntries = [];
+        for (var pe = 0; pe < pageDays.length; pe++) {
+          for (var px = 0; px < pageDays[pe].length; px++) pageEntries.push(pageDays[pe][px]);
+        }
         var html = "";
-        for (var idx = 0; idx < pageDays.length; idx++) {
-          var entry = pageDays[idx];
+        for (var idx = 0; idx < pageEntries.length; idx++) {
+          var entry = pageEntries[idx];
+          var isFlipEntry = entry.mode === "flip";
           var dayDate = dateFromKey(entry.date);
           var label = (entry.date === sgTodayKey() ? "Today · " : "") + (dayDate ? fmtDateWithYear(dayDate) : entry.date);
-          html += '<li class="history-row"><div class="history-main"><span class="history-date">' + esc(label) + "</span>";
+          html += '<li class="history-row' + (isFlipEntry ? " is-flip" : "") + '"><div class="history-main"><span class="history-date">' + esc(label) +
+            (isFlipEntry ? '<span class="history-flip-tag">Flip</span>' : "") + "</span>";
           if (entry.start && entry.target) {
             html += '<span class="history-route">' + esc(entry.start) + ' <span class="history-arrow" aria-hidden="true">&rarr;</span> <span class="history-finish">' + esc(entry.target) + "</span></span>";
           }
           html += '<span class="history-stats' + (entry.outcome === "gaveup" ? " is-gaveup" : "") + '">' + esc(historyResultText(entry)) + "</span>";
           if (entry.outcome === "finished") {
-            html += '<span class="rank-slot" data-rank-slot="' + esc(entry.date) + '"></span>';
+            html += '<span class="rank-slot" data-rank-slot="' + esc(entry.date) + '" data-rank-mode="' + (isFlipEntry ? "flip" : "normal") + '"></span>';
           }
           html += "</div>";
           if (entry.outcome === "finished") {
-            html += '<button type="button" class="history-share-btn" data-history-share="' + esc(entry.date) + '" aria-label="Share your result for ' + esc(label) + '">' + ICON_SHARE + "</button>";
+            html += '<button type="button" class="history-share-btn' + (isFlipEntry ? " is-flip" : "") + '" data-history-share="' + esc(entry.date) + '" data-history-share-mode="' + (isFlipEntry ? "flip" : "normal") + '" aria-label="Share your ' + (isFlipEntry ? "Flip " : "") + 'result for ' + esc(label) + '">' + ICON_SHARE + "</button>";
           }
           html += "</li>";
         }
@@ -4248,18 +4325,21 @@
         var shareBtns = listEl.querySelectorAll("[data-history-share]");
         for (var sb = 0; sb < shareBtns.length; sb++) {
           shareBtns[sb].addEventListener("click", function () {
-            openHistoryShare(this.getAttribute("data-history-share"));
+            openHistoryShare(this.getAttribute("data-history-share"), this.getAttribute("data-history-share-mode"));
           });
         }
         /* Fill the page's pills from the cache, then fetch the
            ranks of the finished days on this page in ONE call —
            only if one hasn't been made for them yet. */
-        var wantDates = [];
-        for (var w = 0; w < pageDays.length; w++) {
-          if (pageDays[w].outcome === "finished" && pageDays[w].date >= RANK_LAUNCH_DATE) wantDates.push(pageDays[w].date);
+        var wantDates = [], wantFlipDates = [];
+        for (var w = 0; w < pageEntries.length; w++) {
+          if (pageEntries[w].outcome === "finished" && pageEntries[w].date >= RANK_LAUNCH_DATE) {
+            (pageEntries[w].mode === "flip" ? wantFlipDates : wantDates).push(pageEntries[w].date);
+          }
         }
         paintRankPills();
         ensureRanksForDates(wantDates);
+        if (wantFlipDates.length && flipRankSupported !== false) ensureRanksForDates(wantFlipDates, "flip");
       }
 
       /* ---------- Live rankings (Screen 20) ----------
@@ -4638,12 +4718,12 @@
           "#" + rk.rank + " of " + rk.total +
           '<span class="pill-chev" aria-hidden="true">&rsaquo;</span>';
       }
-      function rankPillLabel(dateKey, rk) {
+      function rankPillLabel(dateKey, rk, mode) {
         var d = dateFromKey(dateKey);
         var when = dateKey === sgTodayKey()
           ? "today"
           : (d ? fmtDate(d) : dateKey);
-        return "See the " + when + " ranking board: you are number " + rk.rank + " of " + rk.total;
+        return "See the " + when + (mode === "flip" ? " Flip" : "") + " ranking board: you are number " + rk.rank + " of " + rk.total;
       }
       /* Fill every ranking pill currently on the home page from
          the cache: the rank slots inside the visible history
@@ -4656,16 +4736,17 @@
         for (var i = 0; i < slots.length; i++) {
           var slot = slots[i];
           var key = slot.getAttribute("data-rank-slot");
+          var slotMode = slot.getAttribute("data-rank-mode") === "flip" ? "flip" : "normal";
           if (key < RANK_LAUNCH_DATE) {
             slot.innerHTML = '<span class="rank-snap-line"><span class="rank-na-pill">Rankings not available</span></span>';
             continue;
           }
-          var rk = rankCache[key];
+          var rk = rankCache[rankCacheKey(key, slotMode)];
           if (!rk) { slot.innerHTML = ""; continue; }
-          slot.innerHTML = '<span class="rank-snap-line"><button class="rank-snap-pill" type="button" data-rank-open="' + esc(key) + '" aria-label="' + esc(rankPillLabel(key, rk)) + '">' + rankPillInner(key, rk) + "</button></span>";
+          slot.innerHTML = '<span class="rank-snap-line"><button class="rank-snap-pill' + (slotMode === "flip" ? " is-flip" : "") + '" type="button" data-rank-open="' + esc(key) + '" data-rank-open-mode="' + slotMode + '" aria-label="' + esc(rankPillLabel(key, rk, slotMode)) + '">' + rankPillInner(key, rk) + "</button></span>";
           var btn = slot.querySelector("[data-rank-open]");
           if (btn) {
-            btn.addEventListener("click", function () { openRankBoard(this.getAttribute("data-rank-open")); });
+            btn.addEventListener("click", function () { openRankBoard(this.getAttribute("data-rank-open"), this.getAttribute("data-rank-open-mode")); });
           }
         }
         var pill = $("dailyRankPill");
@@ -4673,7 +4754,7 @@
           var tKey = sgTodayKey();
           var tEntry = null;
           var hist = loadHistory();
-          for (var h = 0; h < hist.length; h++) { if (hist[h].date === tKey) { tEntry = hist[h]; break; } }
+          for (var h = 0; h < hist.length; h++) { if (hist[h].date === tKey && hist[h].mode !== "flip") { tEntry = hist[h]; break; } }
           var tRk = rankCache[tKey];
           if (tEntry && tEntry.outcome === "finished" && tKey >= RANK_LAUNCH_DATE && tRk) {
             pill.innerHTML = rankPillInner(tKey, tRk);
@@ -4834,7 +4915,7 @@
           return { date: dateKey, start: race.start, target: race.target, outcome: official.outcome, clicks: official.clicks, hints: official.hints, timeMs: official.timeMs };
         }
         var hist = loadHistory();
-        for (var j = 0; j < hist.length; j++) { if (hist[j].date === dateKey) return hist[j]; }
+        for (var j = 0; j < hist.length; j++) { if (hist[j].date === dateKey && hist[j].mode !== "flip") return hist[j]; }
         return null;
       }
       var rankBoardDate = null;
@@ -5437,7 +5518,7 @@
          card's challenge line, exactly as the finish card does.
          Null when the day's puzzle isn't in the bank. */
       function historyParFor(entry) {
-        if (!entry) return null;
+        if (!entry || entry.mode === "flip") return null; // banked par is the normal direction's
         for (var i = 0; i < allPuzzles.length; i++) {
           var p = allPuzzles[i];
           if (p.date === entry.date && p.start === entry.start && p.end === entry.target) return p.canFinishIn;
@@ -5454,7 +5535,7 @@
       function historyShareText(entry) {
         var d = dateFromKey(entry.date);
         var dateLabel = d ? fmtDateWithYear(d) : entry.date;
-        var head = "CanLinkMeh — " + dateLabel + "\n" + entry.start + " → " + entry.target + "\n";
+        var head = "CanLinkMeh — " + dateLabel + (entry.mode === "flip" ? " · Flip" : "") + "\n" + entry.start + " → " + entry.target + "\n";
         var foot = "Play today's puzzle · canlinkmeh.fyi";
         if (entry.outcome === "gaveup") {
           if (!entry.hasStats) return head + "Gave up" + "\n" + foot;
@@ -5503,8 +5584,8 @@
           giveUp: giveUp,
           loadFailed: false,
           noDots: true,
-          header: "CanLinkMeh — " + dateLabel,
-          kicker: "Daily puzzle · " + dateLabel,
+          header: "CanLinkMeh — " + dateLabel + (entry.mode === "flip" ? " · Flip" : ""),
+          kicker: (entry.mode === "flip" ? "Flip · " : "Daily puzzle · ") + dateLabel,
           dateLabel: dateLabel,
           start: entry.start,
           target: entry.target,
@@ -5544,11 +5625,12 @@
           el.textContent = text;
         }
       }
-      function openHistoryShare(dateKey) {
+      function openHistoryShare(dateKey, mode) {
+        mode = mode === "flip" ? "flip" : "normal";
         var list = loadHistory();
         var entry = null;
         for (var i = 0; i < list.length; i++) {
-          if (list[i].date === dateKey) { entry = list[i]; break; }
+          if (list[i].date === dateKey && (list[i].mode === "flip" ? "flip" : "normal") === mode) { entry = list[i]; break; }
         }
         if (!entry) return;
         historyShareEntry = entry;
@@ -5589,7 +5671,7 @@
         var history = loadHistory();
         for (var i = 0; i < history.length; i++) {
           var h = history[i];
-          if (h.date !== entry.date) continue;
+          if (h.date !== entry.date || h.mode === "flip") continue;
           if (h.start && h.target && (h.start !== entry.start || h.target !== entry.end)) continue;
           if (h.outcome === "gaveup") return { text: "Gave up", cls: "gaveup", aria: "Official result gave up." };
           return {
