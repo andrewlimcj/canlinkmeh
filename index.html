@@ -10181,7 +10181,7 @@ function btsInit(btsData) {
               var dist = (ideal.length - 1) - idealIdx;
               score = 900 - dist * 15;
               var nextOnRoute = ideal[idealIdx + 1] || null;
-              why = "It opens onto broader, better-connected ground, with plenty of onward links to explore.";
+              why = storedHintWhy(title) || "It opens onto broader, better-connected ground, with plenty of onward links to explore.";
             } else {
               var words = titleWords(title);
               var sharedWord = null, sharedVia = null;
@@ -10482,17 +10482,26 @@ function btsInit(btsData) {
         }
         return false;
       }
-      function safeHintWhy(title, why) {
-        if (why && !hintWhyLeaks(title, why)) return why;
+      function storedHintWhy(title) {
         var entry = state.hintDistMap ? state.hintDistMap[normTitle(title)] : null;
         var stored = entry && typeof entry[2] === "string" ? entry[2] : null;
-        if (stored && !hintWhyLeaks(title, stored)) return stored;
-        return "It opens onto broader, better-connected ground, with plenty of onward links to explore.";
+        return stored && !hintWhyLeaks(title, stored) ? stored : null;
+      }
+      function safeHintWhy(title, why) {
+        if (why && !hintWhyLeaks(title, why)) return why;
+        var stored = storedHintWhy(title);
+        if (stored) return stored;
+        var entry = state.hintDistMap ? state.hintDistMap[normTitle(title)] : null;
+        var dist = entry && typeof entry[0] === "number" ? entry[0] : null;
+        return directionalBridgeSentence(title, "", dist, singaporeHintRank(title, ""));
       }
 
       function withDirectionalBridge(title, why, dist, sgRank) {
         if (!why || typeof why !== "string") return why;
         if (typeof dist === "number" && dist <= 0) return why;
+        if (why.trim() === "It opens onto broader, better-connected ground, with plenty of onward links to explore.") {
+          return directionalBridgeSentence(title, why, dist, sgRank);
+        }
         if (/useful bridge into|bridges into|sits in the right patch of topics/.test(why)) return why;
         var lastSentence = why.trim().split(/\.\s+/).pop() || "";
         if (/^(?:From here,|That ground|It opens onto|This corner|Around it,|The connections here|Its world|That setting|This patch|Here,)/.test(lastSentence) &&
@@ -10693,7 +10702,7 @@ function btsInit(btsData) {
           chosenChip = hintChip;
           var whyMap = (state.race.id === "daily" || state.race.id === "past") ? raceHintWhyMap(state.race)
             : (state.race.id === "tutorial" ? TUT_HINT_WHY : null);
-          chosenWhy = (whyMap && whyMap[state.currentTitle]) || null;
+          chosenWhy = (whyMap && whyMap[state.currentTitle]) || storedHintWhy(next);
           if (!chosenWhy) {
             if (isTargetTitle(next)) {
               chosenWhy = "That's your finish — " + state.currentTitle + " links straight to " + state.race.target + ", so tapping it wins.";
