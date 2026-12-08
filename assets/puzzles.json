@@ -225,28 +225,126 @@
     "start": "Singapore Crocodile Farm"
   },
   {
-    "canFinishIn": 4,
+    "canFinishIn": 3,
     "clues": {
-      "end": "The campaign giving ex-offenders a second chance.",
-      "start": "The traditional coffee shop where you order kopi and kaya toast."
+      "start": "The large heartland town in the north named after a bridge.",
+      "end": "The museum in Kampong Glam celebrating Malay culture and heritage."
     },
     "date": "2026-12-09",
-    "end": "Yellow Ribbon Project",
-    "startBlurb": "The traditional coffee shop where you order kopi and kaya toast.",
-    "endBlurb": "The campaign giving ex-offenders a second chance.",
+    "end": "Malay Heritage Centre",
+    "startBlurb": "The large heartland town in the north named after a bridge.",
+    "endBlurb": "The museum in Kampong Glam celebrating Malay culture and heritage.",
     "hintWhys": {
-      "Kopitiam": "A kopitiam is a Singapore institution — start wide with Singapore.",
-      "Singapore": "Gardens by the Bay is one of Singapore's big attractions — look for the garden.",
-      "Gardens by the Bay": "The National Day Parade has been held at Gardens by the Bay — look for the parade.",
-      "National Day Parade": "The Yellow Ribbon Project is part of the National Day Parade — look for the campaign."
+      "Ang Mo Kio": "This town sits in a wider region of the island — zoom out to that ground.",
+      "North-East Region, Singapore": "Heritage bodies are linked from this region's ground — look for the board that runs museums.",
+      "National Heritage Board (Singapore)": "This board runs museums around the island — look among the cultural centres it oversees."
     },
     "route": [
-      "Kopitiam",
-      "Singapore",
-      "Gardens by the Bay",
-      "National Day Parade",
-      "Yellow Ribbon Project"
+      "Ang Mo Kio",
+      "North-East Region, Singapore",
+      "National Heritage Board (Singapore)",
+      "Malay Heritage Centre"
     ],
-    "start": "Kopitiam"
+    "start": "Ang Mo Kio"
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "start": "The Singapore snack chain famous for its curry puffs.",
+      "end": "The Hainanese coffee shop chain that began on Killiney Road."
+    },
+    "date": "2026-12-10",
+    "end": "Killiney Kopitiam",
+    "startBlurb": "The Singapore snack chain famous for its curry puffs.",
+    "endBlurb": "The Hainanese coffee shop chain that began on Killiney Road.",
+    "hintWhys": {
+      "Old Chang Kee": "Its snacks lead into wider food ground — look for another fried cake.",
+      "Turnip cake": "This dish belongs to a much bigger cuisine — zoom out to that.",
+      "Chinese cuisine": "Breakfast spreads are part of this food world — look for the toast with coconut jam.",
+      "Kaya toast": "Coffee shops serving this are gathered here — look among the named chains."
+    },
+    "route": [
+      "Old Chang Kee",
+      "Turnip cake",
+      "Chinese cuisine",
+      "Kaya toast",
+      "Killiney Kopitiam"
+    ],
+    "start": "Old Chang Kee"
+  },
+  {
+    "canFinishIn": 5,
+    "clues": {
+      "start": "The hands-on science museum in Jurong East.",
+      "end": "The local horror anthology series of spooky tales."
+    },
+    "date": "2026-12-11",
+    "end": "Incredible Tales",
+    "startBlurb": "The hands-on science museum in Jurong East.",
+    "endBlurb": "The local horror anthology series of spooky tales.",
+    "hintWhys": {
+      "Science Centre Singapore": "The people behind its founding lead onward — look for a founding father.",
+      "Toh Chin Chye": "He wrote something every Singaporean knows by heart — look for the anthem.",
+      "Majulah Singapura": "Broadcasters carry the anthem to the nation — look for the media company.",
+      "Mediacorp": "Its channels and their programmes are listed — look for a channel's programme list.",
+      "List of programmes broadcast by Mediacorp 5": "Spooky local stories sit among these programmes — look for the horror series."
+    },
+    "route": [
+      "Science Centre Singapore",
+      "Toh Chin Chye",
+      "Majulah Singapura",
+      "Mediacorp",
+      "List of programmes broadcast by Mediacorp 5",
+      "Incredible Tales"
+    ],
+    "start": "Science Centre Singapore"
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "start": "The wavy pedestrian bridge linking Mount Faber and Telok Blangah Hill.",
+      "end": "The water theme park in Pasir Ris with slides and a wave pool."
+    },
+    "date": "2026-12-12",
+    "end": "Wild Wild Wet",
+    "startBlurb": "The wavy pedestrian bridge linking Mount Faber and Telok Blangah Hill.",
+    "endBlurb": "The water theme park in Pasir Ris with slides and a wave pool.",
+    "hintWhys": {
+      "Henderson Waves": "This bridge lands on a well-known hill — head for that high ground.",
+      "Mount Faber": "Visitors flock to this hill — zoom out to the visitor economy.",
+      "Tourism in Singapore": "Attractions are gathered on this ground — look for a big animal attraction.",
+      "Marine Life Park": "Water attractions sit side by side here — look for the theme park."
+    },
+    "route": [
+      "Henderson Waves",
+      "Mount Faber",
+      "Tourism in Singapore",
+      "Marine Life Park",
+      "Wild Wild Wet"
+    ],
+    "start": "Henderson Waves"
+  },
+  {
+    "canFinishIn": 3,
+    "clues": {
+      "start": "The east-side neighbourhood known for Peranakan heritage and laksa.",
+      "end": "The Singapore singer known for 'Home', the National Day song."
+    },
+    "date": "2026-12-13",
+    "end": "Kit Chan",
+    "startBlurb": "The east-side neighbourhood known for Peranakan heritage and laksa.",
+    "endBlurb": "The Singapore singer known for 'Home', the National Day song.",
+    "hintWhys": {
+      "Katong": "This neighbourhood's heritage community leads onward — look for that community.",
+      "Peranakan Chinese": "A famous musician comes from this community — look for the singer-songwriter.",
+      "Dick Lee": "He wrote songs for other local singers — look among the names he worked with."
+    },
+    "route": [
+      "Katong",
+      "Peranakan Chinese",
+      "Dick Lee",
+      "Kit Chan"
+    ],
+    "start": "Katong"
   }
 ]
