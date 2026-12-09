@@ -6955,7 +6955,13 @@
           "</ul></div>";
       }
       function leagueSavedNickname() {
-        try { return localStorage.getItem("canlinkmeh:league-nickname") || ""; } catch (e) { return ""; }
+        try {
+          var saved = localStorage.getItem("canlinkmeh:league-nickname");
+          if (saved) return saved;
+        } catch (e) {}
+        var leagues = (leagueMine && leagueMine.leagues) || [];
+        for (var i = 0; i < leagues.length; i++) if (leagues[i].myNickname) return leagues[i].myNickname;
+        return "";
       }
       function leagueRememberNickname(nick) {
         try { localStorage.setItem("canlinkmeh:league-nickname", nick); } catch (e) {}
