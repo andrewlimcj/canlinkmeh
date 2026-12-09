@@ -6954,9 +6954,15 @@
           "<li>Late joiners start on <b>0 points</b>. Every league ends and a winner is declared.</li>" +
           "</ul></div>";
       }
+      function leagueSavedNickname() {
+        try { return localStorage.getItem("canlinkmeh:league-nickname") || ""; } catch (e) { return ""; }
+      }
+      function leagueRememberNickname(nick) {
+        try { localStorage.setItem("canlinkmeh:league-nickname", nick); } catch (e) {}
+      }
       function leagueNicknameField(id) {
         return '<label class="fb-field-label" for="' + id + '">Your nickname <span>— shown on the league board</span></label>' +
-          '<input class="fb-input" id="' + id + '" type="text" maxlength="20" autocomplete="off" placeholder="e.g. KopiKing" />';
+          '<input class="fb-input" id="' + id + '" type="text" maxlength="20" autocomplete="off" placeholder="e.g. KopiKing" value="' + esc(leagueSavedNickname()) + '" />';
       }
       function leagueValidateNickname(nick) {
         if (nick.length < 2 || nick.length > 20) return "Nickname must be 2–20 characters.";
@@ -7043,6 +7049,7 @@
           leagueApi("/league/create", { method: "POST", body: {
             deviceId: getDeviceId(), name: name, nickname: nick, durationDays: duration } })
             .then(function (d) {
+              leagueRememberNickname(nick);
               leagueMarkMember();
               leagueRememberInvite(d.league.id, d.inviteCode);
               leagueRememberCreator(d.league.id);
@@ -7140,6 +7147,7 @@
             leagueSetBusy(btn, true, "Joining…");
             leagueApi("/league/join", { method: "POST", body: { deviceId: getDeviceId(), code: code, nickname: nick } })
               .then(function (res) {
+                leagueRememberNickname(nick);
                 leagueMarkMember();
                 leagueRememberInvite(res.league.id, code);
                 leagueMine = null;
@@ -7182,6 +7190,7 @@
             leagueSetBusy(btn, true, "Joining…");
             leagueApi("/league/singapore/join", { method: "POST", body: { deviceId: getDeviceId(), nickname: nick } })
               .then(function (res) {
+                leagueRememberNickname(nick);
                 leagueMarkMember();
                 leagueMine = null; leagueSg = null;
                 leagueShowJoined(res.league, true);
