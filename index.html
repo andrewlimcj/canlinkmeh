@@ -2321,6 +2321,12 @@
       .league-emoji-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px rgba(30,99,200,.25); color: var(--accent-ink); }
       .card p.league-emoji-preview { margin: 24px 0 0; padding: 14px 16px; background: var(--accent-soft); border: 1.5px solid #c9daf5; border-radius: 12px; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
       .league-emoji-preview b { color: var(--ink); }
+      .league-identity-strip { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 14px; padding: 11px 13px; margin: 0 0 12px; }
+      .league-identity-strip .league-identity-main { flex: 1; min-width: 0; font-size: 14.5px; }
+      .league-identity-strip .league-identity-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 1px; }
+      .league-identity-strip .btn { flex: none; padding: 8px 13px; font-size: 13.5px; }
+      .league-emoji-saved { margin: 0 0 12px; }
+      .league-change-emoji-card { margin: 0 0 12px; }
       .league-row-main { flex: 1; min-width: 0; }
       .league-row-name { display: block; font-size: 14.5px; font-weight: 700; overflow-wrap: break-word; }
       .league-row-sub { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 1px; }
@@ -7011,6 +7017,8 @@
       var leagueHomeLoading = false;
       var leagueBoardData = null;
       var leagueBoardTab = "overall";
+      var leagueEmojiChangeOpen = false;
+      var leagueEmojiSavedFor = null;
       var leagueCascadeArmed = false;
       var leagueCascade = { playing: false, timers: [] };
       var leagueWinnerArmed = false;   // trophy pop, fresh board open only
@@ -7424,8 +7432,8 @@
         { name: "Places", ids: SG_EMOJI_IDS.slice(12, 22) },
         { name: "Culture", ids: SG_EMOJI_IDS.slice(22, 30) }
       ];
-      function leagueNicknameField(id) {
-        var selected = leagueSavedEmoji();
+      function leagueEmojiPickerHtml(id, selected) {
+        if (SG_EMOJI_IDS.indexOf(selected) < 0) selected = SG_EMOJI_IDS[0];
         var groups = SG_EMOJI_CATEGORIES.map(function (cat) {
           var buttons = cat.ids.map(function (eid) {
             return '<button type="button" class="league-emoji-btn" data-emoji="' + eid + '" aria-pressed="' + (eid === selected) +
@@ -7435,25 +7443,27 @@
           return '<p class="league-emoji-cat">' + cat.name + "</p>" +
             '<div class="league-emoji-grid" role="group" aria-label="Choose an SG emoji: ' + cat.name + '">' + buttons + "</div>";
         }).join("");
-        return '<label class="fb-field-label" for="' + id + '">Your nickname <span>— shown on the league board</span></label>' +
-          '<input class="fb-input" id="' + id + '" type="text" maxlength="20" autocomplete="off" placeholder="e.g. John" value="' + esc(leagueSavedNickname()) + '" />' +
-          '<div class="league-emoji-picker" id="' + id + 'EmojiPicker" data-selected="' + esc(selected) + '">' +
+        return '<div class="league-emoji-picker" id="' + id + 'EmojiPicker" data-selected="' + esc(selected) + '">' +
           '<span class="fb-field-label">SG emoji <span>— behind your nickname</span></span>' +
           groups +
           '<p class="league-emoji-preview" id="' + id + 'EmojiPreview" role="status"></p></div>';
+      }
+      function leagueNicknameField(id) {
+        return '<label class="fb-field-label" for="' + id + '">Your nickname <span>— shown on the league board</span></label>' +
+          '<input class="fb-input" id="' + id + '" type="text" maxlength="20" autocomplete="off" placeholder="e.g. John" value="' + esc(leagueSavedNickname()) + '" />' +
+          leagueEmojiPickerHtml(id, leagueSavedEmoji());
       }
       function leagueSelectedEmoji(id) {
         var picker = $(id + "EmojiPicker");
         return picker ? (picker.getAttribute("data-selected") || SG_EMOJI_IDS[0]) : leagueSavedEmoji();
       }
-      function leagueWireNickname(id) {
-        var input = $(id), picker = $(id + "EmojiPicker"), preview = $(id + "EmojiPreview");
-        if (!input || !picker || !preview) return;
+      function leagueWireEmojiPicker(id, nickFn) {
+        var picker = $(id + "EmojiPicker"), preview = $(id + "EmojiPreview");
+        if (!picker || !preview) return;
         var render = function () {
-          var nick = input.value.trim().replace(/\s+/g, " ") || "John";
+          var nick = nickFn() || "John";
           preview.innerHTML = "On the board: <b>" + leagueNameHtml(nick, leagueSelectedEmoji(id)) + "</b>";
         };
-        input.addEventListener("input", render);
         var btns = picker.querySelectorAll("[data-emoji]");
         for (var i = 0; i < btns.length; i++) btns[i].addEventListener("click", function () {
           picker.setAttribute("data-selected", this.getAttribute("data-emoji") || "");
@@ -7461,6 +7471,15 @@
           render();
         });
         render();
+        return render;
+      }
+      function leagueWireNickname(id) {
+        var input = $(id);
+        if (!input) return;
+        var render = leagueWireEmojiPicker(id, function () {
+          return input.value.trim().replace(/\s+/g, " ");
+        });
+        if (render) input.addEventListener("input", render);
       }
       function leagueValidateNickname(nick) {
         if (nick.length < 2 || nick.length > 20) return "Nickname must be 2–20 characters.";
@@ -7944,8 +7963,53 @@
         };
         renderInitial();
       }
+      function leagueWireChangeEmoji(l, myNick) {
+        var btn = $("leagueChangeEmojiBtn");
+        if (!btn || l.status === "finished") return;
+        btn.addEventListener("click", function () {
+          leagueEmojiChangeOpen = !leagueEmojiChangeOpen;
+          if (leagueEmojiChangeOpen) leagueEmojiSavedFor = null;
+          leagueCascadeArmed = false;
+          leagueRenderBoard();
+        });
+        if (!leagueEmojiChangeOpen) return;
+        leagueWireEmojiPicker("leagueChangeNick", function () { return myNick; });
+        var cancel = $("leagueChangeEmojiCancel");
+        if (cancel) cancel.addEventListener("click", function () {
+          leagueEmojiChangeOpen = false;
+          leagueCascadeArmed = false;
+          leagueRenderBoard();
+        });
+        var save = $("leagueChangeEmojiSave");
+        if (save) save.addEventListener("click", function () {
+          var emoji = leagueSelectedEmoji("leagueChangeNick");
+          leagueSetBusy(save, true, "Saving…");
+          leagueApi("/league/emoji", { method: "POST", body: { deviceId: getDeviceId(), id: l.id, emoji: emoji } })
+            .then(function (res) {
+              var d = leagueBoardData;
+              if (d) {
+                if (res.league) d.league = res.league;
+                else d.league.myEmoji = emoji;
+                (d.overall || []).forEach(function (r) { if (r.isMe) r.emoji = emoji; });
+                ((d.today && d.today.entries) || []).forEach(function (r) { if (r.isMe) r.emoji = emoji; });
+              }
+              leagueMine = null;
+              leagueEmojiChangeOpen = false;
+              leagueEmojiSavedFor = l.id;
+              leagueCascadeArmed = false;
+              leagueRenderBoard();
+              refreshLeagueHome();
+            }).catch(function (err) {
+              leagueSetBusy(save, false);
+              var e = $("leagueChangeEmojiError");
+              if (e) e.innerHTML = leagueErrorHtml(err);
+            });
+        });
+      }
       function leagueOpenBoard(id) {
         leagueBoardTab = "overall";
+        leagueEmojiChangeOpen = false;
+        leagueEmojiSavedFor = null;
         leagueCascadeArmed = true;
         leagueWinnerArmed = true;
         leagueShow(leagueLoadingHtml("Loading league"), leagueBoardBack ? leagueBoardBack.label : "Home", null, leagueBoardBack ? leagueBoardBack.href : "#home");
@@ -7989,6 +8053,27 @@
         if (l.status === "upcoming") {
           html += '<div class="duration-summary">This league <b>' + esc(leagueDayLabel(l).toLowerCase()) +
             " (" + esc(leagueFmtDate(l.startsOn)) + ")</b>. Everyone starts on 0 points.</div>";
+        }
+        var myNick = l.myNickname || (meRow && meRow.nickname) || "";
+        var myEmoji = l.myEmoji || (meRow && meRow.emoji) || SG_EMOJI_IDS[0];
+        if (l.status !== "finished" && myNick) {
+          if (leagueEmojiSavedFor === l.id) {
+            html += '<div class="league-emoji-saved">' + leagueBannerHtml("<b>Emoji saved.</b> You now appear as " +
+              leagueNameHtml(myNick, myEmoji) + " in this league.") + "</div>";
+          }
+          html += '<div class="league-identity-strip"><span class="league-identity-main">' +
+            '<span class="league-identity-label">You appear as</span><b>' + leagueNameHtml(myNick, myEmoji) + "</b></span>" +
+            '<button class="btn" type="button" id="leagueChangeEmojiBtn" aria-expanded="' + leagueEmojiChangeOpen + '">' +
+            (leagueEmojiChangeOpen ? "Close" : "Change emoji") + "</button></div>";
+          if (leagueEmojiChangeOpen) {
+            html += '<div class="card league-change-emoji-card"><p class="card-tag">Change emoji</p>' +
+              '<p class="league-status">For this league only. Your nickname stays the same.</p>' +
+              leagueEmojiPickerHtml("leagueChangeNick", myEmoji) +
+              '<div id="leagueChangeEmojiError"></div>' +
+              '<div class="league-actions" style="margin-top:0">' +
+              '<button class="btn primary block" type="button" id="leagueChangeEmojiSave">Save emoji</button>' +
+              '<button class="btn block" type="button" id="leagueChangeEmojiCancel">Cancel</button></div></div>';
+          }
         }
         var showTabs = l.status !== "finished";
         if (!showTabs) leagueBoardTab = "overall";
@@ -8064,6 +8149,7 @@
           null, leagueBoardBack ? leagueBoardBack.href : "#home");
         leagueWirePlayToday();
         leagueWireLeave(l);
+        leagueWireChangeEmoji(l, myNick);
         var tabs = $("leagueBody").querySelectorAll("[data-league-tab]");
         for (var i = 0; i < tabs.length; i++) {
           tabs[i].addEventListener("click", function () {
