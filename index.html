@@ -7848,8 +7848,20 @@
       }
       function leagueOpenJoin(code) {
         leagueShow('<h2 class="past-page-title">League invite</h2>' + leagueLoadingHtml("Loading invite"), "Home", null);
-        leagueApi("/league/invite?code=" + encodeURIComponent(code)).then(function (d) {
+        leagueApi("/league/invite?code=" + encodeURIComponent(code) + "&deviceId=" + encodeURIComponent(getDeviceId())).then(function (d) {
           var l = d.league;
+          if (d.joined) {
+            leagueRememberInvite(l.id, code);
+            leagueMarkMember();
+            var joinedHtml = '<h1><span class="hl-bold">You&rsquo;re already in this league</span><br />' +
+              '<span class="thin">No need to join again.</span></h1>' +
+              '<div class="card"><p class="card-tag">Your league</p><div class="league-card-head"><span class="league-name">' + esc(l.name) + "</span>" +
+              leagueDaysPill(l) + '</div><p class="league-meta">' + leagueMetaLine(l) + "</p>" +
+              '<a class="btn primary block" href="#league/' + encodeURIComponent(l.id) + '" id="leagueInviteViewBoard">View league board</a></div>';
+            leagueShow(joinedHtml, "Home", null);
+            leagueWireViewAnchor("leagueInviteViewBoard", l.id);
+            return;
+          }
           if (l.status === "finished") {
             leagueShow('<h2 class="past-page-title">This league has finished</h2>' +
               '<p class="past-page-sub"><b>' + esc(l.name) + "</b> ended " + esc(leagueFmtDate(l.endsOn)) +
