@@ -1753,6 +1753,14 @@
         font-size: 13.5px; line-height: 1.55; color: var(--ink-soft);
         text-align: center; margin: 12px 6px 0;
       }
+      /* Singapore League join prompt on the normal daily finish
+         screen (non-members only, dismissible for the day). */
+      .sg-join-prompt { position: relative; background: var(--surface); border: 1.5px solid #e3a7ab; border-radius: 16px; padding: 16px; margin: 12px 0 0; text-align: left; }
+      .sg-join-prompt[hidden] { display: none; }
+      .sg-join-prompt h3 { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; margin: 0 40px 6px 0; }
+      .sg-join-prompt p { font-size: 14px; line-height: 1.55; color: var(--ink-soft); margin: 0 0 14px; }
+      .sg-join-prompt .btn { width: 100%; font-size: 15.5px; font-weight: 700; padding: 13px 16px; min-height: 50px; }
+      .sg-join-dismiss { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; min-height: 36px; border-radius: 50%; background: #fff; border: 1.5px solid var(--btn-line); color: var(--ink-soft); font-size: 18px; line-height: 1; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
       .finish-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
       .finish-actions .btn { width: 100%; font-size: 16px; font-weight: 700; padding: 14px 16px; min-height: 50px; }
       .copied-note { font-size: 13.5px; color: var(--good-dark); margin: 10px 0 0; min-height: 20px; font-weight: 700; }
@@ -3011,6 +3019,12 @@
         </div>
         <button class="rank-card finish-rank-card" id="finishRankCard" type="button" hidden><span class="rank-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span><span class="rank-card-main"><span class="rank-big" id="finishRankBig"></span><span class="rank-sub" id="finishRankLive"></span></span><span class="pill-chev" aria-hidden="true">&rsaquo;</span></button>
         <div class="badge-box badge-blue" id="bestCompare" hidden></div>
+        <div class="sg-join-prompt" id="sgJoinPrompt" hidden>
+          <button type="button" class="sg-join-dismiss" id="sgJoinDismiss" aria-label="Dismiss Singapore League prompt">&times;</button>
+          <h3>Join Singapore League</h3>
+          <p>Today&rsquo;s score counts if you join now. Pick a nickname and an SG emoji to appear on the board.</p>
+          <a class="btn primary sg block" href="#singapore-league"><svg class="sg-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="1.5" fill="#fff" /><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h21A1.5 1.5 0 0 1 24 1.5V8H0z" fill="#ef3340" /><circle cx="6" cy="4" r="2.6" fill="#fff" /><circle cx="7.1" cy="4" r="2.2" fill="#ef3340" /><g fill="#fff"><circle cx="10.2" cy="2" r=".62" /><circle cx="11.4" cy="3.2" r=".62" /><circle cx="10.9" cy="4.9" r=".62" /><circle cx="9.5" cy="4.9" r=".62" /><circle cx="9" cy="3.2" r=".62" /></g></svg>Join Singapore League</a>
+        </div>
 
         <p class="route-title" id="finishRouteTitle" hidden>Your route</p>
         <div class="route-card" id="finishSteps" hidden>
@@ -7035,6 +7049,9 @@
       var LEAGUE_MEMBER_KEY = "canlinkmeh:league-member:v1";
       var LEAGUE_INVITES_KEY = "canlinkmeh:league-invites:v1";
       var LEAGUE_CREATOR_KEY = "canlinkmeh:league-creator:v1";
+      var SG_JOIN_PROMPT_DISMISSED_KEY = "canlinkmeh:sg-league-join-prompt-dismissed:v1";
+      var sgJoinPromptToken = 0;
+      var sgJoinPromptWired = false;
       var leagueMine = null;      // {leagues, homeLeagues} from /league/mine
       var leagueSg = null;        // {league, joined} from /league/singapore
       var leagueHomeLoading = false;
@@ -7057,6 +7074,43 @@
       function leagueIsMemberLocal() { return leagueStoreGet(LEAGUE_MEMBER_KEY) === "1"; }
       function leagueHomeVisible() { return true; } // Leagues launched publicly 9 Dec 2026
       function leagueMarkMember() { leagueStoreSet(LEAGUE_MEMBER_KEY, "1"); }
+      /* Finish-screen Singapore League prompt: official normal
+         daily finishes only (caller checks), non-members only,
+         and not again on a day it was dismissed. Membership is
+         confirmed fresh from the Worker so a member never sees
+         it from a stale cache; if the check fails, stay quiet. */
+      function hideSgJoinPrompt() {
+        sgJoinPromptToken += 1;
+        var el = $("sgJoinPrompt");
+        if (el) el.hidden = true;
+      }
+      function maybeShowSgJoinPrompt() {
+        var el = $("sgJoinPrompt");
+        if (!el) return;
+        el.hidden = true;
+        var today = sgTodayKey();
+        if (leagueStoreGet(SG_JOIN_PROMPT_DISMISSED_KEY) === today) return;
+        if (!sgJoinPromptWired) {
+          sgJoinPromptWired = true;
+          var dismiss = $("sgJoinDismiss");
+          if (dismiss) dismiss.addEventListener("click", function () {
+            leagueStoreSet(SG_JOIN_PROMPT_DISMISSED_KEY, sgTodayKey());
+            hideSgJoinPrompt();
+          });
+        }
+        var token = ++sgJoinPromptToken;
+        leagueApi("/league/singapore?deviceId=" + encodeURIComponent(getDeviceId()))
+          .then(function (d) {
+            leagueSg = d;
+            if (token !== sgJoinPromptToken) return;
+            if (!d || d.joined) return;
+            if (leagueStoreGet(SG_JOIN_PROMPT_DISMISSED_KEY) === today) return;
+            var finishEl = $("finishScreen");
+            if (!finishEl || finishEl.hidden) return;
+            el.hidden = false;
+          })
+          .catch(function () { /* stay quiet */ });
+      }
       function leagueInviteMap() {
         try { return JSON.parse(leagueStoreGet(LEAGUE_INVITES_KEY) || "{}") || {}; } catch (e) { return {}; }
       }
@@ -9897,6 +9951,11 @@
         $("copiedNote").textContent = "";
         hideIgPreview();
         paintFinishRank();
+        if (!tutorial && !practice && r.id === "daily" && !isFlipRace(r)) {
+          maybeShowSgJoinPrompt();
+        } else {
+          hideSgJoinPrompt();
+        }
         show("finish");
         fireConfetti();
       }
@@ -9922,6 +9981,7 @@
         lastFinishKind = "giveup";
         lastFinishLoadFailed = !!loadFailed;
         lastFinishAt = null;
+        hideSgJoinPrompt();
         var datelineEl2 = $("finishDateline");
         datelineEl2.textContent = tutorial ? "PUZZLE OVER · TUTORIAL" : (practice && !loadFailed ? "PUZZLE OVER · " + (isFlipRace(r) ? "FLIP · " : "") + "PRACTICE · " + practiceDatelineDate(r).toUpperCase() : "PUZZLE OVER · " + (isFlipRace(r) ? "FLIP" : "DAILY") + " · " + fmtDate(new Date()).toUpperCase());
         datelineEl2.className = "eyebrow red";
