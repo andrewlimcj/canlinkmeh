@@ -2260,6 +2260,14 @@
       .league-tabs { display: flex; gap: 8px; margin: 0 0 14px; }
       .league-tabs button { flex: 1; border-radius: 999px; border: 1.5px solid var(--btn-line); background: var(--surface); color: var(--ink-soft); font-weight: 800; padding: 9px 12px; }
       .league-tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .league-emoji-icon { width: 22px; height: 22px; object-fit: contain; vertical-align: -5px; margin-left: 5px; }
+      .league-emoji-picker { margin: 0 0 16px; }
+      .league-emoji-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-top: 8px; }
+      .league-emoji-btn { aspect-ratio: 1; min-height: 44px; border: 1.5px solid var(--btn-line); border-radius: 12px; background: var(--surface); padding: 5px; color: var(--ink-soft); font-size: 11px; font-weight: 800; cursor: pointer; }
+      .league-emoji-btn img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+      .league-emoji-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px rgba(30,99,200,.25); color: var(--accent-ink); }
+      .league-emoji-preview { margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
+      .league-emoji-preview b { color: var(--ink); }
       .league-row-main { flex: 1; min-width: 0; }
       .league-row-name { display: block; font-size: 14.5px; font-weight: 700; overflow-wrap: break-word; }
       .league-row-sub { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 1px; }
@@ -3195,6 +3203,7 @@
       </div>
     </div>
 
+    <script src="assets/sg-emoji.js"></script>
     <script>
       "use strict";
       var API = "https://en.wikipedia.org/w/api.php";
@@ -7090,8 +7099,8 @@
           ? "You&rsquo;re <span class=\"rank-num-big\">#" + l.myRank + "</span> of " + (l.memberCount || "?") +
             " · " + (l.myPoints || 0) + " pts"
           : "Tap to see the board";
-        var sub = l.myNickname ? esc(l.myNickname) + " · tap to see the board" : "Tap to see the board";
-        if (l.status === "finished" && l.winner) sub = "Winner: " + esc(l.winner.nickname) + " · " + l.winner.points + " pts";
+        var sub = l.myNickname ? leagueNameHtml(l.myNickname, l.myEmoji) + " · tap to see the board" : "Tap to see the board";
+        if (l.status === "finished" && l.winner) sub = "Winner: " + leagueNameHtml(l.winner.nickname, l.winner.emoji) + " · " + l.winner.points + " pts";
         return '<div class="home-league-entry">' +
           '<div class="league-card-head"><span class="league-name">' + esc(l.name) + "</span>" + leagueDaysPill(l) + "</div>" +
           '<p class="league-meta">' + leagueMetaLine(l) + "</p>" +
@@ -7269,6 +7278,7 @@
           "<li>Late joiners start on <b>0 points</b>. Every league ends and a winner is declared.</li>" +
           "</ul></div>";
       }
+      var SG_EMOJI_IDS = ["kaya-toast", "kopi-cup", "teh-tarik", "laksa", "chicken-rice", "chilli-crab", "satay", "ice-kachang", "durian", "bubble-tea", "curry-puff", "prata", "merlion", "marina-bay-sands", "supertree", "hdb-block", "singapore-flyer", "sentosa-cable-car", "chinatown-lantern", "mrt-train", "bumboat", "orchid", "singapore-flag", "lion", "palm-tree", "kopitiam-stool", "void-deck-table", "tissue-packet-chope", "ez-link-card", "red-packet"];
       function leagueSavedNickname() {
         try {
           var saved = localStorage.getItem("canlinkmeh:league-nickname");
@@ -7278,12 +7288,64 @@
         for (var i = 0; i < leagues.length; i++) if (leagues[i].myNickname) return leagues[i].myNickname;
         return "";
       }
-      function leagueRememberNickname(nick) {
-        try { localStorage.setItem("canlinkmeh:league-nickname", nick); } catch (e) {}
+      function leagueSavedEmoji() {
+        try {
+          var saved = localStorage.getItem("canlinkmeh:league-emoji");
+          if (saved !== null) return SG_EMOJI_IDS.indexOf(saved) >= 0 ? saved : "";
+        } catch (e) {}
+        var leagues = (leagueMine && leagueMine.leagues) || [];
+        for (var i = 0; i < leagues.length; i++) if (leagues[i].myEmoji) return leagues[i].myEmoji;
+        return "";
+      }
+      function leagueRememberNickname(nick, emoji) {
+        try {
+          localStorage.setItem("canlinkmeh:league-nickname", nick);
+          localStorage.setItem("canlinkmeh:league-emoji", emoji || "");
+        } catch (e) {}
+      }
+      function leagueEmojiHtml(emoji) {
+        if (!emoji || SG_EMOJI_IDS.indexOf(emoji) < 0) return "";
+        var src = (window.SG_EMOJI_DATA && window.SG_EMOJI_DATA[emoji]) || ("assets/sg-emoji/" + emoji + ".png");
+        return '<img class="league-emoji-icon" src="' + src + '" alt="" loading="lazy" />';
+      }
+      function leagueNameHtml(nickname, emoji) { return esc(nickname) + leagueEmojiHtml(emoji); }
+      function leagueEmojiLabel(id) {
+        return id.split("-").map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(" ");
       }
       function leagueNicknameField(id) {
+        var selected = leagueSavedEmoji();
+        var buttons = '<button type="button" class="league-emoji-btn" data-emoji="" aria-pressed="' + (!selected) + '" aria-label="No emoji">None</button>' +
+          SG_EMOJI_IDS.map(function (eid) {
+            return '<button type="button" class="league-emoji-btn" data-emoji="' + eid + '" aria-pressed="' + (eid === selected) +
+              '" aria-label="' + esc(leagueEmojiLabel(eid)) + '" title="' + esc(leagueEmojiLabel(eid)) + '">' +
+              '<img src="' + ((window.SG_EMOJI_DATA && window.SG_EMOJI_DATA[eid]) || ("assets/sg-emoji/" + eid + ".png")) + '" alt="" loading="lazy" /></button>';
+          }).join("");
         return '<label class="fb-field-label" for="' + id + '">Your nickname <span>— shown on the league board</span></label>' +
-          '<input class="fb-input" id="' + id + '" type="text" maxlength="20" autocomplete="off" placeholder="e.g. John" value="' + esc(leagueSavedNickname()) + '" />';
+          '<input class="fb-input" id="' + id + '" type="text" maxlength="20" autocomplete="off" placeholder="e.g. John" value="' + esc(leagueSavedNickname()) + '" />' +
+          '<div class="league-emoji-picker" id="' + id + 'EmojiPicker" data-selected="' + esc(selected) + '">' +
+          '<span class="fb-field-label">SG emoji <span>— optional, behind your nickname</span></span>' +
+          '<div class="league-emoji-grid" role="group" aria-label="Choose an SG emoji">' + buttons + "</div>" +
+          '<p class="league-emoji-preview" id="' + id + 'EmojiPreview" role="status"></p></div>';
+      }
+      function leagueSelectedEmoji(id) {
+        var picker = $(id + "EmojiPicker");
+        return picker ? (picker.getAttribute("data-selected") || "") : leagueSavedEmoji();
+      }
+      function leagueWireNickname(id) {
+        var input = $(id), picker = $(id + "EmojiPicker"), preview = $(id + "EmojiPreview");
+        if (!input || !picker || !preview) return;
+        var render = function () {
+          var nick = input.value.trim().replace(/\s+/g, " ") || "John";
+          preview.innerHTML = "On the board: <b>" + leagueNameHtml(nick, leagueSelectedEmoji(id)) + "</b>";
+        };
+        input.addEventListener("input", render);
+        var btns = picker.querySelectorAll("[data-emoji]");
+        for (var i = 0; i < btns.length; i++) btns[i].addEventListener("click", function () {
+          picker.setAttribute("data-selected", this.getAttribute("data-emoji") || "");
+          for (var j = 0; j < btns.length; j++) btns[j].setAttribute("aria-pressed", String(btns[j] === this));
+          render();
+        });
+        render();
       }
       function leagueValidateNickname(nick) {
         if (nick.length < 2 || nick.length > 20) return "Nickname must be 2–20 characters.";
@@ -7354,6 +7416,7 @@
           '<button class="btn primary block" type="button" id="leagueCreateBtn">Create league</button></div>' +
           leagueRulesHtml();
         leagueShow(html, "Home", null);
+        leagueWireNickname("leagueCreatorNick");
         var summary = function () {
           var ends = leagueAddDays(starts, duration - 1);
           $("leagueCreateSummary").innerHTML = "<b>" + duration + "-day league.</b> Starts <b>tomorrow, " +
@@ -7381,9 +7444,9 @@
           $("leagueCreateError").innerHTML = "";
           leagueSetBusy(btn, true, "Creating…");
           leagueApi("/league/create", { method: "POST", body: {
-            deviceId: getDeviceId(), name: name, nickname: nick, durationDays: duration } })
+            deviceId: getDeviceId(), name: name, nickname: nick, emoji: leagueSelectedEmoji("leagueCreatorNick") || null, durationDays: duration } })
             .then(function (d) {
-              leagueRememberNickname(nick);
+              leagueRememberNickname(nick, leagueSelectedEmoji("leagueCreatorNick"));
               leagueMarkMember();
               leagueRememberInvite(d.league.id, d.inviteCode);
               leagueRememberCreator(d.league.id);
@@ -7483,7 +7546,7 @@
           "<span>Late joiners are welcome any time; they start on 0 points. Normal daily only — Flip doesn&rsquo;t count.</span></div>" +
           leagueShareButtonsHtml() +
           '<div class="card league-joined-card"><p class="card-tag">Members</p><div class="rank-row you">' +
-          '<span class="rank-pos">—</span><span class="league-row-main"><span class="league-row-name">' + esc(nick) +
+          '<span class="rank-pos">—</span><span class="league-row-main"><span class="league-row-name">' + leagueNameHtml(nick, league.myEmoji || leagueSavedEmoji()) +
           '</span><span class="league-row-sub">League creator</span></span><span class="rank-you-tag">YOU</span></div></div>' +
           '<div class="league-actions"><a class="btn primary block" id="leagueInviteView" href="#league/' + encodeURIComponent(league.id) + '">View league</a>' +
           '<a class="btn block" href="#home">Done — back to Home</a></div>';
@@ -7497,7 +7560,7 @@
         var nick = league.myNickname || leagueSavedNickname();
         var banner = "<b>You&rsquo;re in!</b> You joined " +
           (isSg ? "the <b>Singapore League</b>" : "<b>" + esc(league.name) + "</b>") +
-          " as <b>" + esc(nick) + "</b>. You start on <b>0 points</b> — today is your first scoring day.";
+          " as <b>" + leagueNameHtml(nick, league.myEmoji || leagueSavedEmoji()) + "</b>. You start on <b>0 points</b> — today is your first scoring day.";
         var bullets = isSg
           ? "<li><b>Play today&rsquo;s normal daily puzzle as usual</b> — your clicks, hints and time are your score for the day, here and in every other league you&rsquo;re in. Flip doesn&rsquo;t count.</li>" +
             "<li>At <b>midnight SGT</b> the day&rsquo;s points freeze. The round ends <b>" + esc(leagueFmtDate(league.endsOn)) +
@@ -7528,7 +7591,7 @@
             '<p class="league-meta">Starts ' + esc(leagueFmtDate(league.startsOn)) + " · final puzzle " + esc(leagueFmtDate(league.endsOn)) + "</p>" +
             rows.map(function (r) {
               return '<div class="rank-row' + (r.isMe ? " you" : "") + '"><span class="rank-pos">—</span>' +
-                '<span class="league-row-main"><span class="league-row-name">' + esc(r.nickname) +
+                '<span class="league-row-main"><span class="league-row-name">' + leagueNameHtml(r.nickname, r.emoji) +
                 (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + '</span></span><span class="league-points">0 pts</span></div>';
             }).join("") +
             '<p class="league-status" style="margin-top:12px">Nicknames are kept. The finished league stays frozen in your archive.</p></div>' +
@@ -7570,6 +7633,7 @@
               '<button class="btn primary block" type="button" id="leagueJoinBtn">Join league</button></div>' +
               leagueRulesHtml();
             leagueShow(html, "Back", null, "#join=" + encodeURIComponent(code));
+            leagueWireNickname("leagueJoinNick");
             $("leagueBackBtn").onclick = function (e) { e.preventDefault(); showLanding(); };
             $("leagueJoinBtn").addEventListener("click", function () {
               var btn = this;
@@ -7578,9 +7642,9 @@
               if (problem) { $("leagueJoinError").innerHTML = leagueErrorHtml(new Error(problem)); return; }
               $("leagueJoinError").innerHTML = "";
               leagueSetBusy(btn, true, "Joining…");
-              leagueApi("/league/join", { method: "POST", body: { deviceId: getDeviceId(), code: code, nickname: nick } })
+              leagueApi("/league/join", { method: "POST", body: { deviceId: getDeviceId(), code: code, nickname: nick, emoji: leagueSelectedEmoji("leagueJoinNick") || null } })
                 .then(function (res) {
-                  leagueRememberNickname(nick);
+                  leagueRememberNickname(nick, leagueSelectedEmoji("leagueJoinNick"));
                   leagueMarkMember();
                   leagueRememberInvite(res.league.id, code);
                   leagueMine = null;
@@ -7619,6 +7683,7 @@
             '<button class="btn primary sg block" type="button" id="leagueSgJoinSubmit">' + SG_FLAG_SVG + "Join Singapore league</button></div>" +
             leagueRulesHtml();
           leagueShow(html, "Home", null);
+          leagueWireNickname("leagueSgNick");
           $("leagueSgJoinSubmit").addEventListener("click", function () {
             var btn = this;
             var nick = $("leagueSgNick").value.trim().replace(/\s+/g, " ");
@@ -7626,9 +7691,9 @@
             if (problem) { $("leagueSgError").innerHTML = leagueErrorHtml(new Error(problem)); return; }
             $("leagueSgError").innerHTML = "";
             leagueSetBusy(btn, true, "Joining…");
-            leagueApi("/league/singapore/join", { method: "POST", body: { deviceId: getDeviceId(), nickname: nick } })
+            leagueApi("/league/singapore/join", { method: "POST", body: { deviceId: getDeviceId(), nickname: nick, emoji: leagueSelectedEmoji("leagueSgNick") || null } })
               .then(function (res) {
-                leagueRememberNickname(nick);
+                leagueRememberNickname(nick, leagueSelectedEmoji("leagueSgNick"));
                 leagueMarkMember();
                 leagueMine = null; leagueSg = null;
                 leagueShowJoined(res.league, true);
@@ -7794,7 +7859,7 @@
           html += '<div class="rank-card rank-card-first rank-card-static league-board-summary' +
             (leagueWinnerArmed ? " league-winner-anim" : "") + '">' +
             '<span class="rank-trophy league-winner-trophy" aria-hidden="true">🏆</span>' +
-            '<span class="rank-card-main"><span class="rank-big">' + esc(l.winner.nickname) + " wins the league</span>" +
+            '<span class="rank-card-main"><span class="rank-big">' + leagueNameHtml(l.winner.nickname, l.winner.emoji) + " wins the league</span>" +
             '<span class="rank-sub">' + l.winner.points + " pts" +
             (meRow ? " · you finished #" + meRow.rank + " with " + meRow.points + " pts" : "") +
             "</span></span></div>";
@@ -7804,7 +7869,7 @@
             (meRow.rank === 1 ? " rank-card-first" : "") + '"><span class="rank-card-main">' +
             '<span class="rank-big">You&rsquo;re <span class="rank-num-big">#' + meRow.rank + "</span> of " +
             (l.memberCount || (d.overall || []).length) + " · " + meRow.points + " pts</span>" +
-            '<span class="rank-sub">' + esc(meRow.nickname) + " · today&rsquo;s points are provisional until midnight SGT</span></span></div>";
+            '<span class="rank-sub">' + leagueNameHtml(meRow.nickname, meRow.emoji) + " · today&rsquo;s points are provisional until midnight SGT</span></span></div>";
         }
         if (l.status === "upcoming") {
           html += '<div class="duration-summary">This league <b>' + esc(leagueDayLabel(l).toLowerCase()) +
@@ -7828,7 +7893,7 @@
             return (sgGap && idx === 5 ? '<div class="league-board-gap">··· ' + sgGap + " players between</div>" : "") +
               '<div class="rank-row cc-item' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '" data-cc' + (r.isMe ? " data-cc-you" : "") + '>' +
               '<span class="rank-pos">#' + r.rank + '</span>' +
-              '<span class="league-row-main"><span class="league-row-name">' + esc(r.nickname) +
+              '<span class="league-row-main"><span class="league-row-name">' + leagueNameHtml(r.nickname, r.emoji) +
               (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
               '<span class="league-row-sub">' + r.daysPlayed + (r.daysPlayed === 1 ? " day" : " days") +
               " played · " + r.wins + (r.wins === 1 ? " win" : " wins") + "</span></span>" +
@@ -7851,7 +7916,7 @@
               var delay = animate ? leagueRowDelay(idx, arr.length) : null;
               return '<div class="rank-row cc-item' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '" data-cc' + (r.isMe ? " data-cc-you" : "") + '>' +
                 '<span class="rank-pos">#' + r.rank + '</span>' +
-                '<span class="league-row-main"><span class="league-row-name">' + esc(r.nickname) +
+                '<span class="league-row-main"><span class="league-row-name">' + leagueNameHtml(r.nickname, r.emoji) +
                 (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
                 '<span class="league-row-sub">' + r.clicks + " clicks · " + r.hints +
                 (r.hints === 1 ? " hint" : " hints") + " · " + fmtTime((r.timeSeconds || 0) * 1000) + "</span></span>" +
@@ -7860,7 +7925,7 @@
           }
           var notPlayed = (d.today && d.today.notPlayed) || [];
           if (notPlayed.length && l.status === "active") {
-            html += '<p class="league-status">Not played yet today: ' + esc(notPlayed.join(", ")) + "</p>";
+            html += '<p class="league-status">Not played yet today: ' + notPlayed.map(function (x) { return typeof x === "string" ? esc(x) : leagueNameHtml(x.nickname, x.emoji); }).join(", ") + "</p>";
           }
           if (d.today && d.today.provisional && l.status === "active") {
             html += '<p class="league-status">Today is provisional — points freeze at midnight.</p>';
