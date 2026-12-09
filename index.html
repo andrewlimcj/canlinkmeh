@@ -2209,6 +2209,29 @@
       .btn.primary.sg:active { background: var(--sg-red-soft); transform: translateY(1px); }
       .sg-flag { width: 24px; height: auto; flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgba(28, 36, 48, .18); }
       .league-status { color: var(--ink-soft); font-size: 14px; line-height: 1.55; margin: 0 0 12px; }
+      .league-skel { margin: 0 0 12px; }
+      .league-skel-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+      .league-skel-panel { background: var(--screen); border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: var(--card-shadow); }
+      .league-skel-bar, .league-skel-dot, .league-skel-pill { background: linear-gradient(100deg, var(--surface-2) 35%, #fff8e8 50%, var(--surface-2) 65%); background-size: 220% 100%; animation: league-skel-shimmer 1.35s ease-in-out infinite; }
+      .league-skel-title { width: 58%; height: 22px; border-radius: 8px; margin: 0 0 10px; }
+      .league-skel-meta { width: 82%; height: 13px; border-radius: 7px; margin: 0 0 16px; }
+      .league-skel-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--divider); }
+      .league-skel-dot { width: 22px; height: 22px; flex: none; border-radius: 50%; }
+      .league-skel-name { height: 14px; border-radius: 7px; flex: 1; }
+      .league-skel-row:nth-child(3) .league-skel-name { max-width: 62%; }
+      .league-skel-row:nth-child(4) .league-skel-name { max-width: 48%; }
+      .league-skel-row:nth-child(5) .league-skel-name { max-width: 70%; }
+      .league-skel-pill { width: 52px; height: 20px; flex: none; border-radius: 999px; }
+      .league-skel-dots { display: flex; justify-content: center; gap: 6px; padding: 14px 0 2px; }
+      .league-skel-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: .35; animation: league-skel-pulse 1.05s ease-in-out infinite; }
+      .league-skel-dots i:nth-child(2) { animation-delay: .16s; }
+      .league-skel-dots i:nth-child(3) { animation-delay: .32s; }
+      @keyframes league-skel-shimmer { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+      @keyframes league-skel-pulse { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+      @media (prefers-reduced-motion: reduce) {
+        .league-skel-bar, .league-skel-dot, .league-skel-pill, .league-skel-dots i { animation: none; }
+        .league-skel-dots i { opacity: .65; }
+      }
       .league-error { background: var(--danger-soft); border: 1px solid #f0c4c4; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.5; color: #8f2424; margin: 0 0 14px; }
       .league-seg { display: flex; gap: 10px; margin: 0 0 14px; }
       .league-seg button { flex: 1; background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 14px; padding: 12px 6px 10px; color: var(--ink); }
@@ -6866,7 +6889,7 @@
         if (leagueHomeLoading) return;
         leagueHomeLoading = true;
         var body = $("leagueHomeBody");
-        if (!leagueMine) body.innerHTML = '<p class="league-status">Loading your leagues&hellip;</p>';
+        if (!leagueMine) body.innerHTML = leagueLoadingHtml("Loading your leagues");
         var deviceId = encodeURIComponent(getDeviceId());
         var mineP = leagueApi("/league/mine?deviceId=" + deviceId).then(function (d) { leagueMine = d; return d; });
         var sgP = leagueApi("/league/singapore?deviceId=" + deviceId).then(function (d) { leagueSg = d; return d; })
@@ -6934,6 +6957,17 @@
       }
 
       /* ---------- League screens (one section, dynamic body) ---------- */
+      function leagueLoadingHtml(label) {
+        var row = '<div class="league-skel-row"><span class="league-skel-dot"></span>' +
+          '<span class="league-skel-bar league-skel-name"></span><span class="league-skel-pill"></span></div>';
+        return '<div class="league-skel" role="status" aria-live="polite" aria-label="' + esc(label) + '">' +
+          '<span class="league-skel-sr">' + esc(label) + '</span>' +
+          '<div aria-hidden="true"><div class="league-skel-panel">' +
+          '<div class="league-skel-bar league-skel-title"></div>' +
+          '<div class="league-skel-bar league-skel-meta"></div>' + row + row + row +
+          '<div class="league-skel-dots"><i></i><i></i><i></i></div>' +
+          '</div></div></div>';
+      }
       function leagueShow(html, backLabel, backFn, backHref) {
         $("leagueBody").innerHTML = html;
         $("leagueBackLabel").textContent = backLabel || "Home";
@@ -7014,7 +7048,7 @@
           leagueWireBoardButtons($("leagueBody"), { label: "Your leagues", href: "#leagues" });
         };
         if (leagueMine) { render(); return; }
-        leagueShow('<h2 class="past-page-title">Your leagues</h2><p class="league-status">Loading&hellip;</p>', "Home", null);
+        leagueShow('<h2 class="past-page-title">Your leagues</h2>' + leagueLoadingHtml("Loading your leagues"), "Home", null);
         leagueApi("/league/mine?deviceId=" + encodeURIComponent(getDeviceId()))
           .then(function (d) { leagueMine = d; render(); })
           .catch(function (err) {
@@ -7144,7 +7178,7 @@
       }
 
       function leagueOpenJoin(code) {
-        leagueShow('<h2 class="past-page-title">League invite</h2><p class="league-status">Loading invite&hellip;</p>', "Home", null);
+        leagueShow('<h2 class="past-page-title">League invite</h2>' + leagueLoadingHtml("Loading invite"), "Home", null);
         leagueApi("/league/invite?code=" + encodeURIComponent(code)).then(function (d) {
           var l = d.league;
           if (l.status === "finished") {
@@ -7229,7 +7263,7 @@
           });
         };
         if (leagueSg) { render(); return; }
-        leagueShow('<h2 class="past-page-title">Join Singapore League</h2><p class="league-status">Loading&hellip;</p>', "Home", null);
+        leagueShow('<h2 class="past-page-title">Join Singapore League</h2>' + leagueLoadingHtml("Loading Singapore League"), "Home", null);
         leagueApi("/league/singapore?deviceId=" + encodeURIComponent(getDeviceId()))
           .then(function (d) { leagueSg = d; render(); })
           .catch(function (err) {
@@ -7301,7 +7335,7 @@
       function leagueOpenBoard(id) {
         leagueBoardTab = "overall";
         leagueCascadeArmed = true;
-        leagueShow('<p class="league-status">Loading league&hellip;</p>', leagueBoardBack ? leagueBoardBack.label : "Home", null, leagueBoardBack ? leagueBoardBack.href : "#home");
+        leagueShow(leagueLoadingHtml("Loading league"), leagueBoardBack ? leagueBoardBack.label : "Home", null, leagueBoardBack ? leagueBoardBack.href : "#home");
         leagueApi("/league/board?id=" + encodeURIComponent(id) + "&deviceId=" + encodeURIComponent(getDeviceId()))
           .then(function (d) { leagueBoardData = d; leagueRenderBoard(); })
           .catch(function (err) {
@@ -7448,7 +7482,7 @@
         if (leagueHomeVisible()) { leagueOpenRoute(route); return true; }
         // Whitelist check may still be in flight: fail closed with a
         // plain loading shell (no league content) until it resolves.
-        leagueShow('<p class="league-status">Loading&hellip;</p>', "Home", null);
+        leagueShow(leagueLoadingHtml("Loading"), "Home", null);
         checkExpWhitelisted().then(function () {
           if (seq !== leagueRouteSeq) return;
           var now = leagueRouteFromHash();
