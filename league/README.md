@@ -17,9 +17,9 @@ It preserves every existing endpoint/shape and adds leagues.
   nicknames, starts tomorrow, duplicate rematch guarded.
 - Singapore League: public rolling 30-day seasons anchored
   2026-11-30, lazily created, join with nickname.
-- Home: `/league/mine` returns `homeLeagues` = Singapore League pinned
-  first (if a member) plus max 2 non-finished friends leagues,
-  ending soonest.
+- Home: max 2 leagues total. `/league/mine` returns `homeLeagues` =
+  Singapore League pinned first (if a member; join card occupies the
+  slot otherwise) plus max 1 non-finished friends league, ending soonest.
 - Auth: deviceId is bearer-equivalent (same trust model as rankings).
   Invite codes are 16-char / ~80-bit random. Nicknames unique per
   league case-insensitively. Board is members-only; invite preview

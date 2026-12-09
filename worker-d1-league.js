@@ -1289,8 +1289,9 @@ export default {
           return json({ ok: true, league: await leagueSummary(env, league, deviceId, today) });
         }
         // GET /league/mine?deviceId= — all leagues + homeLeagues
-        // (Singapore League pinned first, plus max 2 friends leagues
-        // active/upcoming ending soonest).
+        // (max 2 total: Singapore League pinned first, plus 1 friends
+        // league active/upcoming ending soonest; the pinned join card
+        // occupies the Singapore slot for non-members).
         if (request.method === "GET" && url.pathname === "/league/mine") {
           const deviceId = (url.searchParams.get("deviceId") || "").trim();
           if (!isValidDeviceId(deviceId)) return json({ error: "A valid deviceId is required" }, 400);
@@ -1304,7 +1305,7 @@ export default {
           summaries.sort((a, b) => order[a.status] - order[b.status] ||
             (a.status === "finished" ? b.endsOn.localeCompare(a.endsOn) : a.endsOn.localeCompare(b.endsOn)));
           const sgHome = summaries.filter(s => s.kind === "singapore" && s.status !== "finished").slice(0, 1);
-          const friendsHome = summaries.filter(s => s.kind !== "singapore" && s.status !== "finished").slice(0, 2);
+          const friendsHome = summaries.filter(s => s.kind !== "singapore" && s.status !== "finished").slice(0, 1);
           const homeLeagues = sgHome.concat(friendsHome);
           return json({ leagues: summaries, homeLeagues });
         }

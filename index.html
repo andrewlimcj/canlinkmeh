@@ -7442,16 +7442,18 @@
       }
 
       /* ---------- Home card ---------- */
-      /* Singapore League is pinned on Home; up to two friends
-         leagues (ending soonest) sit alongside it. */
+      /* Home shows max 2 leagues total: Singapore League pinned
+         first (join card if not a member), plus 1 friends league
+         ending soonest. */
       function leagueHomeEntries() {
         var leagues = (leagueMine && leagueMine.leagues) || [];
         var sg = leagues.filter(function (l) {
           return l.kind === "singapore" && l.status !== "finished";
         })[0] || null;
+        var sgPinned = !!sg || !!(leagueSg && leagueSg.league && !leagueSg.joined);
         var friends = leagues.filter(function (l) {
           return l.kind !== "singapore" && l.status !== "finished";
-        }).slice(0, 2);
+        }).slice(0, sgPinned ? 1 : 2);
         return (sg ? [sg] : []).concat(friends);
       }
       function refreshLeagueHome() {
@@ -7468,8 +7470,8 @@
         var sgP = leagueApi("/league/singapore?deviceId=" + deviceId).then(function (d) { leagueSg = d; return d; })
           .catch(function () { return null; });
         mineP.then(function () { return sgP; }).then(function () {
-          // Movement for the pinned Singapore League + (max 2)
-          // friends leagues on Home, from their boards.
+          // Movement for the max-2 Home leagues (pinned Singapore
+          // League + 1 friends league), from their boards.
           var home = leagueHomeEntries();
           return Promise.all(home.map(function (l) {
             return leagueApi("/league/board?id=" + encodeURIComponent(l.id) + "&deviceId=" + deviceId)
@@ -7957,7 +7959,7 @@
           ? "<li><b>Play today&rsquo;s normal daily puzzle as usual</b> — your clicks, hints and time are your score for the day, here and in every other league you&rsquo;re in. Flip doesn&rsquo;t count.</li>" +
             "<li>At <b>midnight SGT</b> the day&rsquo;s points freeze. The round ends <b>" + esc(leagueFmtDate(league.endsOn)) +
             "</b>: the table freezes and a <b>winner is declared</b>, then a new 30-day round starts the next day.</li>" +
-            "<li>The Singapore League is pinned on <b>Home</b>, alongside up to two of your friends leagues.</li>"
+            "<li>The Singapore League is pinned on <b>Home</b>, alongside your friends league ending soonest.</li>"
           : "<li><b>Play today&rsquo;s normal daily puzzle as usual</b> — your clicks, hints and time are your score for the day. Flip doesn&rsquo;t count.</li>" +
             "<li>At <b>midnight SGT</b> the day&rsquo;s league points freeze: 1st of the players who played gets the most points, last gets 1, and anyone who didn&rsquo;t play gets 0.</li>" +
             "<li>Check the <b>league board on Home</b> any time to see the overall table and today&rsquo;s live ranking.</li>";

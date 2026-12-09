@@ -298,11 +298,11 @@ r = await call("GET", "/league/singapore?deviceId=" + DEV_D);
 check("home join prompt stops after joining", r.data.joined === true && r.data.homeJoinPromptEligible === false, r);
 r = await call("POST", "/league/singapore/join", { body: { deviceId: DEV_A, nickname: "dee" } });
 check("singapore nickname taken", r.status === 409, r);
-// Mine / home max 2
+// Mine / home max 2 total (pinned SG join card + 1 friends)
 await call("POST", "/league/create", { body: { deviceId: DEV_A, name: "Second", nickname: "Andrew", durationDays: 14 } });
 await call("POST", "/league/create", { body: { deviceId: DEV_A, name: "Third", nickname: "Andrew", durationDays: 30 } });
 r = await call("GET", "/league/mine?deviceId=" + DEV_A);
-check("league mine home max2 ending soonest", r.data.homeLeagues.length === 2 && r.data.homeLeagues[0].name === "Kopitiam Crew", r.data.homeLeagues);
+check("league mine home max2 total ending soonest", r.data.homeLeagues.length === 1 && r.data.homeLeagues[0].name === "Kopitiam Crew", r.data.homeLeagues);
 // Finished + creator-only rematch
 db.prepare("UPDATE leagues SET starts_on=?, ends_on=? WHERE id=?").run(addDaysT(today,-8), yesterday, leagueId);
 r = await call("GET", "/league/board?id=" + leagueId + "&deviceId=" + DEV_A);
@@ -331,11 +331,11 @@ r = await call("GET", "/league/board?id=" + leagueId + "&deviceId=" + DEV_A);
 check("board blocked after leaving", r.status === 403, r);
 r = await call("GET", "/league/mine?deviceId=" + DEV_A);
 check("mine excludes left league", !r.data.leagues.some(l => l.id === leagueId), r.data.leagues.map(l => l.name));
-// Singapore League pinned on Home even with 3+ leagues: SG first,
-// plus max 2 friends leagues (DEV_A is in Second/Third/rematch).
+// Singapore League pinned on Home even with 3+ leagues: max 2
+// total, SG first plus 1 friends league (DEV_A in Second/Third/rematch).
 r = await call("POST", "/league/singapore/join", { body: { deviceId: DEV_A, nickname: "AndrewSG", emoji: "kaya-toast" } });
 check("singapore join for home pin test", r.status === 200, r);
 r = await call("GET", "/league/mine?deviceId=" + DEV_A);
-check("home leagues pin singapore plus max2 friends", r.data.homeLeagues.length === 3 && r.data.homeLeagues[0].kind === "singapore" && r.data.homeLeagues.slice(1).every(l => l.kind !== "singapore"), r.data.homeLeagues.map(l => l.name));
+check("home leagues pin singapore plus 1 friend max2 total", r.data.homeLeagues.length === 2 && r.data.homeLeagues[0].kind === "singapore" && r.data.homeLeagues[1].kind !== "singapore", r.data.homeLeagues.map(l => l.name));
 
 console.log("\nAll " + passed + " checks passed.");
