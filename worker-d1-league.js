@@ -1,0 +1,1432 @@
+// ============================================================================
+// CanLinkMeh counter + leagues — Cloudflare Worker + D1 (league preparation, NOT deployed)
+// -----------------------------------------------------------------------------
+// Drop-in replacement for worker.js (the KV version). Same endpoint URLs,
+// same response shapes, same validation, same admin-key checks. The only
+// storage change is env.COUNTERS (KV) -> env.DB (D1). Do NOT deploy this
+// until the D1 database exists, schema.sql has run, and the KV backfill
+// has been imported and verified — see d1-migration/README.md.
+//
+// Endpoints (identical to worker.js):
+//   POST /play, GET /stats, GET /, GET /history,
+//   POST /feedback, GET /feedback, DELETE /feedback (admin),
+//   POST /rank, GET /rank (single-day and multi-day ?dates=),
+//   GET /admin/rank-device (admin), DELETE /admin/rank (admin),
+//   GET /experiments, POST /admin/experiments-whitelist (admin).
+// Flip mode (?mode=flip / body mode) uses rankings.mode = 'flip';
+// normal and flip boards are fully separate, exactly as the KV prefixes
+// were. Rank order: clicks + hints (lowest wins), then fewest clicks,
+// then fastest time, then earliest submission. One entry per device ID
+// per date per mode; a duplicate submission returns the existing rank
+// and never overwrites. Boards start 2026-12-04; submissions only for
+// the current Singapore date.
+//
+// RATE LIMITING WITHOUT KV WRITES
+//   The KV version wrote a rate-limit key on every play / rank / feedback
+//   (that is what burned the 1,000 writes/day free limit). This version
+//   keeps the same limits (10 plays/min/visitor, 5 rank submits/hr/IP,
+//   3 feedback/hr/IP) in an in-memory Map inside the Worker isolate.
+//   Trade-off, stated plainly: in-memory limits are per-isolate and
+//   reset whenever Cloudflare recycles the isolate, so they are a
+//   best-effort brake on bursts from one source, not a hard global cap.
+//   That is acceptable here — the limits only ever guarded against
+//   casual flooding, and duplicate rank submissions are still rejected
+//   by the rankings primary key. If a hard cap is ever needed, add
+//   Cloudflare's Rate Limiting binding or a WAF rate-limit rule in
+//   front of this Worker; do not reintroduce per-request KV writes.
+//
+// COUNTER SEMANTICS (preserved from KV, including its quirks)
+//   - totals.total_unique and daily_stats.unique_players are STORED
+//     counters, incremented only for a never-seen / new-today identity.
+//     They are not derived from row counts, because the KV totals carry
+//     a pre-device-ID baseline that row counts cannot reproduce.
+//   - Identity mirrors the KV keys exactly: with a deviceId, the daily
+//     and ever identities are both the deviceId; without one (old game
+//     versions), the daily identity is sha256(ip + "|" + date) and the
+//     ever identity is sha256(ip), matching the old u:/seen: keys, so a
+//     backfilled daily_players/players row dedupes correctly after
+//     cutover. Raw IPs are never stored.
+//   - POST /play is one D1 batch (one transaction): the unique
+//     increments are computed with EXISTS checks against the dedupe
+//     tables before the dedupe rows are inserted, so concurrent plays
+//     cannot lose counts the way KV read-modify-write could.
+//
+// DEPLOY (summary — full steps in d1-migration/README.md)
+//   1. Create D1 database `canlinkmeh` (location hint APAC).
+//   2. Run d1-migration/schema.sql against it.
+//   3. Backfill from KV (d1-migration/export-kv-to-sql.mjs) and verify.
+//   4. On the existing canlinkmeh-counter Worker, add a D1 binding:
+//      variable name DB -> database canlinkmeh. Keep the COUNTERS KV
+//      binding and the FEEDBACK_ADMIN_KEY secret in place.
+//   5. Paste this file over the Worker code and Deploy.
+//   Rollback is pasting worker.js back; KV is untouched by this code,
+//   but plays/ranks recorded in D1 after cutover will not be in KV.
+// ============================================================================
+
+const ALLOWED_ORIGINS = [
+  "https://canlinkmeh.fyi",
+  "https://www.canlinkmeh.fyi",
+  "https://andrewlimcj.github.io",
+  // Local testing only — remove if you never test locally:
+  "http://localhost:8000",
+  "http://127.0.0.1:8000",
+];
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "https://canlinkmeh.fyi",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key",
+  "Access-Control-Max-Age": "86400",
+};
+
+// --- Feedback validation (mirrors the game-side checks) ------------------
+// Small profanity list, whole-word matching with light leetspeak folding.
+// This is a first line of defence, not a perfect filter — the maker can
+// delete anything improper that slips through via DELETE /feedback.
+const PROFANITY = [
+  "fuck", "fucking", "fucker", "shit", "bullshit", "bitch", "bastard",
+  "damn", "crap", "asshole", "dick", "pussy", "cunt", "whore", "slut",
+  "wank", "prick", "bollocks", "bloody hell",
+];
+function foldLeet(text) {
+  return text
+    .toLowerCase()
+    .replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e")
+    .replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t")
+    .replace(/@/g, "a").replace(/\$/g, "s").replace(/!/g, "i");
+}
+function containsProfanity(text) {
+  const folded = foldLeet(text);
+  const spaced = folded.replace(/[^a-z]+/g, " ");
+  return PROFANITY.some((w) => spaced.includes(" " + w + " ") || spaced.startsWith(w + " ") || spaced.endsWith(" " + w) || spaced === w);
+}
+function feedbackProblem(rating, message, name) {
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return "Rating must be 1–5 stars";
+  if (typeof message !== "string") return "Message is required";
+  const msg = message.trim();
+  if (msg.length < 3) return "Message is too short — tell us a little more";
+  if (msg.length > 500) return "Message is too long — keep it under 500 characters";
+  if (containsProfanity(msg)) return "Let's keep it friendly — please reword that";
+  const links = (msg.match(/https?:\/\/|www\.|\.com|\.sg|\.net|\.org/g) || []).length;
+  if (links >= 2 || (links >= 1 && msg.replace(/https?:\/\/\S+|www\.\S+/g, "").trim().length < 10)) {
+    return "That looks like a link, not feedback — tell us what you think of the game";
+  }
+  // Keyboard-mash gibberish: one character repeated, or almost no vowels.
+  if (/(.)\1{5,}/.test(msg)) return "That doesn't look like feedback — tell us what you think";
+  const letters = msg.replace(/[^a-zA-Z]/g, "");
+  if (letters.length >= 12 && !/[aeiouAEIOU]/.test(letters)) return "That doesn't look like feedback — tell us what you think";
+  if (name !== undefined && name !== null && typeof name === "string" && name.trim().length > 50) {
+    return "Name is too long — keep it under 50 characters";
+  }
+  return null;
+}
+
+function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+      ...CORS_HEADERS,
+      ...extraHeaders,
+    },
+  });
+}
+
+// Date in Asia/Singapore, e.g. "2026-12-01". Days roll over at 00:00 SGT,
+// so "today" matches the game's Singapore puzzle day (not UTC).
+function todayStr() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Singapore",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+// SHA-256 hex of a string, using the Workers WebCrypto API.
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(text)
+  );
+  return [...new Uint8Array(buf)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function num(value) {
+  const n = parseInt(value || "0", 10);
+  return Number.isFinite(n) ? n : 0;
+}
+
+// --- In-memory rate limiting (no KV/D1 writes) ---------------------------
+// Fixed windows aligned to the epoch, same limits and window sizes as
+// the KV version. Per-isolate and reset on recycle — see the header.
+const rateBuckets = new Map(); // key -> { windowStart, count }
+
+function rateBucket(key, windowMs) {
+  const windowStart = Math.floor(Date.now() / windowMs) * windowMs;
+  let bucket = rateBuckets.get(key);
+  if (!bucket || bucket.windowStart !== windowStart) {
+    bucket = { windowStart, count: 0 };
+    rateBuckets.set(key, bucket);
+  }
+  return bucket;
+}
+function rateLimitExceeded(key, limit, windowMs) {
+  return rateBucket(key, windowMs).count >= limit;
+}
+function rateLimitRecord(key, windowMs) {
+  rateBucket(key, windowMs).count += 1;
+  // Opportunistic cleanup so a long-lived isolate does not grow the
+  // map without bound: drop buckets from earlier windows.
+  if (rateBuckets.size > 10000) {
+    const now = Date.now();
+    for (const [k, b] of rateBuckets) {
+      if (now - b.windowStart > 3600000) rateBuckets.delete(k);
+    }
+  }
+}
+
+// --- Anonymous daily rankings ------------------------------------------
+// One row per device ID per date per mode in the rankings table.
+// No names, no IPs: the IP is only SHA-256 hashed for the in-memory
+// rate limit (as with feedback) and never stored with the score.
+// Boards are per-day and freeze at end of day (SGT) — submissions are
+// accepted only for the current Singapore date. Rankings launch at
+// midnight at the start of 4 Dec 2026 SGT; 30 Nov–3 Dec have no boards.
+const RANK_LAUNCH_DATE = "2026-12-04";
+const RANK_MAX_CLICKS = 20;
+const RANK_MAX_TIME_SECONDS = 86400; // 24h — anything longer is nonsense
+const RANK_MIN_TIME_1_CLICK_SECONDS = 5; // a 1-click solve faster than this is impossible
+const RANK_MAX_SUBMITS_PER_IP_PER_HOUR = 5;
+
+// Ranking mode: absent / empty / "normal" is the normal board, "flip"
+// is the separate flip board. Anything else returns null so callers
+// reject it with a 400 rather than silently using the normal board.
+function parseRankMode(raw) {
+  if (raw === undefined || raw === null || raw === "" || raw === "normal") {
+    return "normal";
+  }
+  if (raw === "flip") return "flip";
+  return null;
+}
+
+// True only for a real calendar date in YYYY-MM-DD form.
+function isRealDateStr(s) {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+// Device IDs are the game's fixed per-device IDs from localStorage
+// (opaque strings, e.g. UUIDs). Accept any non-empty token-like ID;
+// reject anything missing, blank, absurdly long, or containing
+// characters that could smuggle path trickery.
+function isValidDeviceId(id) {
+  return (
+    typeof id === "string" &&
+    id.trim().length >= 6 &&
+    id.trim().length <= 128 &&
+    /^[A-Za-z0-9][A-Za-z0-9\-_.]*$/.test(id.trim())
+  );
+}
+
+// Validate a POST /rank body. Returns an error string, or null if OK.
+// Trust-based beyond this: there is no route proof, so a plausible
+// score is accepted at face value.
+function rankProblem(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return "A JSON object {date, deviceId, clicks, hints, timeSeconds} is required";
+  }
+  if (parseRankMode(body.mode) === null) {
+    return "Mode must be 'normal' or 'flip'";
+  }
+  if (!isRealDateStr(body.date)) {
+    return "Date must be a real date in YYYY-MM-DD form";
+  }
+  if (body.date < RANK_LAUNCH_DATE) {
+    return "Rankings start 4 Dec 2026 — there is no board before then";
+  }
+  const today = todayStr();
+  if (body.date > today) {
+    return "Date is in the future";
+  }
+  if (body.date !== today) {
+    return "That day's board is closed — rankings only accept today's date";
+  }
+  if (!isValidDeviceId(body.deviceId)) {
+    return "A valid deviceId is required";
+  }
+  if (!Number.isInteger(body.clicks) || body.clicks < 1 || body.clicks > RANK_MAX_CLICKS) {
+    return "Clicks must be a whole number from 1 to 20";
+  }
+  if (!Number.isInteger(body.hints) || body.hints < 0 || body.hints > RANK_MAX_CLICKS) {
+    return "Hints must be a whole number from 0 to 20";
+  }
+  if (
+    typeof body.timeSeconds !== "number" ||
+    !Number.isFinite(body.timeSeconds) ||
+    body.timeSeconds < 0 ||
+    body.timeSeconds > RANK_MAX_TIME_SECONDS
+  ) {
+    return "TimeSeconds must be a number of seconds from 0 to 86400";
+  }
+  if (body.clicks === 1 && body.timeSeconds < RANK_MIN_TIME_1_CLICK_SECONDS) {
+    return "That time is too fast for a 1-click solve";
+  }
+  return null;
+}
+
+// Rank order: combined score (clicks + hints, lowest wins), then
+// fewest clicks, then fastest time, then earliest submission.
+// player_id is only a final deterministic tiebreaker for entries that
+// tie on everything else (the KV version left that order unspecified).
+const RANK_ORDER =
+  "(clicks + hints) ASC, clicks ASC, time_seconds ASC, submitted_at ASC, player_id ASC";
+const RANK_COLUMNS =
+  "player_id, clicks, hints, time_seconds, submitted_at";
+
+function rankEntryFromRow(row) {
+  return {
+    deviceId: row.player_id,
+    clicks: row.clicks,
+    hints: row.hints,
+    timeSeconds: row.time_seconds,
+    submittedAt: row.submitted_at,
+  };
+}
+
+// Public shape for the leaderboard: rank + score only, never deviceId.
+function rankTopFromRows(rows) {
+  return rows.map((row, i) => ({
+    rank: i + 1,
+    clicks: row.clicks,
+    hints: row.hints,
+    timeSeconds: row.time_seconds,
+  }));
+}
+
+async function getRankTotal(env, date, mode) {
+  const row = await env.DB.prepare(
+    "SELECT COUNT(*) AS total FROM rankings WHERE date = ? AND mode = ?"
+  ).bind(date, mode).first();
+  return num(row && row.total);
+}
+
+async function getRankTop(env, date, mode) {
+  const { results } = await env.DB.prepare(
+    "SELECT " + RANK_COLUMNS + " FROM rankings WHERE date = ? AND mode = ? " +
+    "ORDER BY " + RANK_ORDER + " LIMIT 10"
+  ).bind(date, mode).all();
+  return rankTopFromRows(results || []);
+}
+
+async function getRankEntry(env, date, mode, deviceId) {
+  const row = await env.DB.prepare(
+    "SELECT " + RANK_COLUMNS + " FROM rankings " +
+    "WHERE date = ? AND mode = ? AND player_id = ?"
+  ).bind(date, mode, deviceId).first();
+  return row ? rankEntryFromRow(row) : null;
+}
+
+// 1-based rank of an entry, or null when it has no entry. Counts the
+// entries strictly ahead of it under RANK_ORDER.
+async function getRankOfEntry(env, date, mode, entry) {
+  const score = entry.clicks + entry.hints;
+  const row = await env.DB.prepare(
+    "SELECT COUNT(*) AS ahead FROM rankings WHERE date = ? AND mode = ? AND (" +
+    "  (clicks + hints) < ?" +
+    "  OR ((clicks + hints) = ? AND clicks < ?)" +
+    "  OR ((clicks + hints) = ? AND clicks = ? AND time_seconds < ?)" +
+    "  OR ((clicks + hints) = ? AND clicks = ? AND time_seconds = ? AND submitted_at < ?)" +
+    "  OR ((clicks + hints) = ? AND clicks = ? AND time_seconds = ? AND submitted_at = ? AND player_id < ?)" +
+    ")"
+  ).bind(
+    date, mode,
+    score,
+    score, entry.clicks,
+    score, entry.clicks, entry.timeSeconds,
+    score, entry.clicks, entry.timeSeconds, entry.submittedAt,
+    score, entry.clicks, entry.timeSeconds, entry.submittedAt, entry.deviceId
+  ).first();
+  return num(row && row.ahead) + 1;
+}
+
+async function getRankOfDevice(env, date, mode, deviceId) {
+  const entry = await getRankEntry(env, date, mode, deviceId);
+  if (!entry) return null;
+  return getRankOfEntry(env, date, mode, entry);
+}
+
+async function getRankEntryAtRank(env, date, mode, rank) {
+  const row = await env.DB.prepare(
+    "SELECT " + RANK_COLUMNS + " FROM rankings WHERE date = ? AND mode = ? " +
+    "ORDER BY " + RANK_ORDER + " LIMIT 1 OFFSET ?"
+  ).bind(date, mode, rank - 1).first();
+  return row ? rankEntryFromRow(row) : null;
+}
+
+async function getTotals(env) {
+  const today = todayStr();
+  const [totalsRes, dayRes] = await env.DB.batch([
+    env.DB.prepare(
+      "SELECT total_plays, total_unique FROM totals WHERE id = 1"
+    ),
+    env.DB.prepare(
+      "SELECT plays, unique_players FROM daily_stats WHERE date = ?"
+    ).bind(today),
+  ]);
+  const total = (totalsRes.results || [])[0] || {};
+  const day = (dayRes.results || [])[0] || {};
+  return {
+    totalPlays: num(total.total_plays),
+    totalUnique: num(total.total_unique),
+    playsToday: num(day.plays),
+    uniqueToday: num(day.unique_players),
+    date: today, // SGT date these "today" figures belong to
+  };
+}
+
+
+// --- Leagues ------------------------------------------------------------
+// Auth model: deviceId is the bearer-equivalent identity (same trust
+// model as rankings; no accounts). Invite codes are 80-bit random.
+// Normal daily only: points derive solely from rankings mode='normal';
+// Flip never counts. Durations 7/14/30 only. Friends leagues and
+// rematches start tomorrow SGT. Singapore League is a public rolling
+// 30-day round anchored 2026-12-09, created lazily by the Worker.
+const LEAGUE_DURATIONS = [7, 14, 30];
+const SG_EMOJI_IDS = ["kaya-toast", "laksa", "chicken-rice", "chilli-crab", "satay", "ice-kachang", "durian", "curry-puff", "prata", "bak-kut-teh", "carrot-cake", "hokkien-mee", "rojak", "nasi-lemak", "ang-ku-kueh", "tutu-kueh", "kopi-cup", "teh-tarik", "bubble-tea", "milo-dinosaur", "bandung", "merlion", "marina-bay-sands", "supertree", "hdb-block", "singapore-flyer", "chinatown-lantern", "esplanade", "artscience-museum", "jewel-changi-waterfall", "henderson-waves", "haw-par-villa-tiger", "raffles-hotel", "kampong-glam-dome", "little-india-temple", "orchid", "singapore-flag", "lion", "palm-tree", "kopitiam-stool", "void-deck-table", "tissue-packet-chope", "red-packet", "otter", "singapore-passport", "mrt-train", "sentosa-cable-car", "bumboat", "double-decker-bus", "ez-link-card"];
+function cleanEmoji(v){if(v===undefined||v===null||v==="")return null;return typeof v==="string"&&SG_EMOJI_IDS.includes(v)?v:undefined;}
+const SG_ANCHOR = "2026-12-09";
+function addDays(dateStr, days) {
+  const [y,m,d]=dateStr.split("-").map(Number);
+  return new Date(Date.UTC(y,m-1,d+days)).toISOString().slice(0,10);
+}
+function daysBetween(a,b){return Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/86400000);}
+function leagueStatus(l,today){return today<l.starts_on?"upcoming":today>l.ends_on?"finished":"active";}
+function cleanLeagueName(v){return typeof v==="string"?v.trim().replace(/\s+/g," "):"";}
+function leagueNameProblem(name){
+  if(name.length<2||name.length>40)return "League name must be 2–40 characters";
+  if(containsProfanity(name))return "Let's keep it friendly — please reword that";
+  return null;
+}
+function nicknameProblem(nick){
+  if(nick.length<2||nick.length>20)return "Nickname must be 2–20 characters";
+  if(!/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(nick))return "Nickname can use letters, numbers, spaces, _ and -";
+  if(containsProfanity(nick))return "Let's keep it friendly — please reword that";
+  return null;
+}
+function randomCode(){
+  const alphabet="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
+  return [...bytes].map(b=>alphabet[b%alphabet.length]).join("");
+}
+function leaguePublic(l,today,memberCount){
+  return {id:l.id,kind:l.kind,name:l.name,durationDays:l.duration_days,
+    startsOn:l.starts_on,endsOn:l.ends_on,status:leagueStatus(l,today),
+    memberCount:memberCount??undefined,
+    daysLeft:Math.max(0,daysBetween(today,l.ends_on)+ (today<=l.ends_on?1:0))};
+}
+async function getLeague(env,id){
+  return env.DB.prepare("SELECT * FROM leagues WHERE id=?").bind(id).first();
+}
+async function getMember(env,leagueId,deviceId){
+  return env.DB.prepare("SELECT * FROM league_members WHERE league_id=? AND player_id=?").bind(leagueId,deviceId).first();
+}
+async function ensureSingaporeLeague(env,today){
+  const offset=daysBetween(SG_ANCHOR,today);
+  const season=Math.max(0,Math.floor(offset/30));
+  const starts=addDays(SG_ANCHOR,season*30), ends=addDays(starts,29);
+  const id="sg-"+starts;
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO leagues (id,kind,name,invite_code,creator_id,duration_days,starts_on,ends_on,created_at,rematch_of) VALUES (?,?,?,?,NULL,30,?,?,?,NULL)"
+  ).bind(id,"singapore","Singapore League",null,starts,ends,Date.now()).run();
+  return getLeague(env,id);
+}
+// Compute standings through throughDate (inclusive). Past completed
+// days are materialised into league_daily_points on first tally after
+// midnight and thereafter read from the snapshot (frozen). Overall
+// standings freeze through yesterday — today is provisional and only
+// shows on the Today tab. Missing a day = 0 (no row). Scores before a
+// member's joined_on never count (late joiners start on 0).
+function standingsFromDaily(members,daily,throughDate,today){
+  const byId=new Map((members||[]).map(m=>[m.player_id,{playerId:m.player_id,nickname:m.nickname,emoji:m.emoji||null,joinedOn:m.joined_on,points:0,wins:0,daysPlayed:0}]));
+  for(const date of Object.keys(daily).sort()){
+    if(date>throughDate)continue;
+    for(const d of daily[date]){
+      const m=byId.get(d.playerId);if(!m)continue;
+      m.points+=d.points;m.daysPlayed+=1;
+      if(date<today&&d.rank===1)m.wins+=1;
+    }
+  }
+  const standings=[...byId.values()].sort((a,b)=>b.points-a.points||b.wins-a.wins||a.nickname.localeCompare(b.nickname));
+  standings.forEach((s,i)=>s.rank=i+1);
+  return standings;
+}
+function leagueFrozenThrough(league,today){
+  return today>league.ends_on?league.ends_on:addDays(today,-1);
+}
+async function leagueStandings(env,league,throughDate,today){
+  const {results:members}=await env.DB.prepare(
+    "SELECT * FROM league_members WHERE league_id=? ORDER BY joined_at ASC, nickname_key ASC"
+  ).bind(league.id).all();
+  const lastDate=throughDate<league.ends_on?throughDate:league.ends_on;
+  const daily={}; // date -> [{playerId,rank,points,clicks,hints,timeSeconds}]
+  if(lastDate>=league.starts_on){
+    const {results:snaps}=await env.DB.prepare(
+      "SELECT * FROM league_daily_points WHERE league_id=? AND date<=? ORDER BY date ASC, daily_rank ASC"
+    ).bind(league.id,lastDate).all();
+    const snappedDates=new Set((snaps||[]).map(s=>s.date));
+    const {results:scores}=await env.DB.prepare(
+      "SELECT r.* FROM rankings r JOIN league_members m ON m.league_id=? AND m.player_id=r.player_id "+
+      "WHERE r.mode='normal' AND r.date>=? AND r.date<=? AND r.date>=m.joined_on ORDER BY r.date ASC, "+RANK_ORDER.replaceAll("clicks","r.clicks").replaceAll("hints","r.hints").replaceAll("time_seconds","r.time_seconds").replaceAll("submitted_at","r.submitted_at").replaceAll("player_id","r.player_id")
+    ).bind(league.id,league.starts_on,lastDate).all();
+    const byDate={};
+    for(const s of scores||[])(byDate[s.date]??=[]).push(s);
+    for(const date of Object.keys(byDate).sort()){
+      const rows=byDate[date], n=rows.length;
+      daily[date]=rows.map((s,i)=>({playerId:s.player_id,rank:i+1,points:n-i,clicks:s.clicks,hints:s.hints,timeSeconds:s.time_seconds}));
+      if(date<today && !snappedDates.has(date)){
+        await env.DB.batch(daily[date].map(d=>env.DB.prepare(
+          "INSERT OR IGNORE INTO league_daily_points (league_id,date,player_id,daily_rank,points) VALUES (?,?,?,?,?)"
+        ).bind(league.id,date,d.playerId,d.rank,d.points)));
+      }
+    }
+    // Frozen snapshot wins over recomputation for past dates.
+    for(const s of snaps||[]){
+      if(s.date>=today)continue;
+      const arr=daily[s.date]||[];
+      const found=arr.find(d=>d.playerId===s.player_id);
+      if(found){found.rank=s.daily_rank;found.points=s.points;}
+    }
+  }
+  const standings=standingsFromDaily(members||[],daily,lastDate,today);
+  return {standings,daily,members:members||[]};
+}
+async function leagueSummary(env,league,deviceId,today){
+  // Home/summary follow Overall: frozen through yesterday.
+  const {standings}=await leagueStandings(env,league,leagueFrozenThrough(league,today),today);
+  const me=standings.find(s=>s.playerId===deviceId)||null;
+  const out={...leaguePublic(league,today,standings.length),
+    myRank:me?me.rank:null,myPoints:me?me.points:null,myNickname:me?me.nickname:null,myEmoji:me?me.emoji:null};
+  if(out.status==="finished"&&standings.length)out.winner={nickname:standings[0].nickname,emoji:standings[0].emoji,points:standings[0].points};
+  return out;
+}
+async function leagueExperimentalBlocked(env,deviceId){
+  if(env.LEAGUE_EXPERIMENTAL!=="1")return false;
+  const row=await env.DB.prepare("SELECT player_id FROM experiments_whitelist WHERE player_id=?").bind(deviceId).first();
+  return !row;
+}
+async function leagueRate(request,prefix,limit){
+  const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+  const key=prefix+":"+(await sha256Hex(ip)).slice(0,16);
+  return {key,exceeded:rateLimitExceeded(key,limit,3600000)};
+}
+
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    // Preflight for browsers calling from canlinkmeh.fyi.
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    // --- Read the per-day history ---------------------------------------
+    // GET /history — array of {date, plays, unique} sorted by date,
+    // one entry per Singapore day with recorded plays, including today.
+    // Used by the game's "Our journey" graph page.
+    if (request.method === "GET" && url.pathname === "/history") {
+      try {
+        const { results } = await env.DB.prepare(
+          "SELECT date, plays, unique_players FROM daily_stats ORDER BY date ASC"
+        ).all();
+        const days = (results || []).map((row) => ({
+          date: row.date,
+          plays: num(row.plays),
+          unique: num(row.unique_players),
+        }));
+        return json({ days });
+      } catch (e) {
+        return json({ error: "History unavailable" }, 500);
+      }
+    }
+
+    // --- Read the public totals -------------------------------------------
+    if (request.method === "GET" && (url.pathname === "/stats" || url.pathname === "/")) {
+      try {
+        return json(await getTotals(env));
+      } catch (e) {
+        return json({ error: "Stats unavailable" }, 500);
+      }
+    }
+
+    // --- Record one play ---------------------------------------------------
+    if (request.method === "POST" && url.pathname === "/play") {
+      // Only the game site may record plays. Browsers send Origin; curl
+      // and other non-browser callers send none, so allow a missing
+      // Origin only when it is not a browser-style cross-site call.
+      // (This stops other websites embedding the endpoint; it does not
+      // stop someone deliberately curling it — see the rate limit below.)
+      const origin = request.headers.get("Origin");
+      if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+        return json({ error: "Origin not allowed" }, 403);
+      }
+
+      let kind = "daily";
+      let deviceId = null;
+      try {
+        const body = await request.json();
+        if (body && (body.kind === "daily" || body.kind === "tutorial")) {
+          kind = body.kind;
+        }
+        if (body && isValidDeviceId(body.deviceId)) {
+          deviceId = body.deviceId.trim();
+        }
+      } catch (e) {
+        // Empty / malformed body: treat as a daily play, don't fail.
+      }
+
+      // Visitor identity: the game's fixed random device ID (the same
+      // one rankings use, canlinkmeh:device-id:v1). It survives
+      // wifi <-> mobile-data switches, so one player counts once
+      // however they connect. The stored total_unique carries the
+      // pre-device-ID baseline; it only grows for identities never
+      // seen before. Calls with no (or an invalid) deviceId — e.g.
+      // old cached game versions — fall back to the IP-hash identity,
+      // exactly as the KV version's u:/seen: keys did, so they still
+      // count and never break.
+      // request.headers.get("CF-Connecting-IP") is set by Cloudflare.
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const today = todayStr();
+      const visitorHash = await sha256Hex(ip + "|" + today);
+      const everHash = await sha256Hex(ip);
+      const dailyIdentity = deviceId || visitorHash;
+      const everIdentity = deviceId || everHash;
+
+      // Light rate limit: max 10 plays per visitor per minute,
+      // in-memory (see header). Checked before any DB write.
+      const rlKey = "play:" + visitorHash.slice(0, 16);
+      if (rateLimitExceeded(rlKey, 10, 60000)) {
+        return json({ error: "Rate limited, try again in a minute" }, 429);
+      }
+
+      try {
+        // One batch = one transaction. The counter upserts run first
+        // and compute their unique increment from whether the dedupe
+        // row already exists; the dedupe inserts run after, in the
+        // same transaction, so a concurrent play from the same
+        // identity either sees the row or is the one that creates it.
+        const [dayRes, totalRes] = await env.DB.batch([
+          env.DB.prepare(
+            "INSERT INTO daily_stats (date, plays, unique_players) VALUES (?, 1, " +
+            "  CASE WHEN EXISTS (SELECT 1 FROM daily_players WHERE date = ? AND player_id = ?) THEN 0 ELSE 1 END) " +
+            "ON CONFLICT(date) DO UPDATE SET plays = plays + 1, " +
+            "  unique_players = unique_players + excluded.unique_players " +
+            "RETURNING plays, unique_players"
+          ).bind(today, today, dailyIdentity),
+          env.DB.prepare(
+            "INSERT INTO totals (id, total_plays, total_unique) VALUES (1, 1, " +
+            "  CASE WHEN EXISTS (SELECT 1 FROM players WHERE player_id = ?) THEN 0 ELSE 1 END) " +
+            "ON CONFLICT(id) DO UPDATE SET total_plays = total_plays + 1, " +
+            "  total_unique = total_unique + excluded.total_unique " +
+            "RETURNING total_plays, total_unique"
+          ).bind(everIdentity),
+          env.DB.prepare(
+            "INSERT OR IGNORE INTO daily_players (date, player_id) VALUES (?, ?)"
+          ).bind(today, dailyIdentity),
+          env.DB.prepare(
+            "INSERT OR IGNORE INTO players (player_id, first_seen_date) VALUES (?, ?)"
+          ).bind(everIdentity, today),
+        ]);
+        rateLimitRecord(rlKey, 60000);
+        const day = (dayRes.results || [])[0] || {};
+        const total = (totalRes.results || [])[0] || {};
+        return json({
+          ok: true,
+          kind,
+          totalPlays: num(total.total_plays),
+          totalUnique: num(total.total_unique),
+          playsToday: num(day.plays),
+          uniqueToday: num(day.unique_players),
+          date: today,
+        });
+      } catch (e) {
+        // Fail quietly — the game must never break because counting
+        // failed.
+        return json({ error: "Could not record play, try again later" }, 503);
+      }
+    }
+
+    // --- Feedback ---------------------------------------------------------
+    // POST /feedback — submit rating (1–5) + message + optional name.
+    if (request.method === "POST" && url.pathname === "/feedback") {
+      const origin = request.headers.get("Origin");
+      if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+        return json({ error: "Origin not allowed" }, 403);
+      }
+      let body;
+      try {
+        body = await request.json();
+      } catch (e) {
+        return json({ error: "Invalid JSON" }, 400);
+      }
+      const rating = body && body.rating;
+      const message = body && typeof body.message === "string" ? body.message.trim() : "";
+      const name = body && typeof body.name === "string" ? body.name.trim() : "";
+      const problem = feedbackProblem(rating, message, name);
+      if (problem) return json({ error: problem }, 400);
+
+      // Rate limit: max 3 feedbacks per IP per hour, in-memory.
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const fbRlKey = "feedback:" + (await sha256Hex(ip)).slice(0, 16);
+      if (rateLimitExceeded(fbRlKey, 3, 3600000)) {
+        return json({ error: "Too many — please try again later" }, 429);
+      }
+
+      const id = Date.now().toString(36) + "-" + crypto.randomUUID().slice(0, 8);
+      const entry = {
+        id,
+        rating,
+        message: message.slice(0, 500),
+        name: name.slice(0, 50),
+        date: todayStr(),
+        ts: Date.now(),
+      };
+      try {
+        await env.DB.prepare(
+          "INSERT INTO feedback (id, rating, message, name, date, ts) VALUES (?, ?, ?, ?, ?, ?)"
+        ).bind(entry.id, entry.rating, entry.message, entry.name, entry.date, entry.ts).run();
+        rateLimitRecord(fbRlKey, 3600000);
+        return json({ ok: true, id });
+      } catch (e) {
+        return json({ error: "Could not save feedback, try again later" }, 503);
+      }
+    }
+
+    // GET /feedback — public list, newest first, with average + counts.
+    if (request.method === "GET" && url.pathname === "/feedback") {
+      try {
+        const [aggRes, listRes] = await env.DB.batch([
+          env.DB.prepare(
+            "SELECT COUNT(*) AS total, COALESCE(SUM(rating), 0) AS rating_sum, " +
+            "COALESCE(SUM(CASE WHEN rating = 1 THEN 1 ELSE 0 END), 0) AS c1, " +
+            "COALESCE(SUM(CASE WHEN rating = 2 THEN 1 ELSE 0 END), 0) AS c2, " +
+            "COALESCE(SUM(CASE WHEN rating = 3 THEN 1 ELSE 0 END), 0) AS c3, " +
+            "COALESCE(SUM(CASE WHEN rating = 4 THEN 1 ELSE 0 END), 0) AS c4, " +
+            "COALESCE(SUM(CASE WHEN rating = 5 THEN 1 ELSE 0 END), 0) AS c5 " +
+            "FROM feedback"
+          ),
+          env.DB.prepare(
+            "SELECT id, rating, message, name, date FROM feedback " +
+            "ORDER BY ts DESC, id ASC LIMIT 100"
+          ),
+        ]);
+        const agg = (aggRes.results || [])[0] || {};
+        const total = num(agg.total);
+        const counts = {
+          1: num(agg.c1), 2: num(agg.c2), 3: num(agg.c3),
+          4: num(agg.c4), 5: num(agg.c5),
+        };
+        const average = total ? Math.round((num(agg.rating_sum) / total) * 10) / 10 : 0;
+        return json({
+          feedback: (listRes.results || []).map((e) => ({
+            id: e.id, rating: e.rating, message: e.message,
+            name: e.name || "", date: e.date || "",
+          })),
+          total, average, counts,
+        });
+      } catch (e) {
+        return json({ error: "Feedback unavailable" }, 500);
+      }
+    }
+
+    // DELETE /feedback?id=<id> — admin only. Requires header
+    // X-Admin-Key equal to the FEEDBACK_ADMIN_KEY Worker secret.
+    // Used by the maker (via Muse) to remove improper feedback.
+    if (request.method === "DELETE" && url.pathname === "/feedback") {
+      const adminKey = env.FEEDBACK_ADMIN_KEY;
+      if (!adminKey) {
+        return json({ error: "Delete is not configured — set the FEEDBACK_ADMIN_KEY secret in the Worker first" }, 503);
+      }
+      const supplied = request.headers.get("X-Admin-Key") || "";
+      if (supplied !== adminKey) {
+        return json({ error: "Not authorized" }, 401);
+      }
+      const id = url.searchParams.get("id") || "";
+      if (!id || !/^[a-z0-9-]+$/i.test(id)) {
+        return json({ error: "A valid feedback id is required" }, 400);
+      }
+      try {
+        await env.DB.prepare(
+          "DELETE FROM feedback WHERE id = ?"
+        ).bind(id).run();
+        return json({ ok: true, id });
+      } catch (e) {
+        return json({ error: "Could not delete feedback" }, 503);
+      }
+    }
+
+    // --- Anonymous daily rankings ------------------------------------
+    // POST /rank — submit one score for TODAY's daily puzzle.
+    // Body: {date: "YYYY-MM-DD", deviceId, clicks, hints, timeSeconds},
+    // plus optional mode: "flip" for the flip board (mode absent or
+    // "normal" is the normal board; ?mode=flip is also accepted, but
+    // body and query must not disagree). One entry per device ID per
+    // date per mode: a second submission from the same device for the
+    // same date and mode is kept out by the primary key — it returns
+    // the existing entry's rank instead of overwriting it (replays
+    // don't count). Response: {ok, date, mode, rank, total, top: [...]}
+    // where top is the top 10 as {rank, clicks, hints, timeSeconds}.
+    // mode is always echoed so the game can detect a Worker that
+    // ignored it.
+    if (request.method === "POST" && url.pathname === "/rank") {
+      const origin = request.headers.get("Origin");
+      if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+        return json({ error: "Origin not allowed" }, 403);
+      }
+      let body;
+      try {
+        body = await request.json();
+      } catch (e) {
+        return json({ error: "Invalid JSON" }, 400);
+      }
+      const problem = rankProblem(body);
+      if (problem) return json({ error: problem }, 400);
+
+      // Mode may come from the body (preferred) or the query string;
+      // if both are given they must agree. rankProblem has already
+      // validated body.mode; an invalid or conflicting query mode is
+      // rejected here, never silently treated as the normal board.
+      const queryModeRaw = url.searchParams.get("mode");
+      const queryMode = parseRankMode(queryModeRaw);
+      if (queryMode === null) {
+        return json({ error: "Mode must be 'normal' or 'flip'" }, 400);
+      }
+      const bodyMode = parseRankMode(body.mode);
+      const queryModePresent = queryModeRaw !== null && queryModeRaw !== "";
+      const bodyModePresent =
+        body.mode !== undefined && body.mode !== null && body.mode !== "";
+      if (queryModePresent && bodyModePresent && queryMode !== bodyMode) {
+        return json({ error: "Mode in body and query disagree" }, 400);
+      }
+      const mode = bodyModePresent ? bodyMode : queryMode;
+
+      const date = body.date;
+      const deviceId = body.deviceId.trim();
+
+      // Rate limit: max 5 submissions per IP per hour, in-memory,
+      // shared across normal and flip submissions. Checked before
+      // the insert; a duplicate submission does not burn allowance
+      // (the allowance is recorded only when a row is inserted).
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const rlKey = "rank:" + (await sha256Hex(ip)).slice(0, 16);
+      if (rateLimitExceeded(rlKey, RANK_MAX_SUBMITS_PER_IP_PER_HOUR, 3600000)) {
+        return json({ error: "Too many — please try again later" }, 429);
+      }
+
+      try {
+        const inserted = await env.DB.prepare(
+          "INSERT OR IGNORE INTO rankings " +
+          "(date, mode, player_id, clicks, hints, time_seconds, submitted_at) " +
+          "VALUES (?, ?, ?, ?, ?, ?, ?)"
+        ).bind(
+          date, mode, deviceId,
+          body.clicks, body.hints, body.timeSeconds, Date.now()
+        ).run();
+        const isDuplicate = !inserted.meta || inserted.meta.changes === 0;
+        if (!isDuplicate) rateLimitRecord(rlKey, 3600000);
+
+        const [rank, total, top] = await Promise.all([
+          getRankOfDevice(env, date, mode, deviceId),
+          getRankTotal(env, date, mode),
+          getRankTop(env, date, mode),
+        ]);
+        const result = { ok: true, date, mode, rank, total, top };
+        if (isDuplicate) {
+          // Same shape as the KV version: duplicate flag present only
+          // on a duplicate, ahead of date in key order.
+          return json({
+            ok: true,
+            duplicate: true,
+            date,
+            mode,
+            rank,
+            total,
+            top,
+          });
+        }
+        return json(result);
+      } catch (e) {
+        return json({ error: "Could not save score, try again later" }, 503);
+      }
+    }
+
+    // GET /rank?date=YYYY-MM-DD[&deviceId=...][&mode=flip] — the top
+    // 10 for one day (the flip board with mode=flip; mode absent or
+    // "normal" is the normal board, any other mode is a 400). date
+    // defaults to today (SGT). Boards exist from
+    // 2026-12-04 onward; earlier or future dates are rejected.
+    // When deviceId is supplied, the response also carries that
+    // player's rank (null when they have no entry that day).
+    // Every response echoes mode, so the game can detect a Worker
+    // that ignored mode=flip (no mode field in its answer).
+    if (request.method === "GET" && url.pathname === "/rank") {
+      const mode = parseRankMode(url.searchParams.get("mode"));
+      if (mode === null) {
+        return json({ error: "Mode must be 'normal' or 'flip'" }, 400);
+      }
+      // Multi-day ranks (Screen 20): GET /rank?deviceId=...&dates=d1,d2,...
+      // (add &mode=flip for flip-board ranks). One call for a whole
+      // history page (up to 5 dates). Returns
+      // {deviceId, mode, days: [{date, mode, rank, total}]} — rank + total only,
+      // no top 10s, and only for the dates where this device has an
+      // entry on a board that exists. Dates before the 4 Dec launch
+      // or in the future are skipped (no board); a malformed date
+      // or deviceId is a 400. An empty days list is a 200, not an
+      // error — a device with no entries on those days simply has
+      // no ranks to show.
+      const datesParam = url.searchParams.get("dates");
+      if (datesParam !== null) {
+        const deviceId = (url.searchParams.get("deviceId") || "").trim();
+        if (!isValidDeviceId(deviceId)) {
+          return json({ error: "A valid deviceId is required" }, 400);
+        }
+        const seen = {};
+        const dates = [];
+        for (const part of datesParam.split(",")) {
+          const d = part.trim();
+          if (!d || seen[d]) continue;
+          seen[d] = 1;
+          if (!isRealDateStr(d)) {
+            return json({ error: "Dates must be real dates in YYYY-MM-DD form" }, 400);
+          }
+          dates.push(d);
+          if (dates.length >= 5) break;
+        }
+        if (!dates.length) {
+          return json({ error: "At least one date is required" }, 400);
+        }
+        try {
+          const days = [];
+          for (const d of dates) {
+            if (d < RANK_LAUNCH_DATE || d > todayStr()) continue;
+            const rank = await getRankOfDevice(env, d, mode, deviceId);
+            if (rank) {
+              days.push({
+                date: d, mode, rank,
+                total: await getRankTotal(env, d, mode),
+              });
+            }
+          }
+          return json({ deviceId, mode, days });
+        } catch (e) {
+          return json({ error: "Rankings unavailable" }, 500);
+        }
+      }
+      const date = url.searchParams.get("date") || todayStr();
+      if (!isRealDateStr(date)) {
+        return json({ error: "Date must be a real date in YYYY-MM-DD form" }, 400);
+      }
+      if (date < RANK_LAUNCH_DATE) {
+        return json({ error: "Rankings start 4 Dec 2026 — there is no board before then" }, 400);
+      }
+      if (date > todayStr()) {
+        return json({ error: "Date is in the future" }, 400);
+      }
+      const deviceId = url.searchParams.get("deviceId") || "";
+      try {
+        const [total, top] = await Promise.all([
+          getRankTotal(env, date, mode),
+          getRankTop(env, date, mode),
+        ]);
+        const result = { date, mode, total, top };
+        if (deviceId) {
+          result.rank = await getRankOfDevice(env, date, mode, deviceId);
+        }
+        return json(result);
+      } catch (e) {
+        return json({ error: "Rankings unavailable" }, 500);
+      }
+    }
+
+    // GET /admin/rank-device?date=YYYY-MM-DD&rank=N[&mode=flip] — admin only.
+    // Look up the device ID behind one rank on one day's board
+    // (the flip board with mode=flip; any other mode is a 400).
+    // (e.g. find your own device ID from your rank). REQUIRES admin
+    // key: header X-Admin-Key must equal the FEEDBACK_ADMIN_KEY
+    // Worker secret, same as DELETE /feedback. date defaults to
+    // today (SGT); rank is 1-based and required. Returns {date,
+    // mode, rank, total, deviceId, clicks, hints, timeSeconds}. This
+    // de-anonymises that one board position — anyone with the key
+    // can map any rank to a device ID — so keep the key secret and
+    // never call this from the game.
+    if (request.method === "GET" && url.pathname === "/admin/rank-device") {
+      const adminKey = env.FEEDBACK_ADMIN_KEY;
+      if (!adminKey) {
+        return json({ error: "Admin is not configured — set the FEEDBACK_ADMIN_KEY secret in the Worker first" }, 503);
+      }
+      const supplied = request.headers.get("X-Admin-Key") || "";
+      if (supplied !== adminKey) {
+        return json({ error: "Not authorized" }, 401);
+      }
+      const mode = parseRankMode(url.searchParams.get("mode"));
+      if (mode === null) {
+        return json({ error: "Mode must be 'normal' or 'flip'" }, 400);
+      }
+      const date = url.searchParams.get("date") || todayStr();
+      if (!isRealDateStr(date)) {
+        return json({ error: "Date must be a real date in YYYY-MM-DD form" }, 400);
+      }
+      if (date < RANK_LAUNCH_DATE) {
+        return json({ error: "Rankings start 4 Dec 2026 — there is no board before then" }, 400);
+      }
+      if (date > todayStr()) {
+        return json({ error: "Date is in the future" }, 400);
+      }
+      const rank = Number(url.searchParams.get("rank"));
+      if (!Number.isInteger(rank) || rank < 1) {
+        return json({ error: "Rank must be a whole number of 1 or more" }, 400);
+      }
+      try {
+        const [entry, total] = await Promise.all([
+          getRankEntryAtRank(env, date, mode, rank),
+          getRankTotal(env, date, mode),
+        ]);
+        if (!entry) {
+          return json({ error: "No entry at rank " + rank + " — only " + total + " on the board" }, 404);
+        }
+        return json({
+          date,
+          mode,
+          rank,
+          total,
+          deviceId: entry.deviceId,
+          clicks: entry.clicks,
+          hints: entry.hints,
+          timeSeconds: entry.timeSeconds,
+        });
+      } catch (e) {
+        return json({ error: "Rankings unavailable" }, 500);
+      }
+    }
+
+    // DELETE /admin/rank?date=YYYY-MM-DD&(rank=N|deviceId=...)[&mode=flip]
+    // — admin only. Delete ONE ranking entry from one day's board
+    // (the flip board with mode=flip; any other mode is a 400): the
+    // entry currently at rank N, or the given device's entry. If
+    // both rank and deviceId are given they must refer to the same
+    // entry. REQUIRES admin key, same as DELETE /feedback.
+    // date defaults to today (SGT). Returns {ok, date, mode, rank,
+    // total, clicks, hints, timeSeconds} where rank is the deleted
+    // entry's rank and total is the board size after deletion. The
+    // device ID is never echoed. Only that one board row is
+    // deleted — the experiments whitelist, the other mode's board,
+    // and every other entry are untouched. Never call from the game.
+    if (request.method === "DELETE" && url.pathname === "/admin/rank") {
+      const adminKey = env.FEEDBACK_ADMIN_KEY;
+      if (!adminKey) {
+        return json({ error: "Admin is not configured — set the FEEDBACK_ADMIN_KEY secret in the Worker first" }, 503);
+      }
+      const supplied = request.headers.get("X-Admin-Key") || "";
+      if (supplied !== adminKey) {
+        return json({ error: "Not authorized" }, 401);
+      }
+      const mode = parseRankMode(url.searchParams.get("mode"));
+      if (mode === null) {
+        return json({ error: "Mode must be 'normal' or 'flip'" }, 400);
+      }
+      const date = url.searchParams.get("date") || todayStr();
+      if (!isRealDateStr(date)) {
+        return json({ error: "Date must be a real date in YYYY-MM-DD form" }, 400);
+      }
+      if (date < RANK_LAUNCH_DATE) {
+        return json({ error: "Rankings start 4 Dec 2026 — there is no board before then" }, 400);
+      }
+      if (date > todayStr()) {
+        return json({ error: "Date is in the future" }, 400);
+      }
+      const rankParam = url.searchParams.get("rank");
+      const deviceId = (url.searchParams.get("deviceId") || "").trim();
+      let rank = null;
+      if (rankParam !== null && rankParam !== "") {
+        rank = Number(rankParam);
+        if (!Number.isInteger(rank) || rank < 1) {
+          return json({ error: "Rank must be a whole number of 1 or more" }, 400);
+        }
+      }
+      if (deviceId && !isValidDeviceId(deviceId)) {
+        return json({ error: "A valid deviceId is required" }, 400);
+      }
+      if (rank === null && !deviceId) {
+        return json({ error: "Rank or deviceId is required" }, 400);
+      }
+      try {
+        let entry = null;
+        let entryRank = null;
+        if (deviceId) {
+          entry = await getRankEntry(env, date, mode, deviceId);
+          if (!entry) {
+            return json({ error: "No entry for that device on the board" }, 404);
+          }
+          entryRank = await getRankOfEntry(env, date, mode, entry);
+          if (rank !== null && rank !== entryRank) {
+            return json({ error: "Rank and deviceId do not match — that device is at rank " + entryRank }, 400);
+          }
+        } else {
+          entryRank = rank;
+          entry = await getRankEntryAtRank(env, date, mode, rank);
+          if (!entry) {
+            const total = await getRankTotal(env, date, mode);
+            return json({ error: "No entry at rank " + rank + " — only " + total + " on the board" }, 404);
+          }
+        }
+        await env.DB.prepare(
+          "DELETE FROM rankings WHERE date = ? AND mode = ? AND player_id = ?"
+        ).bind(date, mode, entry.deviceId).run();
+        const total = await getRankTotal(env, date, mode);
+        return json({
+          ok: true,
+          date,
+          mode,
+          rank: entryRank,
+          total,
+          clicks: entry.clicks,
+          hints: entry.hints,
+          timeSeconds: entry.timeSeconds,
+        });
+      } catch (e) {
+        return json({ error: "Rankings unavailable" }, 500);
+      }
+    }
+
+    // --- Experimental features whitelist -------------------------------
+    // GET /experiments?deviceId=... — is this device whitelisted for
+    // experimental features (e.g. the search bar)? Reads the
+    // experiments_whitelist table; an empty table means nobody is
+    // whitelisted. Public read, but it only answers about the one
+    // device ID asked — never the whole list.
+    if (request.method === "GET" && url.pathname === "/experiments") {
+      const deviceId = (url.searchParams.get("deviceId") || "").trim();
+      if (!isValidDeviceId(deviceId)) {
+        return json({ error: "A valid deviceId is required" }, 400);
+      }
+      try {
+        const row = await env.DB.prepare(
+          "SELECT player_id FROM experiments_whitelist WHERE player_id = ?"
+        ).bind(deviceId).first();
+        return json({ deviceId, whitelisted: !!row });
+      } catch (e) {
+        return json({ error: "Whitelist unavailable" }, 500);
+      }
+    }
+
+    // POST /admin/experiments-whitelist — admin only. Replace the
+    // experiments whitelist. Body: {deviceIds: [...]} of 32-hex
+    // device IDs. REQUIRES admin key: header X-Admin-Key must equal
+    // the FEEDBACK_ADMIN_KEY Worker secret, same as DELETE /feedback.
+    if (request.method === "POST" && url.pathname === "/admin/experiments-whitelist") {
+      const adminKey = env.FEEDBACK_ADMIN_KEY;
+      if (!adminKey) {
+        return json({ error: "Admin is not configured — set the FEEDBACK_ADMIN_KEY secret in the Worker first" }, 503);
+      }
+      const supplied = request.headers.get("X-Admin-Key") || "";
+      if (supplied !== adminKey) {
+        return json({ error: "Not authorized" }, 401);
+      }
+      let body;
+      try {
+        body = await request.json();
+      } catch (e) {
+        return json({ error: "Invalid JSON" }, 400);
+      }
+      const ids = body && body.deviceIds;
+      // Strict 32-hex: the game's device IDs are 32 hex chars. (The
+      // shared isValidDeviceId helper is deliberately lenient — it
+      // also accepts old IP-hash fallbacks — so it must not be used
+      // here, or junk IDs could land on the whitelist.)
+      if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string" && /^[0-9a-f]{32}$/i.test(id.trim()))) {
+        return json({ error: "DeviceIds must be an array of 32-hex device IDs" }, 400);
+      }
+      const clean = [...new Set(ids.map((id) => id.trim()))];
+      try {
+        // Replace atomically: one batch = one transaction, so a
+        // reader never sees a half-written whitelist.
+        await env.DB.batch([
+          env.DB.prepare("DELETE FROM experiments_whitelist"),
+          ...clean.map((id) =>
+            env.DB.prepare(
+              "INSERT OR IGNORE INTO experiments_whitelist (player_id) VALUES (?)"
+            ).bind(id)
+          ),
+        ]);
+        return json({ ok: true, count: clean.length });
+      } catch (e) {
+        return json({ error: "Could not save whitelist" }, 503);
+      }
+    }
+
+
+    // --- Leagues (normal daily only; Flip never counts) ----------------
+    if (url.pathname.startsWith("/league/")) {
+      const origin = request.headers.get("Origin");
+      if (request.method === "POST" && origin && !ALLOWED_ORIGINS.includes(origin)) {
+        return json({ error: "Origin not allowed" }, 403);
+      }
+      const today = todayStr();
+      try {
+        // POST /league/create {deviceId,name,nickname,durationDays}
+        if (request.method === "POST" && url.pathname === "/league/create") {
+          const body = await request.json().catch(() => null);
+          if (!body || !isValidDeviceId(body.deviceId)) return json({ error: "A valid deviceId is required" }, 400);
+          const name = cleanLeagueName(body.name), nickname = cleanLeagueName(body.nickname), emoji = cleanEmoji(body.emoji);
+          const problem = leagueNameProblem(name) || nicknameProblem(nickname) || (emoji===undefined ? "Choose an emoji from the list." : null);
+          if (problem) return json({ error: problem }, 400);
+          if (!LEAGUE_DURATIONS.includes(body.durationDays)) return json({ error: "DurationDays must be 7, 14 or 30" }, 400);
+          const rl = await leagueRate(request, "league-create", 5);
+          if (rl.exceeded) return json({ error: "Too many — please try again later" }, 429);
+          const deviceId = body.deviceId.trim();
+          if (await leagueExperimentalBlocked(env, deviceId)) return json({ error: "Leagues are in experimental testing" }, 403);
+          const id = crypto.randomUUID(), inviteCode = randomCode();
+          const starts = addDays(today, 1), ends = addDays(starts, body.durationDays - 1);
+          await env.DB.batch([
+            env.DB.prepare("INSERT INTO leagues (id,kind,name,invite_code,creator_id,duration_days,starts_on,ends_on,created_at,rematch_of) VALUES (?,'friends',?,?,?,?,?,?,?,NULL)")
+              .bind(id, name, inviteCode, deviceId, body.durationDays, starts, ends, Date.now()),
+            env.DB.prepare("INSERT INTO league_members (league_id,player_id,nickname,nickname_key,emoji,joined_on,joined_at) VALUES (?,?,?,?,?,?,?)")
+              .bind(id, deviceId, nickname, nickname.toLowerCase(), emoji, today, Date.now()),
+          ]);
+          rateLimitRecord(rl.key, 3600000);
+          const league = await getLeague(env, id);
+          return json({ ok: true, league: {...leaguePublic(league, today, 1), myNickname: nickname, myEmoji: emoji}, inviteCode,
+            inviteUrl: "https://canlinkmeh.fyi/join/" + inviteCode });
+        }
+        // GET /league/invite?code=&deviceId= — preview; joined flags
+        // whether this device is already a member (no other member data).
+        if (request.method === "GET" && url.pathname === "/league/invite") {
+          const code = (url.searchParams.get("code") || "").trim().toUpperCase();
+          if (!/^[A-Z2-9]{16}$/.test(code)) return json({ error: "Invalid invite code" }, 400);
+          const league = await env.DB.prepare("SELECT * FROM leagues WHERE invite_code=? AND kind='friends'").bind(code).first();
+          if (!league) return json({ error: "League not found" }, 404);
+          const row = await env.DB.prepare("SELECT COUNT(*) AS c FROM league_members WHERE league_id=?").bind(league.id).first();
+          const deviceId = (url.searchParams.get("deviceId") || "").trim();
+          let joined = false;
+          if (isValidDeviceId(deviceId)) joined = !!(await getMember(env, league.id, deviceId));
+          return json({ league: leaguePublic(league, today, num(row && row.c)), joined });
+        }
+        // POST /league/join {deviceId,code,nickname}
+        if (request.method === "POST" && url.pathname === "/league/join") {
+          const body = await request.json().catch(() => null);
+          if (!body || !isValidDeviceId(body.deviceId)) return json({ error: "A valid deviceId is required" }, 400);
+          const nickname = cleanLeagueName(body.nickname), emoji = cleanEmoji(body.emoji);
+          const problem = nicknameProblem(nickname) || (emoji===undefined ? "Choose an emoji from the list." : null);
+          if (problem) return json({ error: problem }, 400);
+          const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
+          const league = await env.DB.prepare("SELECT * FROM leagues WHERE invite_code=? AND kind='friends'").bind(code).first();
+          if (!league) return json({ error: "League not found" }, 404);
+          if (today > league.ends_on) return json({ error: "That league has finished" }, 400);
+          const rl = await leagueRate(request, "league-join", 10);
+          if (rl.exceeded) return json({ error: "Too many — please try again later" }, 429);
+          const deviceId = body.deviceId.trim();
+          const existing = await getMember(env, league.id, deviceId);
+          if (existing) return json({ ok: true, alreadyMember: true, league: await leagueSummary(env, league, deviceId, today) });
+          try {
+            await env.DB.prepare("INSERT INTO league_members (league_id,player_id,nickname,nickname_key,emoji,joined_on,joined_at) VALUES (?,?,?,?,?,?,?)")
+              .bind(league.id, deviceId, nickname, nickname.toLowerCase(), emoji, today, Date.now()).run();
+          } catch (e) {
+            return json({ error: "That nickname is taken in this league." }, 409);
+          }
+          rateLimitRecord(rl.key, 3600000);
+          return json({ ok: true, league: await leagueSummary(env, league, deviceId, today) });
+        }
+        // GET /league/singapore?deviceId= — current public round.
+        // homeJoinPromptEligible is true only for the server-side
+        // allowlist (the 13 specific 9 Dec 2026 non-member finishers)
+        // who still have not joined; no IDs leave the Worker.
+        if (request.method === "GET" && url.pathname === "/league/singapore") {
+          const league = await ensureSingaporeLeague(env, today);
+          const deviceId = (url.searchParams.get("deviceId") || "").trim();
+          const row = await env.DB.prepare("SELECT COUNT(*) AS c FROM league_members WHERE league_id=?").bind(league.id).first();
+          let joined = false, homeJoinPromptEligible = false;
+          if (isValidDeviceId(deviceId)) {
+            joined = !!(await getMember(env, league.id, deviceId));
+            if (!joined) {
+              const allow = await env.DB.prepare(
+                "SELECT player_id FROM sg_home_join_prompt_allowlist WHERE player_id=?"
+              ).bind(deviceId).first();
+              homeJoinPromptEligible = !!allow;
+            }
+          }
+          return json({ league: leaguePublic(league, today, num(row && row.c)), joined, homeJoinPromptEligible });
+        }
+        // POST /league/singapore/join {deviceId,nickname}
+        if (request.method === "POST" && url.pathname === "/league/singapore/join") {
+          const body = await request.json().catch(() => null);
+          if (!body || !isValidDeviceId(body.deviceId)) return json({ error: "A valid deviceId is required" }, 400);
+          const nickname = cleanLeagueName(body.nickname), emoji = cleanEmoji(body.emoji);
+          const problem = nicknameProblem(nickname) || (emoji===undefined ? "Choose an emoji from the list." : null);
+          if (problem) return json({ error: problem }, 400);
+          const rl = await leagueRate(request, "league-join", 10);
+          if (rl.exceeded) return json({ error: "Too many — please try again later" }, 429);
+          const league = await ensureSingaporeLeague(env, today);
+          const deviceId = body.deviceId.trim();
+          if (await leagueExperimentalBlocked(env, deviceId)) return json({ error: "Leagues are in experimental testing" }, 403);
+          if (await getMember(env, league.id, deviceId)) {
+            return json({ ok: true, alreadyMember: true, league: await leagueSummary(env, league, deviceId, today) });
+          }
+          try {
+            await env.DB.prepare("INSERT INTO league_members (league_id,player_id,nickname,nickname_key,emoji,joined_on,joined_at) VALUES (?,?,?,?,?,?,?)")
+              .bind(league.id, deviceId, nickname, nickname.toLowerCase(), emoji, today, Date.now()).run();
+          } catch (e) {
+            return json({ error: "That nickname is taken in this league." }, 409);
+          }
+          rateLimitRecord(rl.key, 3600000);
+          return json({ ok: true, league: await leagueSummary(env, league, deviceId, today) });
+        }
+        // GET /league/mine?deviceId= — all leagues + homeLeagues (max 2
+        // active/upcoming ending soonest).
+        if (request.method === "GET" && url.pathname === "/league/mine") {
+          const deviceId = (url.searchParams.get("deviceId") || "").trim();
+          if (!isValidDeviceId(deviceId)) return json({ error: "A valid deviceId is required" }, 400);
+          await ensureSingaporeLeague(env, today);
+          const { results } = await env.DB.prepare(
+            "SELECT l.* FROM leagues l JOIN league_members m ON m.league_id=l.id WHERE m.player_id=?"
+          ).bind(deviceId).all();
+          const summaries = [];
+          for (const league of results || []) summaries.push(await leagueSummary(env, league, deviceId, today));
+          const order = { active: 0, upcoming: 1, finished: 2 };
+          summaries.sort((a, b) => order[a.status] - order[b.status] ||
+            (a.status === "finished" ? b.endsOn.localeCompare(a.endsOn) : a.endsOn.localeCompare(b.endsOn)));
+          const homeLeagues = summaries.filter(s => s.status !== "finished").slice(0, 2);
+          return json({ leagues: summaries, homeLeagues });
+        }
+        // GET /league/board?id=&deviceId= — members only. Overall is
+        // frozen through yesterday (today excluded); Today tab is
+        // provisional. Overall rows carry pointsBeforeYesterday /
+        // yesterdayPoints / rankBeforeYesterday so the client can
+        // animate yesterday's frozen points being added, every
+        // Overall visit that day. Movement is rank change caused
+        // by yesterday (before-yesterday rank minus overall rank).
+        if (request.method === "GET" && url.pathname === "/league/board") {
+          const id = url.searchParams.get("id") || "";
+          const deviceId = (url.searchParams.get("deviceId") || "").trim();
+          if (!isValidDeviceId(deviceId)) return json({ error: "A valid deviceId is required" }, 400);
+          const league = await getLeague(env, id);
+          if (!league) return json({ error: "League not found" }, 404);
+          if (!(await getMember(env, id, deviceId))) return json({ error: "Join this league to see its board" }, 403);
+          const current = await leagueStandings(env, league, today, today);
+          const yesterday = addDays(today, -1);
+          const frozenThrough = leagueFrozenThrough(league, today);
+          const frozen = standingsFromDaily(current.members, current.daily, frozenThrough, today);
+          const hasCompletedDay = leagueStatus(league, today) === "active" && yesterday >= league.starts_on;
+          const before = hasCompletedDay
+            ? standingsFromDaily(current.members, current.daily, addDays(yesterday, -1), today) : null;
+          const beforeById = new Map(before ? before.map(s => [s.playerId, s]) : []);
+          const overall = frozen.map(s => {
+            const b = beforeById.get(s.playerId);
+            return {
+              rank: s.rank, nickname: s.nickname, emoji: s.emoji, points: s.points, wins: s.wins,
+              daysPlayed: s.daysPlayed, isMe: s.playerId === deviceId,
+              pointsBeforeYesterday: b ? b.points : s.points,
+              yesterdayPoints: b ? s.points - b.points : 0,
+              rankBeforeYesterday: b ? b.rank : s.rank,
+              movement: !before || s.joinedOn >= yesterday ? "new" : b.rank - s.rank,
+            };
+          });
+          const todayRows = (current.daily[today] || []).map(d => {
+            const m = current.standings.find(s => s.playerId === d.playerId);
+            return { rank: d.rank, nickname: m ? m.nickname : "", emoji: m ? m.emoji : null, points: d.points,
+              clicks: d.clicks, hints: d.hints, timeSeconds: d.timeSeconds, isMe: d.playerId === deviceId };
+          });
+          const playedIds = new Set(todayRows.map((_, i) => (current.daily[today] || [])[i].playerId));
+          const notPlayed = frozen.filter(s => !playedIds.has(s.playerId)).map(s => ({nickname:s.nickname,emoji:s.emoji}));
+          const summary = await leagueSummary(env, league, deviceId, today);
+          return json({ league: summary, overall, overallThrough: frozenThrough,
+            yesterdayPointsDate: hasCompletedDay ? yesterday : null,
+            today: { date: today, provisional: today <= league.ends_on, entries: todayRows, notPlayed } });
+        }
+        // POST /league/emoji {deviceId,id,emoji} — members only,
+        // per-league emoji change; nickname stays locked and a
+        // finished league is frozen.
+        if (request.method === "POST" && url.pathname === "/league/emoji") {
+          const body = await request.json().catch(() => null);
+          if (!body || !isValidDeviceId(body.deviceId) || typeof body.id !== "string") {
+            return json({ error: "DeviceId and id are required" }, 400);
+          }
+          const emoji = cleanEmoji(body.emoji);
+          if (!emoji) return json({ error: "Choose an emoji from the list." }, 400);
+          const deviceId = body.deviceId.trim();
+          const league = await getLeague(env, body.id);
+          if (!league) return json({ error: "League not found" }, 404);
+          if (!(await getMember(env, league.id, deviceId))) {
+            return json({ error: "You are not in this league" }, 403);
+          }
+          if (today > league.ends_on) return json({ error: "That league has finished" }, 400);
+          await env.DB.prepare("UPDATE league_members SET emoji=? WHERE league_id=? AND player_id=?")
+            .bind(emoji, league.id, deviceId).run();
+          return json({ ok: true, emoji, league: await leagueSummary(env, league, deviceId, today) });
+        }
+        // POST /league/leave {deviceId,id} — members only. Deletes
+        // the membership (and that player's frozen points, so a
+        // rejoin starts clean); the league itself remains, including
+        // when its creator leaves. Singapore League can be left too.
+        if (request.method === "POST" && url.pathname === "/league/leave") {
+          const body = await request.json().catch(() => null);
+          if (!body || !isValidDeviceId(body.deviceId) || typeof body.id !== "string") {
+            return json({ error: "DeviceId and id are required" }, 400);
+          }
+          const deviceId = body.deviceId.trim();
+          const league = await getLeague(env, body.id);
+          if (!league) return json({ error: "League not found" }, 404);
+          if (!(await getMember(env, league.id, deviceId))) {
+            return json({ error: "You are not in this league" }, 403);
+          }
+          await env.DB.batch([
+            env.DB.prepare("DELETE FROM league_members WHERE league_id=? AND player_id=?")
+              .bind(league.id, deviceId),
+            env.DB.prepare("DELETE FROM league_daily_points WHERE league_id=? AND player_id=?")
+              .bind(league.id, deviceId),
+          ]);
+          return json({ ok: true, left: league.id });
+        }
+        // POST /league/rematch {deviceId,id} — creator only, finished
+        // only, same name/duration/members, starts tomorrow, points 0.
+        if (request.method === "POST" && url.pathname === "/league/rematch") {
+          const body = await request.json().catch(() => null);
+          if (!body || !isValidDeviceId(body.deviceId) || typeof body.id !== "string") {
+            return json({ error: "DeviceId and id are required" }, 400);
+          }
+          const league = await getLeague(env, body.id);
+          if (!league || league.kind !== "friends") return json({ error: "League not found" }, 404);
+          if (league.creator_id !== body.deviceId.trim()) return json({ error: "Only the league creator can start a rematch" }, 403);
+          if (today <= league.ends_on) return json({ error: "That league has not finished yet" }, 400);
+          const existing = await env.DB.prepare("SELECT * FROM leagues WHERE rematch_of=?").bind(league.id).first();
+          if (existing) return json({ ok: true, alreadyRematched: true, league: await leagueSummary(env, existing, body.deviceId.trim(), today), inviteCode: existing.invite_code });
+          const { results: members } = await env.DB.prepare("SELECT * FROM league_members WHERE league_id=?").bind(league.id).all();
+          const id = crypto.randomUUID(), inviteCode = randomCode();
+          const starts = addDays(today, 1), ends = addDays(starts, league.duration_days - 1);
+          await env.DB.batch([
+            env.DB.prepare("INSERT INTO leagues (id,kind,name,invite_code,creator_id,duration_days,starts_on,ends_on,created_at,rematch_of) VALUES (?,'friends',?,?,?,?,?,?,?,?)")
+              .bind(id, league.name, inviteCode, league.creator_id, league.duration_days, starts, ends, Date.now(), league.id),
+            ...(members || []).map(m => env.DB.prepare(
+              "INSERT INTO league_members (league_id,player_id,nickname,nickname_key,emoji,joined_on,joined_at) VALUES (?,?,?,?,?,?,?)"
+            ).bind(id, m.player_id, m.nickname, m.nickname_key, m.emoji||null, today, Date.now())),
+          ]);
+          const created = await getLeague(env, id);
+          return json({ ok: true, league: await leagueSummary(env, created, body.deviceId.trim(), today), inviteCode,
+            inviteUrl: "https://canlinkmeh.fyi/join/" + inviteCode });
+        }
+        return json({ error: "Not found" }, 404);
+      } catch (e) {
+        return json({ error: "Leagues unavailable" }, 500);
+      }
+    }
+
+    return json({ error: "Not found — use GET /stats or POST /play" }, 404);
+  },
+
+};

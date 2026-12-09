@@ -1,0 +1,332 @@
+#!/usr/bin/env node
+// Local test harness for ../worker-d1.js. No production access: the D1
+// binding is mocked over node:sqlite with the real schema.sql applied.
+// Run: node d1-migration/test-worker-d1.mjs   (from the canlinkmeh folder)
+// Exits non-zero on the first failed assertion.
+
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const db = new DatabaseSync(":memory:");
+db.exec(readFileSync(join(here, "..", "d1-migration", "schema.sql"), "utf8"));
+db.exec(readFileSync(join(here, "schema-league.sql"), "utf8"));
+
+// --- Mock D1 binding -----------------------------------------------------
+function makeStatement(sql, params = []) {
+  return {
+    bind(...values) {
+      return makeStatement(sql, values);
+    },
+    async first() {
+      const row = db.prepare(sql).get(...params);
+      return row === undefined ? null : row;
+    },
+    async all() {
+      const stmt = db.prepare(sql);
+      if (/^\s*(SELECT|WITH)/i.test(sql) || /RETURNING/i.test(sql)) {
+        return { results: stmt.all(...params), meta: { changes: 0 } };
+      }
+      const info = stmt.run(...params);
+      return { results: [], meta: { changes: Number(info.changes) } };
+    },
+    async run() {
+      const info = db.prepare(sql).run(...params);
+      return { success: true, meta: { changes: Number(info.changes) } };
+    },
+    _sql: sql,
+    _params: params,
+  };
+}
+const mockDB = {
+  prepare(sql) {
+    return makeStatement(sql);
+  },
+  async batch(statements) {
+    db.exec("BEGIN");
+    try {
+      const out = [];
+      for (const stmt of statements) out.push(await stmt.all());
+      db.exec("COMMIT");
+      return out;
+    } catch (e) {
+      db.exec("ROLLBACK");
+      throw e;
+    }
+  },
+};
+
+// worker-d1-league.js is an ES module with no package.json type; import a
+// temporary .mjs copy so Node loads it as one.
+const tmp = mkdtempSync(join(tmpdir(), "canlinkmeh-d1-test-"));
+const workerPath = join(tmp, "worker-d1.mjs");
+writeFileSync(workerPath, readFileSync(join(here, "..", "worker-d1-league.js"), "utf8"));
+const worker = (await import(pathToFileURL(workerPath).href)).default;
+
+const env = { DB: mockDB, FEEDBACK_ADMIN_KEY: "test-admin-key" };
+let passed = 0;
+function check(name, condition, extra) {
+  if (!condition) {
+    console.error("FAIL:", name, extra === undefined ? "" : JSON.stringify(extra));
+    process.exit(1);
+  }
+  passed += 1;
+  console.log("ok -", name);
+}
+async function call(method, path, { body, headers = {} } = {}) {
+  const res = await worker.fetch(
+    new Request("https://worker.test" + path, {
+      method,
+      headers: { "Content-Type": "application/json", ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+    env,
+    {}
+  );
+  const text = await res.text();
+  let data = null;
+  try { data = JSON.parse(text); } catch { /* leave null */ }
+  return { status: res.status, data };
+}
+const today = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Singapore", year: "numeric", month: "2-digit", day: "2-digit",
+}).format(new Date());
+const DEV_A = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+const DEV_B = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+const DEV_C = "cccccccccccccccccccccccccccccccc";
+
+// Stats on an empty DB.
+let r = await call("GET", "/stats");
+check("stats empty", r.status === 200 && r.data.totalPlays === 0 && r.data.date === today, r);
+
+// Plays: same device twice counts once unique; second device adds one.
+r = await call("POST", "/play", { body: { kind: "daily", deviceId: DEV_A } });
+check("play A1", r.data.totalPlays === 1 && r.data.totalUnique === 1 && r.data.uniqueToday === 1, r);
+r = await call("POST", "/play", { body: { kind: "daily", deviceId: DEV_A } });
+check("play A2 deduped unique", r.data.totalPlays === 2 && r.data.totalUnique === 1 && r.data.uniqueToday === 1, r);
+r = await call("POST", "/play", { body: { kind: "tutorial", deviceId: DEV_B } });
+check("play B", r.data.totalPlays === 3 && r.data.totalUnique === 2 && r.data.uniqueToday === 2 && r.data.kind === "tutorial", r);
+// No deviceId: IP-hash fallback, deduped on repeat from same IP.
+r = await call("POST", "/play", { body: {}, headers: { "CF-Connecting-IP": "203.0.113.9" } });
+check("play IP fallback new", r.data.totalUnique === 3 && r.data.uniqueToday === 3, r);
+r = await call("POST", "/play", { body: {}, headers: { "CF-Connecting-IP": "203.0.113.9" } });
+check("play IP fallback deduped", r.data.totalUnique === 3 && r.data.uniqueToday === 3 && r.data.totalPlays === 5, r);
+// Bad origin rejected.
+r = await call("POST", "/play", { body: {}, headers: { Origin: "https://evil.example" } });
+check("play bad origin 403", r.status === 403, r);
+
+// History.
+r = await call("GET", "/history");
+check("history", r.data.days.length === 1 && r.data.days[0].plays === 5 && r.data.days[0].unique === 3, r);
+
+// Rankings: ordering by clicks+hints, then clicks, then time.
+r = await call("POST", "/rank", { body: { date: today, deviceId: DEV_A, clicks: 4, hints: 0, timeSeconds: 60 } });
+check("rank A first", r.data.rank === 1 && r.data.total === 1 && r.data.mode === "normal" && r.data.top.length === 1, r);
+r = await call("POST", "/rank", { body: { date: today, deviceId: DEV_B, clicks: 3, hints: 1, timeSeconds: 30 } });
+check("rank B ahead on clicks tiebreak", r.data.rank === 1 && r.data.total === 2, r);
+r = await call("POST", "/rank", { body: { date: today, deviceId: DEV_C, clicks: 3, hints: 0, timeSeconds: 90 } });
+check("rank C best score", r.data.rank === 1 && r.data.total === 3, r);
+r = await call("GET", "/rank?date=" + today + "&deviceId=" + DEV_A);
+check("rank GET A is 3rd", r.data.rank === 3 && r.data.total === 3 && r.data.top[0].clicks === 3, r);
+// Duplicate never overwrites.
+r = await call("POST", "/rank", { body: { date: today, deviceId: DEV_A, clicks: 1, hints: 0, timeSeconds: 10 } });
+check("rank duplicate kept out", r.data.duplicate === true && r.data.rank === 3 && r.data.total === 3, r);
+// Flip board is separate; same device may enter both.
+r = await call("POST", "/rank", { body: { date: today, deviceId: DEV_A, clicks: 5, hints: 0, timeSeconds: 80, mode: "flip" } });
+check("rank flip separate", r.data.mode === "flip" && r.data.rank === 1 && r.data.total === 1, r);
+r = await call("GET", "/rank?date=" + today + "&mode=flip");
+check("rank flip GET", r.data.mode === "flip" && r.data.total === 1, r);
+r = await call("GET", "/rank?date=" + today + "&mode=bogus");
+check("rank bad mode 400", r.status === 400, r);
+// Multi-day ranks.
+r = await call("GET", "/rank?deviceId=" + DEV_A + "&dates=" + today + ",2026-12-03");
+check("rank multi-day", r.data.days.length === 1 && r.data.days[0].rank === 3 && r.data.days[0].total === 3, r);
+r = await call("GET", "/rank?deviceId=" + DEV_A + "&dates=" + today + "&mode=flip");
+check("rank multi-day flip", r.data.days.length === 1 && r.data.days[0].rank === 1, r);
+// Closed / pre-launch boards.
+r = await call("POST", "/rank", { body: { date: "2026-12-03", deviceId: DEV_A, clicks: 3, hints: 0, timeSeconds: 30 } });
+check("rank pre-launch 400", r.status === 400, r);
+
+// Feedback lifecycle.
+r = await call("POST", "/feedback", { body: { rating: 5, message: "Loved todays puzzle", name: "Tester" } });
+check("feedback post", r.status === 200 && r.data.ok === true && typeof r.data.id === "string", r);
+const feedbackId = r.data.id;
+r = await call("POST", "/feedback", { body: { rating: 3, message: "A bit hard today" } });
+check("feedback post 2", r.status === 200, r);
+r = await call("GET", "/feedback");
+check("feedback list", r.data.total === 2 && r.data.average === 4 && r.data.counts["5"] === 1 && r.data.counts["3"] === 1, r);
+r = await call("DELETE", "/feedback?id=" + feedbackId);
+check("feedback delete no key 401", r.status === 401, r);
+r = await call("DELETE", "/feedback?id=" + feedbackId, { headers: { "X-Admin-Key": "test-admin-key" } });
+check("feedback delete with key", r.status === 200 && r.data.ok === true, r);
+r = await call("GET", "/feedback");
+check("feedback after delete", r.data.total === 1, r);
+
+// Experiments whitelist.
+r = await call("GET", "/experiments?deviceId=" + DEV_A);
+check("experiments not whitelisted", r.data.whitelisted === false, r);
+r = await call("POST", "/admin/experiments-whitelist", { body: { deviceIds: [DEV_A] } });
+check("whitelist post no key 401", r.status === 401, r);
+r = await call("POST", "/admin/experiments-whitelist", {
+  body: { deviceIds: [DEV_A, DEV_B] }, headers: { "X-Admin-Key": "test-admin-key" },
+});
+check("whitelist replace", r.status === 200 && r.data.count === 2, r);
+r = await call("GET", "/experiments?deviceId=" + DEV_A);
+check("experiments whitelisted", r.data.whitelisted === true, r);
+r = await call("POST", "/admin/experiments-whitelist", {
+  body: { deviceIds: [] }, headers: { "X-Admin-Key": "test-admin-key" },
+});
+check("whitelist cleared", r.data.count === 0, r);
+r = await call("GET", "/experiments?deviceId=" + DEV_A);
+check("experiments cleared", r.data.whitelisted === false, r);
+
+// Admin rank lookup + delete (normal board: C, B, A).
+r = await call("GET", "/admin/rank-device?date=" + today + "&rank=1");
+check("admin rank-device no key 401", r.status === 401, r);
+r = await call("GET", "/admin/rank-device?date=" + today + "&rank=1", {
+  headers: { "X-Admin-Key": "test-admin-key" },
+});
+check("admin rank-device", r.data.deviceId === DEV_C && r.data.total === 3, r);
+r = await call("DELETE", "/admin/rank?date=" + today + "&rank=2&deviceId=" + DEV_A, {
+  headers: { "X-Admin-Key": "test-admin-key" },
+});
+check("admin rank delete mismatch 400", r.status === 400, r);
+r = await call("DELETE", "/admin/rank?date=" + today + "&deviceId=" + DEV_B, {
+  headers: { "X-Admin-Key": "test-admin-key" },
+});
+check("admin rank delete", r.data.ok === true && r.data.rank === 2 && r.data.total === 2 && !("deviceId" in r.data), r);
+r = await call("GET", "/rank?date=" + today + "&deviceId=" + DEV_A);
+check("rank A moves up after delete", r.data.rank === 2 && r.data.total === 2, r);
+// Flip board untouched by normal-board delete.
+r = await call("GET", "/rank?date=" + today + "&mode=flip");
+check("flip untouched", r.data.total === 1, r);
+
+// Rate limit: 10 plays/min/visitor in-memory. Fresh IP so earlier
+// plays do not count; the 11th within the minute is a 429.
+let lastStatus = 0;
+for (let i = 0; i < 11; i++) {
+  r = await call("POST", "/play", { body: {}, headers: { "CF-Connecting-IP": "198.51.100.7" } });
+  lastStatus = r.status;
+}
+check("play rate limit 429 on 11th", lastStatus === 429, r);
+
+// Unknown route + preflight.
+r = await call("GET", "/nope");
+check("404 shape", r.status === 404, r);
+const preflight = await worker.fetch(
+  new Request("https://worker.test/play", { method: "OPTIONS" }), env, {}
+);
+check("OPTIONS 204", preflight.status === 204, preflight.status);
+
+
+// --- Leagues ---
+const DEV_D = "dddddddddddddddddddddddddddddddd";
+const addDaysT = (d,n)=>new Date(Date.parse(d+"T00:00:00Z")+n*86400000).toISOString().slice(0,10);
+const yesterday = addDaysT(today,-1);
+r = await call("POST", "/league/create", { body: { deviceId: DEV_A, name: "Kopitiam Crew", nickname: "Andrew", durationDays: 9 } });
+check("league bad duration 400", r.status === 400, r);
+r = await call("POST", "/league/create", { body: { deviceId: DEV_A, name: "Kopitiam Crew", nickname: "Andrew", emoji: "laksa", durationDays: 7 } });
+check("league create starts tomorrow", r.status === 200 && r.data.league.startsOn === addDaysT(today,1) && r.data.inviteCode.length === 16, r);
+const leagueId = r.data.league.id, inviteCode = r.data.inviteCode;
+r = await call("GET", "/league/invite?code=" + inviteCode);
+check("league invite preview", r.data.league.name === "Kopitiam Crew" && r.data.league.memberCount === 1 && r.data.joined === false, r);
+r = await call("GET", "/league/invite?code=" + inviteCode + "&deviceId=" + DEV_A);
+check("league invite already member", r.data.joined === true, r);
+r = await call("GET", "/league/invite?code=" + inviteCode + "&deviceId=" + DEV_D);
+check("league invite non-member", r.data.joined === false, r);
+r = await call("POST", "/league/join", { body: { deviceId: DEV_B, code: inviteCode, nickname: "andrew" } });
+check("league nickname taken 409", r.status === 409, r);
+r = await call("POST", "/league/join", { body: { deviceId: DEV_B, code: inviteCode, nickname: "Bee", emoji: "not-real" } });
+check("league invalid emoji 400", r.status === 400, r);
+r = await call("POST", "/league/join", { body: { deviceId: DEV_B, code: inviteCode, nickname: "Bee", emoji: "merlion" } });
+check("league join B", r.status === 200 && r.data.league.memberCount === 2, r);
+r = await call("POST", "/league/join", { body: { deviceId: DEV_C, code: inviteCode, nickname: "Cee" } });
+check("league join C", r.status === 200, r);
+r = await call("GET", "/league/board?id=" + leagueId + "&deviceId=" + DEV_D);
+check("league board non-member 403", r.status === 403, r);
+// Backdate league + A/B membership; C is a late joiner (joined today).
+db.prepare("UPDATE leagues SET starts_on=?, ends_on=? WHERE id=?").run(addDaysT(today,-2), addDaysT(today,4), leagueId);
+db.prepare("UPDATE league_members SET joined_on=? WHERE league_id=? AND player_id IN (?,?)").run(addDaysT(today,-2), leagueId, DEV_A, DEV_B);
+db.prepare("INSERT INTO rankings VALUES (?,?,?,?,?,?,?)").run(yesterday,"normal",DEV_A,3,0,40,1000);
+db.prepare("INSERT INTO rankings VALUES (?,?,?,?,?,?,?)").run(yesterday,"normal",DEV_B,4,0,40,2000);
+r = await call("GET", "/league/board?id=" + leagueId + "&deviceId=" + DEV_A);
+// Yesterday: A 2pts, B 1pt. Today normal: C 2pts, A 1pt (Flip ignored).
+// Overall excludes today entirely: frozen through yesterday.
+check("league overall excludes today", r.data.overall.map(x=>x.nickname+":"+x.points).join(",") === "Andrew:2,Bee:1,Cee:0", r.data.overall);
+check("league overall through yesterday", r.data.overallThrough === yesterday && r.data.yesterdayPointsDate === yesterday, r.data);
+check("league yesterday points split", r.data.overall.map(x=>x.nickname+":"+x.pointsBeforeYesterday+"+"+x.yesterdayPoints+"@"+x.rankBeforeYesterday).join(",") === "Andrew:0+2@1,Bee:0+1@2,Cee:0+0@3", r.data.overall);
+check("league summary frozen myPoints", r.data.league.myRank === 1 && r.data.league.myPoints === 2, r.data.league);
+// Wins are frozen days only: Andrew won yesterday (1); Cee leads today
+// provisionally, so no win yet.
+check("league wins exclude today provisional", r.data.overall.map(x=>x.nickname+":"+x.wins).join(",") === "Andrew:1,Bee:0,Cee:0", r.data.overall);
+check("league today provisional", r.data.today.provisional === true && r.data.today.entries.length === 2 && r.data.today.notPlayed[0].nickname === "Bee" && r.data.today.notPlayed[0].emoji === "merlion", r.data.today);
+check("league board emoji", r.data.overall[0].emoji === "laksa" && r.data.league.myEmoji === "laksa", r.data.overall);
+r = await call("POST", "/league/emoji", { body: { deviceId: DEV_A, id: leagueId, emoji: "not-real" } });
+check("change emoji invalid 400", r.status === 400, r);
+r = await call("POST", "/league/emoji", { body: { deviceId: DEV_D, id: leagueId, emoji: "kopi-cup" } });
+check("change emoji non-member 403", r.status === 403, r);
+r = await call("POST", "/league/emoji", { body: { deviceId: DEV_A, id: leagueId, emoji: "otter" } });
+check("change emoji ok per-league", r.status === 200 && r.data.emoji === "otter" && r.data.league.myEmoji === "otter" && r.data.league.myNickname === "Andrew", r);
+r = await call("GET", "/league/board?id=" + leagueId + "&deviceId=" + DEV_A);
+check("change emoji on board", r.data.overall[0].emoji === "otter", r.data.overall);
+check("league movement", r.data.overall[0].movement === 0 && r.data.overall[1].movement === 0 && r.data.overall[2].movement === "new", r.data.overall);
+const snap = db.prepare("SELECT COUNT(*) c FROM league_daily_points WHERE league_id=? AND date=?").get(leagueId,yesterday);
+check("league past day frozen snapshot", snap.c === 2, snap);
+env.LEAGUE_EXPERIMENTAL = "1";
+r = await call("POST", "/league/create", { body: { deviceId: DEV_D, name: "Nope", nickname: "Dee", durationDays: 7 } });
+check("league experimental gate", r.status === 403, r);
+delete env.LEAGUE_EXPERIMENTAL;
+// Singapore League
+r = await call("GET", "/league/singapore?deviceId=" + DEV_D);
+check("singapore season 30d", r.data.league.durationDays === 30 && r.data.joined === false, r);
+check("home join prompt not eligible before allowlist", r.data.homeJoinPromptEligible === false, r);
+db.prepare("INSERT INTO sg_home_join_prompt_allowlist (player_id,source_date,created_at) VALUES (?,?,?)").run(DEV_D, "2026-12-09", Date.now());
+r = await call("GET", "/league/singapore?deviceId=" + DEV_D);
+check("home join prompt eligible when allowlisted non-member", r.data.homeJoinPromptEligible === true && r.data.joined === false, r);
+r = await call("GET", "/league/singapore?deviceId=" + DEV_A);
+check("home join prompt not eligible when not allowlisted", r.data.homeJoinPromptEligible === false, r);
+const sgId = r.data.league.id;
+r = await call("POST", "/league/singapore/join", { body: { deviceId: DEV_D, nickname: "Dee", emoji: "durian" } });
+check("singapore join", r.status === 200 && r.data.league.name === "Singapore League", r);
+r = await call("GET", "/league/singapore?deviceId=" + DEV_D);
+check("home join prompt stops after joining", r.data.joined === true && r.data.homeJoinPromptEligible === false, r);
+r = await call("POST", "/league/singapore/join", { body: { deviceId: DEV_A, nickname: "dee" } });
+check("singapore nickname taken", r.status === 409, r);
+// Mine / home max 2
+await call("POST", "/league/create", { body: { deviceId: DEV_A, name: "Second", nickname: "Andrew", durationDays: 14 } });
+await call("POST", "/league/create", { body: { deviceId: DEV_A, name: "Third", nickname: "Andrew", durationDays: 30 } });
+r = await call("GET", "/league/mine?deviceId=" + DEV_A);
+check("league mine home max2 ending soonest", r.data.homeLeagues.length === 2 && r.data.homeLeagues[0].name === "Kopitiam Crew", r.data.homeLeagues);
+// Finished + creator-only rematch
+db.prepare("UPDATE leagues SET starts_on=?, ends_on=? WHERE id=?").run(addDaysT(today,-8), yesterday, leagueId);
+r = await call("GET", "/league/board?id=" + leagueId + "&deviceId=" + DEV_A);
+check("league finished winner", r.data.league.status === "finished" && r.data.league.winner.nickname === "Andrew" && r.data.league.winner.emoji === "otter", r.data.league);
+r = await call("POST", "/league/emoji", { body: { deviceId: DEV_A, id: leagueId, emoji: "laksa" } });
+check("change emoji finished frozen 400", r.status === 400, r);
+r = await call("POST", "/league/rematch", { body: { deviceId: DEV_B, id: leagueId } });
+check("rematch non-creator 403", r.status === 403, r);
+r = await call("POST", "/league/rematch", { body: { deviceId: DEV_A, id: leagueId } });
+check("rematch starts tomorrow same members", r.status === 200 && r.data.league.startsOn === addDaysT(today,1) && r.data.league.memberCount === 3 && r.data.league.myPoints === 0, r);
+r = await call("POST", "/league/rematch", { body: { deviceId: DEV_A, id: leagueId } });
+check("rematch duplicate guarded", r.data.alreadyRematched === true, r);
+// Leave league: non-member blocked, Singapore allowed, creator
+// leaving a friends league leaves the league standing for others.
+r = await call("POST", "/league/leave", { body: { deviceId: DEV_D, id: leagueId } });
+check("leave non-member 403", r.status === 403, r);
+r = await call("POST", "/league/leave", { body: { deviceId: DEV_D, id: sgId } });
+check("leave singapore league", r.status === 200 && r.data.ok === true, r);
+r = await call("GET", "/league/singapore?deviceId=" + DEV_D);
+check("singapore rejoined flag false after leave", r.data.joined === false && r.data.league.memberCount === 0, r);
+r = await call("POST", "/league/leave", { body: { deviceId: DEV_A, id: leagueId } });
+check("creator leave friends league", r.status === 200 && r.data.ok === true, r);
+r = await call("GET", "/league/board?id=" + leagueId + "&deviceId=" + DEV_B);
+check("league remains after creator leaves", r.status === 200 && r.data.league.memberCount === 2, r);
+r = await call("GET", "/league/board?id=" + leagueId + "&deviceId=" + DEV_A);
+check("board blocked after leaving", r.status === 403, r);
+r = await call("GET", "/league/mine?deviceId=" + DEV_A);
+check("mine excludes left league", !r.data.leagues.some(l => l.id === leagueId), r.data.leagues.map(l => l.name));
+
+console.log("\nAll " + passed + " checks passed.");

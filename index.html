@@ -7177,15 +7177,16 @@
           })
           .catch(function () { /* stay quiet */ });
       }
-      /* Home Singapore League join popup (Screen 21): a
-         non-member who finished today's normal puzzle sees it
-         on every Home visit, day after day, until they join.
-         Dismissing (×, backdrop or Escape) closes it for that
-         visit only — nothing is stored, so the next Home visit
-         asks again. Membership is confirmed fresh from the
-         Worker each time, so members never see it; if the
-         check fails, stay quiet. It never stacks over the
-         What's New popup — closing that re-runs this check. */
+      /* Home Singapore League join popup (Screen 21): only the
+         specific 9 Dec 2026 non-member finishers on the Worker's
+         server-side allowlist see it, on Home visits after
+         finishing that day's normal puzzle, until they join.
+         Future non-members never see it. Dismissing (×, backdrop
+         or Escape) closes it for that visit only — nothing is
+         stored, so the next Home visit asks again. Eligibility
+         and membership are confirmed fresh from the Worker each
+         time; if the check fails, stay quiet. It never stacks
+         over the What's New popup — closing that re-runs this. */
       function hideSgHomeJoinPrompt() {
         sgHomeJoinToken += 1;
         var el = $("sgHomeJoinPrompt");
@@ -7219,7 +7220,7 @@
           .then(function (d) {
             leagueSg = d;
             if (token !== sgHomeJoinToken) return;
-            if (!d || d.joined) return;
+            if (!d || d.joined || !d.homeJoinPromptEligible) return;
             if (!sgHomeJoinEligible()) return;
             var wnEl = $("wnOverlay");
             if (wnEl && !wnEl.hidden) return;
