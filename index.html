@@ -1765,6 +1765,22 @@
       .sg-join-dismiss { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; min-height: 36px; border-radius: 50%; background: #fff; border: 1.5px solid var(--btn-line); color: var(--ink-soft); font-size: 18px; line-height: 1; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
       @media (max-width: 480px) { .sg-join-overlay { padding: 12px; } .sg-join-modal { padding: 18px 16px; max-height: calc(100dvh - 24px); } }
       @media (prefers-reduced-motion: reduce) { .sg-join-modal { animation: none; } }
+      /* Home Singapore League join popup (Screen 21): shown to
+         non-members who finished today's normal puzzle, on every
+         Home visit until they join. Dismissal closes it for that
+         visit only — nothing is stored. */
+      .sg-home-modal h3 { font-size: 26px; line-height: 1.25; margin: 12px 44px 16px 0; }
+      .sg-home-eyebrow { display: inline-flex; align-items: center; gap: 7px; background: #fdf0ee; border: 1.5px solid #eec9c4; color: #b23a48; border-radius: 999px; padding: 5px 12px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+      .sg-home-eyebrow .sg-flag { width: 18px; height: auto; display: block; }
+      .sg-home-when { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; }
+      .sg-home-row { display: flex; gap: 11px; align-items: flex-start; border-radius: 14px; padding: 13px 14px; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); }
+      .sg-home-row b { color: var(--ink); }
+      .sg-home-row.counts { background: var(--good-bg); border: 1.5px solid #a9dcbc; }
+      .sg-home-row.misses { background: #fff; border: 1.5px solid var(--btn-line); }
+      .sg-home-mark { flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; line-height: 1; margin-top: 1px; }
+      .sg-home-row.counts .sg-home-mark { background: var(--good-dark); color: #fff; }
+      .sg-home-row.misses .sg-home-mark { background: var(--surface-2); color: var(--ink-soft); }
+      @media (max-width: 480px) { .sg-home-modal h3 { font-size: 24px; } }
       .finish-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
       .finish-actions .btn { width: 100%; font-size: 16px; font-weight: 700; padding: 14px 16px; min-height: 50px; }
       .copied-note { font-size: 13.5px; color: var(--good-dark); margin: 10px 0 0; min-height: 20px; font-weight: 700; }
@@ -2573,6 +2589,19 @@
         <p class="home-footer support-footer">Free to play, ad-free, made in Singapore ❤️<br />if this made your day a little brighter, feel free to<br /><a class="support-link" href="https://ko-fi.com/canlinkmeh" target="_blank" rel="noopener noreferrer">buy me a kaya toast</a></p>
         <div class="live-stats" id="liveStats" hidden></div>
         <p class="view-graph-wrap"><button type="button" class="view-graph-link" id="viewGraphBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 15l4-5 3 3 5-7" /><circle cx="7" cy="15" r="1.3" fill="currentColor" stroke="none" /><circle cx="11" cy="10" r="1.3" fill="currentColor" stroke="none" /><circle cx="14" cy="13" r="1.3" fill="currentColor" stroke="none" /><circle cx="19" cy="6" r="1.3" fill="currentColor" stroke="none" /></svg>Our journey</button><a class="github-link" href="https://github.com/andrewlimcj/canlinkmeh" target="_blank" rel="noopener noreferrer" aria-label="CanLinkMeh on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a class="linkedin-link" href="https://www.linkedin.com/in/andrewlcja" target="_blank" rel="noopener noreferrer" aria-label="Andrew Lim on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a></p>
+
+        <div class="sg-join-overlay" id="sgHomeJoinPrompt" hidden>
+          <div class="sg-join-modal sg-home-modal" role="dialog" aria-modal="true" aria-labelledby="sgHomeJoinTitle">
+            <button type="button" class="sg-join-dismiss" id="sgHomeJoinDismiss" aria-label="Dismiss Singapore League prompt">&times;</button>
+            <span class="sg-home-eyebrow"><svg class="sg-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="1.5" fill="#fff" /><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h21A1.5 1.5 0 0 1 24 1.5V8H0z" fill="#ef3340" /><circle cx="6" cy="4" r="2.6" fill="#fff" /><circle cx="7.1" cy="4" r="2.2" fill="#ef3340" /><g fill="#fff"><circle cx="10.2" cy="2" r=".62" /><circle cx="11.4" cy="3.2" r=".62" /><circle cx="10.9" cy="4.9" r=".62" /><circle cx="9.5" cy="4.9" r=".62" /><circle cx="9" cy="3.2" r=".62" /></g></svg>Singapore League</span>
+            <h3 id="sgHomeJoinTitle">You finished today&rsquo;s puzzle — now make it count</h3>
+            <div class="sg-home-when">
+              <div class="sg-home-row counts"><span class="sg-home-mark" aria-hidden="true">&#10003;</span><span><b>Join today · <span id="sgHomeJoinToday"></span> — today counts.</b> This score becomes your first league score — no need to play again.</span></div>
+              <div class="sg-home-row misses"><span class="sg-home-mark" aria-hidden="true">&#10005;</span><span><b>Join tomorrow · <span id="sgHomeJoinTomorrow"></span> — today doesn&rsquo;t count.</b> Only scores from your join day onwards count, so you&rsquo;d start on <span id="sgHomeJoinTomorrowDay"></span> with 0 for <span id="sgHomeJoinTodayDay"></span>.</span></div>
+            </div>
+            <a class="btn primary sg block" id="sgHomeJoinCta" href="#singapore-league"><svg class="sg-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="1.5" fill="#fff" /><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h21A1.5 1.5 0 0 1 24 1.5V8H0z" fill="#ef3340" /><circle cx="6" cy="4" r="2.6" fill="#fff" /><circle cx="7.1" cy="4" r="2.2" fill="#ef3340" /><g fill="#fff"><circle cx="10.2" cy="2" r=".62" /><circle cx="11.4" cy="3.2" r=".62" /><circle cx="10.9" cy="4.9" r=".62" /><circle cx="9.5" cy="4.9" r=".62" /><circle cx="9" cy="3.2" r=".62" /></g></svg>Join Singapore League</a>
+          </div>
+        </div>
 
       </section>
 
@@ -6771,10 +6800,12 @@
         // stats bar sits at the very top of the play screen, with
         // no logo and no back button in it.
         document.body.classList.toggle("playing", screen === "play");
+        if (screen !== "home" && typeof hideSgHomeJoinPrompt === "function") hideSgHomeJoinPrompt();
         if (screen === "home") {
           refreshDailyBest(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles(); refreshLiveStats(); refreshFlipCard();
           if (typeof refreshLeagueHome === "function") refreshLeagueHome();
           if (typeof leagueMaybeRevealHomeCard === "function") leagueMaybeRevealHomeCard();
+          if (typeof maybeShowSgHomeJoinPrompt === "function") maybeShowSgHomeJoinPrompt();
         }
         playScreen.classList.remove("is-scrolled");
         window.scrollTo(0, 0);
@@ -7070,6 +7101,8 @@
       var SG_JOIN_PROMPT_DISMISSED_KEY = "canlinkmeh:sg-league-join-prompt-dismissed:v1";
       var sgJoinPromptToken = 0;
       var sgJoinPromptWired = false;
+      var sgHomeJoinToken = 0;
+      var sgHomeJoinWired = false;
       var leagueMine = null;      // {leagues, homeLeagues} from /league/mine
       var leagueSg = null;        // {league, joined} from /league/singapore
       var leagueHomeLoading = false;
@@ -7140,6 +7173,67 @@
             el.hidden = false;
             document.body.classList.add("modal-open");
             var dismissBtn = $("sgJoinDismiss");
+            if (dismissBtn) { try { dismissBtn.focus(); } catch (e) {} }
+          })
+          .catch(function () { /* stay quiet */ });
+      }
+      /* Home Singapore League join popup (Screen 21): a
+         non-member who finished today's normal puzzle sees it
+         on every Home visit, day after day, until they join.
+         Dismissing (×, backdrop or Escape) closes it for that
+         visit only — nothing is stored, so the next Home visit
+         asks again. Membership is confirmed fresh from the
+         Worker each time, so members never see it; if the
+         check fails, stay quiet. It never stacks over the
+         What's New popup — closing that re-runs this check. */
+      function hideSgHomeJoinPrompt() {
+        sgHomeJoinToken += 1;
+        var el = $("sgHomeJoinPrompt");
+        if (el) el.hidden = true;
+        document.body.classList.remove("modal-open");
+      }
+      function sgHomeJoinEligible() {
+        var home = $("homeScreen");
+        if (!home || home.hidden) return false;
+        if (!DAILY || DAILY.date !== sgTodayKey()) return false;
+        var official = loadOfficial(DAILY);
+        return !!(official && official.outcome === "finished");
+      }
+      function maybeShowSgHomeJoinPrompt() {
+        var el = $("sgHomeJoinPrompt");
+        if (!el || !el.hidden) return;
+        if (!sgHomeJoinEligible()) return;
+        var wn = $("wnOverlay");
+        if (wn && !wn.hidden) return;
+        if (!sgHomeJoinWired) {
+          sgHomeJoinWired = true;
+          var dismiss = $("sgHomeJoinDismiss");
+          if (dismiss) dismiss.addEventListener("click", hideSgHomeJoinPrompt);
+          el.addEventListener("click", function (e) { if (e.target === el) hideSgHomeJoinPrompt(); });
+          el.addEventListener("keydown", function (e) { if (e.key === "Escape") hideSgHomeJoinPrompt(); });
+          var cta = $("sgHomeJoinCta");
+          if (cta) cta.addEventListener("click", hideSgHomeJoinPrompt);
+        }
+        var token = ++sgHomeJoinToken;
+        leagueApi("/league/singapore?deviceId=" + encodeURIComponent(getDeviceId()))
+          .then(function (d) {
+            leagueSg = d;
+            if (token !== sgHomeJoinToken) return;
+            if (!d || d.joined) return;
+            if (!sgHomeJoinEligible()) return;
+            var wnEl = $("wnOverlay");
+            if (wnEl && !wnEl.hidden) return;
+            var today = sgTodayKey();
+            var tomorrow = leagueAddDays(today, 1);
+            var todayLabel = leagueFmtDate(today);
+            var tomorrowLabel = leagueFmtDate(tomorrow);
+            $("sgHomeJoinToday").textContent = todayLabel;
+            $("sgHomeJoinTomorrow").textContent = tomorrowLabel;
+            $("sgHomeJoinTodayDay").textContent = todayLabel.split(" ")[0];
+            $("sgHomeJoinTomorrowDay").textContent = tomorrowLabel.split(" ")[0];
+            el.hidden = false;
+            document.body.classList.add("modal-open");
+            var dismissBtn = $("sgHomeJoinDismiss");
             if (dismissBtn) { try { dismissBtn.focus(); } catch (e) {} }
           })
           .catch(function () { /* stay quiet */ });
@@ -11821,6 +11915,7 @@ function btsInit(btsData) {
           try { wnLastFocus.focus(); } catch (e) { /* focus is a nicety only */ }
         }
         wnLastFocus = null;
+        if (typeof maybeShowSgHomeJoinPrompt === "function") maybeShowSgHomeJoinPrompt();
       }
       function maybeShowWhatsNew() {
         if (sgTodayKey() < WN_LAUNCH_DATE) return;
