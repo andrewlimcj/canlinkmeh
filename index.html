@@ -2327,10 +2327,19 @@
       .league-identity-strip .btn { flex: none; padding: 8px 13px; font-size: 13.5px; }
       .league-emoji-saved { margin: 0 0 12px; }
       .league-emoji-overlay { position: fixed; inset: 0; z-index: 210; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(18, 28, 42, .55); }
-      .league-emoji-modal { width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--surface); border-radius: 20px; box-shadow: 0 18px 40px rgba(10, 20, 35, 0.32); padding: 20px 20px 18px; animation: lm-wn-pop .35s cubic-bezier(.22,.8,.32,1) both; }
-      .league-emoji-modal-head { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 6px; }
+      .league-emoji-modal { width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--surface); border-radius: 20px; box-shadow: 0 18px 40px rgba(10, 20, 35, 0.32); padding: 20px; animation: lm-wn-pop .35s cubic-bezier(.22,.8,.32,1) both; }
+      .league-emoji-modal-head { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
       .league-emoji-modal-head h3 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; margin: 0; flex: 1; line-height: 1.25; }
       .league-emoji-close { width: 36px; height: 36px; min-height: 36px; border-radius: 50%; flex: none; background: #fff; border: 1.5px solid var(--btn-line); color: var(--ink-soft); font-size: 18px; line-height: 1; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+      /* Popup spacing rhythm (8/12/16/24): category headings
+         16 above / 8 below and preview 24 above come from the
+         shared picker rules above, whose .league-emoji-modal
+         selectors outrank the .card p margin reset; these
+         popup-scoped rules keep the rest on the same scale. */
+      .league-emoji-modal p.league-status { margin: 0 0 12px; }
+      .league-emoji-modal .league-emoji-picker { margin-bottom: 16px; }
+      .league-emoji-modal .league-error { margin-bottom: 16px; }
+      @media (max-width: 480px) { .league-emoji-overlay { padding: 12px; } .league-emoji-modal { padding: 18px 16px; max-height: calc(100dvh - 24px); } }
       @media (prefers-reduced-motion: reduce) { .league-emoji-modal { animation: none; } }
       .league-row-main { flex: 1; min-width: 0; }
       .league-row-name { display: block; font-size: 14.5px; font-weight: 700; overflow-wrap: break-word; }
