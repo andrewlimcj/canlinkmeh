@@ -203,7 +203,7 @@
          follow the mockups exactly; blue is the default card,
          green only when the player is #1. */
       .rank-card {
-        display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+        display: flex; text-decoration: none; align-items: center; gap: 12px; width: 100%; text-align: left;
         background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 14px;
         padding: 13px 15px; margin: 0 0 4px; cursor: pointer; font: inherit; color: inherit;
       }
@@ -473,7 +473,7 @@
       .past-btn-note { font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); text-align: center; margin: 10px 4px 0; }
       .back-bar { display: flex; align-items: center; }
       .back-link {
-        display: inline-flex; align-items: center; gap: 5px;
+        display: inline-flex; text-decoration: none; align-items: center; gap: 5px;
         background: none; border: none; padding: 6px 6px 6px 0;
         font: inherit; font-size: 15px; font-weight: 700; color: var(--accent);
         cursor: pointer;
@@ -2311,8 +2311,8 @@
           <p class="card-tag">Leagues</p>
           <div id="leagueHomeBody"></div>
           <div class="league-actions">
-            <button class="btn primary block" type="button" id="leagueCreateHomeBtn">Create a league</button>
-            <button class="btn block btn-past" type="button" id="leagueAllBtn">All your leagues<span class="past-chev" aria-hidden="true">&rsaquo;</span></button>
+            <a class="btn primary block" id="leagueCreateHomeBtn" href="#create-league">Create a league</a>
+            <a class="btn block btn-past" id="leagueAllBtn" href="#leagues">All your leagues<span class="past-chev" aria-hidden="true">&rsaquo;</span></a>
           </div>
         </div>
 
@@ -2752,7 +2752,7 @@
       <!-- ============ EXPERIMENTAL (Screen 27) ============ -->
       <section id="expScreen" hidden>
         <div class="back-bar">
-          <button class="back-link" type="button" id="expBackBtn"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> Home</button>
+          <a class="back-link" id="expBackBtn" href="#home"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> Home</a>
         </div>
         <h2 class="exp-title">Experimental features</h2>
         <p class="exp-sub">New ideas we're testing. Try one, play a puzzle, see what you think — and turn it off any time.</p>
@@ -2794,7 +2794,7 @@
       <!-- ============ LEAGUES (experimental) ============ -->
       <section id="leagueScreen" hidden>
         <div class="back-bar">
-          <button class="back-link" type="button" id="leagueBackBtn"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> <span id="leagueBackLabel">Home</span></button>
+          <a class="back-link" id="leagueBackBtn" href="#home"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> <span id="leagueBackLabel">Home</span></a>
         </div>
         <div id="leagueBody"></div>
       </section>
@@ -6671,13 +6671,12 @@
         var actions = document.querySelector(".header-actions");
         var changelog = $("changelogBtn");
         if (!actions || !changelog || $("expFlaskBtn")) return;
-        var b = document.createElement("button");
-        b.type = "button";
+        var b = document.createElement("a");
+        b.href = "#experiments";
         b.className = "changelog-btn";
         b.id = "expFlaskBtn";
         b.setAttribute("aria-label", "Experimental features");
         b.innerHTML = ICON_FLASK;
-        b.addEventListener("click", openExp);
         actions.insertBefore(b, changelog);
       }
       /* The settings page itself checks the whitelist: a device
@@ -6700,8 +6699,6 @@
         showExp();
       }
       function expInit() {
-        var back = $("expBackBtn");
-        if (back) back.addEventListener("click", goHome);
         checkExpWhitelisted().then(function () { mountExpFlask(); refreshFlipCard(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles(); if (typeof refreshLeagueHome === "function") refreshLeagueHome(); });
       }
       /* ================= Leagues (experimental) =================
@@ -6841,19 +6838,18 @@
         return '<div class="home-league-entry">' +
           '<div class="league-card-head"><span class="league-name">' + esc(l.name) + "</span>" + leagueDaysPill(l) + "</div>" +
           '<p class="league-meta">' + leagueMetaLine(l) + "</p>" +
-          '<button class="rank-card' + (l.myRank === 1 && l.status !== "upcoming" ? " rank-card-first" : "") +
-            '" type="button" data-league-board="' + esc(l.id) + '" style="margin-bottom:0">' +
+          '<a class="rank-card' + (l.myRank === 1 && l.status !== "upcoming" ? " rank-card-first" : "") +
+            '" href="#league/' + encodeURIComponent(l.id) + '" data-league-board="' + esc(l.id) + '" style="margin-bottom:0">' +
             '<span class="rank-card-main"><span class="rank-big">' + rankLine + '</span>' +
             '<span class="rank-sub">' + sub + "</span></span>" +
             (typeof l.movement !== "undefined" ? leagueMoveHtml(l.movement) : "") +
-            '<span class="rank-chev" aria-hidden="true">&rsaquo;</span></button></div>';
+            '<span class="rank-chev" aria-hidden="true">&rsaquo;</span></a></div>';
       }
       function leagueWireBoardButtons(root, back) {
         var btns = root.querySelectorAll("[data-league-board]");
         for (var i = 0; i < btns.length; i++) {
           btns[i].addEventListener("click", function () {
-            leagueBoardBack = back || null;
-            leagueOpenBoard(this.getAttribute("data-league-board"));
+            leagueBoardBack = back || { label: "Home", href: "#home" };
           });
         }
       }
@@ -6917,7 +6913,7 @@
             " · Ends " + esc(leagueFmtDate(sg.endsOn)) +
             (typeof sg.memberCount === "number" ? " · " + sg.memberCount + " players" : "") + "</p>" +
             '<p class="blurb" style="margin-bottom:12px">The public monthly league — everyone in, one big table, same normal daily puzzle and same points. Flip doesn&rsquo;t count. The round always ends, and a winner is declared.</p>' +
-            '<button class="btn primary sg block" type="button" id="leagueSgJoinBtn">' + SG_FLAG_SVG + "Join Singapore league</button></div>";
+            '<a class="btn primary sg block" id="leagueSgJoinBtn" href="#singapore-league">' + SG_FLAG_SVG + "Join Singapore league</a></div>";
         } else if (leagueSg && leagueSg.joined && leagueSg.league &&
                    !home.some(function (l) { return l.id === leagueSg.league.id; })) {
           html += '<div class="home-league-entry"><p class="league-meta" style="margin:0">' +
@@ -6931,17 +6927,37 @@
         }
         body.innerHTML = html;
         leagueWireBoardButtons(body);
-        var sgBtn = $("leagueSgJoinBtn");
-        if (sgBtn) sgBtn.addEventListener("click", leagueOpenSgJoin);
         leagueRenderHomeActions();
       }
 
       /* ---------- League screens (one section, dynamic body) ---------- */
-      function leagueShow(html, backLabel, backFn) {
+      function leagueShow(html, backLabel, backFn, backHref) {
         $("leagueBody").innerHTML = html;
         $("leagueBackLabel").textContent = backLabel || "Home";
         leagueBackFn = backFn || null;
+        var backBtn = $("leagueBackBtn");
+        if (backBtn) backBtn.setAttribute("href",
+          backHref || (backLabel === "Your leagues" ? "#leagues" : "#home"));
         show("league");
+      }
+      /* View-league anchors point at #league/<id>, which is already
+         the URL on the created/joined screens (replaceState), so a
+         same-hash click fires no hashchange — open directly then.
+         Modified clicks still open the route in a new tab. */
+      function leagueWireViewAnchor(id, leagueId) {
+        var a = $(id);
+        if (!a) return;
+        a.addEventListener("click", function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          if (location.hash === "#league/" + encodeURIComponent(leagueId)) {
+            e.preventDefault();
+            leagueBoardBack = { label: "Home", href: "#home" };
+            leagueOpenBoard(leagueId);
+          }
+        });
+      }
+      function leagueReplaceHash(hash) {
+        try { history.replaceState(null, "", location.pathname + location.search + hash); } catch (e) {}
       }
       function leagueErrorHtml(err) {
         return '<div class="league-error" role="alert">' + esc(err && err.message ? err.message : "Something went wrong. Please try again.") + "</div>";
@@ -6990,10 +7006,9 @@
           html += leagues.map(function (l) {
             return '<div class="card">' + leagueEntryHtml(l) + "</div>";
           }).join("");
-          html += '<div class="league-actions"><button class="btn primary block" type="button" id="leagueListCreate">Create a league</button></div>';
+          html += '<div class="league-actions"><a class="btn primary block" id="leagueListCreate" href="#create-league">Create a league</a></div>';
           leagueShow(html, "Home", null);
-          leagueWireBoardButtons($("leagueBody"), { label: "Your leagues", fn: leagueOpenList });
-          $("leagueListCreate").addEventListener("click", leagueOpenCreate);
+          leagueWireBoardButtons($("leagueBody"), { label: "Your leagues", href: "#leagues" });
         };
         if (leagueMine) { render(); return; }
         leagueShow('<h2 class="past-page-title">Your leagues</h2><p class="league-status">Loading&hellip;</p>', "Home", null);
@@ -7097,6 +7112,7 @@
         });
       }
       function leagueShowInvite(league, code, heading) {
+        leagueReplaceHash("#league/" + encodeURIComponent(league.id));
         var html = '<h2 class="past-page-title">' + esc(heading || "Invite your league") + "</h2>" +
           '<p class="past-page-sub"><b>' + esc(league.name) + "</b> is ready. Anyone with this link can join — they just pick a nickname. No account, no sign-up.</p>" +
           '<div class="card"><div class="league-card-head"><span class="league-name">' + esc(league.name) + "</span>" +
@@ -7104,24 +7120,24 @@
           '<div class="league-invite-box">' + esc(leagueInviteUrl(code)) + "</div>" +
           leagueShareButtonsHtml() +
           '<p class="league-status" style="margin-top:12px">Late joiners are welcome any time; they start on 0 points. Normal daily only — Flip doesn&rsquo;t count.</p></div>' +
-          '<div class="league-actions"><button class="btn primary block" type="button" id="leagueInviteView">View league</button></div>';
+          '<div class="league-actions"><a class="btn primary block" id="leagueInviteView" href="#league/' + encodeURIComponent(league.id) + '">View league</a></div>';
         leagueShow(html, "Home", null);
         leagueWireShare(code);
-        $("leagueInviteView").addEventListener("click", function () { leagueOpenBoard(league.id); });
+        leagueWireViewAnchor("leagueInviteView", league.id);
       }
 
       function leagueShowJoined(league, isSg) {
+        leagueReplaceHash("#league/" + encodeURIComponent(league.id));
         var html = '<h2 class="past-page-title">You&rsquo;re in!</h2>' +
           '<p class="past-page-sub">Welcome to <b>' + esc(league.name) + "</b>" +
           (league.myNickname ? ", " + esc(league.myNickname) : "") +
           ". Play the <b>normal daily puzzle</b> each day — Flip doesn&rsquo;t count — and your points add up.</p>" +
           '<div class="card"><div class="league-card-head"><span class="league-name">' + esc(league.name) + "</span>" +
           leagueDaysPill(league) + '</div><p class="league-meta">' + leagueMetaLine(league) + "</p></div>" +
-          '<div class="league-actions"><button class="btn primary block" type="button" id="leagueJoinedView">View league</button>' +
-          '<button class="btn block btn-past" type="button" id="leagueJoinedHome">Home</button></div>';
+          '<div class="league-actions"><a class="btn primary block" id="leagueJoinedView" href="#league/' + encodeURIComponent(league.id) + '">View league</a>' +
+          '<a class="btn block btn-past" id="leagueJoinedHome" href="#home">Home</a></div>';
         leagueShow(html, "Home", null);
-        $("leagueJoinedView").addEventListener("click", function () { leagueOpenBoard(league.id); });
-        $("leagueJoinedHome").addEventListener("click", goHome);
+        leagueWireViewAnchor("leagueJoinedView", league.id);
       }
 
       function leagueOpenJoin(code) {
@@ -7157,7 +7173,6 @@
                 leagueMarkMember();
                 leagueRememberInvite(res.league.id, code);
                 leagueMine = null;
-                history.replaceState(null, "", location.pathname + location.search);
                 leagueShowJoined(res.league, false);
                 refreshLeagueHome();
               }).catch(function (err) {
@@ -7175,7 +7190,10 @@
       function leagueOpenSgJoin() {
         var render = function () {
           var l = leagueSg && leagueSg.league;
-          if (leagueSg && leagueSg.joined && l) { leagueOpenBoard(l.id); return; }
+          if (leagueSg && leagueSg.joined && l) {
+            leagueReplaceHash("#league/" + encodeURIComponent(l.id));
+            leagueOpenBoard(l.id); return;
+          }
           var meta = l ? leagueMetaLine(l) : "30-day round";
           var html = '<h2 class="past-page-title">Join Singapore League</h2>' +
             '<p class="past-page-sub">The public monthly league. Same <b>normal daily puzzle</b>, same points — <b>Flip doesn&rsquo;t count</b>. The round always ends, and a winner is declared.</p>' +
@@ -7220,13 +7238,13 @@
 
       function leagueOpenBoard(id) {
         leagueBoardTab = "overall";
-        leagueShow('<p class="league-status">Loading league&hellip;</p>', leagueBoardBack ? leagueBoardBack.label : "Home", leagueBoardBack ? leagueBoardBack.fn : null);
+        leagueShow('<p class="league-status">Loading league&hellip;</p>', leagueBoardBack ? leagueBoardBack.label : "Home", null, leagueBoardBack ? leagueBoardBack.href : "#home");
         leagueApi("/league/board?id=" + encodeURIComponent(id) + "&deviceId=" + encodeURIComponent(getDeviceId()))
           .then(function (d) { leagueBoardData = d; leagueRenderBoard(); })
           .catch(function (err) {
             leagueShow('<h2 class="past-page-title">League</h2>' + leagueErrorHtml(err) +
               '<button class="btn block" type="button" id="leagueBoardRetry">Try again</button>',
-              leagueBoardBack ? leagueBoardBack.label : "Home", leagueBoardBack ? leagueBoardBack.fn : null);
+              leagueBoardBack ? leagueBoardBack.label : "Home", null, leagueBoardBack ? leagueBoardBack.href : "#home");
             $("leagueBoardRetry").addEventListener("click", function () { leagueOpenBoard(id); });
           });
       }
@@ -7300,7 +7318,7 @@
             '<button class="btn primary block" type="button" id="leagueRematchBtn">Start rematch</button></div>';
         }
         leagueShow(html, leagueBoardBack ? leagueBoardBack.label : "Home",
-          leagueBoardBack ? leagueBoardBack.fn : null);
+          null, leagueBoardBack ? leagueBoardBack.href : "#home");
         var tabs = $("leagueBody").querySelectorAll("[data-league-tab]");
         for (var i = 0; i < tabs.length; i++) {
           tabs[i].addEventListener("click", function () {
@@ -7329,6 +7347,49 @@
         });
       }
 
+      /* Hash routes: #leagues, #create-league, #singapore-league,
+         #league/<id> and the invite #join=CODE. Non-invite league
+         routes keep the Home card's gate — Experimental toggle on
+         (whitelisted) or this device already joined a league — so a
+         shared/guessed hash exposes nothing new. Invite links stay
+         open to everyone, as before. */
+      var leagueRouteSeq = 0;
+      function leagueRouteFromHash() {
+        var h = location.hash || "";
+        if (h === "#leagues") return { page: "list" };
+        if (h === "#create-league") return { page: "create" };
+        if (h === "#singapore-league") return { page: "singapore" };
+        var m = /^#league\/(.+)$/.exec(h);
+        if (m) {
+          try { return { page: "board", id: decodeURIComponent(m[1]) }; }
+          catch (e) { return { page: "board", id: m[1] }; }
+        }
+        return null;
+      }
+      function leagueOpenRoute(route) {
+        if (route.page === "list") leagueOpenList();
+        else if (route.page === "create") leagueOpenCreate();
+        else if (route.page === "singapore") leagueOpenSgJoin();
+        else if (route.page === "board") leagueOpenBoard(route.id);
+      }
+      /* Returns true when the current hash is a league route. */
+      function leagueHandleRoute() {
+        var route = leagueRouteFromHash();
+        if (!route) return false;
+        var seq = ++leagueRouteSeq;
+        if (leagueHomeVisible()) { leagueOpenRoute(route); return true; }
+        // Whitelist check may still be in flight: fail closed with a
+        // plain loading shell (no league content) until it resolves.
+        leagueShow('<p class="league-status">Loading&hellip;</p>', "Home", null);
+        checkExpWhitelisted().then(function () {
+          if (seq !== leagueRouteSeq) return;
+          var now = leagueRouteFromHash();
+          if (!now || now.page !== route.page || now.id !== route.id) return;
+          if (leagueHomeVisible()) leagueOpenRoute(route);
+          else goHome();
+        });
+        return true;
+      }
       function leagueInviteCodeFromUrl() {
         var m = /[#?&]join[=\/]([A-Za-z2-9]{16})/.exec(location.hash + location.search);
         if (m) return m[1].toUpperCase();
@@ -7343,16 +7404,10 @@
           ? "On — the Leagues card shows on Home."
           : "Off — Home looks exactly as it does today.";
       }
-      /* Returns true when an invite link opened the join screen. */
+      /* Returns true when a league hash route or invite link
+         opened a league screen. Navigation itself is real anchors
+         (href="#leagues" etc.); the hashchange handler renders. */
       function leagueInit() {
-        var createBtn = $("leagueCreateHomeBtn");
-        if (createBtn) createBtn.addEventListener("click", leagueOpenCreate);
-        var allBtn = $("leagueAllBtn");
-        if (allBtn) allBtn.addEventListener("click", leagueOpenList);
-        var backBtn = $("leagueBackBtn");
-        if (backBtn) backBtn.addEventListener("click", function () {
-          if (leagueBackFn) leagueBackFn(); else goHome();
-        });
         var toggle = $("leagueExpToggle");
         if (toggle) toggle.addEventListener("change", function () {
           leagueStoreSet(LEAGUE_TOGGLE_KEY, toggle.checked ? "1" : "0");
@@ -7360,6 +7415,7 @@
           refreshLeagueHome();
         });
         leagueSyncToggle();
+        if (leagueHandleRoute()) return true;
         var code = leagueInviteCodeFromUrl();
         if (code) { leagueOpenJoin(code); return true; }
         return false;
@@ -9597,8 +9653,9 @@
 
       /* Hash links: canlinkmeh.fyi/#behind-the-scenes,
          canlinkmeh.fyi/#our-journey, canlinkmeh.fyi/#experiments,
-         canlinkmeh.fyi/#past-puzzles and
-         canlinkmeh.fyi/#past-flip-puzzles.
+         canlinkmeh.fyi/#past-puzzles, #past-flip-puzzles and the
+         league routes #leagues, #create-league, #singapore-league,
+         #league/<id> (plus invite #join=CODE).
          These are the only hashes the game reads. Each page's entry
          point sets its hash (a real history entry, so the browser
          back button steps back through the pages); the single
@@ -9626,6 +9683,8 @@
         renderFlipPastPuzzles(); show("flipPast");
       }
       window.addEventListener("hashchange", function () {
+        if (location.hash === "#home") { show("home"); return; }
+        if (typeof leagueHandleRoute === "function" && leagueHandleRoute()) return;
         if (location.hash === "#behind-the-scenes") { show("bts"); return; }
         if (location.hash === "#our-journey") { show("graph"); return; }
         if (location.hash === "#experiments") { showExp(); return; }
@@ -12109,7 +12168,7 @@ function btsInit(btsData) {
            opens on that page, so the home-page flourish would only
            ghost over the wrong screen — settle the wordmark at
            once instead. */
-        if (location.hash === "#experiments" || location.hash === "#our-journey" || location.hash === "#behind-the-scenes" || location.hash === "#past-puzzles" || location.hash === "#past-flip-puzzles") { setStage(4); return; }
+        if (location.hash === "#experiments" || location.hash === "#our-journey" || location.hash === "#behind-the-scenes" || location.hash === "#past-puzzles" || location.hash === "#past-flip-puzzles" || location.hash === "#leagues" || location.hash === "#create-league" || location.hash === "#singapore-league" || location.hash.indexOf("#league/") === 0 || location.hash.indexOf("#join=") === 0) { setStage(4); return; }
         setStage(0);
         setTimeout(function () { setStage(1); }, 800);
         setTimeout(function () { setStage(2); }, 1350);
