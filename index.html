@@ -8152,21 +8152,6 @@
         m = /\/join\/([A-Za-z2-9]{16})\/?$/.exec(location.pathname);
         return m ? m[1].toUpperCase() : null;
       }
-      function leagueSyncToggle(animateStatus) {
-        var toggle = $("leagueExpToggle");
-        if (toggle) toggle.checked = leagueToggleOn();
-        var status = $("leagueExpStatus");
-        if (status) {
-          status.textContent = leagueToggleOn()
-            ? "On — the Leagues card shows on Home."
-            : "Off — Home looks exactly as it does today.";
-          status.classList.remove("league-exp-status-on");
-          if (animateStatus && leagueToggleOn()) {
-            void status.offsetWidth;
-            status.classList.add("league-exp-status-on");
-          }
-        }
-      }
       /* Returns true when a league hash route or invite link
          opened a league screen. Navigation itself is real anchors
          (href="#leagues" etc.); the hashchange handler renders. */
@@ -8177,18 +8162,6 @@
           if (e.target && e.target.closest && e.target.closest("a, button, input, label")) return;
           leagueCascadeFinish();
         });
-        var toggle = $("leagueExpToggle");
-        if (toggle) toggle.addEventListener("change", function () {
-          leagueStoreSet(LEAGUE_TOGGLE_KEY, toggle.checked ? "1" : "0");
-          leagueHomeRevealPending = !!toggle.checked;
-          if (!toggle.checked) {
-            var card = $("leagueHomeCard");
-            if (card) card.classList.remove("league-home-reveal");
-          }
-          leagueSyncToggle(true);
-          refreshLeagueHome();
-        });
-        leagueSyncToggle();
         if (leagueHandleRoute()) return true;
         var code = leagueInviteCodeFromUrl();
         if (code) { leagueOpenJoin(code); return true; }
