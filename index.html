@@ -7283,7 +7283,7 @@
       }
       function leagueNicknameField(id) {
         return '<label class="fb-field-label" for="' + id + '">Your nickname <span>— shown on the league board</span></label>' +
-          '<input class="fb-input" id="' + id + '" type="text" maxlength="20" autocomplete="off" placeholder="e.g. KopiKing" value="' + esc(leagueSavedNickname()) + '" />';
+          '<input class="fb-input" id="' + id + '" type="text" maxlength="20" autocomplete="off" placeholder="e.g. John" value="' + esc(leagueSavedNickname()) + '" />';
       }
       function leagueValidateNickname(nick) {
         if (nick.length < 2 || nick.length > 20) return "Nickname must be 2–20 characters.";
