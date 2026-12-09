@@ -2352,6 +2352,12 @@
       .league-move-anim.down { animation: league-move-down .55s cubic-bezier(.22,1,.36,1) both; }
       .league-move-anim.new { animation: league-move-new .55s cubic-bezier(.34,1.45,.64,1) both; }
       .league-move-anim.flat { animation: league-move-flat .55s ease both; }
+      /* Points-added (screen 19): yesterday's frozen points chip,
+         replayed on every Overall visit that day. */
+      .league-pa-chip { flex: none; display: inline-block; background: var(--good-bg); color: var(--good-dark); border: 1px solid var(--good); border-radius: 999px; padding: 1px 7px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; animation: league-pa-pop .5s cubic-bezier(.34,1.45,.64,1) both; }
+      @keyframes league-pa-pop { 0% { opacity: 0; transform: scale(.5) translateY(4px); } 60% { opacity: 1; transform: scale(1.15) translateY(0); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+      #leagueBody .rank-row.league-pa-counting { box-shadow: inset 0 0 0 1.5px var(--good); }
+      #leagueBody.league-anim-settled .league-pa-chip { animation: none; }
       @keyframes league-move-up { 0% { opacity: 0; transform: translateY(9px); } 100% { opacity: 1; transform: translateY(0); } }
       @keyframes league-move-down { 0% { opacity: 0; transform: translateY(-9px); } 100% { opacity: 1; transform: translateY(0); } }
       @keyframes league-move-new { 0% { opacity: 0; transform: scale(.55); } 60% { opacity: 1; transform: scale(1.18); } 100% { opacity: 1; transform: scale(1); } }
@@ -2391,7 +2397,7 @@
       #leagueExpStatus.league-exp-status-on { color: var(--good-dark); font-weight: 700; animation: league-exp-status-in .5s cubic-bezier(.22,1,.36,1) both; }
       @keyframes league-exp-status-in { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
       @media (prefers-reduced-motion: reduce) {
-        .league-move-anim, .league-winner-anim, .league-winner-anim .league-winner-trophy,
+        .league-move-anim, .league-pa-chip, .league-winner-anim, .league-winner-anim .league-winner-trophy,
         .league-joined-banner, .league-joined-tick svg, .league-joined-sparks i, .league-joined-card, .league-list-card,
         .league-home-reveal, #leagueExpStatus.league-exp-status-on { animation: none; }
         .league-joined-sparks { display: none; }
@@ -3289,7 +3295,7 @@
         </span>
         <span class="wn-step-copy">
         <span class="wn-step-title">3 · Every league ends — a winner is declared</span>
-        <span class="wn-step-sub">Leagues run <b>7, 14 or 30 days</b>. Today&rsquo;s points are <b>provisional until midnight SGT</b>, then they freeze. Movement arrows compare your overall rank with yesterday&rsquo;s.</span>
+        <span class="wn-step-sub">Leagues run <b>7, 14 or 30 days</b>. Today&rsquo;s points are <b>provisional until midnight SGT</b>, then they freeze. Movement arrows show yesterday&rsquo;s change. Overall updates at midnight; today is provisional in the Today tab.</span>
         </span>
         </div>
         </div>
@@ -7154,10 +7160,10 @@
       /* Points cell: final value in the markup (reduced motion /
          no animation reads it as-is); data attributes let the
          count-up run from 0 when the cascade is armed. */
-      function leaguePointsHtml(points, prefix, delayMs) {
+      function leaguePointsHtml(points, prefix, delayMs, fromPoints) {
         var data = (typeof delayMs === "number")
           ? ' data-league-points="' + points + '" data-league-prefix="' + prefix +
-            '" data-league-delay="' + delayMs + '"' : "";
+            '" data-league-delay="' + delayMs + '" data-league-from="' + (fromPoints || 0) + '"' : "";
         return '<span class="league-points"' + data + ">" + prefix + points + " pts</span>";
       }
       function leaguePointsFinish() {
@@ -7178,10 +7184,11 @@
         if (!els.length) return;
         var items = els.map(function (el) {
           return { el: el, value: +el.getAttribute("data-league-points") || 0,
+                   from: +el.getAttribute("data-league-from") || 0,
                    prefix: el.getAttribute("data-league-prefix") || "",
                    delay: +el.getAttribute("data-league-delay") || 0 };
         });
-        items.forEach(function (it) { it.el.textContent = it.prefix + "0 pts"; });
+        items.forEach(function (it) { it.el.textContent = it.prefix + it.from + " pts"; });
         var start = null, DURATION = 650;
         var tick = function (now) {
           if (start === null) start = now;
@@ -7191,7 +7198,7 @@
             if (t < 1) done = false;
             t = Math.max(0, Math.min(1, t));
             var eased = 1 - Math.pow(1 - t, 3);
-            it.el.textContent = it.prefix + Math.round(it.value * eased) + " pts";
+            it.el.textContent = it.prefix + Math.round(it.from + (it.value - it.from) * eased) + " pts";
           });
           leaguePointsRaf = done ? 0 : requestAnimationFrame(tick);
         };
@@ -7864,8 +7871,41 @@
         for (var i = 0; i < leagueCascade.timers.length; i++) clearTimeout(leagueCascade.timers[i]);
         leagueCascade.timers = [];
       }
+      function leagueSummarySet(rank, points) {
+        var line = $("leagueSummaryLine");
+        if (!line) return;
+        line.innerHTML = 'You&rsquo;re <span class="rank-num-big">#' + rank + "</span> of " +
+          line.getAttribute("data-member-count") + " · " + points + " pts";
+        var card = $("leagueSummaryCard");
+        if (card) card.classList.toggle("rank-card-first", rank === 1);
+      }
+      /* Settle points-added rows into final order/values at once
+         (tap-to-skip, reduced motion, settled repaints). */
+      function leaguePointsAddedSettle() {
+        var body = $("leagueBody");
+        if (!body) return;
+        var rows = Array.prototype.slice.call(body.querySelectorAll("[data-pa-final-rank]"));
+        if (rows.length && rows[0].parentNode) {
+          var parent = rows[0].parentNode;
+          rows.sort(function (a, b) {
+            return (+a.getAttribute("data-pa-final-rank")) - (+b.getAttribute("data-pa-final-rank"));
+          });
+          rows.forEach(function (row) {
+            row.style.transition = ""; row.style.transform = "";
+            row.classList.remove("league-pa-counting");
+            row.classList.toggle("top", row.getAttribute("data-pa-final-rank") === "1");
+            var pos = row.querySelector(".rank-pos");
+            if (pos) pos.textContent = "#" + row.getAttribute("data-pa-final-rank");
+            parent.appendChild(row);
+          });
+        }
+        var line = $("leagueSummaryLine");
+        if (line) leagueSummarySet(+line.getAttribute("data-final-rank"),
+          +line.getAttribute("data-final-points"));
+      }
       function leagueCascadeFinish() {
         leagueCascadeClearTimers();
+        leaguePointsAddedSettle();
         leaguePointsFinish();
         var settledBody = $("leagueBody");
         if (settledBody) settledBody.classList.add("league-anim-settled");
@@ -7898,6 +7938,51 @@
         leagueCascade.playing = true;
         var body = $("leagueBody");
         if (body) { body.classList.remove("league-anim-settled"); void body.offsetWidth; }
+        var paList = body ? body.querySelector("[data-pa-animate]") : null;
+        if (paList) {
+          /* Points-added: rows are already in before-yesterday
+             order with before totals. Chips pop (CSS, 400ms),
+             points count up from before (500ms), then rows FLIP
+             into final order and the rank card updates. */
+          var line = $("leagueSummaryLine");
+          if (line) leagueSummarySet(+line.getAttribute("data-before-rank"),
+            +line.getAttribute("data-before-points"));
+          var paStep = items.length > 12 ? Math.max(20, Math.floor(600 / items.length)) : 60;
+          items.forEach(function (item, idx) {
+            leagueCascade.timers.push(setTimeout(function () {
+              item.classList.add("cc-in");
+              if (item.querySelector(".league-pa-chip")) item.classList.add("league-pa-counting");
+            }, idx * paStep));
+          });
+          leaguePointsPlay();
+          leagueCascade.timers.push(setTimeout(function () {
+            var rows = Array.prototype.slice.call(paList.querySelectorAll("[data-pa-final-rank]"));
+            var tops = rows.map(function (row) { return row.getBoundingClientRect().top; });
+            rows.sort(function (a, b) {
+              return (+a.getAttribute("data-pa-final-rank")) - (+b.getAttribute("data-pa-final-rank"));
+            });
+            rows.forEach(function (row) { paList.appendChild(row); });
+            rows.forEach(function (row, i) {
+              var dy = tops[items.indexOf(row)] - row.getBoundingClientRect().top;
+              row.classList.remove("league-pa-counting");
+              row.classList.toggle("top", row.getAttribute("data-pa-final-rank") === "1");
+              var pos = row.querySelector(".rank-pos");
+              if (pos) pos.textContent = "#" + row.getAttribute("data-pa-final-rank");
+              if (dy) {
+                row.style.transition = "none";
+                row.style.transform = "translateY(" + dy + "px)";
+                void row.offsetWidth;
+                row.style.transition = "transform .6s cubic-bezier(.22,1,.36,1)";
+                row.style.transform = "";
+              }
+            });
+            var line2 = $("leagueSummaryLine");
+            if (line2) leagueSummarySet(+line2.getAttribute("data-final-rank"),
+              +line2.getAttribute("data-final-points"));
+          }, 1300));
+          leagueCascade.timers.push(setTimeout(leagueCascadeFinish, 2100));
+          return;
+        }
         leaguePointsPlay();
         var step = items.length > 12 ? Math.max(30, Math.floor(1800 / items.length)) : 150;
         for (var j = 0; j < items.length; j++) {
@@ -8045,10 +8130,15 @@
           leagueWinnerArmed = false;
         } else if (meRow && l.status !== "upcoming") {
           html += '<div class="rank-card rank-card-static league-board-summary' +
-            (meRow.rank === 1 ? " rank-card-first" : "") + '"><span class="rank-card-main">' +
-            '<span class="rank-big">You&rsquo;re <span class="rank-num-big">#' + meRow.rank + "</span> of " +
+            (meRow.rank === 1 ? " rank-card-first" : "") + '" id="leagueSummaryCard"><span class="rank-card-main">' +
+            '<span class="rank-big" id="leagueSummaryLine" data-final-rank="' + meRow.rank +
+            '" data-before-rank="' + (meRow.rankBeforeYesterday || meRow.rank) +
+            '" data-final-points="' + meRow.points +
+            '" data-before-points="' + (typeof meRow.pointsBeforeYesterday === "number" ? meRow.pointsBeforeYesterday : meRow.points) +
+            '" data-member-count="' + (l.memberCount || (d.overall || []).length) +
+            '">You&rsquo;re <span class="rank-num-big">#' + meRow.rank + "</span> of " +
             (l.memberCount || (d.overall || []).length) + " · " + meRow.points + " pts</span>" +
-            '<span class="rank-sub">' + leagueNameHtml(meRow.nickname, meRow.emoji) + " · today&rsquo;s points are provisional until midnight SGT</span></span></div>";
+            '<span class="rank-sub">' + leagueNameHtml(meRow.nickname, meRow.emoji) + " · Overall updates at midnight SGT</span></span></div>";
         }
         if (l.status === "upcoming") {
           html += '<div class="duration-summary">This league <b>' + esc(leagueDayLabel(l).toLowerCase()) +
@@ -8082,20 +8172,36 @@
           '<button type="button" data-league-tab="today" aria-pressed="' + (leagueBoardTab === "today") + '">Today</button></div>';
         if (leagueBoardTab === "overall") {
           var overallRows = d.overall || [];
-          html += '<div class="rank-list-card">' + overallRows.map(function (r, idx, arr) {
+          /* Points-added animation (screen 19): Overall excludes
+             today; on every Overall visit after a completed day,
+             yesterday's frozen points are added in front of you —
+             before order/totals, +N chips, count-up, reorder.
+             No seen marker: it replays all day. */
+          var paAnimate = animate && l.status === "active" && !!d.yesterdayPointsDate &&
+            overallRows.some(function (r) { return (r.yesterdayPoints || 0) > 0; });
+          var displayRows = paAnimate
+            ? overallRows.slice().sort(function (a, b) { return (a.rankBeforeYesterday || a.rank) - (b.rankBeforeYesterday || b.rank); })
+            : overallRows;
+          html += '<div class="rank-list-card"' + (paAnimate ? ' data-pa-animate="1"' : "") + ">" + displayRows.map(function (r, idx, arr) {
             var delay = animate ? leagueRowDelay(idx, arr.length) : null;
-            return '<div class="rank-row cc-item' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '" data-cc' + (r.isMe ? " data-cc-you" : "") + '>' +
-              '<span class="rank-pos">#' + r.rank + '</span>' +
+            var shownRank = paAnimate ? (r.rankBeforeYesterday || r.rank) : r.rank;
+            var chip = (r.yesterdayPoints || 0) > 0
+              ? '<span class="league-pa-chip"' + (paAnimate ? ' style="animation-delay:400ms"' : "") + ">+" + r.yesterdayPoints + "</span>" : "";
+            return '<div class="rank-row cc-item' + (r.isMe ? " you" : "") + (shownRank === 1 ? " top" : "") + '" data-cc' + (r.isMe ? " data-cc-you" : "") +
+              ' data-pa-final-rank="' + r.rank + '" data-pa-before-rank="' + (r.rankBeforeYesterday || r.rank) + '">' +
+              '<span class="rank-pos">#' + shownRank + '</span>' +
               '<span class="league-row-main"><span class="league-row-name">' + leagueNameHtml(r.nickname, r.emoji) +
               (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
               '<span class="league-row-sub">' + r.daysPlayed + (r.daysPlayed === 1 ? " day" : " days") +
               " played · " + r.wins + (r.wins === 1 ? " win" : " wins") + "</span></span>" +
-              (l.status === "finished" ? "" : leagueMoveHtml(r.movement, delay)) +
-              leaguePointsHtml(r.points, "", delay) + "</div>";
+              (l.status === "finished" ? "" : leagueMoveHtml(r.movement, paAnimate ? 1350 : delay)) + chip +
+              leaguePointsHtml(r.points, "", paAnimate ? 500 : delay,
+                paAnimate ? (r.pointsBeforeYesterday || 0) : 0) + "</div>";
           }).join("") + "</div>" +
           (l.status === "finished"
             ? '<p class="league-status">Final standings are frozen. Missed days scored 0.</p>'
-            : '<p class="league-status">Movement is versus yesterday. Today&rsquo;s points are provisional until midnight.</p>');
+            : l.status === "upcoming" ? ""
+            : '<p class="league-status">Overall is through yesterday — today&rsquo;s points are in the Today tab.</p>');
         } else {
           var entries = (d.today && d.today.entries) || [];
           if (l.status === "upcoming") {
