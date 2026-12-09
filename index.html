@@ -7617,56 +7617,13 @@
         };
         var btns = picker.querySelectorAll("[data-emoji]");
         for (var i = 0; i < btns.length; i++) (function (btn) {
-          var pressTimer = null, longPressed = false;
-          var clearPress = function () {
-            if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
-          };
-          btn.addEventListener("click", function (e) {
-            if (longPressed) { longPressed = false; e.preventDefault(); e.stopPropagation(); return; }
+          btn.addEventListener("click", function () {
             picker.setAttribute("data-selected", btn.getAttribute("data-emoji") || "");
             for (var j = 0; j < btns.length; j++) btns[j].setAttribute("aria-pressed", String(btns[j] === btn));
             render();
+            leagueEmojiTipShow(btn);
+            leagueEmojiTipHideTimer = setTimeout(leagueEmojiTipHide, 1500);
           });
-          btn.addEventListener("pointerdown", function (e) {
-            if (e.pointerType === "mouse") return;
-            longPressed = false;
-            clearPress();
-            pressTimer = setTimeout(function () {
-              pressTimer = null;
-              longPressed = true;
-              leagueEmojiTipShow(btn);
-            }, 450);
-          });
-          var endPress = function () {
-            clearPress();
-            if (longPressed) {
-              setTimeout(function () { longPressed = false; }, 80);
-              // Keep the name readable briefly after release; the
-              // following click is suppressed in the click handler.
-              leagueEmojiTipHideTimer = setTimeout(leagueEmojiTipHide, 1200);
-            }
-          };
-          btn.addEventListener("pointerup", endPress);
-          btn.addEventListener("pointercancel", function () {
-            clearPress();
-            setTimeout(function () { longPressed = false; }, 80);
-            leagueEmojiTipHide();
-          });
-          btn.addEventListener("pointerleave", function () {
-            clearPress();
-            if (longPressed) setTimeout(function () { longPressed = false; }, 80);
-          });
-          btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-          btn.addEventListener("mouseenter", function () {
-            if (window.matchMedia && window.matchMedia("(hover: hover)").matches) leagueEmojiTipShow(btn);
-          });
-          btn.addEventListener("mouseleave", leagueEmojiTipHide);
-          btn.addEventListener("focus", function () {
-            var keyboard = false;
-            try { keyboard = btn.matches(":focus-visible"); } catch (e) {}
-            if (keyboard) leagueEmojiTipShow(btn);
-          });
-          btn.addEventListener("blur", leagueEmojiTipHide);
         })(btns[i]);
         render();
         return render;
