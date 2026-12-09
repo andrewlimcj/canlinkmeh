@@ -1316,6 +1316,10 @@ export default {
         // animate yesterday's frozen points being added, every
         // Overall visit that day. Movement is rank change caused
         // by yesterday (before-yesterday rank minus overall rank).
+        // NEW is only for members who joined today (or before any
+        // completed day exists); joining yesterday — including on
+        // the league's first day — shows flat (—) once that day
+        // has frozen, since there is no prior rank to move from.
         if (request.method === "GET" && url.pathname === "/league/board") {
           const id = url.searchParams.get("id") || "";
           const deviceId = (url.searchParams.get("deviceId") || "").trim();
@@ -1339,7 +1343,9 @@ export default {
               pointsBeforeYesterday: b ? b.points : s.points,
               yesterdayPoints: b ? s.points - b.points : 0,
               rankBeforeYesterday: b ? b.rank : s.rank,
-              movement: !before || s.joinedOn >= yesterday ? "new" : b.rank - s.rank,
+              movement: s.joinedOn > yesterday || !before ? "new"
+                : (s.joinedOn === yesterday || yesterday === league.starts_on) ? 0
+                : b.rank - s.rank,
             };
           });
           const todayRows = (current.daily[today] || []).map(d => {

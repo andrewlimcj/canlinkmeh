@@ -276,6 +276,28 @@ check("change emoji ok per-league", r.status === 200 && r.data.emoji === "teh-c-
 r = await call("GET", "/league/board?id=" + leagueId + "&deviceId=" + DEV_A);
 check("change emoji on board", r.data.overall[0].emoji === "teh-c-siew-dai", r.data.overall);
 check("league movement", r.data.overall[0].movement === 0 && r.data.overall[1].movement === 0 && r.data.overall[2].movement === "new", r.data.overall);
+// First frozen day: league started yesterday and A/B joined that day,
+// so they are no longer NEW — flat movement. C joined today: still NEW.
+r = await call("POST", "/league/create", { body: { deviceId: DEV_A, name: "First Day", nickname: "Andrew", emoji: "laksa", durationDays: 7 } });
+const firstDayId = r.data.league.id, firstDayCode = r.data.inviteCode;
+await call("POST", "/league/join", { body: { deviceId: DEV_B, code: firstDayCode, nickname: "Bee", emoji: "merlion" } });
+await call("POST", "/league/join", { body: { deviceId: DEV_C, code: firstDayCode, nickname: "Cee" } });
+db.prepare("UPDATE leagues SET starts_on=?, ends_on=? WHERE id=?").run(yesterday, addDaysT(today,20), firstDayId);
+db.prepare("UPDATE league_members SET joined_on=? WHERE league_id=? AND player_id IN (?,?)").run(yesterday, firstDayId, DEV_A, DEV_B);
+r = await call("GET", "/league/board?id=" + firstDayId + "&deviceId=" + DEV_A);
+check("first frozen day movement flat not new", r.data.overall.map(x=>x.nickname+":"+x.movement).join(",") === "Andrew:0,Bee:0,Cee:new", r.data.overall);
+// Late joiner who joined yesterday mid-league: also flat, not NEW,
+// once yesterday has frozen; only today's joiner is NEW.
+r = await call("POST", "/league/create", { body: { deviceId: DEV_A, name: "Late Joiner", nickname: "Andrew", emoji: "laksa", durationDays: 7 } });
+const lateId = r.data.league.id, lateCode = r.data.inviteCode;
+await call("POST", "/league/join", { body: { deviceId: DEV_B, code: lateCode, nickname: "Bee", emoji: "merlion" } });
+await call("POST", "/league/join", { body: { deviceId: DEV_C, code: lateCode, nickname: "Cee" } });
+db.prepare("UPDATE leagues SET starts_on=?, ends_on=? WHERE id=?").run(addDaysT(today,-3), addDaysT(today,21), lateId);
+db.prepare("UPDATE league_members SET joined_on=? WHERE league_id=? AND player_id=?").run(addDaysT(today,-3), lateId, DEV_A);
+db.prepare("UPDATE league_members SET joined_on=? WHERE league_id=? AND player_id=?").run(yesterday, lateId, DEV_B);
+r = await call("GET", "/league/board?id=" + lateId + "&deviceId=" + DEV_A);
+check("joined yesterday movement flat not new", r.data.overall.find(x=>x.nickname==="Bee").movement === 0 &&
+  r.data.overall.find(x=>x.nickname==="Cee").movement === "new", r.data.overall);
 const snap = db.prepare("SELECT COUNT(*) c FROM league_daily_points WHERE league_id=? AND date=?").get(leagueId,yesterday);
 check("league past day frozen snapshot", snap.c === 2, snap);
 env.LEAGUE_EXPERIMENTAL = "1";
