@@ -6913,10 +6913,10 @@
           html += '<div class="home-league-entry">' +
             '<div class="league-card-head"><span class="league-name">Singapore League</span>' +
             '<span class="league-days-left">Public</span></div>' +
-            '<p class="league-meta"><b>30-day season</b> · ' + esc(leagueDayLabel(sg)) +
+            '<p class="league-meta"><b>30-day round</b> · ' + esc(leagueDayLabel(sg)) +
             " · Ends " + esc(leagueFmtDate(sg.endsOn)) +
             (typeof sg.memberCount === "number" ? " · " + sg.memberCount + " players" : "") + "</p>" +
-            '<p class="blurb" style="margin-bottom:12px">The public monthly league — everyone in, one big table, same normal daily puzzle and same points. Flip doesn&rsquo;t count. The season always ends, and a winner is declared.</p>' +
+            '<p class="blurb" style="margin-bottom:12px">The public monthly league — everyone in, one big table, same normal daily puzzle and same points. Flip doesn&rsquo;t count. The round always ends, and a winner is declared.</p>' +
             '<button class="btn primary sg block" type="button" id="leagueSgJoinBtn">' + SG_FLAG_SVG + "Join Singapore league</button></div>";
         } else if (leagueSg && leagueSg.joined && leagueSg.league &&
                    !home.some(function (l) { return l.id === leagueSg.league.id; })) {
@@ -7162,12 +7162,12 @@
         var render = function () {
           var l = leagueSg && leagueSg.league;
           if (leagueSg && leagueSg.joined && l) { leagueOpenBoard(l.id); return; }
-          var meta = l ? leagueMetaLine(l) : "30-day season";
+          var meta = l ? leagueMetaLine(l) : "30-day round";
           var html = '<h2 class="past-page-title">Join Singapore League</h2>' +
-            '<p class="past-page-sub">The public monthly league. Same <b>normal daily puzzle</b>, same points — <b>Flip doesn&rsquo;t count</b>. The season always ends, and a winner is declared.</p>' +
+            '<p class="past-page-sub">The public monthly league. Same <b>normal daily puzzle</b>, same points — <b>Flip doesn&rsquo;t count</b>. The round always ends, and a winner is declared.</p>' +
             '<div class="card"><div class="league-card-head"><span class="league-name">Singapore League</span>' +
             '<span class="league-days-left">Public</span></div>' +
-            '<p class="league-meta"><b>30-day season</b> · ' + meta + "</p>" +
+            '<p class="league-meta"><b>30-day round</b> · ' + meta + "</p>" +
             leagueNicknameField("leagueSgNick") +
             '<div id="leagueSgError"></div>' +
             '<button class="btn primary sg block" type="button" id="leagueSgJoinSubmit">' + SG_FLAG_SVG + "Join Singapore league</button></div>" +
