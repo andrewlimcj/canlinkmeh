@@ -561,7 +561,8 @@
       .graph-chart .g-val { font-size: 19px; font-weight: 800; }
       .graph-chart .g-val.plays { fill: var(--accent-ink); }
       .graph-chart .g-val.unique { fill: var(--good-dark); }
-      .graph-status { text-align: center; color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; padding: 30px 0 22px; margin: 0; }
+      .graph-status { text-align: center; color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; padding: 8px 0 4px; margin: 0; }
+      .graph-status .skel { margin: 0; }
       .graph-totals {
         text-align: center; font-size: 17px; line-height: 1.5; color: var(--ink);
         border-top: 1px solid var(--divider); padding-top: 16px; margin: 12px 0 0;
@@ -1338,14 +1339,6 @@
       }
       .hint-toast-close .icon { width: 13px; height: 13px; vertical-align: 0; }
 
-      .loading { text-align: center; padding: 48px 0; color: var(--ink-soft); }
-      .spinner {
-        width: 34px; height: 34px; margin: 0 auto 14px; border-radius: 50%;
-        border: 3.5px solid var(--line); border-top-color: var(--accent);
-        animation: spin .8s linear infinite;
-      }
-      @keyframes spin { to { transform: rotate(360deg); } }
-      @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
       .error-box {
         padding: 16px; border-radius: 14px; background: var(--accent-soft);
         border: 1px solid #bcd2f2; font-size: 14.5px; line-height: 1.55;
@@ -2259,6 +2252,89 @@
       .league-winner { background: var(--good-bg); border: 1.5px solid var(--good); border-radius: 14px; padding: 14px 15px; margin: 0 0 14px; text-align: center; }
       .league-winner b { display: block; font-size: 19px; letter-spacing: -0.01em; }
       .league-winner span { font-size: 13.5px; color: var(--ink-soft); }
+      /* League animations (mocked, then implemented live):
+         joined banner drop + tick pop + spark burst, movement
+         arrows sliding with the board cascade, winner trophy
+         pop, and the Home Leagues card lifting in after the
+         Experimental toggle is turned on. Points count up in JS
+         (leaguePointsPlay), synced to each row's cascade delay.
+         All of it settles instantly under reduced motion. */
+      .league-move { display: inline-block; }
+      .league-points { font-variant-numeric: tabular-nums; }
+      .league-move-anim.up { animation: league-move-up .55s cubic-bezier(.22,1,.36,1) both; }
+      .league-move-anim.down { animation: league-move-down .55s cubic-bezier(.22,1,.36,1) both; }
+      .league-move-anim.new { animation: league-move-new .55s cubic-bezier(.34,1.45,.64,1) both; }
+      .league-move-anim.flat { animation: league-move-flat .55s ease both; }
+      @keyframes league-move-up { 0% { opacity: 0; transform: translateY(9px); } 100% { opacity: 1; transform: translateY(0); } }
+      @keyframes league-move-down { 0% { opacity: 0; transform: translateY(-9px); } 100% { opacity: 1; transform: translateY(0); } }
+      @keyframes league-move-new { 0% { opacity: 0; transform: scale(.55); } 60% { opacity: 1; transform: scale(1.18); } 100% { opacity: 1; transform: scale(1); } }
+      @keyframes league-move-flat { 0% { opacity: 0; } 100% { opacity: 1; } }
+      #leagueBody.league-anim-settled .league-move-anim,
+      #leagueBody.league-anim-settled .league-winner-anim,
+      #leagueBody.league-anim-settled .league-winner-anim .league-winner-trophy { animation: none; }
+      .league-winner-anim { animation: league-winner-drop .65s cubic-bezier(.22,1,.36,1) both; }
+      .league-winner-trophy { display: inline-block; }
+      .league-winner-anim .league-winner-trophy { animation: league-trophy-pop .8s cubic-bezier(.34,1.45,.64,1) .18s both; }
+      @keyframes league-winner-drop { 0% { opacity: 0; transform: translateY(-16px) scale(.98); } 60% { opacity: 1; transform: translateY(2px) scale(1.01); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+      @keyframes league-trophy-pop { 0% { transform: scale(.4) rotate(-14deg); } 55% { transform: scale(1.35) rotate(8deg); } 100% { transform: scale(1) rotate(0deg); } }
+      .league-joined-banner { position: relative; display: flex; align-items: center; gap: 12px; background: var(--good-bg); border: 1.5px solid var(--good); border-radius: 16px; padding: 14px 16px; margin: 0 0 14px; animation: league-joined-drop .6s cubic-bezier(.22,1,.36,1) both; }
+      .league-joined-banner .past-page-title { margin: 0; }
+      .league-joined-tick { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--good); color: #fff; font-size: 19px; font-weight: 800; display: flex; align-items: center; justify-content: center; animation: league-tick-pop .65s cubic-bezier(.34,1.45,.64,1) .22s both; }
+      @keyframes league-joined-drop { 0% { opacity: 0; transform: translateY(-18px) scale(.98); } 60% { opacity: 1; transform: translateY(2px) scale(1.01); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+      @keyframes league-tick-pop { 0% { transform: scale(.3); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+      .league-joined-sparks { position: absolute; left: 31px; top: 50%; width: 0; height: 0; pointer-events: none; }
+      .league-joined-sparks i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0; animation: league-spark .8s ease-out .3s both; }
+      .league-joined-sparks i:nth-child(2n) { background: var(--good); }
+      .league-joined-sparks i:nth-child(3n) { background: var(--yellow); }
+      .league-joined-sparks i:nth-child(4n) { background: var(--dot-orange); }
+      @keyframes league-spark { 0% { opacity: 0; transform: translate(0,0) scale(.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(1); } }
+      .league-home-reveal { animation: league-home-lift .65s cubic-bezier(.22,1,.36,1) both; transform-origin: top center; }
+      @keyframes league-home-lift { 0% { opacity: 0; transform: translateY(18px) scale(.985); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+      #leagueExpStatus.league-exp-status-on { color: var(--good-dark); font-weight: 700; animation: league-exp-status-in .5s cubic-bezier(.22,1,.36,1) both; }
+      @keyframes league-exp-status-in { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+      @media (prefers-reduced-motion: reduce) {
+        .league-move-anim, .league-winner-anim, .league-winner-anim .league-winner-trophy,
+        .league-joined-banner, .league-joined-tick, .league-joined-sparks i,
+        .league-home-reveal, #leagueExpStatus.league-exp-status-on { animation: none; }
+        .league-joined-sparks { display: none; }
+      }
+      /* Generic skeleton loading — the league skeleton style,
+         reused for every page-level API wait (rankings board,
+         Our Journey counts + feedback, article load, history
+         rank pills, live stats). Accessible status label for
+         screen readers; static under reduced motion. */
+      .skel { margin: 0 0 12px; }
+      .skel-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+      .skel-panel { background: var(--screen); border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: var(--card-shadow); }
+      .skel-bar, .skel-dot, .skel-pill, .skel-block { background: linear-gradient(100deg, var(--surface-2) 35%, #fff8e8 50%, var(--surface-2) 65%); background-size: 220% 100%; animation: league-skel-shimmer 1.35s ease-in-out infinite; }
+      .skel-title { width: 58%; height: 22px; border-radius: 8px; margin: 0 0 10px; }
+      .skel-meta { width: 82%; height: 13px; border-radius: 7px; margin: 0 0 16px; }
+      .skel-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--divider); }
+      .skel-dot { width: 22px; height: 22px; flex: none; border-radius: 50%; }
+      .skel-name { height: 14px; border-radius: 7px; flex: 1; }
+      .skel-row:nth-child(3) .skel-name { max-width: 62%; }
+      .skel-row:nth-child(4) .skel-name { max-width: 48%; }
+      .skel-row:nth-child(5) .skel-name { max-width: 70%; }
+      .skel-pill { width: 52px; height: 20px; flex: none; border-radius: 999px; }
+      .skel-dots { display: flex; justify-content: center; gap: 6px; padding: 14px 0 2px; }
+      .skel-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: .35; animation: league-skel-pulse 1.05s ease-in-out infinite; }
+      .skel-dots i:nth-child(2) { animation-delay: .16s; }
+      .skel-dots i:nth-child(3) { animation-delay: .32s; }
+      .skel-chart { height: 210px; border-radius: 14px; margin: 0 0 12px; }
+      .skel-line { height: 13px; border-radius: 7px; margin: 0 0 9px; }
+      .skel-line.w90 { width: 90%; } .skel-line.w75 { width: 75%; } .skel-line.w60 { width: 60%; }
+      .skel-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+      .skel-chip { height: 34px; border-radius: 999px; }
+      .skel-chip.w1 { width: 96px; } .skel-chip.w2 { width: 128px; } .skel-chip.w3 { width: 76px; } .skel-chip.w4 { width: 112px; }
+      .skel-stats { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 2px 0; }
+      .skel-stats .skel-line { margin: 0; }
+      .rank-pill-skel { display: inline-block; width: 86px; height: 24px; border-radius: 999px; vertical-align: middle; }
+      .card-rank-pill .rank-pill-skel { width: 72px; height: 16px; }
+      .card-rank-pill:disabled { cursor: default; opacity: 1; }
+      @media (prefers-reduced-motion: reduce) {
+        .skel-bar, .skel-dot, .skel-pill, .skel-block, .skel-dots i, .rank-pill-skel { animation: none; }
+        .skel-dots i { opacity: .65; }
+      }
       .league-exp-illus { border: 1px solid var(--divider); background: var(--screen); border-radius: 16px; padding: 12px; margin: 0 0 14px; }
       .league-exp-mini { max-width: 302px; margin: 0 auto; background: #fff; border: 1px solid #e7dfca; border-radius: 14px; padding: 11px 13px 12px; box-shadow: 0 6px 16px rgba(90, 70, 20, 0.08); }
       .league-exp-mini-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
@@ -2350,7 +2426,7 @@
 
         <p class="home-footer">A fresh puzzle every day. Fewer clicks is better — and every puzzle is checked to make sure a route exists.</p>
         <p class="home-footer support-footer">Free to play, ad-free, made in Singapore ❤️<br />if this made your day a little brighter, feel free to<br /><a class="support-link" href="https://ko-fi.com/canlinkmeh" target="_blank" rel="noopener noreferrer">buy me a kaya toast</a></p>
-        <p class="live-stats" id="liveStats" hidden></p>
+        <div class="live-stats" id="liveStats" hidden></div>
         <p class="view-graph-wrap"><button type="button" class="view-graph-link" id="viewGraphBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 15l4-5 3 3 5-7" /><circle cx="7" cy="15" r="1.3" fill="currentColor" stroke="none" /><circle cx="11" cy="10" r="1.3" fill="currentColor" stroke="none" /><circle cx="14" cy="13" r="1.3" fill="currentColor" stroke="none" /><circle cx="19" cy="6" r="1.3" fill="currentColor" stroke="none" /></svg>Our journey</button><a class="github-link" href="https://github.com/andrewlimcj/canlinkmeh" target="_blank" rel="noopener noreferrer" aria-label="CanLinkMeh on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a class="linkedin-link" href="https://www.linkedin.com/in/andrewlcja" target="_blank" rel="noopener noreferrer" aria-label="Andrew Lim on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a></p>
 
       </section>
@@ -2390,7 +2466,7 @@
             <span class="gl-item"><span class="gl-swatch plays"></span>Plays per day</span>
             <span class="gl-item"><span class="gl-swatch unique"></span>Unique players per day</span>
           </div>
-          <p class="graph-status" id="graphStatus">Loading the latest counts&hellip;</p>
+          <div class="graph-status" id="graphStatus"></div>
           <div class="graph-chart" id="graphChart"></div>
           <p class="graph-totals" id="graphTotals"></p>
           <span class="graph-milestone" id="graphMilestone" hidden></span>
@@ -3834,15 +3910,23 @@
         if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return;
         var el = $("liveStats");
         if (!el) return;
+        /* Skeleton only while the line has never loaded — a
+           refresh over real numbers never flashes it away. */
+        var showingSkeleton = false;
+        if (el.hidden || !el.innerHTML) {
+          el.innerHTML = skeletonLoadingHtml("Loading play counts", "stats");
+          el.hidden = false;
+          showingSkeleton = true;
+        }
         fetch(WORKER_URL + "/stats").then(function (res) {
           if (!res || !res.ok) return null;
           return res.json();
         }).then(function (data) {
-          if (!data) return;
+          if (!data) { if (showingSkeleton) { el.hidden = true; el.innerHTML = ""; } return; }
           if (typeof data.totalPlays !== "number" || typeof data.totalUnique !== "number" || typeof data.uniqueToday !== "number" || typeof data.playsToday !== "number") return;
           el.innerHTML = "<strong>" + data.playsToday.toLocaleString() + " plays</strong> from <strong>" + data.uniqueToday.toLocaleString() + " players</strong> today<br><strong>" + data.totalPlays.toLocaleString() + " plays</strong> from <strong>" + data.totalUnique.toLocaleString() + " players</strong> since launch";
           el.hidden = false;
-        }).catch(function () { /* leave the stats line hidden on any failure */ });
+        }).catch(function () { if (showingSkeleton) { el.hidden = true; el.innerHTML = ""; } /* else leave the stats line as it was */ });
       }
       /* ---------- Our journey — live line graph ----------
          The graph page fetches fresh numbers from the counter
@@ -3896,7 +3980,7 @@
         var statusEl = $("graphStatus"), chartEl = $("graphChart"),
             totalsEl = $("graphTotals"), noteEl = $("graphNote"), mileEl = $("graphMilestone");
         if (!chartEl) return;
-        if (statusEl) { statusEl.hidden = false; statusEl.textContent = "Loading the latest counts…"; }
+        if (statusEl) { statusEl.hidden = false; statusEl.innerHTML = skeletonLoadingHtml("Loading the latest counts", "chart"); }
         chartEl.innerHTML = "";
         if (totalsEl) totalsEl.innerHTML = "";
         if (noteEl) noteEl.textContent = "";
@@ -4805,6 +4889,7 @@
         } catch (e) { return {}; }
       })();
       var rankInFlight = {};
+      var rankFetchFailed = {};
       /* Dates the Worker has confirmed this device has NO entry
          for (in-memory only). Painters check this before asking
          ensureRanksForDates for a missing rank, so a confirmed
@@ -4958,7 +5043,9 @@
         if (!need.length) return;
         for (var n = 0; n < need.length; n++) {
           rankInFlight[rankCacheKey(need[n], mode)] = true;
+          delete rankFetchFailed[rankCacheKey(need[n], mode)];
         }
+        paintRankPills();
         fetchRankPage(need, mode).then(function (res) {
           var resetTodayAttempt = false;
           for (var j = 0; j < need.length; j++) {
@@ -4996,7 +5083,11 @@
           }
           if (rankBoardDate && !$("rankScreen").hidden) fetchRankBoard(rankBoardDate, 0, null, false, rankBoardMode);
         }).catch(function () {
-          for (var k2 = 0; k2 < need.length; k2++) delete rankInFlight[rankCacheKey(need[k2], mode)];
+          for (var k2 = 0; k2 < need.length; k2++) {
+            delete rankInFlight[rankCacheKey(need[k2], mode)];
+            rankFetchFailed[rankCacheKey(need[k2], mode)] = true;
+          }
+          paintRankPills();
         });
       }
       function rankPillInner(dateKey, rk) {
@@ -5030,7 +5121,16 @@
             continue;
           }
           var rk = rankCache[rankCacheKey(key, slotMode)];
-          if (!rk) { slot.innerHTML = ""; continue; }
+          if (!rk) {
+            /* Skeleton pill while this rank is still on its way;
+               a confirmed absence or a failed fetch stays empty,
+               exactly as before. */
+            slot.innerHTML = (rankAbsent[rankCacheKey(key, slotMode)] || rankFetchFailed[rankCacheKey(key, slotMode)])
+              ? ""
+              : '<span class="rank-snap-line" role="status" aria-label="Loading ranking">' +
+                '<span class="skel-pill rank-pill-skel" aria-hidden="true"></span></span>';
+            continue;
+          }
           slot.innerHTML = '<span class="rank-snap-line"><button class="rank-snap-pill' + (slotMode === "flip" ? " is-flip" : "") + '" type="button" data-rank-open="' + esc(key) + '" data-rank-open-mode="' + slotMode + '" aria-label="' + esc(rankPillLabel(key, rk, slotMode)) + '">' + rankPillInner(key, rk) + "</button></span>";
           var btn = slot.querySelector("[data-rank-open]");
           if (btn) {
@@ -5045,10 +5145,18 @@
           for (var h = 0; h < hist.length; h++) { if (hist[h].date === tKey && hist[h].mode !== "flip") { tEntry = hist[h]; break; } }
           var tRk = rankCache[tKey];
           if (tEntry && tEntry.outcome === "finished" && tKey >= RANK_LAUNCH_DATE && tRk) {
+            pill.disabled = false;
             pill.innerHTML = rankPillInner(tKey, tRk);
             pill.setAttribute("aria-label", rankPillLabel(tKey, tRk));
             pill.hidden = false;
+          } else if (tEntry && tEntry.outcome === "finished" && tKey >= RANK_LAUNCH_DATE &&
+                     !rankAbsent[tKey] && !rankFetchFailed[tKey]) {
+            pill.disabled = true;
+            pill.innerHTML = '<span class="skel-pill rank-pill-skel" aria-hidden="true"></span>';
+            pill.setAttribute("aria-label", "Loading ranking");
+            pill.hidden = false;
           } else {
+            pill.disabled = false;
             pill.hidden = true;
             pill.innerHTML = "";
           }
@@ -5059,10 +5167,20 @@
           var fOfficial = flipAvailable() ? loadOfficial(dailyFlipRace()) : null;
           var fRk = rankCache[rankCacheKey(fKey, "flip")];
           if (fOfficial && fOfficial.outcome === "finished" && fKey >= RANK_LAUNCH_DATE && fRk && flipRankSupported !== false) {
+            flipPill.disabled = false;
             flipPill.innerHTML = rankPillInner(fKey, fRk);
             flipPill.setAttribute("aria-label", rankPillLabel(fKey, fRk));
             flipPill.hidden = false;
+          } else if (fOfficial && fOfficial.outcome === "finished" && fKey >= RANK_LAUNCH_DATE &&
+                     flipRankSupported !== false &&
+                     !rankAbsent[rankCacheKey(fKey, "flip")] && !rankFetchFailed[rankCacheKey(fKey, "flip")]) {
+            flipPill.disabled = true;
+            flipPill.innerHTML = '<span class="skel-pill rank-pill-skel" aria-hidden="true"></span>';
+            flipPill.setAttribute("aria-label", "Loading Flip ranking");
+            flipPill.hidden = false;
+            ensureRanksForDates([fKey], "flip");
           } else {
+            flipPill.disabled = false;
             flipPill.hidden = true; flipPill.innerHTML = "";
             if (fOfficial && fOfficial.outcome === "finished" && flipAvailable() && flipRankSupported !== false && !rankAbsent[rankCacheKey(fKey, "flip")]) ensureRanksForDates([fKey], "flip");
           }
@@ -5245,7 +5363,7 @@
           fetchRankBoard(dateKey, 0, null, true, mode);
           return;
         }
-        if (bodyEl) bodyEl.innerHTML = '<p class="past-page-sub">Loading the ranking\u2026</p>';
+        if (bodyEl) bodyEl.innerHTML = skeletonLoadingHtml("Loading the ranking");
         show("rank");
         fetchRankBoard(dateKey, 0, null, false, mode);
       }
@@ -5292,7 +5410,7 @@
             }
             /* The board loaded but this device has no rank on it
                yet — almost always KV list lag right after a
-               finish. Retry while the loading line stays up. */
+               finish. Retry while the skeleton stays up. */
             if (attempt < RANK_BOARD_RETRY_MS.length) {
               setTimeout(function () {
                 if (rankBoardDate === dateKey && rankBoardMode === mode && myToken === rankBoardToken) fetchRankBoard(dateKey, attempt + 1, board, background, mode);
@@ -6446,6 +6564,7 @@
         if (screen === "home") {
           refreshDailyBest(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles(); refreshLiveStats(); refreshFlipCard();
           if (typeof refreshLeagueHome === "function") refreshLeagueHome();
+          if (typeof leagueMaybeRevealHomeCard === "function") leagueMaybeRevealHomeCard();
         }
         playScreen.classList.remove("is-scrolled");
         window.scrollTo(0, 0);
@@ -6745,6 +6864,9 @@
       var leagueBoardTab = "overall";
       var leagueCascadeArmed = false;
       var leagueCascade = { playing: false, timers: [] };
+      var leagueWinnerArmed = false;   // trophy pop, fresh board open only
+      var leagueHomeRevealPending = false; // toggle just turned on
+      var leaguePointsRaf = 0;
       var leagueBackFn = null;
       var leagueBoardBack = null; // {label, fn} when board opened from Your leagues
       var SG_FLAG_SVG = '<svg class="sg-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="1.5" fill="#fff" /><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h21A1.5 1.5 0 0 1 24 1.5V8H0z" fill="#ef3340" /><circle cx="6" cy="4" r="2.6" fill="#fff" /><circle cx="7.1" cy="4" r="2.2" fill="#ef3340" /><g fill="#fff"><circle cx="10.2" cy="2" r=".62" /><circle cx="11.4" cy="3.2" r=".62" /><circle cx="10.9" cy="4.9" r=".62" /><circle cx="9.5" cy="4.9" r=".62" /><circle cx="9" cy="3.2" r=".62" /></g></svg>';
@@ -6848,11 +6970,78 @@
         var n = typeof l.daysLeft === "number" ? l.daysLeft : leagueDaysBetween(sgTodayKey(), l.endsOn) + 1;
         return '<span class="league-days-left">' + (n <= 1 ? "Last day" : n + " days left") + "</span>";
       }
-      function leagueMoveHtml(movement) {
-        if (movement === "new") return '<span class="league-move new">NEW</span>';
-        if (typeof movement !== "number" || movement === 0) return '<span class="league-move flat" aria-label="No change">—</span>';
-        if (movement > 0) return '<span class="league-move up" aria-label="Up ' + movement + '">▲' + movement + "</span>";
-        return '<span class="league-move down" aria-label="Down ' + (-movement) + '">▼' + (-movement) + "</span>";
+      /* delayMs (board rows only) slides the arrow in with its
+         row's cascade slot; omitted elsewhere (Home, illustration)
+         so movement there stays still. */
+      function leagueMoveHtml(movement, delayMs) {
+        var anim = (typeof delayMs === "number")
+          ? ' league-move-anim" style="animation-delay:' + delayMs + 'ms' : "";
+        if (movement === "new") return '<span class="league-move new' + anim + '">NEW</span>';
+        if (typeof movement !== "number" || movement === 0) return '<span class="league-move flat' + anim + '" aria-label="No change">—</span>';
+        if (movement > 0) return '<span class="league-move up' + anim + '" aria-label="Up ' + movement + '">▲' + movement + "</span>";
+        return '<span class="league-move down' + anim + '" aria-label="Down ' + (-movement) + '">▼' + (-movement) + "</span>";
+      }
+      function leagueRowDelay(idx, count) {
+        var step = count > 12 ? Math.max(30, Math.floor(1800 / count)) : 150;
+        return 150 + idx * step;
+      }
+      /* Points cell: final value in the markup (reduced motion /
+         no animation reads it as-is); data attributes let the
+         count-up run from 0 when the cascade is armed. */
+      function leaguePointsHtml(points, prefix, delayMs) {
+        var data = (typeof delayMs === "number")
+          ? ' data-league-points="' + points + '" data-league-prefix="' + prefix +
+            '" data-league-delay="' + delayMs + '"' : "";
+        return '<span class="league-points"' + data + ">" + prefix + points + " pts</span>";
+      }
+      function leaguePointsFinish() {
+        if (leaguePointsRaf) cancelAnimationFrame(leaguePointsRaf);
+        leaguePointsRaf = 0;
+        var body = $("leagueBody");
+        if (!body) return;
+        var els = body.querySelectorAll("[data-league-points]");
+        for (var i = 0; i < els.length; i++) {
+          els[i].textContent = (els[i].getAttribute("data-league-prefix") || "") +
+            els[i].getAttribute("data-league-points") + " pts";
+        }
+      }
+      function leaguePointsPlay() {
+        var body = $("leagueBody");
+        if (!body) return;
+        var els = Array.prototype.slice.call(body.querySelectorAll("[data-league-points]"));
+        if (!els.length) return;
+        var items = els.map(function (el) {
+          return { el: el, value: +el.getAttribute("data-league-points") || 0,
+                   prefix: el.getAttribute("data-league-prefix") || "",
+                   delay: +el.getAttribute("data-league-delay") || 0 };
+        });
+        items.forEach(function (it) { it.el.textContent = it.prefix + "0 pts"; });
+        var start = null, DURATION = 750;
+        var tick = function (now) {
+          if (start === null) start = now;
+          var done = true;
+          items.forEach(function (it) {
+            var t = (now - start - it.delay) / DURATION;
+            if (t < 1) done = false;
+            t = Math.max(0, Math.min(1, t));
+            var eased = 1 - Math.pow(1 - t, 3);
+            it.el.textContent = it.prefix + Math.round(it.value * eased) + " pts";
+          });
+          leaguePointsRaf = done ? 0 : requestAnimationFrame(tick);
+        };
+        leaguePointsRaf = requestAnimationFrame(tick);
+      }
+      /* Home Leagues card lift/fade, once, the first time Home
+         shows after the Experimental toggle is turned on. */
+      function leagueMaybeRevealHomeCard() {
+        if (!leagueHomeRevealPending) return;
+        var card = $("leagueHomeCard");
+        if (!card || card.hidden) return;
+        leagueHomeRevealPending = false;
+        card.classList.remove("league-home-reveal");
+        void card.offsetWidth;
+        card.classList.add("league-home-reveal");
+        setTimeout(function () { card.classList.remove("league-home-reveal"); }, 750);
       }
       function leagueEntryHtml(l) {
         var rankLine = (typeof l.myRank === "number")
@@ -6957,17 +7146,45 @@
       }
 
       /* ---------- League screens (one section, dynamic body) ---------- */
-      function leagueLoadingHtml(label) {
-        var row = '<div class="league-skel-row"><span class="league-skel-dot"></span>' +
-          '<span class="league-skel-bar league-skel-name"></span><span class="league-skel-pill"></span></div>';
-        return '<div class="league-skel" role="status" aria-live="polite" aria-label="' + esc(label) + '">' +
-          '<span class="league-skel-sr">' + esc(label) + '</span>' +
-          '<div aria-hidden="true"><div class="league-skel-panel">' +
-          '<div class="league-skel-bar league-skel-title"></div>' +
-          '<div class="league-skel-bar league-skel-meta"></div>' + row + row + row +
-          '<div class="league-skel-dots"><i></i><i></i><i></i></div>' +
-          '</div></div></div>';
+      /* Skeleton shimmer for page-level API waits, in the league
+         skeleton style. Variants: rows (default), chart (Our
+         Journey), feedback, article, stats. The visible shapes
+         are aria-hidden; the status label is announced instead.
+         Static under prefers-reduced-motion (CSS). */
+      function skeletonLoadingHtml(label, variant) {
+        var row = '<div class="skel-row"><span class="skel-dot"></span>' +
+          '<span class="skel-bar skel-name"></span><span class="skel-pill"></span></div>';
+        var dots = '<div class="skel-dots"><i></i><i></i><i></i></div>';
+        var inner;
+        if (variant === "chart") {
+          inner = '<div class="skel-bar skel-title"></div><div class="skel-block skel-chart"></div>' +
+            '<div class="skel-bar skel-line w60"></div>' + dots;
+        } else if (variant === "feedback") {
+          inner = '<div class="skel-bar skel-title"></div>' +
+            '<div class="skel-bar skel-line w90"></div><div class="skel-bar skel-line w75"></div>' +
+            '<div class="skel-bar skel-line w60"></div>' + row + row + dots;
+        } else if (variant === "article") {
+          inner = '<div class="skel-bar skel-title"></div>' +
+            '<div class="skel-bar skel-line w90"></div><div class="skel-bar skel-line w75"></div>' +
+            '<div class="skel-bar skel-line w90"></div><div class="skel-bar skel-line w60"></div>' +
+            '<div class="skel-chips"><span class="skel-pill skel-chip w1"></span>' +
+            '<span class="skel-pill skel-chip w2"></span><span class="skel-pill skel-chip w3"></span>' +
+            '<span class="skel-pill skel-chip w4"></span></div>' + dots;
+        } else if (variant === "stats") {
+          inner = '<div class="skel-stats"><span class="skel-bar skel-line w75"></span>' +
+            '<span class="skel-bar skel-line w60"></span></div>';
+          return '<div class="skel" role="status" aria-live="polite" aria-label="' + esc(label) + '">' +
+            '<span class="skel-sr">' + esc(label) + '</span>' +
+            '<div aria-hidden="true">' + inner + '</div></div>';
+        } else {
+          inner = '<div class="skel-bar skel-title"></div>' +
+            '<div class="skel-bar skel-meta"></div>' + row + row + row + dots;
+        }
+        return '<div class="skel" role="status" aria-live="polite" aria-label="' + esc(label) + '">' +
+          '<span class="skel-sr">' + esc(label) + '</span>' +
+          '<div aria-hidden="true"><div class="skel-panel">' + inner + '</div></div></div>';
       }
+      function leagueLoadingHtml(label) { return skeletonLoadingHtml(label); }
       function leagueShow(html, backLabel, backFn, backHref) {
         $("leagueBody").innerHTML = html;
         $("leagueBackLabel").textContent = backLabel || "Home";
@@ -7165,7 +7382,12 @@
 
       function leagueShowJoined(league, isSg) {
         leagueReplaceHash("#league/" + encodeURIComponent(league.id));
-        var html = '<h2 class="past-page-title">You&rsquo;re in!</h2>' +
+        var sparks = [[-34,-26],[30,-30],[44,4],[26,30],[-28,28],[-46,2],[-14,-38],[12,40]].map(function (d) {
+          return '<i style="--sx:' + d[0] + 'px;--sy:' + d[1] + 'px"></i>';
+        }).join("");
+        var html = '<div class="league-joined-banner"><span class="league-joined-tick" aria-hidden="true">✓</span>' +
+          '<h2 class="past-page-title">You&rsquo;re in!</h2>' +
+          '<span class="league-joined-sparks" aria-hidden="true">' + sparks + "</span></div>" +
           '<p class="past-page-sub">Welcome to <b>' + esc(league.name) + "</b>" +
           (league.myNickname ? ", " + esc(league.myNickname) : "") +
           ". Play the <b>normal daily puzzle</b> each day — Flip doesn&rsquo;t count — and your points add up.</p>" +
@@ -7290,6 +7512,9 @@
       }
       function leagueCascadeFinish() {
         leagueCascadeClearTimers();
+        leaguePointsFinish();
+        var settledBody = $("leagueBody");
+        if (settledBody) settledBody.classList.add("league-anim-settled");
         var items = leagueCascadeItems();
         for (var i = 0; i < items.length; i++) {
           items[i].classList.add("cc-in");
@@ -7302,8 +7527,11 @@
       }
       function cancelLeagueCascade() {
         leagueCascadeClearTimers();
+        if (leaguePointsRaf) cancelAnimationFrame(leaguePointsRaf);
+        leaguePointsRaf = 0;
         leagueCascade.playing = false;
         leagueCascadeArmed = false;
+        leagueWinnerArmed = false;
       }
       function leagueCascadePlay() {
         var items = leagueCascadeItems();
@@ -7315,7 +7543,8 @@
         }
         leagueCascade.playing = true;
         var body = $("leagueBody");
-        if (body) void body.offsetWidth;
+        if (body) { body.classList.remove("league-anim-settled"); void body.offsetWidth; }
+        leaguePointsPlay();
         var step = items.length > 12 ? Math.max(30, Math.floor(1800 / items.length)) : 150;
         for (var j = 0; j < items.length; j++) {
           (function (item, idx) {
@@ -7335,6 +7564,7 @@
       function leagueOpenBoard(id) {
         leagueBoardTab = "overall";
         leagueCascadeArmed = true;
+        leagueWinnerArmed = true;
         leagueShow(leagueLoadingHtml("Loading league"), leagueBoardBack ? leagueBoardBack.label : "Home", null, leagueBoardBack ? leagueBoardBack.href : "#home");
         leagueApi("/league/board?id=" + encodeURIComponent(id) + "&deviceId=" + encodeURIComponent(getDeviceId()))
           .then(function (d) { leagueBoardData = d; leagueRenderBoard(); })
@@ -7349,13 +7579,18 @@
         var d = leagueBoardData;
         if (!d) return;
         var l = d.league;
+        /* Movement/points animate only with an armed cascade
+           (fresh open or tab switch); repaints render settled. */
+        var animate = leagueCascadeArmed;
         var html = '<div class="league-card-head"><h2 class="past-page-title" style="flex:1;min-width:0;margin-top:0">' +
           esc(l.name) + "</h2>" + leagueDaysPill(l) + "</div>" +
           '<p class="past-page-sub">' + leagueMetaLine(l) +
           ". Normal daily only — Flip doesn&rsquo;t count.</p>";
         if (l.status === "finished" && l.winner) {
-          html += '<div class="league-winner"><span>🏆 Winner</span><b>' + esc(l.winner.nickname) +
+          html += '<div class="league-winner' + (leagueWinnerArmed ? " league-winner-anim" : "") +
+            '"><span><span class="league-winner-trophy" aria-hidden="true">🏆</span> Winner</span><b>' + esc(l.winner.nickname) +
             "</b><span>" + l.winner.points + " pts · final standings</span></div>";
+          leagueWinnerArmed = false;
         }
         if (l.status === "upcoming") {
           html += '<div class="duration-summary">This league <b>' + esc(leagueDayLabel(l).toLowerCase()) +
@@ -7365,15 +7600,16 @@
           '<button type="button" data-league-tab="overall" aria-pressed="' + (leagueBoardTab === "overall") + '">Overall</button>' +
           '<button type="button" data-league-tab="today" aria-pressed="' + (leagueBoardTab === "today") + '">Today</button></div>';
         if (leagueBoardTab === "overall") {
-          html += '<div class="rank-list-card">' + (d.overall || []).map(function (r) {
+          html += '<div class="rank-list-card">' + (d.overall || []).map(function (r, idx, arr) {
+            var delay = animate ? leagueRowDelay(idx, arr.length) : null;
             return '<div class="rank-row cc-item' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '" data-cc' + (r.isMe ? " data-cc-you" : "") + '>' +
               '<span class="rank-pos">#' + r.rank + '</span>' +
               '<span class="league-row-main"><span class="league-row-name">' + esc(r.nickname) +
               (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
               '<span class="league-row-sub">' + r.daysPlayed + (r.daysPlayed === 1 ? " day" : " days") +
               " played · " + r.wins + (r.wins === 1 ? " win" : " wins") + "</span></span>" +
-              leagueMoveHtml(r.movement) +
-              '<span class="league-points">' + r.points + " pts</span></div>";
+              leagueMoveHtml(r.movement, delay) +
+              leaguePointsHtml(r.points, "", delay) + "</div>";
           }).join("") + "</div>" +
           '<p class="league-status">Movement is versus yesterday. Today&rsquo;s points are provisional until midnight.</p>';
         } else {
@@ -7383,14 +7619,15 @@
           } else if (!entries.length) {
             html += '<p class="league-status">No one has played today&rsquo;s normal puzzle yet.</p>';
           } else {
-            html += '<div class="rank-list-card">' + entries.map(function (r) {
+            html += '<div class="rank-list-card">' + entries.map(function (r, idx, arr) {
+              var delay = animate ? leagueRowDelay(idx, arr.length) : null;
               return '<div class="rank-row cc-item' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '" data-cc' + (r.isMe ? " data-cc-you" : "") + '>' +
                 '<span class="rank-pos">#' + r.rank + '</span>' +
                 '<span class="league-row-main"><span class="league-row-name">' + esc(r.nickname) +
                 (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
                 '<span class="league-row-sub">' + r.clicks + " clicks · " + r.hints +
                 (r.hints === 1 ? " hint" : " hints") + " · " + fmtTime((r.timeSeconds || 0) * 1000) + "</span></span>" +
-                '<span class="league-points">+' + r.points + " pts</span></div>";
+                leaguePointsHtml(r.points, "+", delay) + "</div>";
             }).join("") + "</div>";
           }
           var notPlayed = (d.today && d.today.notPlayed) || [];
@@ -7498,13 +7735,20 @@
         m = /\/join\/([A-Za-z2-9]{16})\/?$/.exec(location.pathname);
         return m ? m[1].toUpperCase() : null;
       }
-      function leagueSyncToggle() {
+      function leagueSyncToggle(animateStatus) {
         var toggle = $("leagueExpToggle");
         if (toggle) toggle.checked = leagueToggleOn();
         var status = $("leagueExpStatus");
-        if (status) status.textContent = leagueToggleOn()
-          ? "On — the Leagues card shows on Home."
-          : "Off — Home looks exactly as it does today.";
+        if (status) {
+          status.textContent = leagueToggleOn()
+            ? "On — the Leagues card shows on Home."
+            : "Off — Home looks exactly as it does today.";
+          status.classList.remove("league-exp-status-on");
+          if (animateStatus && leagueToggleOn()) {
+            void status.offsetWidth;
+            status.classList.add("league-exp-status-on");
+          }
+        }
       }
       /* Returns true when a league hash route or invite link
          opened a league screen. Navigation itself is real anchors
@@ -7519,7 +7763,12 @@
         var toggle = $("leagueExpToggle");
         if (toggle) toggle.addEventListener("change", function () {
           leagueStoreSet(LEAGUE_TOGGLE_KEY, toggle.checked ? "1" : "0");
-          leagueSyncToggle();
+          leagueHomeRevealPending = !!toggle.checked;
+          if (!toggle.checked) {
+            var card = $("leagueHomeCard");
+            if (card) card.classList.remove("league-home-reveal");
+          }
+          leagueSyncToggle(true);
           refreshLeagueHome();
         });
         leagueSyncToggle();
@@ -8053,7 +8302,7 @@
 
       function renderLoading(title) {
         $("articleArea").innerHTML =
-          '<div class="loading"><div class="spinner"></div><p>Loading&nbsp;<b>' + esc(title) + '</b>&nbsp;from Wikipedia…</p></div>';
+          skeletonLoadingHtml("Loading " + title + " from Wikipedia", "article");
       }
 
       function renderError(title, err) {
@@ -8281,7 +8530,7 @@
         setHintReady(false);
         // A hint belongs to the page it was given on — clear the
         // floating popup as soon as a new page starts loading, so a
-        // stale hint never floats over the spinner / next article.
+        // stale hint never floats over the skeleton / next article.
         hideHintToast();
         // A new article resets the search bar too: bottom bar back,
         // search bar gone, no query (see sbResetForArticle).
@@ -9684,7 +9933,7 @@
           refreshHistory();
           renderPastPuzzles(); renderFlipPastPuzzles();
           // Prefetch the start articles so the first load is faster
-          // — most of a short game would otherwise be the spinner.
+          // — most of a short game would otherwise be the skeleton.
           prefetchStartArticles();
           // Quiet background re-check of today's puzzle. It never
           // disables or delays Play and shows nothing on the page.
@@ -11083,6 +11332,13 @@ function btsInit(btsData) {
       function loadFeedbackPublic() {
         var section = $("fbPublicSection");
         if (!section) return;
+        /* Skeleton while the entries load; the section still
+           hides itself if none arrive, as before. */
+        var listEl = $("fbPublicList");
+        if (listEl) listEl.innerHTML = skeletonLoadingHtml("Loading feedback", "feedback");
+        var overview0 = $("fbRatingOverview");
+        if (overview0) overview0.hidden = true;
+        section.hidden = false;
         journeyFetchJson("/feedback").then(function (data) {
           var entries = fbParseEntries(data);
           if (!entries.length) { section.hidden = true; return; }
