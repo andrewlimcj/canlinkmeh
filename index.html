@@ -2226,6 +2226,12 @@
         .league-skel-dots i { opacity: .65; }
       }
       .league-error { background: var(--danger-soft); border: 1px solid #f0c4c4; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.5; color: #8f2424; margin: 0 0 14px; }
+      .btn.league-leave-btn { background: var(--surface); color: var(--danger); border: 1.5px solid #e5a3a3; }
+      .btn.league-leave-btn:active { background: var(--danger-soft); }
+      .btn.league-leave-confirm { background: var(--danger); color: #fff; border: 1.5px solid var(--danger); }
+      .league-leave-box { background: var(--danger-soft); border: 1px solid #f0c4c4; border-radius: 14px; padding: 14px 15px; margin: 0 0 14px; }
+      .league-leave-box b { display: block; font-size: 15px; margin: 0 0 4px; }
+      .league-leave-box p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
       .league-seg { display: flex; gap: 10px; margin: 0 0 14px; }
       .league-seg button { flex: 1; background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 14px; padding: 12px 6px 10px; color: var(--ink); }
       .league-seg .dur-num { display: block; font-size: 22px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
@@ -6909,6 +6915,15 @@
         try { return (JSON.parse(leagueStoreGet(LEAGUE_CREATOR_KEY) || "[]") || []).indexOf(id) !== -1; }
         catch (e) { return false; }
       }
+      function leagueForgetLocal(id) {
+        var map = leagueInviteMap(); delete map[id];
+        leagueStoreSet(LEAGUE_INVITES_KEY, JSON.stringify(map));
+        try {
+          var list = (JSON.parse(leagueStoreGet(LEAGUE_CREATOR_KEY) || "[]") || [])
+            .filter(function (x) { return x !== id; });
+          leagueStoreSet(LEAGUE_CREATOR_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
       function leagueInviteUrl(code) {
         var base = "https://canlinkmeh.fyi/";
         try {
@@ -7663,6 +7678,54 @@
         }
         leagueCascade.timers.push(setTimeout(leagueCascadeFinish, 150 + items.length * step + 750));
       }
+      /* Leave league, double confirmation: Leave league → first
+         confirm → second explicit confirm → only then the API. */
+      function leagueWireLeave(l) {
+        var area = $("leagueLeaveArea");
+        if (!area) return;
+        var renderInitial = function () {
+          area.innerHTML = '<div class="league-actions"><button class="btn block league-leave-btn" type="button" id="leagueLeaveBtn">Leave league</button></div>';
+          $("leagueLeaveBtn").addEventListener("click", renderFirst);
+        };
+        var renderFirst = function () {
+          area.innerHTML = '<div class="league-leave-box" role="alertdialog" aria-label="Leave league">' +
+            "<b>Leave " + esc(l.name) + "?</b>" +
+            "<p>You&rsquo;ll lose your place and points in this league. The league itself carries on without you.</p>" +
+            '<div id="leagueLeaveError"></div>' +
+            '<div class="league-actions" style="margin-top:0">' +
+            '<button class="btn block" type="button" id="leagueLeaveCancel">Keep playing</button>' +
+            '<button class="btn block league-leave-btn" type="button" id="leagueLeaveNext">Leave league</button></div></div>';
+          $("leagueLeaveCancel").addEventListener("click", renderInitial);
+          $("leagueLeaveNext").addEventListener("click", renderSecond);
+        };
+        var renderSecond = function () {
+          area.innerHTML = '<div class="league-leave-box" role="alertdialog" aria-label="Confirm leaving league">' +
+            "<b>Are you sure?</b>" +
+            "<p>This can&rsquo;t be undone. If you rejoin later, you start again on 0 points.</p>" +
+            '<div id="leagueLeaveError2"></div>' +
+            '<div class="league-actions" style="margin-top:0">' +
+            '<button class="btn block" type="button" id="leagueLeaveCancel2">Cancel</button>' +
+            '<button class="btn block league-leave-confirm" type="button" id="leagueLeaveConfirm">Yes, leave league</button></div></div>';
+          $("leagueLeaveCancel2").addEventListener("click", renderInitial);
+          $("leagueLeaveConfirm").addEventListener("click", function () {
+            var btn = this;
+            leagueSetBusy(btn, true, "Leaving…");
+            leagueApi("/league/leave", { method: "POST", body: { deviceId: getDeviceId(), id: l.id } })
+              .then(function () {
+                leagueForgetLocal(l.id);
+                leagueMine = null; leagueSg = null; leagueBoardData = null;
+                refreshLeagueHome();
+                if (location.hash === "#leagues") leagueOpenList();
+                else location.hash = "#leagues";
+              }).catch(function (err) {
+                leagueSetBusy(btn, false);
+                var e = $("leagueLeaveError2");
+                if (e) e.innerHTML = leagueErrorHtml(err);
+              });
+          });
+        };
+        renderInitial();
+      }
       function leagueOpenBoard(id) {
         leagueBoardTab = "overall";
         leagueCascadeArmed = true;
@@ -7785,9 +7848,11 @@
           html += '<div class="league-actions"><a class="btn primary block" href="#create-league">Start a new league</a>' +
             '<a class="btn block" href="#home">Back to Home</a></div>';
         }
+        html += '<div id="leagueLeaveArea"></div>';
         leagueShow(html, leagueBoardBack ? leagueBoardBack.label : "Home",
           null, leagueBoardBack ? leagueBoardBack.href : "#home");
         leagueWirePlayToday();
+        leagueWireLeave(l);
         var tabs = $("leagueBody").querySelectorAll("[data-league-tab]");
         for (var i = 0; i < tabs.length; i++) {
           tabs[i].addEventListener("click", function () {
