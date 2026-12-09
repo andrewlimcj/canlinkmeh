@@ -644,10 +644,15 @@
       .fb-input { line-height: 1.4; margin: 0 0 16px; }
       .fb-textbox:focus-visible, .fb-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .fb-error {
+        display: flex; align-items: flex-start; gap: 8px;
         background: var(--danger-soft); border: 1px solid #f0c4c4; border-radius: 12px;
         padding: 10px 12px; font-size: 13.5px; line-height: 1.5; color: #8f2424;
         margin: 0 0 14px;
       }
+      .fb-error[hidden] { display: none; }
+      .fb-error::before { content: "!"; display: inline-flex; align-items: center; justify-content: center; flex: none;
+        width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: var(--danger); color: #fff;
+        font-size: 12px; font-weight: 800; line-height: 1; }
       .fb-thanks { text-align: center; padding: 10px 4px 6px; }
       .fb-thanks-icon {
         width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 12px;
@@ -723,6 +728,14 @@
       .btn.block { width: 100%; }
       .btn.small { min-height: 40px; padding: 8px 14px; font-size: 14px; font-weight: 700; }
       .btn:disabled { opacity: .55; cursor: default; }
+      .btn-busy { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+      .btn-busy::before { content: ""; width: 15px; height: 15px; flex: none; border-radius: 50%;
+        border: 2px solid currentColor; border-top-color: transparent; animation: btn-spin .7s linear infinite; }
+      @keyframes btn-spin { to { transform: rotate(360deg); } }
+      .err-icon { display: inline-flex; align-items: center; justify-content: center; flex: none;
+        width: 18px; height: 18px; border-radius: 50%; background: var(--danger); color: #fff;
+        font-size: 12px; font-weight: 800; line-height: 1; }
+      @media (prefers-reduced-motion: reduce) { .btn-busy::before { animation: none; } }
 
       /* ---------- Site header + How to Play modal ---------- */
       .site-header {
@@ -2225,7 +2238,8 @@
         .league-skel-bar, .league-skel-dot, .league-skel-pill, .league-skel-dots i { animation: none; }
         .league-skel-dots i { opacity: .65; }
       }
-      .league-error { background: var(--danger-soft); border: 1px solid #f0c4c4; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.5; color: #8f2424; margin: 0 0 14px; }
+      .league-error { display: flex; align-items: flex-start; gap: 8px; background: var(--danger-soft); border: 1px solid #f0c4c4; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.5; color: #8f2424; margin: 0 0 14px; }
+      .league-error .err-icon { margin-top: 1px; }
       .btn.league-leave-btn { background: var(--surface); color: var(--danger); border: 1.5px solid #e5a3a3; }
       .btn.league-leave-btn:active { background: var(--danger-soft); }
       .btn.league-leave-confirm { background: var(--danger); color: #fff; border: 1.5px solid var(--danger); }
@@ -6321,7 +6335,7 @@
           return "The request was blocked or never reached Wikipedia (network / browser blocked it).";
         }
         if (/timed out|timeout|aborted/i.test(msg)) return "Wikipedia took too long to answer (timed out).";
-        return msg;
+        return msg.charAt(0).toUpperCase() + msg.slice(1);
       }
 
       function fetchWithTimeout(url, ms, asText) {
@@ -7126,10 +7140,10 @@
           renderLeagueHome();
         }).catch(function (err) {
           leagueHomeLoading = false;
-          body.innerHTML = '<div class="league-error">' + esc(err.message) + "</div>" +
+          body.innerHTML = leagueErrorHtml(err) +
             '<button class="btn block" type="button" id="leagueHomeRetry">Try again</button>';
           var retry = $("leagueHomeRetry");
-          if (retry) retry.addEventListener("click", refreshLeagueHome);
+          if (retry) retry.addEventListener("click", function () { leagueSetBusy(this, true, "Retrying…"); refreshLeagueHome(); });
           leagueRenderHomeActions();
         });
       }
@@ -7243,7 +7257,9 @@
         try { history.replaceState(null, "", location.pathname + location.search + hash); } catch (e) {}
       }
       function leagueErrorHtml(err) {
-        return '<div class="league-error" role="alert">' + esc(err && err.message ? err.message : "Something went wrong. Please try again.") + "</div>";
+        var msg = err && err.message ? String(err.message) : "Something went wrong. Please try again.";
+        msg = msg.charAt(0).toUpperCase() + msg.slice(1);
+        return '<div class="league-error" role="alert"><span class="err-icon" aria-hidden="true">!</span><span>' + esc(msg) + "</span></div>";
       }
       function leagueRulesHtml() {
         return '<div class="card"><p class="card-tag">How points work</p><ul class="league-rules">' +
@@ -7276,8 +7292,19 @@
       }
       function leagueSetBusy(btn, busy, busyText) {
         if (!btn) return;
-        if (busy) { btn.dataset.label = btn.innerHTML; btn.disabled = true; btn.textContent = busyText || "Please wait…"; }
-        else { btn.disabled = false; if (btn.dataset.label) btn.innerHTML = btn.dataset.label; }
+        if (busy) {
+          if (btn.disabled) return;
+          btn.dataset.label = btn.innerHTML;
+          btn.disabled = true;
+          btn.setAttribute("aria-busy", "true");
+          btn.classList.add("btn-busy");
+          btn.textContent = busyText || "Please wait…";
+        } else {
+          btn.disabled = false;
+          btn.removeAttribute("aria-busy");
+          btn.classList.remove("btn-busy");
+          if (btn.dataset.label) { btn.innerHTML = btn.dataset.label; delete btn.dataset.label; }
+        }
       }
 
       function leagueOpenList() {
@@ -7303,7 +7330,7 @@
           .catch(function (err) {
             leagueShow('<h2 class="past-page-title">Your leagues</h2>' + leagueErrorHtml(err) +
               '<button class="btn block" type="button" id="leagueListRetry">Try again</button>', "Home", null);
-            $("leagueListRetry").addEventListener("click", leagueOpenList);
+            $("leagueListRetry").addEventListener("click", function () { leagueSetBusy(this, true, "Retrying…"); leagueOpenList(); });
           });
       }
 
@@ -7379,22 +7406,35 @@
       function leagueWireShare(code) {
         var url = leagueInviteUrl(code);
         var status = $("leagueShareStatus");
-        var copy = function () {
-          var done = function () { if (status) status.textContent = "Invite link copied."; };
+        var copy = function (btn) {
+          if (btn && btn.disabled) return;
+          if (btn) leagueSetBusy(btn, true, "Copying…");
+          var done = function () {
+            if (btn) leagueSetBusy(btn, false);
+            if (status) status.textContent = "Invite link copied.";
+          };
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(url).then(done).catch(function () {
+              if (btn) leagueSetBusy(btn, false);
               if (status) status.textContent = "Copy this link: " + url;
             });
-          } else if (status) status.textContent = "Copy this link: " + url;
+          } else {
+            if (btn) leagueSetBusy(btn, false);
+            if (status) status.textContent = "Copy this link: " + url;
+          }
         };
         var copyBtn = $("leagueCopyInvite");
-        if (copyBtn) copyBtn.addEventListener("click", copy);
+        if (copyBtn) copyBtn.addEventListener("click", function () { copy(this); });
         var shareBtn = $("leagueShareInvite");
         if (shareBtn) shareBtn.addEventListener("click", function () {
+          var btn = this;
+          if (btn.disabled) return;
           if (navigator.share) {
+            leagueSetBusy(btn, true, "Sharing…");
             navigator.share({ title: "Join my CanLinkMeh league", text: "Join my CanLinkMeh league — same daily puzzle, points every day.", url: url })
-              .catch(function () {});
-          } else copy();
+              .then(function () { leagueSetBusy(btn, false); })
+              .catch(function () { leagueSetBusy(btn, false); });
+          } else copy(btn);
         });
       }
       function leagueBannerHtml(inner) {
@@ -7556,7 +7596,7 @@
         }).catch(function (err) {
           leagueShow('<h2 class="past-page-title">League invite</h2>' + leagueErrorHtml(err) +
             '<button class="btn block" type="button" id="leagueJoinRetry">Try again</button>', "Home", null);
-          $("leagueJoinRetry").addEventListener("click", function () { leagueOpenJoin(code); });
+          $("leagueJoinRetry").addEventListener("click", function () { leagueSetBusy(this, true, "Retrying…"); leagueOpenJoin(code); });
         });
       }
 
@@ -7606,7 +7646,7 @@
           .catch(function (err) {
             leagueShow('<h2 class="past-page-title">Join Singapore League</h2>' + leagueErrorHtml(err) +
               '<button class="btn block" type="button" id="leagueSgRetry">Try again</button>', "Home", null);
-            $("leagueSgRetry").addEventListener("click", leagueOpenSgJoin);
+            $("leagueSgRetry").addEventListener("click", function () { leagueSetBusy(this, true, "Retrying…"); leagueOpenSgJoin(); });
           });
       }
 
@@ -7735,7 +7775,7 @@
             leagueShow('<h2 class="past-page-title">League</h2>' + leagueErrorHtml(err) +
               '<button class="btn block" type="button" id="leagueBoardRetry">Try again</button>',
               leagueBoardBack ? leagueBoardBack.label : "Home", null, leagueBoardBack ? leagueBoardBack.href : "#home");
-            $("leagueBoardRetry").addEventListener("click", function () { leagueOpenBoard(id); });
+            $("leagueBoardRetry").addEventListener("click", function () { leagueSetBusy(this, true, "Retrying…"); leagueOpenBoard(id); });
           });
       }
       function leagueRenderBoard() {
@@ -8509,7 +8549,7 @@
         setHintReady(false);
         var wikiUrl = "https://en.wikipedia.org/wiki/" + encodeURIComponent(title.replace(/ /g, "_"));
         $("articleArea").innerHTML =
-          '<div class="error-box"><b>Wikipedia is being shy — “' + esc(title) + '” didn\'t load.</b><br />' +
+          '<div class="error-box"><span class="err-icon" aria-hidden="true">!</span> <b>Wikipedia is being shy — “' + esc(title) + '” didn\'t load.</b><br />' +
           'Let\'s try again: this tap doesn\'t count as a click, and the timer is paused while the article isn\'t on screen. ' +
           'You can retry, open the article on Wikipedia, or go Home.' +
           '<p class="err-reason">What went wrong: ' + esc(describeErr(err)) + '</p>' +
@@ -8517,7 +8557,7 @@
           '<button class="btn small" id="retryBtn">' + ICON_RESTART + 'Retry</button>' +
           '<a class="btn small" href="' + wikiUrl + '" target="_blank" rel="noopener">Open “' + esc(title) + '” on Wikipedia ↗</a>' +
           '</div></div>';
-        $("retryBtn").addEventListener("click", function () { loadArticle(title, state.pendingClick); });
+        $("retryBtn").addEventListener("click", function () { if (this.disabled) return; this.disabled = true; this.setAttribute("aria-busy", "true"); this.classList.add("btn-busy"); this.textContent = "Retrying…"; loadArticle(title, state.pendingClick); });
       }
 
       var PER_SECTION_LIMIT = 24;
@@ -10046,7 +10086,18 @@
       function shareImageCard(opts) {
         var btn = opts.btn;
         var note = opts.note;
+        if (btn.disabled) return;
+        var btnLabel = btn.innerHTML;
+        var restoreBtn = function () {
+          restoreBtn();
+          btn.removeAttribute("aria-busy");
+          btn.classList.remove("btn-busy");
+          btn.innerHTML = btnLabel;
+        };
         btn.disabled = true;
+        btn.setAttribute("aria-busy", "true");
+        btn.classList.add("btn-busy");
+        btn.textContent = "Making image…";
         note.textContent = "Making your share image…";
         var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
         fontsReady.then(function () { return renderShareImageBlob(opts.data || null); }).then(function (blob) {
@@ -10068,14 +10119,14 @@
           if (!canShareFiles) {
             downloadShareImage(blob, filename);
             note.textContent = "This browser has no share sheet for images, so this is a download: the image was saved as " + fileDesc + " — see the preview below, then open Instagram and upload it to your Feed or Story.";
-            btn.disabled = false;
+            restoreBtn();
             return;
           }
           navigator.share({ files: [file], title: "CanLinkMeh" }).then(function () {
             note.textContent = "Shared " + fileDesc + " — thanks for spreading the word. No route included.";
-            btn.disabled = false;
+            restoreBtn();
           }).catch(function (err) {
-            btn.disabled = false;
+            restoreBtn();
             if (err && err.name === "AbortError") {
               // The player closed the share sheet themselves —
               // not an error, and never fall back to a download
@@ -10088,7 +10139,7 @@
           });
         }).catch(function () {
           note.textContent = "Couldn't make the share image — the Copy share card button still works.";
-          btn.disabled = false;
+          restoreBtn();
         });
       }
       /* Finish screen tap handler — the daily card's image,
@@ -10106,8 +10157,14 @@
          finish screen's Copy button and the history share
          page's Copy button: clipboard API first, the textarea
          fallback second, the same confirmation note either way. */
-      function copyCardText(text, noteEl) {
-        function done() { noteEl.textContent = "Copied — paste it anywhere you like. No route included, so no spoilers for anyone."; }
+      function copyCardText(text, noteEl, btn) {
+        if (btn && btn.disabled) return;
+        var btnLabel = btn ? btn.innerHTML : "";
+        if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.classList.add("btn-busy"); btn.textContent = "Copying…"; }
+        function done() {
+          if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.classList.remove("btn-busy"); btn.innerHTML = btnLabel; }
+          noteEl.textContent = "Copied — paste it anywhere you like. No route included, so no spoilers for anyone.";
+        }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
         } else { fallbackCopy(text); done(); }
@@ -10165,7 +10222,7 @@
       $("historyShareBackBtn").addEventListener("click", goHome);
       $("historyCopyBtn").addEventListener("click", function () {
         var text = historyShareTextCache || $("historyShareCard").textContent;
-        copyCardText(text, $("historyCopiedNote"));
+        copyCardText(text, $("historyCopiedNote"), this);
       });
       $("historyShareBtn").addEventListener("click", function () {
         if (!historyShareEntry) return;
@@ -11375,8 +11432,11 @@ function btsInit(btsData) {
           try { msgEl.focus(); } catch (e) { /* focus is a nicety only */ }
           return;
         }
+        if (sendBtn.disabled) return;
         fbShowError("");
         sendBtn.disabled = true;
+        sendBtn.setAttribute("aria-busy", "true");
+        sendBtn.classList.add("btn-busy");
         sendBtn.textContent = "Sending…";
         var payload = {
           rating: fbRating > 0 ? fbRating : null,
@@ -11392,11 +11452,15 @@ function btsInit(btsData) {
           $("fbFormState").hidden = true;
           $("fbThanksState").hidden = false;
           sendBtn.disabled = false;
+          sendBtn.removeAttribute("aria-busy");
+          sendBtn.classList.remove("btn-busy");
           sendBtn.textContent = "Send feedback — thank you!";
           var backBtn = $("fbBackBtn");
           if (backBtn) backBtn.focus();
         }).catch(function () {
           sendBtn.disabled = false;
+          sendBtn.removeAttribute("aria-busy");
+          sendBtn.classList.remove("btn-busy");
           sendBtn.textContent = "Send feedback — thank you!";
           fbShowError("Hmm — that didn’t go through just now. Please check your connection and tap Send once more — your words are still here, safe and sound.");
         });
@@ -12630,7 +12694,7 @@ function btsInit(btsData) {
 
       $("igShareBtn").addEventListener("click", shareToInstagram);
       $("copyBtn").addEventListener("click", function () {
-        copyCardText($("shareCard").textContent, $("copiedNote"));
+        copyCardText($("shareCard").textContent, $("copiedNote"), this);
       });
       function fallbackCopy(text) {
         var ta = document.createElement("textarea");
