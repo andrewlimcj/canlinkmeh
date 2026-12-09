@@ -2313,20 +2313,25 @@
       .league-emoji-icon { width: 22px; height: 22px; object-fit: contain; vertical-align: -5px; margin-left: 2px; }
       .league-emoji-picker { margin: 0 0 18px; }
       .league-emoji-picker > .fb-field-label { margin-bottom: 12px; }
-      .card p.league-emoji-cat { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); line-height: 1.2; margin: 16px 0 8px; }
-      .card p.league-emoji-cat:first-of-type { margin-top: 0; }
+      .card p.league-emoji-cat, .league-emoji-modal p.league-emoji-cat { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); line-height: 1.2; margin: 16px 0 8px; }
+      .card p.league-emoji-cat:first-of-type, .league-emoji-modal p.league-emoji-cat:first-of-type { margin-top: 0; }
       .league-emoji-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
       .league-emoji-btn { aspect-ratio: 1; min-height: 44px; border: 1.5px solid var(--btn-line); border-radius: 12px; background: var(--surface); padding: 5px; color: var(--ink-soft); font-size: 11px; font-weight: 800; cursor: pointer; }
       .league-emoji-btn img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
       .league-emoji-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px rgba(30,99,200,.25); color: var(--accent-ink); }
-      .card p.league-emoji-preview { margin: 24px 0 0; padding: 14px 16px; background: var(--accent-soft); border: 1.5px solid #c9daf5; border-radius: 12px; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
+      .card p.league-emoji-preview, .league-emoji-modal p.league-emoji-preview { margin: 24px 0 0; padding: 14px 16px; background: var(--accent-soft); border: 1.5px solid #c9daf5; border-radius: 12px; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
       .league-emoji-preview b { color: var(--ink); }
       .league-identity-strip { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 14px; padding: 11px 13px; margin: 0 0 12px; }
       .league-identity-strip .league-identity-main { flex: 1; min-width: 0; font-size: 14.5px; }
       .league-identity-strip .league-identity-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 1px; }
       .league-identity-strip .btn { flex: none; padding: 8px 13px; font-size: 13.5px; }
       .league-emoji-saved { margin: 0 0 12px; }
-      .league-change-emoji-card { margin: 0 0 12px; }
+      .league-emoji-overlay { position: fixed; inset: 0; z-index: 210; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(18, 28, 42, .55); }
+      .league-emoji-modal { width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--surface); border-radius: 20px; box-shadow: 0 18px 40px rgba(10, 20, 35, 0.32); padding: 20px 20px 18px; animation: lm-wn-pop .35s cubic-bezier(.22,.8,.32,1) both; }
+      .league-emoji-modal-head { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 6px; }
+      .league-emoji-modal-head h3 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; margin: 0; flex: 1; line-height: 1.25; }
+      .league-emoji-close { width: 36px; height: 36px; min-height: 36px; border-radius: 50%; flex: none; background: #fff; border: 1.5px solid var(--btn-line); color: var(--ink-soft); font-size: 18px; line-height: 1; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+      @media (prefers-reduced-motion: reduce) { .league-emoji-modal { animation: none; } }
       .league-row-main { flex: 1; min-width: 0; }
       .league-row-name { display: block; font-size: 14.5px; font-weight: 700; overflow-wrap: break-word; }
       .league-row-sub { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 1px; }
@@ -8051,23 +8056,43 @@
       function leagueWireChangeEmoji(l, myNick) {
         var btn = $("leagueChangeEmojiBtn");
         if (!btn || l.status === "finished") return;
+        var saving = false;
+        var closePopup = function () {
+          if (saving) return;
+          leagueEmojiChangeOpen = false;
+          document.body.classList.remove("modal-open");
+          leagueCascadeArmed = false;
+          leagueRenderBoard();
+          var again = $("leagueChangeEmojiBtn");
+          if (again) { try { again.focus(); } catch (e) {} }
+        };
         btn.addEventListener("click", function () {
-          leagueEmojiChangeOpen = !leagueEmojiChangeOpen;
-          if (leagueEmojiChangeOpen) leagueEmojiSavedFor = null;
+          leagueEmojiChangeOpen = true;
+          leagueEmojiSavedFor = null;
           leagueCascadeArmed = false;
           leagueRenderBoard();
         });
         if (!leagueEmojiChangeOpen) return;
+        document.body.classList.add("modal-open");
         leagueWireEmojiPicker("leagueChangeNick", function () { return myNick; });
+        var overlay = $("leagueChangeEmojiOverlay");
+        if (overlay) {
+          overlay.addEventListener("click", function (e) { if (e.target === overlay) closePopup(); });
+          overlay.addEventListener("keydown", function (e) { if (e.key === "Escape") closePopup(); });
+        }
+        var closeBtn = $("leagueChangeEmojiClose");
+        if (closeBtn) {
+          closeBtn.addEventListener("click", closePopup);
+          try { closeBtn.focus(); } catch (e) {}
+        }
         var cancel = $("leagueChangeEmojiCancel");
-        if (cancel) cancel.addEventListener("click", function () {
-          leagueEmojiChangeOpen = false;
-          leagueCascadeArmed = false;
-          leagueRenderBoard();
-        });
+        if (cancel) cancel.addEventListener("click", closePopup);
         var save = $("leagueChangeEmojiSave");
         if (save) save.addEventListener("click", function () {
           var emoji = leagueSelectedEmoji("leagueChangeNick");
+          saving = true;
+          if (cancel) cancel.disabled = true;
+          if (closeBtn) closeBtn.disabled = true;
           leagueSetBusy(save, true, "Saving…");
           leagueApi("/league/emoji", { method: "POST", body: { deviceId: getDeviceId(), id: l.id, emoji: emoji } })
             .then(function (res) {
@@ -8080,11 +8105,15 @@
               }
               leagueMine = null;
               leagueEmojiChangeOpen = false;
+              document.body.classList.remove("modal-open");
               leagueEmojiSavedFor = l.id;
               leagueCascadeArmed = false;
               leagueRenderBoard();
               refreshLeagueHome();
             }).catch(function (err) {
+              saving = false;
+              if (cancel) cancel.disabled = false;
+              if (closeBtn) closeBtn.disabled = false;
               leagueSetBusy(save, false);
               var e = $("leagueChangeEmojiError");
               if (e) e.innerHTML = leagueErrorHtml(err);
@@ -8094,6 +8123,7 @@
       function leagueOpenBoard(id) {
         leagueBoardTab = "overall";
         leagueEmojiChangeOpen = false;
+        document.body.classList.remove("modal-open");
         leagueEmojiSavedFor = null;
         leagueCascadeArmed = true;
         leagueWinnerArmed = true;
@@ -8153,16 +8183,18 @@
           }
           html += '<div class="league-identity-strip"><span class="league-identity-main">' +
             '<span class="league-identity-label">You appear as</span><b>' + leagueNameHtml(myNick, myEmoji) + "</b></span>" +
-            '<button class="btn" type="button" id="leagueChangeEmojiBtn" aria-expanded="' + leagueEmojiChangeOpen + '">' +
-            (leagueEmojiChangeOpen ? "Close" : "Change emoji") + "</button></div>";
+            '<button class="btn" type="button" id="leagueChangeEmojiBtn" aria-haspopup="dialog">Change emoji</button></div>';
           if (leagueEmojiChangeOpen) {
-            html += '<div class="card league-change-emoji-card"><p class="card-tag">Change emoji</p>' +
+            html += '<div class="league-emoji-overlay" id="leagueChangeEmojiOverlay">' +
+              '<div class="league-emoji-modal" role="dialog" aria-modal="true" aria-labelledby="leagueChangeEmojiTitle">' +
+              '<div class="league-emoji-modal-head"><h3 id="leagueChangeEmojiTitle">Change emoji</h3>' +
+              '<button class="league-emoji-close" type="button" id="leagueChangeEmojiClose" aria-label="Close">&times;</button></div>' +
               '<p class="league-status">For this league only. Your nickname stays the same.</p>' +
               leagueEmojiPickerHtml("leagueChangeNick", myEmoji) +
               '<div id="leagueChangeEmojiError"></div>' +
               '<div class="league-actions" style="margin-top:0">' +
               '<button class="btn primary block" type="button" id="leagueChangeEmojiSave">Save emoji</button>' +
-              '<button class="btn block" type="button" id="leagueChangeEmojiCancel">Cancel</button></div></div>';
+              '<button class="btn block" type="button" id="leagueChangeEmojiCancel">Cancel</button></div></div></div>';
           }
         }
         var showTabs = l.status !== "finished";
