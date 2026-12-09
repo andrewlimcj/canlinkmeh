@@ -7393,14 +7393,22 @@
           '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><p>' + inner + "</p>" +
           '<span class="league-joined-sparks" aria-hidden="true">' + sparks + "</span></div>";
       }
+      function leaguePlayTodayButtonHtml() {
+        // Same state as the Home daily card (refreshDailyBest): an
+        // official result today means this run is practice.
+        return '<button class="btn primary block" type="button" id="leaguePlayToday">' +
+          (loadOfficial(DAILY)
+            ? '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>Practice — won\'t count'
+            : '<svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play today\'s puzzle') +
+          "</button>";
+      }
       function leagueTodayCardHtml(viewHref, viewLabel) {
         var date = currentPuzzle && currentPuzzle.date ? leagueFmtDate(currentPuzzle.date) : "";
         return '<div class="card league-joined-card"><p class="card-tag">Today&rsquo;s puzzle' +
           (date ? " · " + esc(date) : "") + '</p><p class="pair"><span class="pair-start-lab">Start at</span>' +
           '<span class="from">' + esc(currentPuzzle.start) + '</span><span class="pair-finish-lab">Finish at</span>' +
           '<span class="finish-word-card">' + esc(currentPuzzle.end) + "</span></p>" +
-          '<div class="league-actions" style="margin-top:0"><button class="btn primary block" type="button" id="leaguePlayToday">' +
-          '<svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play today&rsquo;s puzzle</button>' +
+          '<div class="league-actions" style="margin-top:0">' + leaguePlayTodayButtonHtml() +
           (viewHref ? '<a class="btn block" id="leagueJoinedView" href="' + viewHref + '">' + esc(viewLabel) + "</a>" : "") +
           "</div></div>";
       }
@@ -7758,8 +7766,7 @@
           }
         }
         if (l.kind === "singapore" && l.status === "active") {
-          html += '<div class="league-actions"><button class="btn primary block" type="button" id="leaguePlayToday">' +
-            '<svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play today&rsquo;s puzzle</button></div>';
+          html += '<div class="league-actions">' + leaguePlayTodayButtonHtml() + "</div>";
         }
         var inviteCode = leagueKnownInvite(l.id);
         if (l.kind === "friends" && l.status !== "finished" && inviteCode) {
