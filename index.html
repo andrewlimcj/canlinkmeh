@@ -7599,7 +7599,7 @@
           "<li>Late joiners start on <b>0 points</b>. Every league ends and a winner is declared.</li>" +
           "</ul></div>";
       }
-      var SG_EMOJI_IDS = ["kaya-toast", "laksa", "chicken-rice", "chilli-crab", "satay", "ice-kachang", "durian", "curry-puff", "prata", "bak-kut-teh", "carrot-cake", "hokkien-mee", "rojak", "nasi-lemak", "ang-ku-kueh", "tutu-kueh", "kopi-cup", "teh-tarik", "bubble-tea", "milo-dinosaur", "bandung", "merlion", "marina-bay-sands", "supertree", "hdb-block", "singapore-flyer", "chinatown-lantern", "esplanade", "artscience-museum", "jewel-changi-waterfall", "henderson-waves", "haw-par-villa-tiger", "raffles-hotel", "kampong-glam-dome", "little-india-temple", "orchid", "singapore-flag", "lion", "palm-tree", "kopitiam-stool", "void-deck-table", "tissue-packet-chope", "red-packet", "otter", "singapore-passport", "mrt-train", "sentosa-cable-car", "bumboat", "double-decker-bus", "ez-link-card"];
+      var SG_EMOJI_IDS = ["kaya-toast", "laksa", "chicken-rice", "chilli-crab", "satay", "ice-kachang", "durian", "curry-puff", "prata", "bak-kut-teh", "carrot-cake", "hokkien-mee", "rojak", "nasi-lemak", "ang-ku-kueh", "tutu-kueh", "kopi-cup", "teh-tarik", "teh-c-siew-dai", "bubble-tea", "milo-dinosaur", "bandung", "merlion", "marina-bay-sands", "supertree", "hdb-block", "singapore-flyer", "chinatown-lantern", "esplanade", "artscience-museum", "jewel-changi-waterfall", "henderson-waves", "haw-par-villa-tiger", "raffles-hotel", "kampong-glam-dome", "little-india-temple", "orchid", "singapore-flag", "lion", "palm-tree", "kopitiam-stool", "void-deck-table", "tissue-packet-chope", "red-packet", "otter", "singapore-passport", "mrt-train", "sentosa-cable-car", "bumboat", "double-decker-bus", "ez-link-card"];
       function leagueSavedNickname() {
         try {
           var saved = localStorage.getItem("canlinkmeh:league-nickname");
@@ -7673,10 +7673,10 @@
         leagueEmojiTipEl.classList.add("show");
       }
       var SG_EMOJI_CATEGORIES = [
-        { name: "Food & Drinks", ids: SG_EMOJI_IDS.slice(0, 21) },
-        { name: "Places", ids: SG_EMOJI_IDS.slice(21, 35) },
-        { name: "Culture", ids: SG_EMOJI_IDS.slice(35, 45) },
-        { name: "Transport", ids: SG_EMOJI_IDS.slice(45, 50) }
+        { name: "Food & Drinks", ids: SG_EMOJI_IDS.slice(0, 22) },
+        { name: "Places", ids: SG_EMOJI_IDS.slice(22, 36) },
+        { name: "Culture", ids: SG_EMOJI_IDS.slice(36, 46) },
+        { name: "Transport", ids: SG_EMOJI_IDS.slice(46, 51) }
       ];
       function leagueEmojiPickerHtml(id, selected) {
         if (SG_EMOJI_IDS.indexOf(selected) < 0) selected = SG_EMOJI_IDS[0];
