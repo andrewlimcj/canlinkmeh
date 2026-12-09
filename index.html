@@ -7704,24 +7704,25 @@
           '<button class="btn primary block" type="button" id="leagueShareInvite">Share invite</button></div>' +
           '<p class="league-status" id="leagueShareStatus" role="status"></p>';
       }
-      function leagueWireShare(code) {
+      function leagueWireShare(code, leagueName) {
         var url = leagueInviteUrl(code);
+        var inviteText = "Join my CanLinkMeh league \u201c" + (leagueName || "League") + "\u201d — same daily puzzle, points every day.";
         var status = $("leagueShareStatus");
         var copy = function (btn) {
           if (btn && btn.disabled) return;
           if (btn) leagueSetBusy(btn, true, "Copying…");
           var done = function () {
             if (btn) leagueSetBusy(btn, false);
-            if (status) status.textContent = "Invite link copied.";
+            if (status) status.textContent = "Invite copied.";
           };
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(url).then(done).catch(function () {
+            navigator.clipboard.writeText(inviteText + " " + url).then(done).catch(function () {
               if (btn) leagueSetBusy(btn, false);
-              if (status) status.textContent = "Copy this link: " + url;
+              if (status) status.textContent = "Copy this: " + inviteText + " " + url;
             });
           } else {
             if (btn) leagueSetBusy(btn, false);
-            if (status) status.textContent = "Copy this link: " + url;
+            if (status) status.textContent = "Copy this: " + inviteText + " " + url;
           }
         };
         var copyBtn = $("leagueCopyInvite");
@@ -7732,7 +7733,7 @@
           if (btn.disabled) return;
           if (navigator.share) {
             leagueSetBusy(btn, true, "Sharing…");
-            navigator.share({ title: "Join my CanLinkMeh league", text: "Join my CanLinkMeh league — same daily puzzle, points every day.", url: url })
+            navigator.share({ title: inviteText, text: inviteText, url: url })
               .then(function () { leagueSetBusy(btn, false); })
               .catch(function () { leagueSetBusy(btn, false); });
           } else copy(btn);
@@ -7789,7 +7790,7 @@
           '<div class="league-actions"><a class="btn primary block" id="leagueInviteView" href="#league/' + encodeURIComponent(league.id) + '">View league</a>' +
           '<a class="btn block" href="#home">Done — back to Home</a></div>';
         leagueShow(html, "Home", null);
-        leagueWireShare(code);
+        leagueWireShare(code, league.name);
         leagueWireViewAnchor("leagueInviteView", league.id);
       }
 
@@ -8401,7 +8402,7 @@
             leagueRenderBoard();
           });
         }
-        if (inviteCode && l.kind === "friends" && l.status !== "finished") leagueWireShare(inviteCode);
+        if (inviteCode && l.kind === "friends" && l.status !== "finished") leagueWireShare(inviteCode, l.name);
         var rematchBtn = $("leagueRematchBtn");
         if (rematchBtn) rematchBtn.addEventListener("click", function () {
           var btn = this;
