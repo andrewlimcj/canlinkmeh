@@ -8476,8 +8476,7 @@
               '<span class="league-row-main"><span class="league-row-name">' + leagueNameHtml(r.nickname, r.emoji) +
               (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
               '<span class="league-row-sub">' + r.daysPlayed + (r.daysPlayed === 1 ? " day" : " days") +
-              " played · " + r.wins + (r.wins === 1 ? " win" : " wins") +
-              " · " + (r.podiums || 0) + ((r.podiums || 0) === 1 ? " podium" : " podiums") + "</span></span>" +
+              " played</span></span>" +
               (l.status === "finished" ? "" : leagueMoveHtml(r.movement, paAnimate ? 1350 : delay)) + chip +
               leaguePointsHtml(r.points, "", paAnimate ? 500 : delay,
                 paAnimate ? (r.pointsBeforeYesterday || 0) : 0) + "</div>";
