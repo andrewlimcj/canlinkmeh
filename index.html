@@ -8348,7 +8348,9 @@
           var entries = (d.today && d.today.entries) || [];
           var notPlayed = (l.status === "active" && d.today && d.today.notPlayed) || [];
           if (l.status === "upcoming") {
-            html += '<p class="league-status">No scores yet — the league has not started.</p>';
+            html += '<p class="league-board-note" role="note">' +
+              '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>' +
+              '<span>No scores yet — the league has not started.</span></p>';
           } else if (!entries.length && !notPlayed.length) {
             html += '<p class="league-status">No one has played today&rsquo;s normal puzzle yet.</p>';
           } else {
