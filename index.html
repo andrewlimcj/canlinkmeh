@@ -2260,13 +2260,13 @@
       .league-tabs { display: flex; gap: 8px; margin: 0 0 14px; }
       .league-tabs button { flex: 1; border-radius: 999px; border: 1.5px solid var(--btn-line); background: var(--surface); color: var(--ink-soft); font-weight: 800; padding: 9px 12px; }
       .league-tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-      .league-emoji-icon { width: 22px; height: 22px; object-fit: contain; vertical-align: -5px; margin-left: 5px; }
+      .league-emoji-icon { width: 22px; height: 22px; object-fit: contain; vertical-align: -5px; margin-left: 2px; }
       .league-emoji-picker { margin: 0 0 16px; }
       .league-emoji-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-top: 8px; }
       .league-emoji-btn { aspect-ratio: 1; min-height: 44px; border: 1.5px solid var(--btn-line); border-radius: 12px; background: var(--surface); padding: 5px; color: var(--ink-soft); font-size: 11px; font-weight: 800; cursor: pointer; }
       .league-emoji-btn img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
       .league-emoji-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px rgba(30,99,200,.25); color: var(--accent-ink); }
-      .league-emoji-preview { margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
+      .league-emoji-preview { margin: 12px 0 0; padding: 12px 14px; background: var(--accent-soft); border: 1.5px solid #c9daf5; border-radius: 12px; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
       .league-emoji-preview b { color: var(--ink); }
       .league-row-main { flex: 1; min-width: 0; }
       .league-row-name { display: block; font-size: 14.5px; font-weight: 700; overflow-wrap: break-word; }
@@ -7291,11 +7291,11 @@
       function leagueSavedEmoji() {
         try {
           var saved = localStorage.getItem("canlinkmeh:league-emoji");
-          if (saved !== null) return SG_EMOJI_IDS.indexOf(saved) >= 0 ? saved : "";
+          if (saved !== null && SG_EMOJI_IDS.indexOf(saved) >= 0) return saved;
         } catch (e) {}
         var leagues = (leagueMine && leagueMine.leagues) || [];
         for (var i = 0; i < leagues.length; i++) if (leagues[i].myEmoji) return leagues[i].myEmoji;
-        return "";
+        return SG_EMOJI_IDS[0];
       }
       function leagueRememberNickname(nick, emoji) {
         try {
@@ -7314,8 +7314,7 @@
       }
       function leagueNicknameField(id) {
         var selected = leagueSavedEmoji();
-        var buttons = '<button type="button" class="league-emoji-btn" data-emoji="" aria-pressed="' + (!selected) + '" aria-label="No emoji">None</button>' +
-          SG_EMOJI_IDS.map(function (eid) {
+        var buttons = SG_EMOJI_IDS.map(function (eid) {
             return '<button type="button" class="league-emoji-btn" data-emoji="' + eid + '" aria-pressed="' + (eid === selected) +
               '" aria-label="' + esc(leagueEmojiLabel(eid)) + '" title="' + esc(leagueEmojiLabel(eid)) + '">' +
               '<img src="' + ((window.SG_EMOJI_DATA && window.SG_EMOJI_DATA[eid]) || ("assets/sg-emoji/" + eid + ".png")) + '" alt="" loading="lazy" /></button>';
@@ -7323,13 +7322,13 @@
         return '<label class="fb-field-label" for="' + id + '">Your nickname <span>— shown on the league board</span></label>' +
           '<input class="fb-input" id="' + id + '" type="text" maxlength="20" autocomplete="off" placeholder="e.g. John" value="' + esc(leagueSavedNickname()) + '" />' +
           '<div class="league-emoji-picker" id="' + id + 'EmojiPicker" data-selected="' + esc(selected) + '">' +
-          '<span class="fb-field-label">SG emoji <span>— optional, behind your nickname</span></span>' +
+          '<span class="fb-field-label">SG emoji <span>— behind your nickname</span></span>' +
           '<div class="league-emoji-grid" role="group" aria-label="Choose an SG emoji">' + buttons + "</div>" +
           '<p class="league-emoji-preview" id="' + id + 'EmojiPreview" role="status"></p></div>';
       }
       function leagueSelectedEmoji(id) {
         var picker = $(id + "EmojiPicker");
-        return picker ? (picker.getAttribute("data-selected") || "") : leagueSavedEmoji();
+        return picker ? (picker.getAttribute("data-selected") || SG_EMOJI_IDS[0]) : leagueSavedEmoji();
       }
       function leagueWireNickname(id) {
         var input = $(id), picker = $(id + "EmojiPicker"), preview = $(id + "EmojiPreview");
