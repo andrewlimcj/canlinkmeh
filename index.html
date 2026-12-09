@@ -8272,7 +8272,9 @@
             html += '<p class="league-status">Today is provisional — points freeze at midnight.</p>';
           }
         }
-        if (l.status === "active") {
+        /* Board view: Play today's puzzle only until the official
+           attempt is done — no Practice button here. */
+        if (l.status === "active" && !loadOfficial(DAILY)) {
           html += '<div class="league-actions">' + leaguePlayTodayButtonHtml() + "</div>";
         }
         var inviteCode = leagueKnownInvite(l.id);
