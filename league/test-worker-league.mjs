@@ -262,16 +262,19 @@ check("league summary frozen myPoints", r.data.league.myRank === 1 && r.data.lea
 // Wins are frozen days only: Andrew won yesterday (1); Cee leads today
 // provisionally, so no win yet.
 check("league wins exclude today provisional", r.data.overall.map(x=>x.nickname+":"+x.wins).join(",") === "Andrew:1,Bee:0,Cee:0", r.data.overall);
+// Podiums are frozen top-3 finishes: Andrew 1st and Bee 2nd yesterday;
+// Cee's provisional today result does not count yet.
+check("league podiums exclude today provisional", r.data.overall.map(x=>x.nickname+":"+x.podiums).join(",") === "Andrew:1,Bee:1,Cee:0", r.data.overall);
 check("league today provisional", r.data.today.provisional === true && r.data.today.entries.length === 2 && r.data.today.notPlayed[0].nickname === "Bee" && r.data.today.notPlayed[0].emoji === "merlion", r.data.today);
 check("league board emoji", r.data.overall[0].emoji === "laksa" && r.data.league.myEmoji === "laksa", r.data.overall);
 r = await call("POST", "/league/emoji", { body: { deviceId: DEV_A, id: leagueId, emoji: "not-real" } });
 check("change emoji invalid 400", r.status === 400, r);
 r = await call("POST", "/league/emoji", { body: { deviceId: DEV_D, id: leagueId, emoji: "kopi-cup" } });
 check("change emoji non-member 403", r.status === 403, r);
-r = await call("POST", "/league/emoji", { body: { deviceId: DEV_A, id: leagueId, emoji: "otter" } });
-check("change emoji ok per-league", r.status === 200 && r.data.emoji === "otter" && r.data.league.myEmoji === "otter" && r.data.league.myNickname === "Andrew", r);
+r = await call("POST", "/league/emoji", { body: { deviceId: DEV_A, id: leagueId, emoji: "teh-c-siew-dai" } });
+check("change emoji ok per-league", r.status === 200 && r.data.emoji === "teh-c-siew-dai" && r.data.league.myEmoji === "teh-c-siew-dai" && r.data.league.myNickname === "Andrew", r);
 r = await call("GET", "/league/board?id=" + leagueId + "&deviceId=" + DEV_A);
-check("change emoji on board", r.data.overall[0].emoji === "otter", r.data.overall);
+check("change emoji on board", r.data.overall[0].emoji === "teh-c-siew-dai", r.data.overall);
 check("league movement", r.data.overall[0].movement === 0 && r.data.overall[1].movement === 0 && r.data.overall[2].movement === "new", r.data.overall);
 const snap = db.prepare("SELECT COUNT(*) c FROM league_daily_points WHERE league_id=? AND date=?").get(leagueId,yesterday);
 check("league past day frozen snapshot", snap.c === 2, snap);
@@ -303,7 +306,7 @@ check("league mine home max2 ending soonest", r.data.homeLeagues.length === 2 &&
 // Finished + creator-only rematch
 db.prepare("UPDATE leagues SET starts_on=?, ends_on=? WHERE id=?").run(addDaysT(today,-8), yesterday, leagueId);
 r = await call("GET", "/league/board?id=" + leagueId + "&deviceId=" + DEV_A);
-check("league finished winner", r.data.league.status === "finished" && r.data.league.winner.nickname === "Andrew" && r.data.league.winner.emoji === "otter", r.data.league);
+check("league finished winner", r.data.league.status === "finished" && r.data.league.winner.nickname === "Andrew" && r.data.league.winner.emoji === "teh-c-siew-dai", r.data.league);
 r = await call("POST", "/league/emoji", { body: { deviceId: DEV_A, id: leagueId, emoji: "laksa" } });
 check("change emoji finished frozen 400", r.status === 400, r);
 r = await call("POST", "/league/rematch", { body: { deviceId: DEV_B, id: leagueId } });

@@ -399,7 +399,7 @@ async function getTotals(env) {
 // rematches start tomorrow SGT. Singapore League is a public rolling
 // 30-day round anchored 2026-12-09, created lazily by the Worker.
 const LEAGUE_DURATIONS = [7, 14, 30];
-const SG_EMOJI_IDS = ["kaya-toast", "laksa", "chicken-rice", "chilli-crab", "satay", "ice-kachang", "durian", "curry-puff", "prata", "bak-kut-teh", "carrot-cake", "hokkien-mee", "rojak", "nasi-lemak", "ang-ku-kueh", "tutu-kueh", "kopi-cup", "teh-tarik", "bubble-tea", "milo-dinosaur", "bandung", "merlion", "marina-bay-sands", "supertree", "hdb-block", "singapore-flyer", "chinatown-lantern", "esplanade", "artscience-museum", "jewel-changi-waterfall", "henderson-waves", "haw-par-villa-tiger", "raffles-hotel", "kampong-glam-dome", "little-india-temple", "orchid", "singapore-flag", "lion", "palm-tree", "kopitiam-stool", "void-deck-table", "tissue-packet-chope", "red-packet", "otter", "singapore-passport", "mrt-train", "sentosa-cable-car", "bumboat", "double-decker-bus", "ez-link-card"];
+const SG_EMOJI_IDS = ["kaya-toast", "laksa", "chicken-rice", "chilli-crab", "satay", "ice-kachang", "durian", "curry-puff", "prata", "bak-kut-teh", "carrot-cake", "hokkien-mee", "rojak", "nasi-lemak", "ang-ku-kueh", "tutu-kueh", "kopi-cup", "teh-tarik", "teh-c-siew-dai", "bubble-tea", "milo-dinosaur", "bandung", "merlion", "marina-bay-sands", "supertree", "hdb-block", "singapore-flyer", "chinatown-lantern", "esplanade", "artscience-museum", "jewel-changi-waterfall", "henderson-waves", "haw-par-villa-tiger", "raffles-hotel", "kampong-glam-dome", "little-india-temple", "orchid", "singapore-flag", "lion", "palm-tree", "kopitiam-stool", "void-deck-table", "tissue-packet-chope", "red-packet", "otter", "singapore-passport", "mrt-train", "sentosa-cable-car", "bumboat", "double-decker-bus", "ez-link-card"];
 function cleanEmoji(v){if(v===undefined||v===null||v==="")return null;return typeof v==="string"&&SG_EMOJI_IDS.includes(v)?v:undefined;}
 const SG_ANCHOR = "2026-12-09";
 function addDays(dateStr, days) {
@@ -454,13 +454,14 @@ async function ensureSingaporeLeague(env,today){
 // shows on the Today tab. Missing a day = 0 (no row). Scores before a
 // member's joined_on never count (late joiners start on 0).
 function standingsFromDaily(members,daily,throughDate,today){
-  const byId=new Map((members||[]).map(m=>[m.player_id,{playerId:m.player_id,nickname:m.nickname,emoji:m.emoji||null,joinedOn:m.joined_on,points:0,wins:0,daysPlayed:0}]));
+  const byId=new Map((members||[]).map(m=>[m.player_id,{playerId:m.player_id,nickname:m.nickname,emoji:m.emoji||null,joinedOn:m.joined_on,points:0,wins:0,podiums:0,daysPlayed:0}]));
   for(const date of Object.keys(daily).sort()){
     if(date>throughDate)continue;
     for(const d of daily[date]){
       const m=byId.get(d.playerId);if(!m)continue;
       m.points+=d.points;m.daysPlayed+=1;
       if(date<today&&d.rank===1)m.wins+=1;
+      if(date<today&&d.rank<=3)m.podiums+=1;
     }
   }
   const standings=[...byId.values()].sort((a,b)=>b.points-a.points||b.wins-a.wins||a.nickname.localeCompare(b.nickname));
@@ -1329,7 +1330,7 @@ export default {
           const overall = frozen.map(s => {
             const b = beforeById.get(s.playerId);
             return {
-              rank: s.rank, nickname: s.nickname, emoji: s.emoji, points: s.points, wins: s.wins,
+              rank: s.rank, nickname: s.nickname, emoji: s.emoji, points: s.points, wins: s.wins, podiums: s.podiums,
               daysPlayed: s.daysPlayed, isMe: s.playerId === deviceId,
               pointsBeforeYesterday: b ? b.points : s.points,
               yesterdayPoints: b ? s.points - b.points : 0,
