@@ -7518,10 +7518,8 @@
               '<div class="card"><p class="card-tag">League invite</p><div class="league-card-head"><span class="league-name">' + esc(l.name) + "</span>" +
               leagueDaysPill(l) + '</div><p class="league-meta">' + leagueMetaLine(l) + "</p>" +
               '<p class="blurb">Late joiners start on <b>0 points</b> — today is your first scoring day.</p>' +
-              '<button class="btn primary block" type="button" id="leagueJoinStart">Join this league</button></div>' +
-              leagueTodayCardHtml(null, null);
+              '<button class="btn primary block" type="button" id="leagueJoinStart">Join this league</button></div>';
             leagueShow(html, "Home", null);
-            leagueWirePlayToday();
             $("leagueJoinStart").addEventListener("click", showNickname);
           };
           var showNickname = function () {
