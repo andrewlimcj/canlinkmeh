@@ -2277,24 +2277,35 @@
       .league-winner-anim .league-winner-trophy { animation: league-trophy-pop .8s cubic-bezier(.34,1.45,.64,1) .18s both; }
       @keyframes league-winner-drop { 0% { opacity: 0; transform: translateY(-16px) scale(.98); } 60% { opacity: 1; transform: translateY(2px) scale(1.01); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
       @keyframes league-trophy-pop { 0% { transform: scale(.4) rotate(-14deg); } 55% { transform: scale(1.35) rotate(8deg); } 100% { transform: scale(1) rotate(0deg); } }
-      .league-joined-banner { position: relative; display: flex; align-items: center; gap: 12px; background: var(--good-bg); border: 1.5px solid var(--good); border-radius: 16px; padding: 14px 16px; margin: 0 0 14px; animation: league-joined-drop .6s cubic-bezier(.22,1,.36,1) both; }
-      .league-joined-banner .past-page-title { margin: 0; }
-      .league-joined-tick { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--good); color: #fff; font-size: 19px; font-weight: 800; display: flex; align-items: center; justify-content: center; animation: league-tick-pop .65s cubic-bezier(.34,1.45,.64,1) .22s both; }
-      @keyframes league-joined-drop { 0% { opacity: 0; transform: translateY(-18px) scale(.98); } 60% { opacity: 1; transform: translateY(2px) scale(1.01); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
-      @keyframes league-tick-pop { 0% { transform: scale(.3); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
-      .league-joined-sparks { position: absolute; left: 31px; top: 50%; width: 0; height: 0; pointer-events: none; }
-      .league-joined-sparks i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0; animation: league-spark .8s ease-out .3s both; }
-      .league-joined-sparks i:nth-child(2n) { background: var(--good); }
-      .league-joined-sparks i:nth-child(3n) { background: var(--yellow); }
-      .league-joined-sparks i:nth-child(4n) { background: var(--dot-orange); }
-      @keyframes league-spark { 0% { opacity: 0; transform: translate(0,0) scale(.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(1); } }
+      .league-joined-banner { position: relative; display: flex; gap: 9px; background: var(--good-bg); border: 1.5px solid var(--good-dark); border-radius: 14px; padding: 13px 15px; margin: 14px 0 18px; font-size: 14.5px; line-height: 1.5; color: var(--ink); animation: league-joined-drop .5s cubic-bezier(.22,.8,.32,1) both; }
+      .league-joined-banner p { margin: 0; flex: 1 1 0; min-width: 0; }
+      .league-joined-tick { flex: none; margin-top: 2px; color: var(--good-dark); line-height: 0; }
+      .league-joined-tick svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform-origin: center; animation: league-tick-pop .55s cubic-bezier(.22,.8,.32,1) .12s both; }
+      @keyframes league-joined-drop { 0% { opacity: 0; transform: translateY(-10px) scale(.985); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+      @keyframes league-tick-pop { 0% { transform: scale(0) rotate(-14deg); } 55% { transform: scale(1.3) rotate(4deg); } 100% { transform: scale(1) rotate(0deg); } }
+      .league-joined-sparks i { position: absolute; left: 27px; top: 24px; width: 7px; height: 7px; border-radius: 50%; pointer-events: none; z-index: 2; animation: league-spark .7s ease-out both; }
+      @keyframes league-spark { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(.35); } }
+      .league-joined-card { animation: league-fade-up .5s ease both .22s; }
+      .league-joined-card + .league-joined-card { animation-delay: .34s; }
+      @keyframes league-fade-up { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+      .league-next-rules { margin: 0; padding-left: 20px; font-size: 14.5px; line-height: 1.6; color: var(--ink-soft); }
+      .league-next-rules li { margin-bottom: 8px; }
+      .league-next-rules b { color: var(--ink); }
+      .league-share-card { background: #fdf6e3; border: 2px dashed #d9c491; border-radius: 16px; padding: 16px; margin: 0 0 18px; font-family: var(--mono); font-size: 14px; line-height: 1.7; text-align: center; overflow-wrap: anywhere; }
+      .league-share-card b { display: block; font-family: var(--sans); font-size: 15px; color: var(--accent-ink); }
+      .league-share-card span { display: block; font-family: var(--sans); font-size: 12px; color: var(--ink-soft); }
+      .league-list-card { animation: league-fade-up .45s cubic-bezier(.22,.8,.32,1) both; }
+      .league-board-summary { margin: 0 0 12px; }
+      .league-board-gap { color: var(--ink-faint); text-align: center; font-size: 13px; padding: 8px 0; }
+      .league-exp-banner { display: flex; gap: 9px; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 14px; padding: 13px 15px; margin: 14px 0 18px; font-size: 14.5px; line-height: 1.5; }
+      .league-exp-banner p { margin: 0; flex: 1; }
       .league-home-reveal { animation: league-home-lift .65s cubic-bezier(.22,1,.36,1) both; transform-origin: top center; }
       @keyframes league-home-lift { 0% { opacity: 0; transform: translateY(18px) scale(.985); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
       #leagueExpStatus.league-exp-status-on { color: var(--good-dark); font-weight: 700; animation: league-exp-status-in .5s cubic-bezier(.22,1,.36,1) both; }
       @keyframes league-exp-status-in { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
       @media (prefers-reduced-motion: reduce) {
         .league-move-anim, .league-winner-anim, .league-winner-anim .league-winner-trophy,
-        .league-joined-banner, .league-joined-tick, .league-joined-sparks i,
+        .league-joined-banner, .league-joined-tick svg, .league-joined-sparks i, .league-joined-card, .league-list-card,
         .league-home-reveal, #leagueExpStatus.league-exp-status-on { animation: none; }
         .league-joined-sparks { display: none; }
       }
@@ -2856,6 +2867,7 @@
         <h2 class="exp-title">Experimental features</h2>
         <p class="exp-sub">New ideas we're testing. Try one, play a puzzle, see what you think — and turn it off any time.</p>
         <div class="exp-intro-card"><b>All off by default.</b> Nothing here changes your scores, your rank or your streak. Your choices are <b>saved on this device only</b>.</div>
+        <div class="league-exp-banner"><p><b>Testers only.</b> Leagues are being tried out with a small group first.</p></div>
         <div id="expNotAvailable" hidden>
           <p class="hint-box">Experimental features aren&rsquo;t available on this device yet — they&rsquo;re being tried out with a small group first.</p>
         </div>
@@ -2882,6 +2894,7 @@
               </label>
             </div>
           </div>
+          <div class="card"><p class="card-tag">What to check before it goes public</p><ul class="league-next-rules"><li>Invite link join and nickname.</li><li>Points freeze at midnight SGT.</li><li>Normal daily only — Flip doesn&rsquo;t count.</li><li>Singapore League and creator-only Rematch.</li></ul></div>
           <div class="exp-more">
             <b>More experiments will appear here.</b>
             <p>New ideas will be added to this page as they are ready to try.</p>
@@ -7016,7 +7029,7 @@
                    delay: +el.getAttribute("data-league-delay") || 0 };
         });
         items.forEach(function (it) { it.el.textContent = it.prefix + "0 pts"; });
-        var start = null, DURATION = 750;
+        var start = null, DURATION = 650;
         var tick = function (now) {
           if (start === null) start = now;
           var done = true;
@@ -7190,6 +7203,7 @@
         $("leagueBackLabel").textContent = backLabel || "Home";
         leagueBackFn = backFn || null;
         var backBtn = $("leagueBackBtn");
+        if (backBtn) backBtn.onclick = null;
         if (backBtn) backBtn.setAttribute("href",
           backHref || (backLabel === "Your leagues" ? "#leagues" : "#home"));
         show("league");
@@ -7254,11 +7268,14 @@
       function leagueOpenList() {
         var render = function () {
           var leagues = (leagueMine && leagueMine.leagues) || [];
+          var active = leagues.filter(function (l) { return l.status !== "finished"; }).length;
+          var finished = leagues.length - active;
           var html = '<h2 class="past-page-title">Your leagues</h2>' +
-            '<p class="past-page-sub">Ending soonest first. Leagues count the <b>normal daily only</b> — Flip doesn&rsquo;t count.</p>';
+            '<p class="past-page-sub">' + active + " active" + (finished ? " · " + finished + " finished" : "") +
+            '. Same score in every league. Leagues count the <b>normal daily only</b> — Flip doesn&rsquo;t count.</p>';
           if (!leagues.length) html += '<p class="league-status">You are not in any leagues yet.</p>';
-          html += leagues.map(function (l) {
-            return '<div class="card">' + leagueEntryHtml(l) + "</div>";
+          html += leagues.map(function (l, i) {
+            return '<div class="card league-list-card" style="animation-delay:' + (i * 70) + 'ms">' + leagueEntryHtml(l) + "</div>";
           }).join("");
           html += '<div class="league-actions"><a class="btn primary block" id="leagueListCreate" href="#create-league">Create a league</a></div>';
           leagueShow(html, "Home", null);
@@ -7340,8 +7357,8 @@
 
       function leagueShareButtonsHtml() {
         return '<div class="league-actions">' +
-          '<button class="btn primary block" type="button" id="leagueCopyInvite">Copy invite link</button>' +
-          '<button class="btn block btn-past" type="button" id="leagueShareInvite">Share invite</button></div>' +
+          '<button class="btn block" type="button" id="leagueCopyInvite">Copy invite link</button>' +
+          '<button class="btn primary block" type="button" id="leagueShareInvite">Share invite</button></div>' +
           '<p class="league-status" id="leagueShareStatus" role="status" style="margin-top:10px"></p>';
       }
       function leagueWireShare(code) {
@@ -7365,16 +7382,48 @@
           } else copy();
         });
       }
+      function leagueBannerHtml(inner) {
+        var cols = ["#1a9e4b","#e9b949","#1e63c8","#1a9e4b","#e9b949","#0e7a34","#e8710a"];
+        var vec = [[-20,-16],[16,-22],[30,-6],[-30,2],[8,-30],[-10,-28],[24,12]];
+        var sparks = vec.map(function (d, i) {
+          return '<i style="--sx:' + d[0] + 'px;--sy:' + d[1] + 'px;background:' + cols[i] +
+            ';animation-delay:' + (i * 18) + 'ms"></i>';
+        }).join("");
+        return '<div class="league-joined-banner"><span class="league-joined-tick" aria-hidden="true">' +
+          '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><p>' + inner + "</p>" +
+          '<span class="league-joined-sparks" aria-hidden="true">' + sparks + "</span></div>";
+      }
+      function leagueTodayCardHtml(viewHref, viewLabel) {
+        var date = currentPuzzle && currentPuzzle.date ? leagueFmtDate(currentPuzzle.date) : "";
+        return '<div class="card league-joined-card"><p class="card-tag">Today&rsquo;s puzzle' +
+          (date ? " · " + esc(date) : "") + '</p><p class="pair"><span class="pair-start-lab">Start at</span>' +
+          '<span class="from">' + esc(currentPuzzle.start) + '</span><span class="pair-finish-lab">Finish at</span>' +
+          '<span class="finish-word-card">' + esc(currentPuzzle.end) + "</span></p>" +
+          '<div class="league-actions" style="margin-top:0"><button class="btn primary block" type="button" id="leaguePlayToday">' +
+          '<svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play today&rsquo;s puzzle</button>' +
+          (viewHref ? '<a class="btn block" id="leagueJoinedView" href="' + viewHref + '">' + esc(viewLabel) + "</a>" : "") +
+          "</div></div>";
+      }
+      function leagueWirePlayToday() {
+        var b = $("leaguePlayToday");
+        if (b) b.addEventListener("click", playDailyRace);
+      }
       function leagueShowInvite(league, code, heading) {
         leagueReplaceHash("#league/" + encodeURIComponent(league.id));
-        var html = '<h2 class="past-page-title">' + esc(heading || "Invite your league") + "</h2>" +
+        var nick = league.myNickname || leagueSavedNickname();
+        var html = '<h2 class="past-page-title">Invite your friends</h2>' +
           '<p class="past-page-sub"><b>' + esc(league.name) + "</b> is ready. Anyone with this link can join — they just pick a nickname. No account, no sign-up.</p>" +
-          '<div class="card"><div class="league-card-head"><span class="league-name">' + esc(league.name) + "</span>" +
-          leagueDaysPill(league) + '</div><p class="league-meta">' + leagueMetaLine(league) + "</p>" +
-          '<div class="league-invite-box">' + esc(leagueInviteUrl(code)) + "</div>" +
+          leagueBannerHtml("<b>League created.</b> " + league.durationDays + " days · " +
+            esc(leagueFmtDate(league.startsOn)) + " – " + esc(leagueFmtDate(league.endsOn)) +
+            ". You&rsquo;re the first member — your score today already counts.") +
+          '<div class="league-share-card league-joined-card"><b>' + esc(leagueInviteUrl(code)) + "</b>" +
+          "<span>Late joiners are welcome any time; they start on 0 points. Normal daily only — Flip doesn&rsquo;t count.</span></div>" +
           leagueShareButtonsHtml() +
-          '<p class="league-status" style="margin-top:12px">Late joiners are welcome any time; they start on 0 points. Normal daily only — Flip doesn&rsquo;t count.</p></div>' +
-          '<div class="league-actions"><a class="btn primary block" id="leagueInviteView" href="#league/' + encodeURIComponent(league.id) + '">View league</a></div>';
+          '<div class="card league-joined-card"><p class="card-tag">Members</p><div class="rank-row you">' +
+          '<span class="rank-pos">—</span><span class="league-row-main"><span class="league-row-name">' + esc(nick) +
+          '</span><span class="league-row-sub">League creator</span></span><span class="rank-you-tag">YOU</span></div></div>' +
+          '<div class="league-actions"><a class="btn primary block" id="leagueInviteView" href="#league/' + encodeURIComponent(league.id) + '">View league</a>' +
+          '<a class="btn block" href="#home">Done — back to Home</a></div>';
         leagueShow(html, "Home", null);
         leagueWireShare(code);
         leagueWireViewAnchor("leagueInviteView", league.id);
@@ -7382,23 +7431,53 @@
 
       function leagueShowJoined(league, isSg) {
         leagueReplaceHash("#league/" + encodeURIComponent(league.id));
-        var sparks = [[-34,-26],[30,-30],[44,4],[26,30],[-28,28],[-46,2],[-14,-38],[12,40]].map(function (d) {
-          return '<i style="--sx:' + d[0] + 'px;--sy:' + d[1] + 'px"></i>';
-        }).join("");
-        var html = '<div class="league-joined-banner"><span class="league-joined-tick" aria-hidden="true">✓</span>' +
-          '<h2 class="past-page-title">You&rsquo;re in!</h2>' +
-          '<span class="league-joined-sparks" aria-hidden="true">' + sparks + "</span></div>" +
-          '<p class="past-page-sub">Welcome to <b>' + esc(league.name) + "</b>" +
-          (league.myNickname ? ", " + esc(league.myNickname) : "") +
-          ". Play the <b>normal daily puzzle</b> each day — Flip doesn&rsquo;t count — and your points add up.</p>" +
-          '<div class="card"><div class="league-card-head"><span class="league-name">' + esc(league.name) + "</span>" +
-          leagueDaysPill(league) + '</div><p class="league-meta">' + leagueMetaLine(league) + "</p></div>" +
-          '<div class="league-actions"><a class="btn primary block" id="leagueJoinedView" href="#league/' + encodeURIComponent(league.id) + '">View league</a>' +
-          '<a class="btn block btn-past" id="leagueJoinedHome" href="#home">Home</a></div>';
+        var nick = league.myNickname || leagueSavedNickname();
+        var banner = "<b>You&rsquo;re in!</b> You joined " +
+          (isSg ? "the <b>Singapore League</b>" : "<b>" + esc(league.name) + "</b>") +
+          " as <b>" + esc(nick) + "</b>. You start on <b>0 points</b> — today is your first scoring day.";
+        var bullets = isSg
+          ? "<li><b>Play today&rsquo;s normal daily puzzle as usual</b> — your clicks, hints and time are your score for the day, here and in every other league you&rsquo;re in. Flip doesn&rsquo;t count.</li>" +
+            "<li>At <b>midnight SGT</b> the day&rsquo;s points freeze. The round ends <b>" + esc(leagueFmtDate(league.endsOn)) +
+            "</b>: the table freezes and a <b>winner is declared</b>, then a new 30-day round starts the next day.</li>" +
+            "<li>The league now lives with your others, under <b>All your leagues</b> — and on Home itself whenever it&rsquo;s one of your two leagues ending soonest.</li>"
+          : "<li><b>Play today&rsquo;s normal daily puzzle as usual</b> — your clicks, hints and time are your score for the day. Flip doesn&rsquo;t count.</li>" +
+            "<li>At <b>midnight SGT</b> the day&rsquo;s league points freeze: 1st of the players who played gets the most points, last gets 1, and anyone who didn&rsquo;t play gets 0.</li>" +
+            "<li>Check the <b>league board on Home</b> any time to see the overall table and today&rsquo;s live ranking.</li>";
+        var html = leagueBannerHtml(banner) +
+          '<div class="card league-joined-card"><p class="card-tag">What happens next</p>' +
+          '<ul class="league-next-rules">' + bullets + "</ul></div>" +
+          leagueTodayCardHtml("#league/" + encodeURIComponent(league.id),
+            isSg ? "View Singapore league" : "View league");
         leagueShow(html, "Home", null);
+        leagueWirePlayToday();
         leagueWireViewAnchor("leagueJoinedView", league.id);
       }
 
+      function leagueShowRematch(league, already) {
+        leagueReplaceHash("#league/" + encodeURIComponent(league.id));
+        var render = function (rows) {
+          var html = '<h2 class="past-page-title">' + esc(league.name) + " — rematch</h2>" +
+            leagueBannerHtml("<b>Rematch " + (already ? "already " : "") + "created.</b> A new <b>" + esc(league.name) +
+              "</b> starts tomorrow — same name, same " + league.durationDays +
+              " days, same " + (league.memberCount || rows.length) + " members, everyone back on <b>0 points</b>.") +
+            '<div class="card league-joined-card"><p class="card-tag">New league</p>' +
+            '<div class="league-card-head"><span class="league-name">' + esc(league.name) + "</span>" + leagueDaysPill(league) + "</div>" +
+            '<p class="league-meta">Starts ' + esc(leagueFmtDate(league.startsOn)) + " · final puzzle " + esc(leagueFmtDate(league.endsOn)) + "</p>" +
+            rows.map(function (r) {
+              return '<div class="rank-row' + (r.isMe ? " you" : "") + '"><span class="rank-pos">—</span>' +
+                '<span class="league-row-main"><span class="league-row-name">' + esc(r.nickname) +
+                (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + '</span></span><span class="league-points">0 pts</span></div>';
+            }).join("") +
+            '<p class="league-status" style="margin-top:12px">Nicknames are kept. The finished league stays frozen in your archive.</p></div>' +
+            '<div class="league-actions"><a class="btn primary block" href="#leagues">View your leagues</a>' +
+            '<a class="btn block" href="#home">Back to Home</a></div>';
+          leagueShow(html, "Your leagues", null, "#leagues");
+        };
+        leagueShow(leagueLoadingHtml("Loading rematch"), "Your leagues", null, "#leagues");
+        leagueApi("/league/board?id=" + encodeURIComponent(league.id) + "&deviceId=" + encodeURIComponent(getDeviceId()))
+          .then(function (d) { render(d.overall || []); })
+          .catch(function () { render([]); });
+      }
       function leagueOpenJoin(code) {
         leagueShow('<h2 class="past-page-title">League invite</h2>' + leagueLoadingHtml("Loading invite"), "Home", null);
         leagueApi("/league/invite?code=" + encodeURIComponent(code)).then(function (d) {
@@ -7409,36 +7488,50 @@
               ". Ask the creator to start a rematch.</p>", "Home", null);
             return;
           }
-          var html = '<h1><span class="hl-bold">You&rsquo;ve been invited to a league</span><br />' +
-            '<span class="thin">Same daily puzzle — now with bragging rights.</span></h1>' +
-            '<p class="lede">Play <b>today&rsquo;s normal daily</b> as usual — <b>Flip doesn&rsquo;t count</b> — and your score is ranked against the league each day. Points add up.</p>' +
-            '<div class="card"><div class="league-card-head"><span class="league-name">' + esc(l.name) + "</span>" +
-            leagueDaysPill(l) + '</div><p class="league-meta">' + leagueMetaLine(l) + "</p>" +
-            leagueNicknameField("leagueJoinNick") +
-            '<div id="leagueJoinError"></div>' +
-            '<button class="btn primary block" type="button" id="leagueJoinBtn">Join league</button></div>' +
-            leagueRulesHtml();
-          leagueShow(html, "Home", null);
-          $("leagueJoinBtn").addEventListener("click", function () {
-            var btn = this;
-            var nick = $("leagueJoinNick").value.trim().replace(/\s+/g, " ");
-            var problem = leagueValidateNickname(nick);
-            if (problem) { $("leagueJoinError").innerHTML = leagueErrorHtml(new Error(problem)); return; }
-            $("leagueJoinError").innerHTML = "";
-            leagueSetBusy(btn, true, "Joining…");
-            leagueApi("/league/join", { method: "POST", body: { deviceId: getDeviceId(), code: code, nickname: nick } })
-              .then(function (res) {
-                leagueRememberNickname(nick);
-                leagueMarkMember();
-                leagueRememberInvite(res.league.id, code);
-                leagueMine = null;
-                leagueShowJoined(res.league, false);
-                refreshLeagueHome();
-              }).catch(function (err) {
-                leagueSetBusy(btn, false);
-                $("leagueJoinError").innerHTML = leagueErrorHtml(err);
-              });
-          });
+          var showLanding = function () {
+            var html = '<h1><span class="hl-bold">You&rsquo;ve been invited to a league</span><br />' +
+              '<span class="thin">Same daily puzzle — now with bragging rights.</span></h1>' +
+              '<p class="lede">Play <b>today&rsquo;s normal daily</b> as usual — <b>Flip doesn&rsquo;t count</b> — and your score is ranked against the league each day. Points add up.</p>' +
+              '<div class="card"><p class="card-tag">League invite</p><div class="league-card-head"><span class="league-name">' + esc(l.name) + "</span>" +
+              leagueDaysPill(l) + '</div><p class="league-meta">' + leagueMetaLine(l) + "</p>" +
+              '<p class="blurb">Late joiners start on <b>0 points</b> — today is your first scoring day.</p>' +
+              '<button class="btn primary block" type="button" id="leagueJoinStart">Join this league</button></div>' +
+              leagueTodayCardHtml(null, null);
+            leagueShow(html, "Home", null);
+            leagueWirePlayToday();
+            $("leagueJoinStart").addEventListener("click", showNickname);
+          };
+          var showNickname = function () {
+            var html = '<h2 class="past-page-title">Pick a nickname</h2>' +
+              '<p class="past-page-sub">Shown on the <b>' + esc(l.name) + '</b> board only. No account, no sign-up.</p>' +
+              '<div class="card">' + leagueNicknameField("leagueJoinNick") +
+              '<div id="leagueJoinError"></div>' +
+              '<button class="btn primary block" type="button" id="leagueJoinBtn">Join league</button></div>' +
+              leagueRulesHtml();
+            leagueShow(html, "Back", null, "#join=" + encodeURIComponent(code));
+            $("leagueBackBtn").onclick = function (e) { e.preventDefault(); showLanding(); };
+            $("leagueJoinBtn").addEventListener("click", function () {
+              var btn = this;
+              var nick = $("leagueJoinNick").value.trim().replace(/\s+/g, " ");
+              var problem = leagueValidateNickname(nick);
+              if (problem) { $("leagueJoinError").innerHTML = leagueErrorHtml(new Error(problem)); return; }
+              $("leagueJoinError").innerHTML = "";
+              leagueSetBusy(btn, true, "Joining…");
+              leagueApi("/league/join", { method: "POST", body: { deviceId: getDeviceId(), code: code, nickname: nick } })
+                .then(function (res) {
+                  leagueRememberNickname(nick);
+                  leagueMarkMember();
+                  leagueRememberInvite(res.league.id, code);
+                  leagueMine = null;
+                  leagueShowJoined(res.league, false);
+                  refreshLeagueHome();
+                }).catch(function (err) {
+                  leagueSetBusy(btn, false);
+                  $("leagueJoinError").innerHTML = leagueErrorHtml(err);
+                });
+            });
+          };
+          showLanding();
         }).catch(function (err) {
           leagueShow('<h2 class="past-page-title">League invite</h2>' + leagueErrorHtml(err) +
             '<button class="btn block" type="button" id="leagueJoinRetry">Try again</button>', "Home", null);
@@ -7454,12 +7547,13 @@
             leagueOpenBoard(l.id); return;
           }
           var meta = l ? leagueMetaLine(l) : "30-day round";
-          var html = '<h2 class="past-page-title">Join Singapore League</h2>' +
-            '<p class="past-page-sub">The public monthly league. Same <b>normal daily puzzle</b>, same points — <b>Flip doesn&rsquo;t count</b>. The round always ends, and a winner is declared.</p>' +
-            '<div class="card"><div class="league-card-head"><span class="league-name">Singapore League</span>' +
+          var html = '<h2 class="past-page-title">Join Singapore league</h2>' +
+            '<p class="past-page-sub">The public monthly league — no invite link needed. Same <b>normal daily puzzle</b>, same points — <b>Flip doesn&rsquo;t count</b>. The round always ends, and a winner is declared.</p>' +
+            '<div class="card"><p class="card-tag">Singapore League · This round</p><div class="league-card-head"><span class="league-name">30-day round</span>' +
             '<span class="league-days-left">Public</span></div>' +
-            '<p class="league-meta"><b>30-day round</b> · ' + meta + "</p>" +
-            leagueNicknameField("leagueSgNick") +
+            '<p class="league-meta">' + meta + "</p>" +
+            '<p class="blurb">Late joiners start on <b>0 points</b>.</p></div>' +
+            '<div class="card">' + leagueNicknameField("leagueSgNick") +
             '<div id="leagueSgError"></div>' +
             '<button class="btn primary sg block" type="button" id="leagueSgJoinSubmit">' + SG_FLAG_SVG + "Join Singapore league</button></div>" +
             leagueRulesHtml();
@@ -7586,32 +7680,57 @@
           esc(l.name) + "</h2>" + leagueDaysPill(l) + "</div>" +
           '<p class="past-page-sub">' + leagueMetaLine(l) +
           ". Normal daily only — Flip doesn&rsquo;t count.</p>";
+        var meRow = (d.overall || []).filter(function (r) { return r.isMe; })[0];
         if (l.status === "finished" && l.winner) {
-          html += '<div class="league-winner' + (leagueWinnerArmed ? " league-winner-anim" : "") +
-            '"><span><span class="league-winner-trophy" aria-hidden="true">🏆</span> Winner</span><b>' + esc(l.winner.nickname) +
-            "</b><span>" + l.winner.points + " pts · final standings</span></div>";
+          html += '<div class="rank-card rank-card-first rank-card-static league-board-summary' +
+            (leagueWinnerArmed ? " league-winner-anim" : "") + '">' +
+            '<span class="rank-trophy league-winner-trophy" aria-hidden="true">🏆</span>' +
+            '<span class="rank-card-main"><span class="rank-big">' + esc(l.winner.nickname) + " wins the league</span>" +
+            '<span class="rank-sub">' + l.winner.points + " pts" +
+            (meRow ? " · you finished #" + meRow.rank + " with " + meRow.points + " pts" : "") +
+            "</span></span></div>";
           leagueWinnerArmed = false;
+        } else if (meRow && l.status !== "upcoming") {
+          html += '<div class="rank-card rank-card-static league-board-summary' +
+            (meRow.rank === 1 ? " rank-card-first" : "") + '"><span class="rank-card-main">' +
+            '<span class="rank-big">You&rsquo;re <span class="rank-num-big">#' + meRow.rank + "</span> of " +
+            (l.memberCount || (d.overall || []).length) + " · " + meRow.points + " pts</span>" +
+            '<span class="rank-sub">' + esc(meRow.nickname) + " · today&rsquo;s points are provisional until midnight SGT</span></span></div>";
         }
         if (l.status === "upcoming") {
           html += '<div class="duration-summary">This league <b>' + esc(leagueDayLabel(l).toLowerCase()) +
             " (" + esc(leagueFmtDate(l.startsOn)) + ")</b>. Everyone starts on 0 points.</div>";
         }
-        html += '<div class="league-tabs" role="group" aria-label="League board">' +
+        var showTabs = l.kind !== "singapore" && l.status !== "finished";
+        if (!showTabs) leagueBoardTab = "overall";
+        if (showTabs) html += '<div class="league-tabs" role="group" aria-label="League board">' +
           '<button type="button" data-league-tab="overall" aria-pressed="' + (leagueBoardTab === "overall") + '">Overall</button>' +
           '<button type="button" data-league-tab="today" aria-pressed="' + (leagueBoardTab === "today") + '">Today</button></div>';
         if (leagueBoardTab === "overall") {
-          html += '<div class="rank-list-card">' + (d.overall || []).map(function (r, idx, arr) {
+          var overallRows = d.overall || [];
+          var sgGap = 0;
+          if (l.kind === "singapore" && overallRows.length > 6) {
+            var meIdx = overallRows.findIndex(function (r) { return r.isMe; });
+            if (meIdx > 5) { sgGap = meIdx - 5; overallRows = overallRows.slice(0, 5).concat([overallRows[meIdx]]); }
+            else overallRows = overallRows.slice(0, 6);
+          }
+          html += '<div class="rank-list-card">' + overallRows.map(function (r, idx, arr) {
             var delay = animate ? leagueRowDelay(idx, arr.length) : null;
-            return '<div class="rank-row cc-item' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '" data-cc' + (r.isMe ? " data-cc-you" : "") + '>' +
+            return (sgGap && idx === 5 ? '<div class="league-board-gap">··· ' + sgGap + " players between</div>" : "") +
+              '<div class="rank-row cc-item' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '" data-cc' + (r.isMe ? " data-cc-you" : "") + '>' +
               '<span class="rank-pos">#' + r.rank + '</span>' +
               '<span class="league-row-main"><span class="league-row-name">' + esc(r.nickname) +
               (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
               '<span class="league-row-sub">' + r.daysPlayed + (r.daysPlayed === 1 ? " day" : " days") +
               " played · " + r.wins + (r.wins === 1 ? " win" : " wins") + "</span></span>" +
-              leagueMoveHtml(r.movement, delay) +
+              (l.status === "finished" ? "" : leagueMoveHtml(r.movement, delay)) +
               leaguePointsHtml(r.points, "", delay) + "</div>";
           }).join("") + "</div>" +
-          '<p class="league-status">Movement is versus yesterday. Today&rsquo;s points are provisional until midnight.</p>';
+          (l.status === "finished"
+            ? '<p class="league-status">Final standings are frozen. Missed days scored 0.</p>'
+            : l.kind === "singapore"
+              ? '<p class="league-status">Top 5 plus you. Movement is versus yesterday.</p>'
+              : '<p class="league-status">Movement is versus yesterday. Today&rsquo;s points are provisional until midnight.</p>');
         } else {
           var entries = (d.today && d.today.entries) || [];
           if (l.status === "upcoming") {
@@ -7638,6 +7757,10 @@
             html += '<p class="league-status">Today is provisional — points freeze at midnight.</p>';
           }
         }
+        if (l.kind === "singapore" && l.status === "active") {
+          html += '<div class="league-actions"><button class="btn primary block" type="button" id="leaguePlayToday">' +
+            '<svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play today&rsquo;s puzzle</button></div>';
+        }
         var inviteCode = leagueKnownInvite(l.id);
         if (l.kind === "friends" && l.status !== "finished" && inviteCode) {
           html += '<div class="card"><p class="card-tag">Invite</p>' +
@@ -7645,14 +7768,19 @@
             leagueShareButtonsHtml() + "</div>";
         }
         if (l.status === "finished" && l.kind === "friends" && leagueIsCreatorLocal(l.id)) {
-          html += '<div class="card"><p class="card-tag">Rematch</p>' +
-            '<p class="league-status">Start a new league with the same name, ' + l.durationDays +
-            " days and the same members. Everyone starts on 0, first puzzle tomorrow.</p>" +
+          html += '<div class="card"><p class="card-tag">You created this league</p>' +
+            '<p class="league-status">Rematch: same name, ' + l.durationDays +
+            " days, same members, everyone back on 0. First puzzle tomorrow. Only you can start it.</p>" +
             '<div id="leagueRematchError"></div>' +
             '<button class="btn primary block" type="button" id="leagueRematchBtn">Start rematch</button></div>';
         }
+        if (l.status === "finished") {
+          html += '<div class="league-actions"><a class="btn primary block" href="#create-league">Start a new league</a>' +
+            '<a class="btn block" href="#home">Back to Home</a></div>';
+        }
         leagueShow(html, leagueBoardBack ? leagueBoardBack.label : "Home",
           null, leagueBoardBack ? leagueBoardBack.href : "#home");
+        leagueWirePlayToday();
         var tabs = $("leagueBody").querySelectorAll("[data-league-tab]");
         for (var i = 0; i < tabs.length; i++) {
           tabs[i].addEventListener("click", function () {
@@ -7674,8 +7802,7 @@
               leagueRememberInvite(res.league.id, res.inviteCode);
               leagueRememberCreator(res.league.id);
               leagueMine = null;
-              leagueShowInvite(res.league, res.inviteCode,
-                res.alreadyRematched ? "Rematch already started" : "Rematch started");
+              leagueShowRematch(res.league, res.alreadyRematched);
               refreshLeagueHome();
             }).catch(function (err) {
               leagueSetBusy(btn, false);
