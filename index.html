@@ -7442,6 +7442,18 @@
       }
 
       /* ---------- Home card ---------- */
+      /* Singapore League is pinned on Home; up to two friends
+         leagues (ending soonest) sit alongside it. */
+      function leagueHomeEntries() {
+        var leagues = (leagueMine && leagueMine.leagues) || [];
+        var sg = leagues.filter(function (l) {
+          return l.kind === "singapore" && l.status !== "finished";
+        })[0] || null;
+        var friends = leagues.filter(function (l) {
+          return l.kind !== "singapore" && l.status !== "finished";
+        }).slice(0, 2);
+        return (sg ? [sg] : []).concat(friends);
+      }
       function refreshLeagueHome() {
         var card = $("leagueHomeCard");
         if (!card) return;
@@ -7456,8 +7468,9 @@
         var sgP = leagueApi("/league/singapore?deviceId=" + deviceId).then(function (d) { leagueSg = d; return d; })
           .catch(function () { return null; });
         mineP.then(function () { return sgP; }).then(function () {
-          // Movement for the (max 2) home leagues, from their boards.
-          var home = (leagueMine.homeLeagues || []).slice(0, 2);
+          // Movement for the pinned Singapore League + (max 2)
+          // friends leagues on Home, from their boards.
+          var home = leagueHomeEntries();
           return Promise.all(home.map(function (l) {
             return leagueApi("/league/board?id=" + encodeURIComponent(l.id) + "&deviceId=" + deviceId)
               .then(function (b) {
@@ -7489,24 +7502,18 @@
       function renderLeagueHome() {
         var body = $("leagueHomeBody");
         if (!body || !leagueMine) return;
-        var home = (leagueMine.homeLeagues || []).slice(0, 2);
+        var home = leagueHomeEntries();
         var html = home.map(leagueEntryHtml).join("");
         if (leagueSg && leagueSg.league && !leagueSg.joined) {
           var sg = leagueSg.league;
-          html += '<div class="home-league-entry">' +
+          html = '<div class="home-league-entry">' +
             '<div class="league-card-head"><span class="league-name">Singapore League</span>' +
             '<span class="league-days-left">Public</span></div>' +
             '<p class="league-meta"><b>30-day round</b> · ' + esc(leagueDayLabel(sg)) +
             " · Ends " + esc(leagueFmtDate(sg.endsOn)) +
             (typeof sg.memberCount === "number" ? " · " + sg.memberCount + " players" : "") + "</p>" +
             '<p class="blurb" style="margin-bottom:12px">The public monthly league — everyone in, one big table, same normal daily puzzle and same points. Flip doesn&rsquo;t count. The round always ends, and a winner is declared.</p>' +
-            '<a class="btn primary sg block" id="leagueSgJoinBtn" href="#singapore-league">' + SG_FLAG_SVG + "Join Singapore league</a></div>";
-        } else if (leagueSg && leagueSg.joined && leagueSg.league &&
-                   !home.some(function (l) { return l.id === leagueSg.league.id; })) {
-          html += '<div class="home-league-entry"><p class="league-meta" style="margin:0">' +
-            '<b style="color:var(--good-dark)">You&rsquo;re in the Singapore League</b> · Ends ' +
-            esc(leagueFmtDate(leagueSg.league.endsOn)) +
-            " — find it under All your leagues. Home shows your two leagues ending soonest.</p></div>";
+            '<a class="btn primary sg block" id="leagueSgJoinBtn" href="#singapore-league">' + SG_FLAG_SVG + "Join Singapore league</a></div>" + html;
         }
         if (!home.length && !(leagueSg && !leagueSg.joined)) {
           html = '<p class="league-status">No leagues yet. Create one for your friends, or join the Singapore League. ' +
@@ -7950,7 +7957,7 @@
           ? "<li><b>Play today&rsquo;s normal daily puzzle as usual</b> — your clicks, hints and time are your score for the day, here and in every other league you&rsquo;re in. Flip doesn&rsquo;t count.</li>" +
             "<li>At <b>midnight SGT</b> the day&rsquo;s points freeze. The round ends <b>" + esc(leagueFmtDate(league.endsOn)) +
             "</b>: the table freezes and a <b>winner is declared</b>, then a new 30-day round starts the next day.</li>" +
-            "<li>The league now lives with your others, under <b>All your leagues</b> — and on Home itself whenever it&rsquo;s one of your two leagues ending soonest.</li>"
+            "<li>The Singapore League is pinned on <b>Home</b>, alongside up to two of your friends leagues.</li>"
           : "<li><b>Play today&rsquo;s normal daily puzzle as usual</b> — your clicks, hints and time are your score for the day. Flip doesn&rsquo;t count.</li>" +
             "<li>At <b>midnight SGT</b> the day&rsquo;s league points freeze: 1st of the players who played gets the most points, last gets 1, and anyone who didn&rsquo;t play gets 0.</li>" +
             "<li>Check the <b>league board on Home</b> any time to see the overall table and today&rsquo;s live ranking.</li>";

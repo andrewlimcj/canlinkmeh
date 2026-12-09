@@ -1288,7 +1288,8 @@ export default {
           rateLimitRecord(rl.key, 3600000);
           return json({ ok: true, league: await leagueSummary(env, league, deviceId, today) });
         }
-        // GET /league/mine?deviceId= — all leagues + homeLeagues (max 2
+        // GET /league/mine?deviceId= — all leagues + homeLeagues
+        // (Singapore League pinned first, plus max 2 friends leagues
         // active/upcoming ending soonest).
         if (request.method === "GET" && url.pathname === "/league/mine") {
           const deviceId = (url.searchParams.get("deviceId") || "").trim();
@@ -1302,7 +1303,9 @@ export default {
           const order = { active: 0, upcoming: 1, finished: 2 };
           summaries.sort((a, b) => order[a.status] - order[b.status] ||
             (a.status === "finished" ? b.endsOn.localeCompare(a.endsOn) : a.endsOn.localeCompare(b.endsOn)));
-          const homeLeagues = summaries.filter(s => s.status !== "finished").slice(0, 2);
+          const sgHome = summaries.filter(s => s.kind === "singapore" && s.status !== "finished").slice(0, 1);
+          const friendsHome = summaries.filter(s => s.kind !== "singapore" && s.status !== "finished").slice(0, 2);
+          const homeLeagues = sgHome.concat(friendsHome);
           return json({ leagues: summaries, homeLeagues });
         }
         // GET /league/board?id=&deviceId= — members only. Overall is

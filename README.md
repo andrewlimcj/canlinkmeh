@@ -205,7 +205,7 @@ Launched publicly 9 December 2026. **Normal daily only — Flip does not count**
 - Late joining is allowed and starts at 0. A normal daily played before or after joining on the join day counts; scores before the join date do not.
 - **Overall excludes today** (standings/points/movement frozen through yesterday; Day 1 Overall is all zero). Board rows show days played only. The Today tab shows provisional points, with a prominent “Today is provisional — points freeze at midnight.” note and a “Not played yet today” divider. Completed days freeze into `league_daily_points`.
 - Movement versus the previous completed day: green ▲, red ▼, grey —, NEW for brand-new joiners. The points-added animation replays on every Overall visit that day.
-- Home shows at most 2 leagues, ending soonest first, plus “All your leagues · N” and “Create a league”. There is no join-with-a-link button.
+- Home always shows the Singapore League card pinned first (join card if not a member), plus at most 2 friends leagues ending soonest, “All your leagues · N” and “Create a league”. There is no join-with-a-link button.
 - Finished leagues freeze standings, declare a winner, and become archives. Only the creator sees Rematch (same name/duration/members, everyone back to 0, starts next day).
 - Leave league has double confirmation; leaving deletes membership and frozen points, and rejoining starts clean.
 - Hash routes: `#leagues`, `#create-league`, `#singapore-league`, `#league/<id>`, `#join=CODE`.
@@ -255,7 +255,7 @@ GET  /league/invite?code=   -> invite preview (joined flag if deviceId is a memb
 POST /league/join           -> join by invite code
 GET  /league/singapore      -> Singapore League status for device
 POST /league/singapore/join -> join Singapore League
-GET  /league/mine           -> my leagues (+ homeLeagues, max 2 ending soonest)
+GET  /league/mine           -> my leagues (+ homeLeagues: Singapore League pinned + max 2 friends leagues ending soonest)
 GET  /league/board          -> Overall/Today board (members only)
 POST /league/rematch        -> creator-only rematch of a finished league
 POST /league/leave          -> leave a league

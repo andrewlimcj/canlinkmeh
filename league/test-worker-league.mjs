@@ -331,5 +331,11 @@ r = await call("GET", "/league/board?id=" + leagueId + "&deviceId=" + DEV_A);
 check("board blocked after leaving", r.status === 403, r);
 r = await call("GET", "/league/mine?deviceId=" + DEV_A);
 check("mine excludes left league", !r.data.leagues.some(l => l.id === leagueId), r.data.leagues.map(l => l.name));
+// Singapore League pinned on Home even with 3+ leagues: SG first,
+// plus max 2 friends leagues (DEV_A is in Second/Third/rematch).
+r = await call("POST", "/league/singapore/join", { body: { deviceId: DEV_A, nickname: "AndrewSG", emoji: "kaya-toast" } });
+check("singapore join for home pin test", r.status === 200, r);
+r = await call("GET", "/league/mine?deviceId=" + DEV_A);
+check("home leagues pin singapore plus max2 friends", r.data.homeLeagues.length === 3 && r.data.homeLeagues[0].kind === "singapore" && r.data.homeLeagues.slice(1).every(l => l.kind !== "singapore"), r.data.homeLeagues.map(l => l.name));
 
 console.log("\nAll " + passed + " checks passed.");
