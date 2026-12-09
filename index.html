@@ -2236,6 +2236,16 @@
       .league-winner { background: var(--good-bg); border: 1.5px solid var(--good); border-radius: 14px; padding: 14px 15px; margin: 0 0 14px; text-align: center; }
       .league-winner b { display: block; font-size: 19px; letter-spacing: -0.01em; }
       .league-winner span { font-size: 13.5px; color: var(--ink-soft); }
+      .league-exp-illus { border: 1px solid var(--divider); background: var(--screen); border-radius: 16px; padding: 12px; margin: 0 0 14px; }
+      .league-exp-mini { max-width: 302px; margin: 0 auto; background: #fff; border: 1px solid #e7dfca; border-radius: 14px; padding: 11px 13px 12px; box-shadow: 0 6px 16px rgba(90, 70, 20, 0.08); }
+      .league-exp-mini-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+      .league-exp-mini-eyebrow { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); }
+      .league-exp-mini-days { background: var(--accent-soft); color: var(--accent-ink); border-radius: 999px; padding: 3px 8px; font-size: 10px; font-weight: 800; line-height: 1.2; }
+      .league-exp-mini-name { font-size: 16.5px; font-weight: 800; line-height: 1.2; margin: 0 0 8px; }
+      .league-exp-mini-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--divider); font-size: 13px; }
+      .league-exp-mini-rank { width: 18px; font-weight: 800; color: var(--ink-faint); }
+      .league-exp-mini-player { flex: 1; min-width: 0; font-weight: 700; }
+      .league-exp-mini-row.you { background: var(--accent-soft); border-radius: 8px; padding-left: 6px; padding-right: 6px; margin-left: -6px; margin-right: -6px; }
       .league-exp-row { display: flex; align-items: center; gap: 14px; }
       .league-exp-main { flex: 1; min-width: 0; }
       .league-exp-main b { display: block; font-size: 16px; }
@@ -2752,6 +2762,15 @@
         </div>
         <div id="expList">
           <div class="card" style="margin-bottom:10px">
+            <div class="league-exp-illus" aria-hidden="true">
+              <div class="league-exp-mini">
+                <div class="league-exp-mini-top"><span class="league-exp-mini-eyebrow">LEAGUE · DAY 5 OF 7</span><span class="league-exp-mini-days">2 days left</span></div>
+                <p class="league-exp-mini-name">Kopitiam Crew</p>
+                <div class="league-exp-mini-row"><span class="league-exp-mini-rank">1</span><span class="league-exp-mini-player">🏆 Mei</span><span class="league-move up">▲1</span><span class="league-points">18 pts</span></div>
+                <div class="league-exp-mini-row you"><span class="league-exp-mini-rank">2</span><span class="league-exp-mini-player">You</span><span class="league-move up">▲2</span><span class="league-points">15 pts</span></div>
+                <div class="league-exp-mini-row"><span class="league-exp-mini-rank">3</span><span class="league-exp-mini-player">Arun</span><span class="league-move down">▼2</span><span class="league-points">12 pts</span></div>
+              </div>
+            </div>
             <div class="league-exp-row">
               <div class="league-exp-main">
                 <b>Leagues</b>
