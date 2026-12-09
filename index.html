@@ -437,21 +437,21 @@
          animates the render only — never the fetch — and plays
          once per board open; repaints while the board stays open
          render settled, and re-opening replays it. */
-      #rankBoardBody .cc-item { opacity: 0; transform: translateY(-14px); }
-      #rankBoardBody .cc-item.cc-in { opacity: 1; transform: translateY(0); transition: opacity 0.55s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
-      #rankBoardBody .cc-item.cc-you-pop { animation: cc-you-pop 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      #rankBoardBody .cc-item, #leagueBody .cc-item { opacity: 0; transform: translateY(-14px); }
+      #rankBoardBody .cc-item.cc-in, #leagueBody .cc-item.cc-in { opacity: 1; transform: translateY(0); transition: opacity 0.55s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+      #rankBoardBody .cc-item.cc-you-pop, #leagueBody .cc-item.cc-you-pop { animation: cc-you-pop 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
       @keyframes cc-you-pop {
         0% { opacity: 0; transform: translateY(-14px) scale(0.97); }
         55% { opacity: 1; transform: translateY(2px) scale(1.02); }
         100% { opacity: 1; transform: translateY(0) scale(1); }
       }
-      #rankBoardBody .cc-you-glow { box-shadow: 0 0 0 4px rgba(30, 99, 200, 0.22); }
-      #rankBoardBody .cc-you-settled { box-shadow: 0 0 0 0 rgba(30, 99, 200, 0); transition: box-shadow 0.85s ease; }
+      #rankBoardBody .cc-you-glow, #leagueBody .cc-you-glow { box-shadow: 0 0 0 4px rgba(30, 99, 200, 0.22); }
+      #rankBoardBody .cc-you-settled, #leagueBody .cc-you-settled { box-shadow: 0 0 0 0 rgba(30, 99, 200, 0); transition: box-shadow 0.85s ease; }
       #rankScreen.is-flip #rankBoardBody .cc-you-glow { box-shadow: 0 0 0 4px rgba(232, 113, 10, 0.22); }
       #rankScreen.is-flip #rankBoardBody .cc-you-settled { box-shadow: 0 0 0 0 rgba(232, 113, 10, 0); }
       @media (prefers-reduced-motion: reduce) {
-        #rankBoardBody .cc-item.cc-in { transition: none; }
-        #rankBoardBody .cc-item.cc-you-pop { animation: none; }
+        #rankBoardBody .cc-item.cc-in, #leagueBody .cc-item.cc-in { transition: none; }
+        #rankBoardBody .cc-item.cc-you-pop, #leagueBody .cc-item.cc-you-pop { animation: none; }
       }
       .rank-snap-note { font-size: 12px; line-height: 1.4; color: var(--ink-soft); }
       .rank-na-pill {
@@ -6399,6 +6399,7 @@
       function show(screen) {
         if (screen !== "finish") cancelFinishRankReveal();
         if (screen !== "rank") cancelRankCascade();
+        if (screen !== "league" && typeof cancelLeagueCascade === "function") cancelLeagueCascade();
         homeScreen.hidden = screen !== "home";
         pastScreen.hidden = screen !== "past";
         if (flipPastScreen) flipPastScreen.hidden = screen !== "flipPast";
@@ -6719,6 +6720,8 @@
       var leagueHomeLoading = false;
       var leagueBoardData = null;
       var leagueBoardTab = "overall";
+      var leagueCascadeArmed = false;
+      var leagueCascade = { playing: false, timers: [] };
       var leagueBackFn = null;
       var leagueBoardBack = null; // {label, fn} when board opened from Your leagues
       var SG_FLAG_SVG = '<svg class="sg-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="1.5" fill="#fff" /><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h21A1.5 1.5 0 0 1 24 1.5V8H0z" fill="#ef3340" /><circle cx="6" cy="4" r="2.6" fill="#fff" /><circle cx="7.1" cy="4" r="2.2" fill="#ef3340" /><g fill="#fff"><circle cx="10.2" cy="2" r=".62" /><circle cx="11.4" cy="3.2" r=".62" /><circle cx="10.9" cy="4.9" r=".62" /><circle cx="9.5" cy="4.9" r=".62" /><circle cx="9" cy="3.2" r=".62" /></g></svg>';
@@ -7236,8 +7239,68 @@
           });
       }
 
+      /* League board cascade: same top-down cc-* animation as the
+         daily ranking board — rows 150ms apart, your row popping
+         with the blue glow, tap to skip, reduced motion settles
+         instantly. Armed only on a fresh board open or an actual
+         Overall/Today tab switch; any other repaint settles. Very
+         large boards (Singapore League) stagger faster so the
+         whole cascade still lands in about two seconds. */
+      function leagueCascadeItems() {
+        var body = $("leagueBody");
+        return body ? Array.prototype.slice.call(body.querySelectorAll("[data-cc]")) : [];
+      }
+      function leagueCascadeClearTimers() {
+        for (var i = 0; i < leagueCascade.timers.length; i++) clearTimeout(leagueCascade.timers[i]);
+        leagueCascade.timers = [];
+      }
+      function leagueCascadeFinish() {
+        leagueCascadeClearTimers();
+        var items = leagueCascadeItems();
+        for (var i = 0; i < items.length; i++) {
+          items[i].classList.add("cc-in");
+          if (items[i].hasAttribute("data-cc-you")) {
+            items[i].classList.remove("cc-you-pop", "cc-you-glow");
+            items[i].classList.add("cc-you-settled");
+          }
+        }
+        leagueCascade.playing = false;
+      }
+      function cancelLeagueCascade() {
+        leagueCascadeClearTimers();
+        leagueCascade.playing = false;
+        leagueCascadeArmed = false;
+      }
+      function leagueCascadePlay() {
+        var items = leagueCascadeItems();
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced || !items.length) { leagueCascadeFinish(); return; }
+        leagueCascadeClearTimers();
+        for (var i = 0; i < items.length; i++) {
+          items[i].classList.remove("cc-in", "cc-you-pop", "cc-you-glow", "cc-you-settled");
+        }
+        leagueCascade.playing = true;
+        var body = $("leagueBody");
+        if (body) void body.offsetWidth;
+        var step = items.length > 12 ? Math.max(30, Math.floor(1800 / items.length)) : 150;
+        for (var j = 0; j < items.length; j++) {
+          (function (item, idx) {
+            leagueCascade.timers.push(setTimeout(function () {
+              item.classList.add("cc-in");
+              if (item.hasAttribute("data-cc-you")) {
+                item.classList.add("cc-you-pop", "cc-you-glow");
+                leagueCascade.timers.push(setTimeout(function () {
+                  item.classList.add("cc-you-settled");
+                }, 700));
+              }
+            }, 150 + idx * step));
+          })(items[j], j);
+        }
+        leagueCascade.timers.push(setTimeout(leagueCascadeFinish, 150 + items.length * step + 750));
+      }
       function leagueOpenBoard(id) {
         leagueBoardTab = "overall";
+        leagueCascadeArmed = true;
         leagueShow('<p class="league-status">Loading league&hellip;</p>', leagueBoardBack ? leagueBoardBack.label : "Home", null, leagueBoardBack ? leagueBoardBack.href : "#home");
         leagueApi("/league/board?id=" + encodeURIComponent(id) + "&deviceId=" + encodeURIComponent(getDeviceId()))
           .then(function (d) { leagueBoardData = d; leagueRenderBoard(); })
@@ -7269,7 +7332,7 @@
           '<button type="button" data-league-tab="today" aria-pressed="' + (leagueBoardTab === "today") + '">Today</button></div>';
         if (leagueBoardTab === "overall") {
           html += '<div class="rank-list-card">' + (d.overall || []).map(function (r) {
-            return '<div class="rank-row' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '">' +
+            return '<div class="rank-row cc-item' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '" data-cc' + (r.isMe ? " data-cc-you" : "") + '>' +
               '<span class="rank-pos">#' + r.rank + '</span>' +
               '<span class="league-row-main"><span class="league-row-name">' + esc(r.nickname) +
               (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
@@ -7287,7 +7350,7 @@
             html += '<p class="league-status">No one has played today&rsquo;s normal puzzle yet.</p>';
           } else {
             html += '<div class="rank-list-card">' + entries.map(function (r) {
-              return '<div class="rank-row' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '">' +
+              return '<div class="rank-row cc-item' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '" data-cc' + (r.isMe ? " data-cc-you" : "") + '>' +
                 '<span class="rank-pos">#' + r.rank + '</span>' +
                 '<span class="league-row-main"><span class="league-row-name">' + esc(r.nickname) +
                 (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
@@ -7322,7 +7385,10 @@
         var tabs = $("leagueBody").querySelectorAll("[data-league-tab]");
         for (var i = 0; i < tabs.length; i++) {
           tabs[i].addEventListener("click", function () {
-            leagueBoardTab = this.getAttribute("data-league-tab");
+            var tab = this.getAttribute("data-league-tab");
+            if (tab === leagueBoardTab) return;
+            leagueBoardTab = tab;
+            leagueCascadeArmed = true;
             leagueRenderBoard();
           });
         }
@@ -7345,6 +7411,8 @@
               $("leagueRematchError").innerHTML = leagueErrorHtml(err);
             });
         });
+        if (leagueCascadeArmed) { leagueCascadeArmed = false; leagueCascadePlay(); }
+        else leagueCascadeFinish();
       }
 
       /* Hash routes: #leagues, #create-league, #singapore-league,
@@ -7408,6 +7476,12 @@
          opened a league screen. Navigation itself is real anchors
          (href="#leagues" etc.); the hashchange handler renders. */
       function leagueInit() {
+        var leagueScreenEl = $("leagueScreen");
+        if (leagueScreenEl) leagueScreenEl.addEventListener("click", function (e) {
+          if (!leagueCascade.playing) return;
+          if (e.target && e.target.closest && e.target.closest("a, button, input, label")) return;
+          leagueCascadeFinish();
+        });
         var toggle = $("leagueExpToggle");
         if (toggle) toggle.addEventListener("change", function () {
           leagueStoreSet(LEAGUE_TOGGLE_KEY, toggle.checked ? "1" : "0");
