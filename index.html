@@ -2337,9 +2337,10 @@
       .league-emoji-picker > .fb-field-label { margin-bottom: 12px; }
       .card p.league-emoji-cat, .league-emoji-modal p.league-emoji-cat { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); line-height: 1.2; margin: 16px 0 8px; }
       .card p.league-emoji-cat:first-of-type, .league-emoji-modal p.league-emoji-cat:first-of-type { margin-top: 0; }
-      .league-emoji-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-      .league-emoji-btn { aspect-ratio: 1; min-height: 44px; border: 1.5px solid var(--btn-line); border-radius: 12px; background: var(--surface); padding: 5px; color: var(--ink-soft); font-size: 11px; font-weight: 800; cursor: pointer; }
-      .league-emoji-btn img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+      .league-emoji-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+      .league-emoji-btn { position: relative; display: block; width: 100%; min-width: 0; min-height: 0; margin: 0; padding: 0; aspect-ratio: 1 / 1; overflow: hidden; -webkit-appearance: none; appearance: none; border: 1.5px solid var(--btn-line); border-radius: 12px; background: var(--surface); color: var(--ink-soft); font-size: 11px; font-weight: 800; cursor: pointer; }
+      .league-emoji-btn::before { content: ""; display: block; padding-top: 100%; }
+      .league-emoji-btn img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; padding: 5px; box-sizing: border-box; object-fit: contain; object-position: center; display: block; pointer-events: none; }
       .league-emoji-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px rgba(30,99,200,.25); color: var(--accent-ink); }
       .card p.league-emoji-preview, .league-emoji-modal p.league-emoji-preview { margin: 24px 0 0; padding: 14px 16px; background: var(--accent-soft); border: 1.5px solid #c9daf5; border-radius: 12px; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
       .league-emoji-preview b { color: var(--ink); }
