@@ -2377,7 +2377,7 @@
       .league-share-card span { display: block; font-family: var(--sans); font-size: 12px; color: var(--ink-soft); }
       .league-list-card { animation: league-fade-up .45s cubic-bezier(.22,.8,.32,1) both; }
       .league-board-summary { margin: 0 0 12px; }
-      .league-board-gap { color: var(--ink-faint); text-align: center; font-size: 13px; padding: 8px 0; }
+      .past-page-title .sg-flag { vertical-align: -2px; margin-right: 2px; }
       .league-exp-banner { display: flex; gap: 9px; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 14px; padding: 13px 15px; margin: 14px 0 18px; font-size: 14.5px; line-height: 1.5; }
       .league-exp-banner p { margin: 0; flex: 1; }
       .league-home-reveal { animation: league-home-lift .65s cubic-bezier(.22,1,.36,1) both; transform-origin: top center; }
@@ -7581,8 +7581,8 @@
           '<button class="btn primary block" type="button" id="leagueShareInvite">Share invite</button></div>' +
           '<p class="league-status" id="leagueShareStatus" role="status" style="margin-top:10px"></p>';
       }
-      function leagueWireShare(code) {
-        var url = leagueInviteUrl(code);
+      function leagueWireShare(code, shareUrl) {
+        var url = shareUrl || leagueInviteUrl(code);
         var status = $("leagueShareStatus");
         var copy = function (btn) {
           if (btn && btn.disabled) return;
@@ -7609,7 +7609,7 @@
           if (btn.disabled) return;
           if (navigator.share) {
             leagueSetBusy(btn, true, "Sharing…");
-            navigator.share({ title: "Join my CanLinkMeh league", text: "Join my CanLinkMeh league — same daily puzzle, points every day.", url: url })
+            navigator.share({ title: shareUrl ? "Join the Singapore League" : "Join my CanLinkMeh league", text: shareUrl ? "Join the Singapore League on CanLinkMeh — same daily puzzle, points every day." : "Join my CanLinkMeh league — same daily puzzle, points every day.", url: url })
               .then(function () { leagueSetBusy(btn, false); })
               .catch(function () { leagueSetBusy(btn, false); });
           } else copy(btn);
@@ -7966,7 +7966,7 @@
            (fresh open or tab switch); repaints render settled. */
         var animate = leagueCascadeArmed;
         var html = '<div class="league-card-head"><h2 class="past-page-title" style="flex:1;min-width:0;margin-top:0">' +
-          esc(l.name) + "</h2>" + leagueDaysPill(l) + "</div>" +
+          (l.kind === "singapore" ? SG_FLAG_SVG + " " : "") + esc(l.name) + "</h2>" + leagueDaysPill(l) + "</div>" +
           '<p class="past-page-sub">' + leagueMetaLine(l) +
           ". Normal daily only — Flip doesn&rsquo;t count.</p>";
         var meRow = (d.overall || []).filter(function (r) { return r.isMe; })[0];
@@ -7990,23 +7990,16 @@
           html += '<div class="duration-summary">This league <b>' + esc(leagueDayLabel(l).toLowerCase()) +
             " (" + esc(leagueFmtDate(l.startsOn)) + ")</b>. Everyone starts on 0 points.</div>";
         }
-        var showTabs = l.kind !== "singapore" && l.status !== "finished";
+        var showTabs = l.status !== "finished";
         if (!showTabs) leagueBoardTab = "overall";
         if (showTabs) html += '<div class="league-tabs" role="group" aria-label="League board">' +
           '<button type="button" data-league-tab="overall" aria-pressed="' + (leagueBoardTab === "overall") + '">Overall</button>' +
           '<button type="button" data-league-tab="today" aria-pressed="' + (leagueBoardTab === "today") + '">Today</button></div>';
         if (leagueBoardTab === "overall") {
           var overallRows = d.overall || [];
-          var sgGap = 0;
-          if (l.kind === "singapore" && overallRows.length > 6) {
-            var meIdx = overallRows.findIndex(function (r) { return r.isMe; });
-            if (meIdx > 5) { sgGap = meIdx - 5; overallRows = overallRows.slice(0, 5).concat([overallRows[meIdx]]); }
-            else overallRows = overallRows.slice(0, 6);
-          }
           html += '<div class="rank-list-card">' + overallRows.map(function (r, idx, arr) {
             var delay = animate ? leagueRowDelay(idx, arr.length) : null;
-            return (sgGap && idx === 5 ? '<div class="league-board-gap">··· ' + sgGap + " players between</div>" : "") +
-              '<div class="rank-row cc-item' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '" data-cc' + (r.isMe ? " data-cc-you" : "") + '>' +
+            return '<div class="rank-row cc-item' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '" data-cc' + (r.isMe ? " data-cc-you" : "") + '>' +
               '<span class="rank-pos">#' + r.rank + '</span>' +
               '<span class="league-row-main"><span class="league-row-name">' + leagueNameHtml(r.nickname, r.emoji) +
               (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
@@ -8017,9 +8010,7 @@
           }).join("") + "</div>" +
           (l.status === "finished"
             ? '<p class="league-status">Final standings are frozen. Missed days scored 0.</p>'
-            : l.kind === "singapore"
-              ? ''
-              : '<p class="league-status">Movement is versus yesterday. Today&rsquo;s points are provisional until midnight.</p>');
+            : '<p class="league-status">Movement is versus yesterday. Today&rsquo;s points are provisional until midnight.</p>');
         } else {
           var entries = (d.today && d.today.entries) || [];
           if (l.status === "upcoming") {
@@ -8046,13 +8037,15 @@
             html += '<p class="league-status">Today is provisional — points freeze at midnight.</p>';
           }
         }
-        if (l.kind === "singapore" && l.status === "active") {
+        if (l.status === "active") {
           html += '<div class="league-actions">' + leaguePlayTodayButtonHtml() + "</div>";
         }
         var inviteCode = leagueKnownInvite(l.id);
-        if (l.kind === "friends" && l.status !== "finished" && inviteCode) {
+        var sgShareUrl = l.kind === "singapore" && l.status !== "finished"
+          ? leagueInviteUrl("").replace(/#join=$/, "#singapore-league") : null;
+        if ((l.kind === "friends" && inviteCode && l.status !== "finished") || sgShareUrl) {
           html += '<div class="card"><p class="card-tag">Invite</p>' +
-            '<div class="league-invite-box">' + esc(leagueInviteUrl(inviteCode)) + "</div>" +
+            '<div class="league-invite-box">' + esc(sgShareUrl || leagueInviteUrl(inviteCode)) + "</div>" +
             leagueShareButtonsHtml() + "</div>";
         }
         if (l.status === "finished" && l.kind === "friends" && leagueIsCreatorLocal(l.id)) {
@@ -8081,7 +8074,8 @@
             leagueRenderBoard();
           });
         }
-        if (inviteCode && l.kind === "friends" && l.status !== "finished") leagueWireShare(inviteCode);
+        if (sgShareUrl) leagueWireShare(null, sgShareUrl);
+        else if (inviteCode && l.kind === "friends" && l.status !== "finished") leagueWireShare(inviteCode);
         var rematchBtn = $("leagueRematchBtn");
         if (rematchBtn) rematchBtn.addEventListener("click", function () {
           var btn = this;
