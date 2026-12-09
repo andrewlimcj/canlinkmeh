@@ -2338,10 +2338,14 @@
       .card p.league-emoji-cat, .league-emoji-modal p.league-emoji-cat { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); line-height: 1.2; margin: 16px 0 8px; }
       .card p.league-emoji-cat:first-of-type, .league-emoji-modal p.league-emoji-cat:first-of-type { margin-top: 0; }
       .league-emoji-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
-      .league-emoji-btn { position: relative; display: block; width: 100%; min-width: 0; min-height: 0; margin: 0; padding: 0; aspect-ratio: 1 / 1; overflow: hidden; -webkit-appearance: none; appearance: none; border: 1.5px solid var(--btn-line); border-radius: 12px; background: var(--surface); color: var(--ink-soft); font-size: 11px; font-weight: 800; cursor: pointer; }
+      .league-emoji-btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; position: relative; display: block; width: 100%; min-width: 0; min-height: 0; margin: 0; padding: 0; aspect-ratio: 1 / 1; overflow: hidden; -webkit-appearance: none; appearance: none; border: 1.5px solid var(--btn-line); border-radius: 12px; background: var(--surface); color: var(--ink-soft); font-size: 11px; font-weight: 800; cursor: pointer; }
       .league-emoji-btn::before { content: ""; display: block; padding-top: 100%; }
       .league-emoji-btn img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; padding: 5px; box-sizing: border-box; object-fit: contain; object-position: center; display: block; pointer-events: none; }
       .league-emoji-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px rgba(30,99,200,.25); color: var(--accent-ink); }
+      .league-emoji-tip { position: fixed; z-index: 1000; transform: translate(-50%, -100%); background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 700; line-height: 1.2; padding: 6px 10px; border-radius: 8px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s ease; box-shadow: 0 6px 18px rgba(10, 20, 35, .28); }
+      .league-emoji-tip.below { transform: translate(-50%, 0); }
+      .league-emoji-tip.show { opacity: 1; }
+      @media (prefers-reduced-motion: reduce) { .league-emoji-tip { transition: none; } }
       .card p.league-emoji-preview, .league-emoji-modal p.league-emoji-preview { margin: 24px 0 0; padding: 14px 16px; background: var(--accent-soft); border: 1.5px solid #c9daf5; border-radius: 12px; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
       .league-emoji-preview b { color: var(--ink); }
       .league-identity-strip { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 14px; padding: 11px 13px; margin: 0 0 12px; }
@@ -7532,7 +7536,46 @@
       }
       function leagueNameHtml(nickname, emoji) { return esc(nickname) + leagueEmojiHtml(emoji); }
       function leagueEmojiLabel(id) {
-        return id.split("-").map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(" ");
+        var special = { "mrt": "MRT", "hdb": "HDB", "ez": "EZ", "artscience": "ArtScience" };
+        return id.split("-").map(function (w) {
+          return special[w] || (w.charAt(0).toUpperCase() + w.slice(1));
+        }).join(" ").replace("EZ Link", "EZ-Link");
+      }
+      var leagueEmojiTipEl = null, leagueEmojiTipBtn = null, leagueEmojiTipHideTimer = null;
+      function leagueEmojiTipHide() {
+        if (leagueEmojiTipHideTimer) { clearTimeout(leagueEmojiTipHideTimer); leagueEmojiTipHideTimer = null; }
+        if (leagueEmojiTipEl) leagueEmojiTipEl.classList.remove("show");
+        if (leagueEmojiTipBtn && leagueEmojiTipBtn.dataset.tipTitle) {
+          leagueEmojiTipBtn.setAttribute("title", leagueEmojiTipBtn.dataset.tipTitle);
+          delete leagueEmojiTipBtn.dataset.tipTitle;
+        }
+        leagueEmojiTipBtn = null;
+      }
+      function leagueEmojiTipShow(btn) {
+        if (!btn) return;
+        if (leagueEmojiTipBtn && leagueEmojiTipBtn !== btn) leagueEmojiTipHide();
+        if (leagueEmojiTipHideTimer) { clearTimeout(leagueEmojiTipHideTimer); leagueEmojiTipHideTimer = null; }
+        if (!leagueEmojiTipEl) {
+          leagueEmojiTipEl = document.createElement("div");
+          leagueEmojiTipEl.className = "league-emoji-tip";
+          leagueEmojiTipEl.setAttribute("role", "tooltip");
+          document.body.appendChild(leagueEmojiTipEl);
+          window.addEventListener("scroll", leagueEmojiTipHide, true);
+          window.addEventListener("resize", leagueEmojiTipHide);
+        }
+        leagueEmojiTipBtn = btn;
+        // Suppress the native title tooltip while the custom one is visible.
+        if (btn.getAttribute("title")) {
+          btn.dataset.tipTitle = btn.getAttribute("title");
+          btn.removeAttribute("title");
+        }
+        leagueEmojiTipEl.textContent = btn.getAttribute("aria-label") || leagueEmojiLabel(btn.getAttribute("data-emoji") || "");
+        var r = btn.getBoundingClientRect();
+        var below = r.top < 52;
+        leagueEmojiTipEl.classList.toggle("below", below);
+        leagueEmojiTipEl.style.left = Math.max(72, Math.min(window.innerWidth - 72, r.left + r.width / 2)) + "px";
+        leagueEmojiTipEl.style.top = (below ? r.bottom + 8 : r.top - 8) + "px";
+        leagueEmojiTipEl.classList.add("show");
       }
       var SG_EMOJI_CATEGORIES = [
         { name: "Food & Drinks", ids: SG_EMOJI_IDS.slice(0, 21) },
@@ -7573,11 +7616,58 @@
           preview.innerHTML = "On the board: <b>" + leagueNameHtml(nick, leagueSelectedEmoji(id)) + "</b>";
         };
         var btns = picker.querySelectorAll("[data-emoji]");
-        for (var i = 0; i < btns.length; i++) btns[i].addEventListener("click", function () {
-          picker.setAttribute("data-selected", this.getAttribute("data-emoji") || "");
-          for (var j = 0; j < btns.length; j++) btns[j].setAttribute("aria-pressed", String(btns[j] === this));
-          render();
-        });
+        for (var i = 0; i < btns.length; i++) (function (btn) {
+          var pressTimer = null, longPressed = false;
+          var clearPress = function () {
+            if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+          };
+          btn.addEventListener("click", function (e) {
+            if (longPressed) { longPressed = false; e.preventDefault(); e.stopPropagation(); return; }
+            picker.setAttribute("data-selected", btn.getAttribute("data-emoji") || "");
+            for (var j = 0; j < btns.length; j++) btns[j].setAttribute("aria-pressed", String(btns[j] === btn));
+            render();
+          });
+          btn.addEventListener("pointerdown", function (e) {
+            if (e.pointerType === "mouse") return;
+            longPressed = false;
+            clearPress();
+            pressTimer = setTimeout(function () {
+              pressTimer = null;
+              longPressed = true;
+              leagueEmojiTipShow(btn);
+            }, 450);
+          });
+          var endPress = function () {
+            clearPress();
+            if (longPressed) {
+              setTimeout(function () { longPressed = false; }, 80);
+              // Keep the name readable briefly after release; the
+              // following click is suppressed in the click handler.
+              leagueEmojiTipHideTimer = setTimeout(leagueEmojiTipHide, 1200);
+            }
+          };
+          btn.addEventListener("pointerup", endPress);
+          btn.addEventListener("pointercancel", function () {
+            clearPress();
+            setTimeout(function () { longPressed = false; }, 80);
+            leagueEmojiTipHide();
+          });
+          btn.addEventListener("pointerleave", function () {
+            clearPress();
+            if (longPressed) setTimeout(function () { longPressed = false; }, 80);
+          });
+          btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+          btn.addEventListener("mouseenter", function () {
+            if (window.matchMedia && window.matchMedia("(hover: hover)").matches) leagueEmojiTipShow(btn);
+          });
+          btn.addEventListener("mouseleave", leagueEmojiTipHide);
+          btn.addEventListener("focus", function () {
+            var keyboard = false;
+            try { keyboard = btn.matches(":focus-visible"); } catch (e) {}
+            if (keyboard) leagueEmojiTipShow(btn);
+          });
+          btn.addEventListener("blur", leagueEmojiTipHide);
+        })(btns[i]);
         render();
         return render;
       }
