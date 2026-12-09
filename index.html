@@ -2280,6 +2280,11 @@
       .btn.primary.sg:active { background: var(--sg-red-soft); transform: translateY(1px); }
       .sg-flag { width: 24px; height: auto; flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgba(28, 36, 48, .18); }
       .league-status { color: var(--ink-soft); font-size: 14px; line-height: 1.55; margin: 0 0 12px; }
+      .league-not-played-divider { display: flex; align-items: center; gap: 10px; padding: 14px 10px 4px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
+      .league-not-played-divider::before, .league-not-played-divider::after { content: ""; flex: 1; border-top: 1px solid var(--divider); }
+      .league-not-played-divider:first-child { padding-top: 10px; }
+      .rank-row.league-not-played .league-row-name { color: var(--ink-soft); }
+      .rank-row.league-not-played .rank-pos { color: var(--ink-faint); }
       .league-skel { margin: 0 0 12px; }
       .league-skel-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
       .league-skel-panel { background: var(--screen); border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: var(--card-shadow); }
@@ -8323,9 +8328,10 @@
             : '<p class="league-status">Overall is through yesterday — today&rsquo;s points are in the Today tab.</p>');
         } else {
           var entries = (d.today && d.today.entries) || [];
+          var notPlayed = (l.status === "active" && d.today && d.today.notPlayed) || [];
           if (l.status === "upcoming") {
             html += '<p class="league-status">No scores yet — the league has not started.</p>';
-          } else if (!entries.length) {
+          } else if (!entries.length && !notPlayed.length) {
             html += '<p class="league-status">No one has played today&rsquo;s normal puzzle yet.</p>';
           } else {
             html += '<div class="rank-list-card">' + entries.map(function (r, idx, arr) {
@@ -8337,11 +8343,21 @@
                 '<span class="league-row-sub">' + r.clicks + " clicks · " + r.hints +
                 (r.hints === 1 ? " hint" : " hints") + " · " + fmtTime((r.timeSeconds || 0) * 1000) + "</span></span>" +
                 leaguePointsHtml(r.points, "+", delay) + "</div>";
-            }).join("") + "</div>";
-          }
-          var notPlayed = (d.today && d.today.notPlayed) || [];
-          if (notPlayed.length && l.status === "active") {
-            html += '<p class="league-status">Not played yet today: ' + notPlayed.map(function (x) { return typeof x === "string" ? esc(x) : leagueNameHtml(x.nickname, x.emoji); }).join(", ") + "</p>";
+            }).join("") +
+            (notPlayed.length
+              ? '<div class="league-not-played-divider cc-item" data-cc><span>Not played yet today</span></div>' +
+                notPlayed.map(function (x) {
+                  var nick = typeof x === "string" ? x : x.nickname;
+                  var isMe = !!myNick && nick === myNick;
+                  return '<div class="rank-row league-not-played cc-item' + (isMe ? " you" : "") + '" data-cc' +
+                    (isMe ? " data-cc-you" : "") + '>' +
+                    '<span class="rank-pos">—</span>' +
+                    '<span class="league-row-main"><span class="league-row-name">' +
+                    (typeof x === "string" ? esc(x) : leagueNameHtml(x.nickname, x.emoji)) +
+                    (isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
+                    '<span class="league-row-sub">No score yet</span></span></div>';
+                }).join("")
+              : "") + "</div>";
           }
           if (d.today && d.today.provisional && l.status === "active") {
             html += '<p class="league-status">Today is provisional — points freeze at midnight.</p>';
