@@ -273,29 +273,27 @@
     "start": "Old Chang Kee"
   },
   {
-    "canFinishIn": 5,
+    "canFinishIn": 4,
     "clues": {
       "start": "The hands-on science museum in Jurong East.",
-      "end": "The local horror anthology series of spooky tales."
+      "end": "The classic local sitcom about the Tan family in a Bishan HDB flat."
     },
     "date": "2026-12-11",
-    "end": "Incredible Tales",
+    "end": "Under One Roof (Singaporean TV series)",
     "startBlurb": "The hands-on science museum in Jurong East.",
-    "endBlurb": "The local horror anthology series of spooky tales.",
+    "endBlurb": "The classic local sitcom about the Tan family in a Bishan HDB flat.",
     "hintWhys": {
-      "Science Centre Singapore": "The people behind its founding lead onward — look for a founding father.",
-      "Toh Chin Chye": "He wrote something every Singaporean knows by heart — look for the anthem.",
-      "Majulah Singapura": "Broadcasters carry the anthem to the nation — look for the media company.",
-      "Mediacorp": "Its channels and their programmes are listed — look for a channel's programme list.",
-      "List of programmes broadcast by Mediacorp 5": "Spooky local stories sit among these programmes — look for the horror series."
+      "Science Centre Singapore": "Admission prices lead into money ground — look for the local currency.",
+      "Singapore dollar": "Notes and coins carry words in several tongues — zoom out to the island’s languages.",
+      "Languages of Singapore": "Local television comedy grew from this multilingual ground — look for the contractor sitcom.",
+      "Phua Chu Kang Pte Ltd": "An earlier local family sitcom sits in this television world — look among the classic household comedies."
     },
     "route": [
       "Science Centre Singapore",
-      "Toh Chin Chye",
-      "Majulah Singapura",
-      "Mediacorp",
-      "List of programmes broadcast by Mediacorp 5",
-      "Incredible Tales"
+      "Singapore dollar",
+      "Languages of Singapore",
+      "Phua Chu Kang Pte Ltd",
+      "Under One Roof (Singaporean TV series)"
     ],
     "start": "Science Centre Singapore"
   },

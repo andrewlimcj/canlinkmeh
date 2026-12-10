@@ -83,7 +83,7 @@ Local-only files that must **not** be pushed include feedback seen-IDs and D1 ba
 | 2026-12-08 | Singapore Crocodile Farm | Crystal Jade | 5 |
 | 2026-12-09 | Ang Mo Kio | Malay Heritage Centre | 3 |
 | 2026-12-10 | Old Chang Kee | Killiney Kopitiam | 4 |
-| 2026-12-11 | Science Centre Singapore | Incredible Tales | 5 |
+| 2026-12-11 | Science Centre Singapore | Under One Roof (Singaporean TV series) | 4 |
 | 2026-12-12 | Henderson Waves | Wild Wild Wet | 4 |
 | 2026-12-13 | Katong | Kit Chan | 3 |
 
