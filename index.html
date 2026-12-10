@@ -699,11 +699,16 @@
       .s47-hourly-note{font-size:12.5px;line-height:1.5;color:var(--ink-soft);margin:0 0 12px;}
       .s47-hourly-chart{padding:0 1px;}
       .s47-hourly-bars{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:92px;border-bottom:1.5px solid #e7dfca;}
-      .s47-hour{display:flex;align-items:flex-end;justify-content:center;height:100%;min-width:0;}
-      .s47-hour-bar{display:block;width:100%;max-width:14px;border-radius:3px 3px 0 0;background:#8fb0e2;}
+      .s47-hour{display:flex;align-items:flex-end;justify-content:center;height:100%;min-width:0;margin:0;padding:0;border:0;border-radius:6px 6px 0 0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+      .s47-hour-bar{display:block;width:100%;max-width:14px;border-radius:3px 3px 0 0;background:#8fb0e2;pointer-events:none;}
       .s47-hour.is-peak .s47-hour-bar{background:var(--accent);}
+      .s47-hour.is-selected{background:#fdf3d7;box-shadow:inset 0 0 0 1.5px #b7791f;}
+      .s47-hour.is-selected .s47-hour-bar{background:#d9940d;}
+      .s47-hour:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
       .s47-hourly-labels{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:7px;}
       .s47-hourly-labels span{font-size:9.5px;font-weight:700;color:#8a94a3;text-align:center;white-space:nowrap;min-width:0;}
+      .s47-hour-detail{margin:10px 0 0;padding:9px 11px;border:1px solid #ecd9a8;border-radius:10px;background:#fff8e6;font-size:13.5px;line-height:1.5;color:var(--ink-soft);}
+      .s47-hour-detail b{color:var(--ink);}
       .s47-retention-note{font-size:12.5px;line-height:1.5;color:var(--ink-soft);margin:0 0 12px;}
       .s47-retention{width:100%;border-collapse:collapse;font-size:13px;}
       .s47-retention th{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#8a94a3;text-align:right;padding:0 6px 8px;}
@@ -4581,6 +4586,32 @@
         if (hour===12) return "12pm";
         return (hour-12) + "pm";
       }
+      function funnelHourRange(hour){
+        return funnelHourLabel(hour) + "–" + funnelHourLabel((hour+1)%24);
+      }
+      function funnelHourDetailHtml(hour, averagePlays, plays, isPeak){
+        return "<b>" + funnelHourRange(hour) + " SGT</b>" + (isPeak ? " · <b>Peak</b>" : "")
+          + " · <b>" + funnelPerGame(averagePlays) + "</b> average plays per hour"
+          + " · <b>" + funnelFmt(plays) + "</b> total play-start " + (Number(plays)===1 ? "journey" : "journeys") + " in the selected range";
+      }
+      // Tapping an hourly bar selects it (amber) and reveals its count
+      // in the detail line below the chart — no hover tooltip needed,
+      // so it works the same on touch and keyboard. The peak bar
+      // stays blue, so peak and selected remain distinguishable.
+      function selectFunnelHour(button){
+        if (!button) return;
+        var chart = button.closest ? button.closest(".s47-hourly-chart") : null;
+        var scope = chart || document;
+        scope.querySelectorAll(".s47-hour").forEach(function(b){
+          var selected = b === button;
+          b.classList.toggle("is-selected", selected);
+          b.setAttribute("aria-pressed", selected ? "true" : "false");
+        });
+        var detail = scope.querySelector(".s47-hour-detail");
+        if (detail) detail.innerHTML = funnelHourDetailHtml(
+          Number(button.dataset.hour), Number(button.dataset.average),
+          Number(button.dataset.plays), button.dataset.peak === "true");
+      }
       function funnelDateLabel(key){
         var d = dateFromKey(key); if(!d) return key;
         return d.toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
@@ -4689,19 +4720,29 @@
               if (hp.averagePlays>hourlyPeak.averagePlays) hourlyPeak=hp;
             }
             var maxHourlyAverage=Math.max(hourlyPeak.averagePlays,0.01);
+            // Peak hour starts selected so its count is visible at
+            // once; tapping another bar moves the selection, and a
+            // range change re-renders with the new range's peak.
+            var selectedHour = hourlyPeak.averagePlays ? hourlyPeak.hour : -1;
             html+='<h3 class="s47-h">AVERAGE PLAYS PER HOUR · ALL MODES</h3><div class="s47-trend">'
-              +'<p class="s47-hourly-note">Average play starts per hour, all modes (Singapore time), across the selected '+d.days+(d.days===1?' day':' days')+'. Peak: <b>'+funnelHourLabel(hourlyPeak.hour)+'–'+funnelHourLabel((hourlyPeak.hour+1)%24)+'</b> at <b>'+funnelPerGame(hourlyPeak.averagePlays)+'</b> plays per hour.</p>'
-              +'<div class="s47-hourly-chart" role="img" aria-label="Bar chart of average plays per hour, all modes, Singapore time. Peak at '+funnelHourLabel(hourlyPeak.hour)+' with '+funnelPerGame(hourlyPeak.averagePlays)+' plays per hour."><div class="s47-hourly-bars">';
+              +'<p class="s47-hourly-note">Average play starts per hour, all modes (Singapore time), across the selected '+d.days+(d.days===1?' day':' days')+'. Peak: <b>'+funnelHourRange(hourlyPeak.hour)+'</b> at <b>'+funnelPerGame(hourlyPeak.averagePlays)+'</b> plays per hour. Tap an hour to see its count.</p>'
+              +'<div class="s47-hourly-chart" role="group" aria-label="Bar chart of average plays per hour, all modes, Singapore time. Peak at '+funnelHourLabel(hourlyPeak.hour)+' with '+funnelPerGame(hourlyPeak.averagePlays)+' plays per hour. Tap an hour to see its count."><div class="s47-hourly-bars">';
             for (var hour=0; hour<24; hour++) {
               var hourData=hourlyByHour[hour]||{hour:hour,plays:0,averagePlays:0};
               var hourHeight=hourData.averagePlays ? Math.max(3,Math.round(hourData.averagePlays/maxHourlyAverage*92)) : 0;
-              html+='<div class="s47-hour'+(hour===hourlyPeak.hour && hourData.averagePlays?' is-peak':'')+'" title="'+funnelHourLabel(hour)+'–'+funnelHourLabel((hour+1)%24)+': '+funnelPerGame(hourData.averagePlays)+' plays per hour ('+funnelFmt(hourData.plays)+' total)"><span class="s47-hour-bar" style="height:'+hourHeight+'px"></span></div>';
+              var isPeakHour = hour===hourlyPeak.hour && !!hourData.averagePlays;
+              var isSelectedHour = hour===selectedHour;
+              html+='<button type="button" class="s47-hour'+(isPeakHour?' is-peak':'')+(isSelectedHour?' is-selected':'')+'" data-hour="'+hour+'" data-average="'+hourData.averagePlays+'" data-plays="'+hourData.plays+'" data-peak="'+isPeakHour+'" aria-pressed="'+isSelectedHour+'" aria-label="'+funnelHourRange(hour)+' Singapore time'+(isPeakHour?', peak':'')+': '+funnelPerGame(hourData.averagePlays)+' average plays per hour, '+funnelNoun(hourData.plays,'total play-start journey','total play-start journeys')+' in the selected range"><span class="s47-hour-bar" style="height:'+hourHeight+'px" aria-hidden="true"></span></button>';
             }
             html+='</div><div class="s47-hourly-labels" aria-hidden="true">';
             for (var labelHour=0; labelHour<24; labelHour++) {
               html+='<span>'+(labelHour%3===0?funnelHourLabel(labelHour):'')+'</span>';
             }
-            html+='</div></div></div>';
+            html+='</div><p class="s47-hour-detail" role="status" aria-live="polite">'
+              +(selectedHour>=0
+                ? funnelHourDetailHtml(hourlyPeak.hour, hourlyPeak.averagePlays, hourlyPeak.plays, true)
+                : 'No play starts recorded in this range yet. Tap an hour to see its count.')
+              +'</p></div></div>';
             var retentionCohorts=(d.retentionCohorts||[]).filter(function(c){return c.newPlayers>0;});
             var retentionCell=function(pct,returned,due){
               if(!due || pct==null) return '<td class="is-pending" title="Not yet due">—</td>';
@@ -13935,6 +13976,13 @@ function btsInit(btsData) {
       if (funnelPresetsEl) funnelPresetsEl.addEventListener("click", function(e){
         var btn=e.target.closest("button"); if(!btn) return;
         renderFunnel(btn.dataset.range);
+      });
+      // Delegated once on the funnel body, which is re-rendered per
+      // range — hourly bar taps keep working after every re-render.
+      var funnelBodyEl = $("funnelBody");
+      if (funnelBodyEl) funnelBodyEl.addEventListener("click", function(e){
+        var hourBtn = e.target.closest ? e.target.closest(".s47-hour") : null;
+        if (hourBtn) selectFunnelHour(hourBtn);
       });
       var funnelDateEl = $("funnelDate");
       if (funnelDateEl) funnelDateEl.addEventListener("change", function(){
