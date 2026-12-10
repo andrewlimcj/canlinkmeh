@@ -217,12 +217,24 @@ check("flip untouched", r.data.total === 1, r);
 
 // Funnel analytics + Andrew-only admin whitelist.
 db.prepare("INSERT INTO admin_whitelist (player_id) VALUES (?)").run(DEV_A);
-r = await call("POST", "/event", { body: { event: "home_view", deviceId: DEV_A } });
+// Two journeys by the same device on the same day: journey 1 finishes,
+// journey 2 starts and clicks but does not finish.
+const JOURNEY_1 = "11111111-1111-4111-8111-111111111111";
+const JOURNEY_2 = "22222222-2222-4222-8222-222222222222";
+r = await call("POST", "/event", { body: { event: "home_view", deviceId: DEV_A, sessionId: JOURNEY_1 } });
 check("event home_view", r.status === 200 && r.data.ok === true, r);
-r = await call("POST", "/event", { body: { event: "play_start", deviceId: DEV_A, mode: "normal" } });
+r = await call("POST", "/event", { body: { event: "play_start", deviceId: DEV_A, sessionId: JOURNEY_1, mode: "normal" } });
 check("event play_start", r.status === 200, r);
-r = await call("POST", "/event", { body: { event: "finish", deviceId: DEV_A, mode: "normal", value: 60 } });
+r = await call("POST", "/event", { body: { event: "finish", deviceId: DEV_A, sessionId: JOURNEY_1, mode: "normal", value: 60 } });
 check("event finish", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "home_view", deviceId: DEV_A, sessionId: JOURNEY_2 } });
+check("event home_view journey 2", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "play_start", deviceId: DEV_A, sessionId: JOURNEY_2, mode: "flip" } });
+check("event play_start journey 2", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "first_click", deviceId: DEV_A, sessionId: JOURNEY_2, mode: "flip" } });
+check("event first_click journey 2", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "restart", deviceId: DEV_A, sessionId: "bad session!" } });
+check("event bad sessionId accepted as legacy", r.status === 200, r);
 r = await call("POST", "/event", { body: { event: "bogus", deviceId: DEV_A } });
 check("event bogus 400", r.status === 400, r);
 r = await call("GET", "/admin/check?deviceId=" + DEV_A);
@@ -232,7 +244,7 @@ check("admin check other false", r.data.admin === false, r);
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_B + "&days=1");
 check("funnel forbidden other", r.status === 403, r);
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=7");
-check("funnel counts", r.status === 200 && r.data.events.home_view.uniques === 1 && r.data.events.finish.uniques === 1 && r.data.medianFinishSeconds === 60 && r.data.trend.length === 7, r);
+check("funnel counts journeys per play", r.status === 200 && r.data.events.home_view.journeys === 2 && r.data.events.play_start.journeys === 2 && r.data.events.first_click.journeys === 1 && r.data.events.finish.journeys === 1 && r.data.events.home_view.uniques === 1 && r.data.uniquePlayers === 1 && r.data.medianFinishSeconds === 60 && r.data.trend.length === 7 && r.data.trend[6].play_start === 2 && r.data.trend[6].finish === 1, r);
 
 // Rate limit: 10 plays/min/visitor in-memory. Fresh IP so earlier
 // plays do not count; the 11th within the minute is a 429.

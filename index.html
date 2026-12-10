@@ -3135,7 +3135,7 @@
         </header>
         <div class="s47-body">
           <h2 class="s47-title">Where do players drop off?</h2>
-          <p class="s47-sub">One row per event in D1 — <b>home_view, play_start, first_click, finish</b> — counted by device, Singapore day.</p>
+          <p class="s47-sub">One row per event in D1 — <b>home_view, play_start, first_click, finish</b> — counted by journey — each play is its own journey, Singapore day.</p>
           <div class="s47-datebox">
             <label class="s47-datelabel" for="funnelDate">DATE</label>
             <input class="s47-dateinput" type="date" id="funnelDate" min="2026-11-30" />
@@ -4485,14 +4485,61 @@
           fetch(WORKER_URL + "/play", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: kind, deviceId: getDeviceId() }) }).catch(function () {});
         } catch (e) { /* counting must never block or break gameplay */ }
       }
+      /* Funnel journeys: one correlation ID per journey. A journey
+         starts at Home and carries through play_start, first_click,
+         hints, restarts and finish. Returning Home after a play (or
+         tapping Play again) mints a fresh ID, so two plays by the
+         same device on the same day count as two journeys. Restart
+         stays in the same journey — it is the same play, restarted.
+         Navigating Home -> elsewhere -> Home without playing does
+         not recount the home view. */
+      var funnelJourney = null;
+      var funnelKeepJourneyOnce = false;
+      function funnelJourneyLoad() {
+        if (funnelJourney) return;
+        try {
+          var raw = window.sessionStorage.getItem("canlinkmeh:funnel-journey");
+          if (raw) funnelJourney = JSON.parse(raw);
+        } catch (e) {}
+      }
+      function funnelJourneySave() {
+        try { window.sessionStorage.setItem("canlinkmeh:funnel-journey", JSON.stringify(funnelJourney)); } catch (e) {}
+      }
+      function funnelNewJourney(stage) {
+        var id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+          : "j" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+        funnelJourney = { id: id, stage: stage };
+        funnelJourneySave();
+        return id;
+      }
+      function funnelSessionFor(event) {
+        funnelJourneyLoad();
+        if (event === "home_view") {
+          if (funnelJourney && funnelJourney.stage === "home") return null;
+          return funnelNewJourney("home");
+        }
+        if (event === "play_start") {
+          if (funnelKeepJourneyOnce && funnelJourney) {
+            funnelKeepJourneyOnce = false;
+            funnelJourney.stage = "playing"; funnelJourneySave();
+            return funnelJourney.id;
+          }
+          if (funnelJourney && funnelJourney.stage === "home") {
+            funnelJourney.stage = "playing"; funnelJourneySave();
+            return funnelJourney.id;
+          }
+          return funnelNewJourney("playing");
+        }
+        if (event === "restart") funnelKeepJourneyOnce = true;
+        if (!funnelJourney) return funnelNewJourney("other");
+        if (event === "finish") { funnelJourney.stage = "finished"; funnelJourneySave(); }
+        return funnelJourney.id;
+      }
       function trackEvent(event, mode, value) {
         try {
-          if (event === "home_view") {
-            var hk = "canlinkmeh:home-view:" + sgTodayKey();
-            if (window.sessionStorage.getItem(hk)) return;
-            window.sessionStorage.setItem(hk, "1");
-          }
-          fetch(WORKER_URL + "/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event: event, deviceId: getDeviceId(), mode: mode || "", value: value == null ? null : value }), keepalive: true }).catch(function () {});
+          var sessionId = funnelSessionFor(event);
+          if (!sessionId) return;
+          fetch(WORKER_URL + "/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event: event, deviceId: getDeviceId(), sessionId: sessionId, mode: mode || "", value: value == null ? null : value }), keepalive: true }).catch(function () {});
         } catch (e) {}
       }
       function raceMode(race) {
@@ -4546,10 +4593,10 @@
               else if (range==="yesterday" || range==="date") rangeLabel.textContent = funnelDateLabel(d.end) + " · Full day";
               else rangeLabel.textContent = funnelShortLabel(d.start) + " – " + funnelDateLabel(d.end) + " · Last " + d.days + " days";
             }
-            var home=d.events.home_view.uniques, start=d.events.play_start.uniques,
-                first=d.events.first_click.uniques, finish=d.events.finish.uniques;
-            var hint=d.events.hint_used.uniques, restart=d.events.restart.uniques,
-                share=d.events.share_click.uniques, league=d.events.league_join.uniques;
+            var home=d.events.home_view.journeys, start=d.events.play_start.journeys,
+                first=d.events.first_click.journeys, finish=d.events.finish.journeys;
+            var hint=d.events.hint_used.journeys, restart=d.events.restart.journeys,
+                share=d.events.share_click.journeys, league=d.events.league_join.journeys;
             var players = (typeof d.uniquePlayers==="number") ? d.uniquePlayers : home;
             var html="";
             html+='<div class="s47-kpis">'
@@ -4569,11 +4616,11 @@
             });
             html+='</div>';
             var dHome=Math.max(0,home-start), dPlay=Math.max(0,first-finish);
-            if (dHome>=dPlay) html+='<p class="s47-insight"><b>Biggest leak: Home → Start.</b> '+funnelFmt(dHome)+' people saw Home and never started. Second leak is inside the puzzle — '+funnelFmt(dPlay)+' players clicked once, then never finished.</p>';
-            else html+='<p class="s47-insight"><b>Biggest leak: inside the puzzle.</b> '+funnelFmt(dPlay)+' players clicked once, then never finished — more than the '+funnelFmt(dHome)+' who saw Home and never started.</p>';
+            if (dHome>=dPlay) html+='<p class="s47-insight"><b>Biggest leak: Home → Start.</b> '+funnelFmt(dHome)+' home visits never started a play. Second leak is inside the puzzle — '+funnelFmt(dPlay)+' journeys clicked once, then never finished.</p>';
+            else html+='<p class="s47-insight"><b>Biggest leak: inside the puzzle.</b> '+funnelFmt(dPlay)+' journeys clicked once, then never finished — more than the '+funnelFmt(dHome)+' home visits that never started.</p>';
             html+='<h3 class="s47-h">ALSO HAPPENING</h3><div class="s47-events">'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">💡 Hint used</span></div><b>'+funnelFmt(hint)+'</b><p>'+funnelOne(funnelPct(hint,finish))+' of finishers · '+funnelOne(funnelPct(hint,start))+' of starters</p><div class="s47-mini-track"><span class="s47-mini-fill" style="width:'+Math.min(100,Math.max(hint?2:0,funnelPct(hint,finish)))+'%"></span></div></div>'
-              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↺ Restart</span></div><b>'+funnelFmt(restart)+'</b><p>'+funnelOne(funnelPct(restart,start))+' of starters restarted at least once</p><div class="s47-mini-track"><span class="s47-mini-fill orange" style="width:'+Math.min(100,Math.max(restart?2:0,funnelPct(restart,start)))+'%"></span></div></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↺ Restart</span></div><b>'+funnelFmt(restart)+'</b><p>'+funnelOne(funnelPct(restart,start))+' of play journeys restarted at least once</p><div class="s47-mini-track"><span class="s47-mini-fill orange" style="width:'+Math.min(100,Math.max(restart?2:0,funnelPct(restart,start)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↗ Share</span></div><b>'+funnelFmt(share)+'</b><p>'+funnelOne(funnelPct(share,finish))+' of finishers shared their card</p><div class="s47-mini-track"><span class="s47-mini-fill gold" style="width:'+Math.min(100,Math.max(share?2:0,funnelPct(share,finish)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🏆 League join</span></div><b>'+funnelFmt(league)+'</b><p>'+funnelOne(funnelPct(league,players))+' of unique players joined a league</p><div class="s47-mini-track"><span class="s47-mini-fill green" style="width:'+Math.min(100,Math.max(league?2:0,funnelPct(league,players)))+'%"></span></div></div>'
               +'</div>';

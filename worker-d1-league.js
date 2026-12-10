@@ -1230,13 +1230,14 @@ export default {
       const body = await request.json().catch(()=>null);
       if (!body || !FUNNEL_EVENTS.has(body.event) || !isValidDeviceId(body.deviceId)) return json({error:"Invalid event"},400);
       const mode = typeof body.mode === "string" && FUNNEL_MODES.has(body.mode) ? body.mode : "";
+      const sessionId = typeof body.sessionId === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(body.sessionId) ? body.sessionId : null;
       const value = typeof body.value === "number" && Number.isFinite(body.value) && body.value >= 0 && body.value <= 86400 ? body.value : null;
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
       const rlKey = "event:" + (await sha256Hex(ip)).slice(0,16);
       if (rateLimitExceeded(rlKey, 300, 3600000)) return json({error:"Rate limited"},429);
       try {
-        await env.DB.prepare("INSERT INTO events (device_id,date,event,mode,value,ts) VALUES (?,?,?,?,?,?)")
-          .bind(body.deviceId.trim(), todayStr(), body.event, mode, value, Date.now()).run();
+        await env.DB.prepare("INSERT INTO events (device_id,session_id,date,event,mode,value,ts) VALUES (?,?,?,?,?,?,?)")
+          .bind(body.deviceId.trim(), sessionId, todayStr(), body.event, mode, value, Date.now()).run();
         rateLimitRecord(rlKey,3600000);
         return json({ok:true});
       } catch(e) { return json({error:"Event unavailable"},503); }
@@ -1258,14 +1259,14 @@ export default {
       const start=addDaysStr(end,-(days-1));
       try {
         const {results} = await env.DB.prepare(
-          "SELECT event, COUNT(*) AS count, COUNT(DISTINCT device_id) AS uniques FROM events WHERE date>=? AND date<=? GROUP BY event"
+          "SELECT event, COUNT(*) AS count, COUNT(DISTINCT device_id) AS uniques, COUNT(DISTINCT COALESCE(session_id,'legacy:'||device_id||':'||date)) AS journeys FROM events WHERE date>=? AND date<=? GROUP BY event"
         ).bind(start,end).all();
         const events={};
-        for (const name of FUNNEL_EVENTS) events[name]={count:0,uniques:0};
-        for (const row of results||[]) if(events[row.event]) events[row.event]={count:num(row.count),uniques:num(row.uniques)};
+        for (const name of FUNNEL_EVENTS) events[name]={count:0,uniques:0,journeys:0};
+        for (const row of results||[]) if(events[row.event]) events[row.event]={count:num(row.count),uniques:num(row.uniques),journeys:num(row.journeys)};
         const trendStart=addDaysStr(today,-6);
         const {results:trendRows}=await env.DB.prepare(
-          "SELECT date,event,COUNT(DISTINCT device_id) AS uniques FROM events WHERE date>=? AND date<=? GROUP BY date,event ORDER BY date"
+          "SELECT date,event,COUNT(DISTINCT COALESCE(session_id,'legacy:'||device_id||':'||date)) AS uniques FROM events WHERE date>=? AND date<=? GROUP BY date,event ORDER BY date"
         ).bind(trendStart,today).all();
         const trend=[];
         for(let i=6;i>=0;i--){const date=addDaysStr(today,-i);trend.push({date,home_view:0,play_start:0,first_click:0,finish:0});}
