@@ -4,6 +4,7 @@ Player-facing highlights only. This file powers the What's new popup in the game
 
 ## 10 Dec 2026
 
+- **Tracking added** — anonymous journey tracking now helps us see where players drop off, so we can improve the game.
 - **Singapore League on Home** — the Singapore League now always shows on your home page, so you can check the table at a glance.
 
 ## 9 Dec 2026
