@@ -620,6 +620,8 @@
       .s47-preset{border:1.5px solid #d8d2c0;background:#fff;color:var(--ink-soft);border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;min-height:38px;}
       .s47-preset[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;}
       .s47-range{font-size:12.5px;font-weight:700;color:var(--accent-ink);margin:10px 0 0;}
+      .s47-partial{background:#fff4d6;border:1px solid #f0d48a;color:#7a5200;border-radius:14px;padding:12px 13px;font-size:13.5px;line-height:1.55;margin:0 0 14px;}
+      .s47-partial b{color:#5c3d00;}
       .s47-kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 16px;}
       .s47-kpi{background:#fff;border:1px solid #e7dfca;border-radius:14px;padding:11px 8px 9px;text-align:center;}
       .s47-kpi b{display:block;font-size:20px;font-weight:800;line-height:1.1;}
@@ -4540,11 +4542,13 @@
           .then(function(r){ if(!r.ok) throw new Error("funnel"); return r.json(); })
           .then(function(d){
             if (dateInput && range!=="7d" && range!=="30d") dateInput.value = d.end;
+            var partialDate = "2026-12-10";
+            var includesPartial = d.start <= partialDate && d.end >= partialDate;
             var rangeLabel = $("funnelRangeLabel");
             if (rangeLabel) {
-              if (range==="today") rangeLabel.textContent = funnelDateLabel(d.end) + " · Today so far";
-              else if (range==="yesterday" || range==="date") rangeLabel.textContent = funnelDateLabel(d.end) + " · Full day";
-              else rangeLabel.textContent = funnelShortLabel(d.start) + " – " + funnelDateLabel(d.end) + " · Last " + d.days + " days";
+              if (range==="today") rangeLabel.textContent = funnelDateLabel(d.end) + " · Today so far" + (d.end===partialDate ? " · Partial data" : "");
+              else if (range==="yesterday" || range==="date") rangeLabel.textContent = funnelDateLabel(d.end) + (d.end===partialDate ? " · Partial data" : " · Full day");
+              else rangeLabel.textContent = funnelShortLabel(d.start) + " – " + funnelDateLabel(d.end) + " · Last " + d.days + " days" + (includesPartial ? " · Includes partial 10 Dec" : "");
             }
             var home=d.events.home_view.journeys, start=d.events.play_start.journeys,
                 first=d.events.first_click.journeys, second=(d.events.second_click||{}).journeys||0, finish=d.events.finish.journeys;
@@ -4558,6 +4562,7 @@
                 rankingView=evJ("ranking_view");
             var players = (typeof d.uniquePlayers==="number") ? d.uniquePlayers : home;
             var html="";
+            if (includesPartial) html+='<p class="s47-partial" role="note"><b>Partial data — Thu, 10 Dec 2026.</b> Tracking was reset and second-click tracking started during the day, so 10 Dec counts are incomplete and not comparable with full days.</p>';
             html+='<div class="s47-kpis">'
               +'<div class="s47-kpi"><b>'+funnelFmt(players)+'</b><span>UNIQUE<br />PLAYERS</span></div>'
               +'<div class="s47-kpi"><b>'+funnelOne(funnelPct(finish,home))+'</b><span>HOME →<br />FINISH</span></div>'
@@ -4610,7 +4615,7 @@
             });
             html+='</div><div class="s47-trendrows">';
             trend.slice(-3).reverse().forEach(function(t){
-              html+='<div class="s47-trow"><b>'+funnelDateLabel(t.date).replace(/ \d{4}$/,"")+'</b><span>'+funnelFmt(t.play_start)+' starts · '+funnelFmt(t.finish)+' finishes · '+funnelOne(funnelPct(t.finish,t.play_start))+'</span></div>';
+              html+='<div class="s47-trow"><b>'+funnelDateLabel(t.date).replace(/ \d{4}$/,"")+(t.date===partialDate ? " · Partial" : "")+'</b><span>'+funnelFmt(t.play_start)+' starts · '+funnelFmt(t.finish)+' finishes · '+funnelOne(funnelPct(t.finish,t.play_start))+'</span></div>';
             });
             var totStart=trend.reduce(function(a,t){return a+t.play_start;},0), totFinish=trend.reduce(function(a,t){return a+t.finish;},0);
             html+='<div class="s47-trow"><b>7-day total</b><span>'+funnelFmt(totStart)+' starts · '+funnelFmt(totFinish)+' finishes · '+funnelOne(funnelPct(totFinish,totStart))+'</span></div>';
