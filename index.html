@@ -4662,18 +4662,20 @@
               return '<td class="is-due" style="background:rgba(26,158,75,'+alpha.toFixed(2)+')">'+funnelOne(pct)+'<small>'+funnelFmt(returned)+' back</small></td>';
             };
             html+='<h3 class="s47-h">RETURNING PLAYERS · COHORT RETENTION</h3><div class="s47-trend">'
-              +'<p class="s47-retention-note">Cohorts with new players in the last 14 days. New players grouped by their first Home view. <b>D1</b> came back the next day, <b>D7</b> came back exactly a week later. <b>—</b> means that day has not arrived yet.</p>'
-              +'<table class="s47-retention" aria-label="Returning player cohort retention by first Home view date"><thead><tr><th scope="col">COHORT</th><th scope="col">NEW</th><th scope="col">D1</th><th scope="col">D7</th></tr></thead><tbody>';
+              +'<p class="s47-retention-note">Cohorts with new players in the last 14 days. New players grouped by their first Home view. <b>D1</b> came back the next day, <b>D3</b> three days later, <b>D5</b> five days later, <b>D7</b> exactly a week later. <b>—</b> means that day has not arrived yet.</p>'
+              +'<table class="s47-retention" aria-label="Returning player cohort retention by first Home view date"><thead><tr><th scope="col">COHORT</th><th scope="col">NEW</th><th scope="col">D1</th><th scope="col">D3</th><th scope="col">D5</th><th scope="col">D7</th></tr></thead><tbody>';
             if (retentionCohorts.length) {
               retentionCohorts.slice().reverse().forEach(function(c){
                 html+='<tr><td>'+funnelDateLabel(c.date).replace(/ \d{4}$/,"")+(c.date===partialDate ? '<small>Partial</small>' : '')+'</td>'
                   +'<td>'+funnelFmt(c.newPlayers)+'</td>'
                   +retentionCell(c.d1Percent,c.d1Returned,c.d1Due)
+                  +retentionCell(c.d3Percent,c.d3Returned,c.d3Due)
+                  +retentionCell(c.d5Percent,c.d5Returned,c.d5Due)
                   +retentionCell(c.d7Percent,c.d7Returned,c.d7Due)
                   +'</tr>';
               });
             } else {
-              html+='<tr><td colspan="4">No cohorts yet.</td></tr>';
+              html+='<tr><td colspan="6">No cohorts yet.</td></tr>';
             }
             html+='</tbody></table></div>';
             html+='<h3 class="s47-h">ALSO HAPPENING</h3><div class="s47-events">'

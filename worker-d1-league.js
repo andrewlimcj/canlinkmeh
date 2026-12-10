@@ -1336,10 +1336,11 @@ export default {
           }
         }
         // Returning-player cohort retention: a cohort is the devices
-        // whose first-ever recorded home_view was on that date. D1/D7
-        // are exact-day retention — the share of the cohort with a
-        // home_view again exactly 1 / 7 days later. A cohort whose
-        // D1/D7 date has not arrived yet reports null (not 0%), so
+        // whose first-ever recorded home_view was on that date.
+        // D1/D3/D5/D7 are exact-day retention — the share of the
+        // cohort with a home_view again exactly 1 / 3 / 5 / 7 days
+        // later. A cohort whose checkpoint date has not arrived yet
+        // reports null (not 0%), so
         // immature cohorts do not look like total churn. The table
         // covers the last 14 cohort days ending at `end`
         // (independent of the funnel range, like the 7-day trend), so
@@ -1351,6 +1352,8 @@ export default {
             "SELECT device_id, MIN(date) AS first_date FROM events WHERE event='home_view' GROUP BY device_id" +
           ") SELECT first_date AS cohort_date, COUNT(*) AS new_players, " +
             "COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM events r WHERE r.device_id=first_home.device_id AND r.event='home_view' AND r.date=date(first_home.first_date,'+1 day')) THEN 1 ELSE 0 END),0) AS d1_returned, " +
+            "COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM events r WHERE r.device_id=first_home.device_id AND r.event='home_view' AND r.date=date(first_home.first_date,'+3 days')) THEN 1 ELSE 0 END),0) AS d3_returned, " +
+            "COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM events r WHERE r.device_id=first_home.device_id AND r.event='home_view' AND r.date=date(first_home.first_date,'+5 days')) THEN 1 ELSE 0 END),0) AS d5_returned, " +
             "COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM events r WHERE r.device_id=first_home.device_id AND r.event='home_view' AND r.date=date(first_home.first_date,'+7 days')) THEN 1 ELSE 0 END),0) AS d7_returned " +
           "FROM first_home WHERE first_date>=? AND first_date<=? GROUP BY first_date ORDER BY first_date"
         ).bind(cohortStart,end).all();
@@ -1360,14 +1363,18 @@ export default {
         for (let d=cohortStart; d<=end; d=addDaysStr(d,1)) {
           const row=cohortByDate[d]||{};
           const cohortNew=num(row.new_players);
-          const d1Returned=num(row.d1_returned), d7Returned=num(row.d7_returned);
+          const d1Returned=num(row.d1_returned), d3Returned=num(row.d3_returned), d5Returned=num(row.d5_returned), d7Returned=num(row.d7_returned);
           if (!cohortNew) continue;
-          const d1Due=addDaysStr(d,1)<=today, d7Due=addDaysStr(d,7)<=today;
+          const d1Due=addDaysStr(d,1)<=today, d3Due=addDaysStr(d,3)<=today, d5Due=addDaysStr(d,5)<=today, d7Due=addDaysStr(d,7)<=today;
           retentionCohorts.push({
             date:d,
             newPlayers:cohortNew,
             d1Returned, d1Due,
             d1Percent:d1Due&&cohortNew?d1Returned/cohortNew*100:null,
+            d3Returned, d3Due,
+            d3Percent:d3Due&&cohortNew?d3Returned/cohortNew*100:null,
+            d5Returned, d5Due,
+            d5Percent:d5Due&&cohortNew?d5Returned/cohortNew*100:null,
             d7Returned, d7Due,
             d7Percent:d7Due&&cohortNew?d7Returned/cohortNew*100:null
           });
