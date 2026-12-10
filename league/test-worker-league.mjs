@@ -225,6 +225,10 @@ r = await call("POST", "/event", { body: { event: "home_view", deviceId: DEV_A, 
 check("event home_view", r.status === 200 && r.data.ok === true, r);
 r = await call("POST", "/event", { body: { event: "play_start", deviceId: DEV_A, sessionId: JOURNEY_1, mode: "normal" } });
 check("event play_start", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "first_click", deviceId: DEV_A, sessionId: JOURNEY_1, mode: "normal" } });
+check("event first_click journey 1", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "second_click", deviceId: DEV_A, sessionId: JOURNEY_1, mode: "normal" } });
+check("event second_click journey 1", r.status === 200, r);
 r = await call("POST", "/event", { body: { event: "finish", deviceId: DEV_A, sessionId: JOURNEY_1, mode: "normal", value: 60 } });
 check("event finish", r.status === 200, r);
 r = await call("POST", "/event", { body: { event: "home_view", deviceId: DEV_A, sessionId: JOURNEY_2 } });
@@ -235,6 +239,26 @@ r = await call("POST", "/event", { body: { event: "first_click", deviceId: DEV_A
 check("event first_click journey 2", r.status === 200, r);
 r = await call("POST", "/event", { body: { event: "second_click", deviceId: DEV_A, sessionId: JOURNEY_2, mode: "flip" } });
 check("event second_click journey 2", r.status === 200, r);
+// Extra journeys that must NOT inflate the linked Normal Daily funnel:
+// practice and tutorial journeys from Home, a home-only journey, and
+// a normal start with no home_view (which must not offset Home leak).
+for (const [sessionId, mode, finishValue] of [
+  ["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "practice", 10],
+  ["bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "tutorial", 20],
+]) {
+  r = await call("POST", "/event", { body: { event: "home_view", deviceId: DEV_A, sessionId } });
+  r = await call("POST", "/event", { body: { event: "play_start", deviceId: DEV_A, sessionId, mode } });
+  r = await call("POST", "/event", { body: { event: "first_click", deviceId: DEV_A, sessionId, mode } });
+  r = await call("POST", "/event", { body: { event: "second_click", deviceId: DEV_A, sessionId, mode } });
+  r = await call("POST", "/event", { body: { event: "finish", deviceId: DEV_A, sessionId, mode, value: finishValue } });
+}
+check("event practice/tutorial journeys", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "home_view", deviceId: DEV_A, sessionId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc" } });
+check("event home-only journey", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "play_start", deviceId: DEV_A, sessionId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", mode: "normal" } });
+check("event normal start without home", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "first_click", deviceId: DEV_A, sessionId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", mode: "normal" } });
+check("event normal first click without home", r.status === 200, r);
 r = await call("POST", "/event", { body: { event: "restart", deviceId: DEV_A, sessionId: "bad session!" } });
 check("event bad sessionId accepted as legacy", r.status === 200, r);
 for (let i = 0; i < 3; i++) {
@@ -266,7 +290,13 @@ check("event invalid emoji detail dropped", r.status === 200, r);
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_B + "&days=1");
 check("funnel forbidden other", r.status === 403, r);
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=7");
-check("funnel counts journeys per play", r.status === 200 && r.data.events.home_view.journeys === 2 && r.data.events.play_start.journeys === 2 && r.data.events.first_click.journeys === 1 && r.data.events.second_click.journeys === 1 && r.data.trend[6].second_click === 1 && r.data.events.finish.journeys === 1 && r.data.events.home_view.uniques === 1 && r.data.uniquePlayers === 1 && r.data.medianFinishSeconds === 60 && r.data.trend.length === 7 && r.data.trend[6].play_start === 2 && r.data.trend[6].finish === 1 && r.data.events.tutorial_start.journeys === 1 && r.data.events.flip_play.journeys === 1 && r.data.events.ranking_view.journeys === 1 && r.data.topEmojis.length === 2 && r.data.topEmojis[0].emoji === "laksa" && r.data.topEmojis[0].count === 2 && r.data.topEmojis[1].emoji === "merlion" && r.data.topEmojis[1].count === 1 && r.data.perGame.games === 2 && r.data.perGame.totalHints === 4 && r.data.perGame.hintsPerGame === 2 && r.data.perGame.totalRestarts === 2 && r.data.perGame.restartsPerGame === 1, r);
+check("funnel counts journeys per play", r.status === 200 && r.data.events.home_view.journeys === 5 && r.data.events.play_start.journeys === 5 && r.data.events.first_click.journeys === 5 && r.data.events.second_click.journeys === 4 && r.data.events.finish.journeys === 3 && r.data.normalFunnel.home_view === 5 && r.data.normalFunnel.play_start === 1 && r.data.normalFunnel.first_click === 1 && r.data.normalFunnel.second_click === 1 && r.data.normalFunnel.finish === 1 && r.data.trend[6].home_view === 5 && r.data.trend[6].second_click === 1 && r.data.events.home_view.uniques === 1 && r.data.uniquePlayers === 1 && r.data.medianFinishSeconds === 60 && r.data.trend.length === 7 && r.data.trend[6].play_start === 1 && r.data.trend[6].finish === 1 && r.data.events.tutorial_start.journeys === 1 && r.data.events.flip_play.journeys === 1 && r.data.events.ranking_view.journeys === 1 && r.data.topEmojis.length === 2 && r.data.topEmojis[0].emoji === "laksa" && r.data.topEmojis[0].count === 2 && r.data.topEmojis[1].emoji === "merlion" && r.data.topEmojis[1].count === 1 && r.data.perGame.games === 2 && r.data.perGame.totalHints === 3 && r.data.perGame.hintJourneys === 1 && r.data.perGame.hintsPerGame === 1.5 && r.data.perGame.totalRestarts === 1 && r.data.perGame.restartJourneys === 1 && r.data.perGame.restartsPerGame === 0.5, r);
+// Daily practice replay emission: startRace must decide isPractice
+// before tracking play_start, and track it via raceMode, so a replay
+// after finishing is mode=practice rather than mode=normal.
+const indexHtml = readFileSync(join(here, "..", "index.html"), "utf8");
+const startRaceSegment = indexHtml.slice(indexHtml.indexOf("function startRace(race)"), indexHtml.indexOf("state.race = race;", indexHtml.indexOf("function startRace(race)")));
+check("daily practice play_start mode", startRaceSegment.indexOf("state.isPractice = !!existingOfficial") !== -1 && startRaceSegment.indexOf("state.isPractice = !!existingOfficial") < startRaceSegment.indexOf('trackEvent("play_start", raceMode(race))'), startRaceSegment);
 // New-player tutorial cohort: DEV_A (above) is new and finished.
 // DEV_B is also new today but only starts; DEV_C first saw Home
 // 8 days ago, so its tutorial finish today must not count as new.
@@ -282,8 +312,10 @@ r = await call("POST", "/event", { body: { event: "tutorial_finish", deviceId: D
 check("event tutorial_finish returning DEV_C", r.status === 200, r);
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=7");
 check("funnel new players through tutorial", r.status === 200 && r.data.newPlayerTutorial.newPlayers === 2 && r.data.newPlayerTutorial.tutorialStarted === 2 && r.data.newPlayerTutorial.tutorialFinished === 1 && r.data.newPlayerTutorial.startedPercent === 100 && r.data.newPlayerTutorial.finishedPercent === 50, r);
-// Average plays by Singapore hour: yesterday has two play starts at
-// 09:30 SGT and one at 21:15 SGT, so the 1-day averages are 2 and 1.
+// Average plays by Singapore hour (all modes, labelled as such):
+// yesterday has two normal play starts and one practice start around
+// 09:30 SGT and one normal start at 21:15 SGT, so the 1-day
+// averages are 3 and 1.
 const yesterdayDate = new Date(today + "T00:00:00Z");
 yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
 const yesterdayKey = yesterdayDate.toISOString().slice(0, 10);
@@ -295,8 +327,10 @@ for (const [sessionId, utcTime] of [
   db.prepare("INSERT INTO events (device_id,session_id,date,event,mode,value,detail,ts) VALUES (?,?,?,?,?,?,?,?)")
     .run(DEV_A, sessionId, yesterdayKey, "play_start", "normal", null, null, Date.parse(yesterdayKey + "T" + utcTime + "Z"));
 }
+db.prepare("INSERT INTO events (device_id,session_id,date,event,mode,value,detail,ts) VALUES (?,?,?,?,?,?,?,?)")
+  .run(DEV_A, "99999999-9999-4999-8999-999999999999", yesterdayKey, "play_start", "practice", null, null, Date.parse(yesterdayKey + "T01:50:00Z"));
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=1&offset=1");
-check("funnel average plays by hour", r.status === 200 && r.data.hourlyPlays.length === 24 && r.data.hourlyPlays[9].plays === 2 && r.data.hourlyPlays[9].averagePlays === 2 && r.data.hourlyPlays[21].plays === 1 && r.data.hourlyPlays[21].averagePlays === 1 && r.data.hourlyPlays.reduce((sum,h)=>sum+h.plays,0) === 3, r);
+check("funnel average plays by hour", r.status === 200 && r.data.hourlyPlays.length === 24 && r.data.hourlyPlays[9].plays === 3 && r.data.hourlyPlays[9].averagePlays === 3 && r.data.hourlyPlays[21].plays === 1 && r.data.hourlyPlays[21].averagePlays === 1 && r.data.hourlyPlays.reduce((sum,h)=>sum+h.plays,0) === 4, r);
 // Cohort retention: two devices first seen 7 days ago, one returns on
 // D1 (6 days ago), D3 (4 days ago), D5 (2 days ago) and D7 (today),
 // the other never returns, so that cohort is 50% at every checkpoint.

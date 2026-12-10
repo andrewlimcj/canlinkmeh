@@ -1265,15 +1265,61 @@ export default {
         const events={};
         for (const name of FUNNEL_EVENTS) events[name]={count:0,uniques:0,journeys:0};
         for (const row of results||[]) if(events[row.event]) events[row.event]={count:num(row.count),uniques:num(row.uniques),journeys:num(row.journeys)};
+        // Main funnel: Normal Daily only, linked by journey and
+        // sequential. A journey reaches a stage only if it reached
+        // every earlier stage in that same journey, so practice /
+        // tutorial / Flip starts cannot inflate it and a normal
+        // start with no home_view cannot offset the Home leak.
+        // Legacy rows without session_id keep the per-device-per-day
+        // fallback journey key.
+        const {results:normalFunnelRows}=await env.DB.prepare(
+          "WITH journeys AS (" +
+            "SELECT COALESCE(session_id,'legacy:'||device_id||':'||date) AS journey, " +
+            "MAX(event='home_view') AS has_home, " +
+            "MAX(event='play_start' AND mode='normal') AS has_start, " +
+            "MAX(event='first_click' AND mode='normal') AS has_first, " +
+            "MAX(event='second_click' AND mode='normal') AS has_second, " +
+            "MAX(event='finish' AND mode='normal') AS has_finish " +
+            "FROM events WHERE date>=? AND date<=? GROUP BY journey" +
+          ") SELECT COALESCE(SUM(has_home),0) AS home_view, " +
+          "COALESCE(SUM(has_home AND has_start),0) AS play_start, " +
+          "COALESCE(SUM(has_home AND has_start AND has_first),0) AS first_click, " +
+          "COALESCE(SUM(has_home AND has_start AND has_first AND has_second),0) AS second_click, " +
+          "COALESCE(SUM(has_home AND has_start AND has_first AND has_second AND has_finish),0) AS finish " +
+          "FROM journeys"
+        ).bind(start,end).all();
+        const nf=(normalFunnelRows&&normalFunnelRows[0])||{};
+        const normalFunnel={
+          home_view:num(nf.home_view),
+          play_start:num(nf.play_start),
+          first_click:num(nf.first_click),
+          second_click:num(nf.second_click),
+          finish:num(nf.finish)
+        };
+        // Daily trend: same linked Normal Daily definition, grouped
+        // by the journey's home-view date.
         const trendStart=addDaysStr(today,-6);
         const {results:trendRows}=await env.DB.prepare(
-          "SELECT date,event,COUNT(DISTINCT COALESCE(session_id,'legacy:'||device_id||':'||date)) AS uniques FROM events WHERE date>=? AND date<=? GROUP BY date,event ORDER BY date"
+          "WITH journeys AS (" +
+            "SELECT COALESCE(session_id,'legacy:'||device_id||':'||date) AS journey, " +
+            "MIN(CASE WHEN event='home_view' THEN date END) AS home_date, " +
+            "MAX(event='play_start' AND mode='normal') AS has_start, " +
+            "MAX(event='first_click' AND mode='normal') AS has_first, " +
+            "MAX(event='second_click' AND mode='normal') AS has_second, " +
+            "MAX(event='finish' AND mode='normal') AS has_finish " +
+            "FROM events WHERE date>=? AND date<=? GROUP BY journey" +
+          ") SELECT home_date AS date, COUNT(*) AS home_view, " +
+          "COALESCE(SUM(has_start),0) AS play_start, " +
+          "COALESCE(SUM(has_start AND has_first),0) AS first_click, " +
+          "COALESCE(SUM(has_start AND has_first AND has_second),0) AS second_click, " +
+          "COALESCE(SUM(has_start AND has_first AND has_second AND has_finish),0) AS finish " +
+          "FROM journeys WHERE home_date IS NOT NULL GROUP BY home_date ORDER BY home_date"
         ).bind(trendStart,today).all();
         const trend=[];
         for(let i=6;i>=0;i--){const date=addDaysStr(today,-i);trend.push({date,home_view:0,play_start:0,first_click:0,second_click:0,finish:0});}
-        for(const row of trendRows||[]){const t=trend.find(x=>x.date===row.date);if(t&&row.event in t)t[row.event]=num(row.uniques);}
+        for(const row of trendRows||[]){const t=trend.find(x=>x.date===row.date);if(t){t.home_view=num(row.home_view);t.play_start=num(row.play_start);t.first_click=num(row.first_click);t.second_click=num(row.second_click);t.finish=num(row.finish);}}
         const {results:finishRows}=await env.DB.prepare(
-          "SELECT value FROM events WHERE date>=? AND date<=? AND event='finish' AND value IS NOT NULL ORDER BY value"
+          "SELECT value FROM events WHERE date>=? AND date<=? AND event='finish' AND mode='normal' AND value IS NOT NULL ORDER BY value"
         ).bind(start,end).all();
         const vals=(finishRows||[]).map(r=>Number(r.value)).filter(Number.isFinite);
         const medianFinishSeconds=vals.length?(vals.length%2?vals[(vals.length-1)/2]:(vals[vals.length/2-1]+vals[vals.length/2])/2):null;
@@ -1285,13 +1331,35 @@ export default {
           "SELECT detail AS emoji, COUNT(*) AS count FROM events WHERE date>=? AND date<=? AND event IN ('league_join','league_create','emoji_change') AND detail IS NOT NULL GROUP BY detail ORDER BY count DESC, detail ASC LIMIT 10"
         ).bind(start,end).all();
         const topEmojis=(emojiRows||[]).filter(r=>SG_EMOJI_IDS.includes(r.emoji)).map(r=>({emoji:r.emoji,count:num(r.count)}));
-        const games=events.play_start.journeys;
+        // Per-game metrics are Normal Daily only: denominator is
+        // distinct normal play-start journeys in the range (whether
+        // or not that journey recorded a home_view), numerator is
+        // normal-mode hint/restart events. Normal share/ranking
+        // journey counts ride along for the Also Happening cards so
+        // their denominators can be normal finishers.
+        const {results:normalMetricRows}=await env.DB.prepare(
+          "SELECT " +
+          "COUNT(DISTINCT CASE WHEN event='play_start' AND mode='normal' THEN journey END) AS games, " +
+          "COALESCE(SUM(event='hint_used' AND mode='normal'),0) AS total_hints, " +
+          "COUNT(DISTINCT CASE WHEN event='hint_used' AND mode='normal' THEN journey END) AS hint_journeys, " +
+          "COALESCE(SUM(event='restart' AND mode='normal'),0) AS total_restarts, " +
+          "COUNT(DISTINCT CASE WHEN event='restart' AND mode='normal' THEN journey END) AS restart_journeys, " +
+          "COUNT(DISTINCT CASE WHEN event='share_click' AND mode='normal' THEN journey END) AS share_journeys, " +
+          "COUNT(DISTINCT CASE WHEN event='ranking_view' AND mode='normal' THEN journey END) AS ranking_view_journeys " +
+          "FROM (SELECT event, mode, COALESCE(session_id,'legacy:'||device_id||':'||date) AS journey FROM events WHERE date>=? AND date<=?)"
+        ).bind(start,end).all();
+        const nm=(normalMetricRows&&normalMetricRows[0])||{};
+        const games=num(nm.games);
         const perGame={
           games,
-          totalHints:events.hint_used.count,
-          totalRestarts:events.restart.count,
-          hintsPerGame:games?events.hint_used.count/games:0,
-          restartsPerGame:games?events.restart.count/games:0
+          totalHints:num(nm.total_hints),
+          hintJourneys:num(nm.hint_journeys),
+          totalRestarts:num(nm.total_restarts),
+          restartJourneys:num(nm.restart_journeys),
+          shareJourneys:num(nm.share_journeys),
+          rankingViewJourneys:num(nm.ranking_view_journeys),
+          hintsPerGame:games?num(nm.total_hints)/games:0,
+          restartsPerGame:games?num(nm.total_restarts)/games:0
         };
         // New-player tutorial cohort: a device is "new" in this range
         // when its first-ever recorded home_view falls in the range.
@@ -1320,7 +1388,8 @@ export default {
           finishedPercent:newPlayers?newTutorialFinished/newPlayers*100:0
         };
         // Average plays by Singapore hour across the selected range:
-        // distinct play_start journeys in each hour, divided by the
+        // distinct play_start journeys in each hour, all modes
+        // (labelled as such in the admin page), divided by the
         // number of calendar days in the range.
         const {results:hourlyRows}=await env.DB.prepare(
           "SELECT CAST(strftime('%H', ts/1000, 'unixepoch', '+8 hours') AS INTEGER) AS hour, " +
@@ -1379,7 +1448,7 @@ export default {
             d7Percent:d7Due&&cohortNew?d7Returned/cohortNew*100:null
           });
         }
-        return json({start,end,days,today,events,trend,medianFinishSeconds,uniquePlayers,topEmojis,perGame,newPlayerTutorial,hourlyPlays,retentionCohorts});
+        return json({start,end,days,today,events,normalFunnel,trend,medianFinishSeconds,uniquePlayers,topEmojis,perGame,newPlayerTutorial,hourlyPlays,retentionCohorts});
       } catch(e) { return json({error:"Funnel unavailable"},503); }
     }
 
