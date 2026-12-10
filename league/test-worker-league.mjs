@@ -267,6 +267,21 @@ r = await call("GET", "/admin/funnel?deviceId=" + DEV_B + "&days=1");
 check("funnel forbidden other", r.status === 403, r);
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=7");
 check("funnel counts journeys per play", r.status === 200 && r.data.events.home_view.journeys === 2 && r.data.events.play_start.journeys === 2 && r.data.events.first_click.journeys === 1 && r.data.events.second_click.journeys === 1 && r.data.trend[6].second_click === 1 && r.data.events.finish.journeys === 1 && r.data.events.home_view.uniques === 1 && r.data.uniquePlayers === 1 && r.data.medianFinishSeconds === 60 && r.data.trend.length === 7 && r.data.trend[6].play_start === 2 && r.data.trend[6].finish === 1 && r.data.events.tutorial_start.journeys === 1 && r.data.events.flip_play.journeys === 1 && r.data.events.ranking_view.journeys === 1 && r.data.topEmojis.length === 2 && r.data.topEmojis[0].emoji === "laksa" && r.data.topEmojis[0].count === 2 && r.data.topEmojis[1].emoji === "merlion" && r.data.topEmojis[1].count === 1 && r.data.perGame.games === 2 && r.data.perGame.totalHints === 4 && r.data.perGame.hintsPerGame === 2 && r.data.perGame.totalRestarts === 2 && r.data.perGame.restartsPerGame === 1, r);
+// New-player tutorial cohort: DEV_A (above) is new and finished.
+// DEV_B is also new today but only starts; DEV_C first saw Home
+// 8 days ago, so its tutorial finish today must not count as new.
+r = await call("POST", "/event", { body: { event: "home_view", deviceId: DEV_B, sessionId: "33333333-3333-4333-8333-333333333333" } });
+check("event home_view new DEV_B", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "tutorial_start", deviceId: DEV_B, sessionId: "33333333-3333-4333-8333-333333333333", mode: "tutorial" } });
+check("event tutorial_start new DEV_B", r.status === 200, r);
+const eightDaysAgo = new Date(today + "T00:00:00Z");
+eightDaysAgo.setUTCDate(eightDaysAgo.getUTCDate() - 8);
+db.prepare("INSERT INTO events (device_id,session_id,date,event,mode,value,detail,ts) VALUES (?,?,?,?,?,?,?,?)")
+  .run(DEV_C, "44444444-4444-4444-8444-444444444444", eightDaysAgo.toISOString().slice(0, 10), "home_view", "", null, null, Date.now() - 8 * 86400000);
+r = await call("POST", "/event", { body: { event: "tutorial_finish", deviceId: DEV_C, sessionId: "44444444-4444-4444-8444-444444444444", mode: "tutorial" } });
+check("event tutorial_finish returning DEV_C", r.status === 200, r);
+r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=7");
+check("funnel new players through tutorial", r.status === 200 && r.data.newPlayerTutorial.newPlayers === 2 && r.data.newPlayerTutorial.tutorialStarted === 2 && r.data.newPlayerTutorial.tutorialFinished === 1 && r.data.newPlayerTutorial.startedPercent === 100 && r.data.newPlayerTutorial.finishedPercent === 50, r);
 
 // Rate limit: 10 plays/min/visitor in-memory. Fresh IP so earlier
 // plays do not count; the 11th within the minute is a 429.

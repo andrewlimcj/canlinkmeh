@@ -1293,7 +1293,33 @@ export default {
           hintsPerGame:games?events.hint_used.count/games:0,
           restartsPerGame:games?events.restart.count/games:0
         };
-        return json({start,end,days,today,events,trend,medianFinishSeconds,uniquePlayers,topEmojis,perGame});
+        // New-player tutorial cohort: a device is "new" in this range
+        // when its first-ever recorded home_view falls in the range.
+        // Tutorial start/finish are then matched back to that same
+        // device (on/after its first home view, by the range end), so
+        // returning players doing the tutorial do not inflate it.
+        const {results:newPlayerRows}=await env.DB.prepare(
+          "WITH first_home AS (" +
+            "SELECT device_id, MIN(date) AS first_date FROM events WHERE event='home_view' GROUP BY device_id" +
+          "), new_players AS (" +
+            "SELECT device_id, first_date FROM first_home WHERE first_date>=? AND first_date<=?" +
+          ") SELECT COUNT(*) AS new_players, " +
+            "COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM events t WHERE t.device_id=new_players.device_id AND t.event='tutorial_start' AND t.date>=new_players.first_date AND t.date<=?) THEN 1 ELSE 0 END),0) AS tutorial_started, " +
+            "COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM events t WHERE t.device_id=new_players.device_id AND t.event='tutorial_finish' AND t.date>=new_players.first_date AND t.date<=?) THEN 1 ELSE 0 END),0) AS tutorial_finished " +
+          "FROM new_players"
+        ).bind(start,end,end,end).all();
+        const newPlayerRow=(newPlayerRows&&newPlayerRows[0])||{};
+        const newPlayers=num(newPlayerRow.new_players);
+        const newTutorialStarted=num(newPlayerRow.tutorial_started);
+        const newTutorialFinished=num(newPlayerRow.tutorial_finished);
+        const newPlayerTutorial={
+          newPlayers,
+          tutorialStarted:newTutorialStarted,
+          tutorialFinished:newTutorialFinished,
+          startedPercent:newPlayers?newTutorialStarted/newPlayers*100:0,
+          finishedPercent:newPlayers?newTutorialFinished/newPlayers*100:0
+        };
+        return json({start,end,days,today,events,trend,medianFinishSeconds,uniquePlayers,topEmojis,perGame,newPlayerTutorial});
       } catch(e) { return json({error:"Funnel unavailable"},503); }
     }
 
