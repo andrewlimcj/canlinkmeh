@@ -1341,9 +1341,10 @@ export default {
         // home_view again exactly 1 / 7 days later. A cohort whose
         // D1/D7 date has not arrived yet reports null (not 0%), so
         // immature cohorts do not look like total churn. The table
-        // always shows the last 14 cohort days ending at `end`
+        // covers the last 14 cohort days ending at `end`
         // (independent of the funnel range, like the 7-day trend), so
-        // half the rows have a mature D7.
+        // half the rows have a mature D7. Empty cohorts (no new
+        // players that day, e.g. before tracking started) are omitted.
         const cohortStart=addDaysStr(end,-13);
         const {results:cohortRows}=await env.DB.prepare(
           "WITH first_home AS (" +
@@ -1360,6 +1361,7 @@ export default {
           const row=cohortByDate[d]||{};
           const cohortNew=num(row.new_players);
           const d1Returned=num(row.d1_returned), d7Returned=num(row.d7_returned);
+          if (!cohortNew) continue;
           const d1Due=addDaysStr(d,1)<=today, d7Due=addDaysStr(d,7)<=today;
           retentionCohorts.push({
             date:d,

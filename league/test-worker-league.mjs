@@ -314,7 +314,7 @@ for (const [deviceId, dateKey] of [[DEV_E, cohortKey], [DEV_F, cohortKey], [DEV_
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=7");
 const cohort7 = r.data.retentionCohorts.find(c => c.date === cohortKey);
 const cohortToday = r.data.retentionCohorts[r.data.retentionCohorts.length - 1];
-check("funnel cohort retention D1/D7", r.status === 200 && r.data.retentionCohorts.length === 14 && cohort7.newPlayers === 2 && cohort7.d1Returned === 1 && cohort7.d1Percent === 50 && cohort7.d7Returned === 1 && cohort7.d7Percent === 50 && cohortToday.date === today && cohortToday.newPlayers === 2 && cohortToday.d1Due === false && cohortToday.d1Percent === null && cohortToday.d7Due === false && cohortToday.d7Percent === null, r);
+check("funnel cohort retention D1/D7", r.status === 200 && r.data.retentionCohorts.length > 0 && r.data.retentionCohorts.every(c => c.newPlayers > 0) && cohort7.newPlayers === 2 && cohort7.d1Returned === 1 && cohort7.d1Percent === 50 && cohort7.d7Returned === 1 && cohort7.d7Percent === 50 && cohortToday.date === today && cohortToday.newPlayers === 2 && cohortToday.d1Due === false && cohortToday.d1Percent === null && cohortToday.d7Due === false && cohortToday.d7Percent === null, r);
 
 // Rate limit: 10 plays/min/visitor in-memory. Fresh IP so earlier
 // plays do not count; the 11th within the minute is a 429.

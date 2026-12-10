@@ -4655,14 +4655,14 @@
               html+='<span>'+(labelHour%3===0?funnelHourLabel(labelHour):'')+'</span>';
             }
             html+='</div></div></div>';
-            var retentionCohorts=d.retentionCohorts||[];
+            var retentionCohorts=(d.retentionCohorts||[]).filter(function(c){return c.newPlayers>0;});
             var retentionCell=function(pct,returned,due){
               if(!due || pct==null) return '<td class="is-pending" title="Not yet due">—</td>';
               var alpha=Math.min(0.55,Math.max(0.04,pct/100*0.55));
               return '<td class="is-due" style="background:rgba(26,158,75,'+alpha.toFixed(2)+')">'+funnelOne(pct)+'<small>'+funnelFmt(returned)+' back</small></td>';
             };
             html+='<h3 class="s47-h">RETURNING PLAYERS · COHORT RETENTION</h3><div class="s47-trend">'
-              +'<p class="s47-retention-note">Last 14 cohort days. New players grouped by their first Home view. <b>D1</b> came back the next day, <b>D7</b> came back exactly a week later. <b>—</b> means that day has not arrived yet.</p>'
+              +'<p class="s47-retention-note">Cohorts with new players in the last 14 days. New players grouped by their first Home view. <b>D1</b> came back the next day, <b>D7</b> came back exactly a week later. <b>—</b> means that day has not arrived yet.</p>'
               +'<table class="s47-retention" aria-label="Returning player cohort retention by first Home view date"><thead><tr><th scope="col">COHORT</th><th scope="col">NEW</th><th scope="col">D1</th><th scope="col">D7</th></tr></thead><tbody>';
             if (retentionCohorts.length) {
               retentionCohorts.slice().reverse().forEach(function(c){
