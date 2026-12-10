@@ -239,7 +239,7 @@ Binding: DB (Cloudflare D1 database: canlinkmeh)
 
 Storage moved from Cloudflare KV to D1 on 9 December 2026 after KV free-tier write limits (1,000 writes/day) began to bite. D1 free tier allows 100,000 rows written/day and 5M rows read/day, with the same Worker URLs and response shapes, so no frontend change was needed. Rate limits are in-memory per Worker isolate (best-effort); duplicate ranks are blocked by primary key.
 
-D1 tables: `totals`, `daily_stats`, `players`, `daily_players`, `rankings`, `feedback`, `experiments_whitelist`, `leagues`, `league_members`, `league_daily_points`.
+D1 tables: `totals`, `daily_stats`, `players`, `daily_players`, `rankings`, `feedback`, `experiments_whitelist`, `leagues`, `league_members`, `league_daily_points`, `events`, `admin_whitelist`.
 
 Main endpoints:
 
@@ -261,7 +261,12 @@ GET  /league/board          -> Overall/Today board (members only)
 POST /league/rematch        -> creator-only rematch of a finished league
 POST /league/leave          -> leave a league
 POST /league/emoji          -> change SG emoji (not on finished leagues)
+POST /event                 -> funnel event (home_view/play_start/first_click/hint_used/restart/finish/league_join/share_click)
+GET  /admin/check           -> Andrew-only admin check by deviceId
+GET  /admin/funnel          -> funnel analytics (admin_whitelist only)
 ```
+
+Funnel analytics: events in D1 `events`; admin page `#funnel` via floating amber/navy button above Feedback, visible only to Andrew's whitelisted device.
 
 Admin endpoints require the `X-Admin-Key` header matching a Worker secret; secret values are never stored in this repo. Play counting: one play per game start; “today” is a Singapore day. Footer lines:
 

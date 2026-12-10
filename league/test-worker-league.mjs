@@ -14,6 +14,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const db = new DatabaseSync(":memory:");
 db.exec(readFileSync(join(here, "..", "d1-migration", "schema.sql"), "utf8"));
 db.exec(readFileSync(join(here, "schema-league.sql"), "utf8"));
+db.exec(readFileSync(join(here, "..", "analytics", "schema.sql"), "utf8"));
 
 // --- Mock D1 binding -----------------------------------------------------
 function makeStatement(sql, params = []) {
@@ -212,6 +213,26 @@ check("rank A moves up after delete", r.data.rank === 2 && r.data.total === 2, r
 // Flip board untouched by normal-board delete.
 r = await call("GET", "/rank?date=" + today + "&mode=flip");
 check("flip untouched", r.data.total === 1, r);
+
+
+// Funnel analytics + Andrew-only admin whitelist.
+db.prepare("INSERT INTO admin_whitelist (player_id) VALUES (?)").run(DEV_A);
+r = await call("POST", "/event", { body: { event: "home_view", deviceId: DEV_A } });
+check("event home_view", r.status === 200 && r.data.ok === true, r);
+r = await call("POST", "/event", { body: { event: "play_start", deviceId: DEV_A, mode: "normal" } });
+check("event play_start", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "finish", deviceId: DEV_A, mode: "normal", value: 60 } });
+check("event finish", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "bogus", deviceId: DEV_A } });
+check("event bogus 400", r.status === 400, r);
+r = await call("GET", "/admin/check?deviceId=" + DEV_A);
+check("admin check Andrew", r.data.admin === true, r);
+r = await call("GET", "/admin/check?deviceId=" + DEV_B);
+check("admin check other false", r.data.admin === false, r);
+r = await call("GET", "/admin/funnel?deviceId=" + DEV_B + "&days=1");
+check("funnel forbidden other", r.status === 403, r);
+r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=7");
+check("funnel counts", r.status === 200 && r.data.events.home_view.uniques === 1 && r.data.events.finish.uniques === 1 && r.data.medianFinishSeconds === 60 && r.data.trend.length === 7, r);
 
 // Rate limit: 10 plays/min/visitor in-memory. Fresh IP so earlier
 // plays do not count; the 11th within the minute is a 429.

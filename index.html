@@ -597,6 +597,24 @@
       .fb-bubble:active { background: var(--accent-ink); }
       .fb-bubble .icon { width: 26px; height: 26px; vertical-align: 0; }
       body.playing .fb-bubble { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+      .funnel-bubble { position:fixed; right:max(16px, calc(50% - 342px)); bottom:calc(84px + env(safe-area-inset-bottom,0px)); z-index:90; width:56px; height:56px; min-height:56px; border-radius:50%; border:none; background:#162e52; color:#ffb02e; cursor:pointer; padding:0; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 22px rgba(22,46,82,.38),0 3px 8px rgba(22,46,82,.28); }
+      .funnel-bubble[hidden]{display:none;}
+      .funnel-bubble .icon{width:26px;height:26px;vertical-align:0;}
+      body.playing .funnel-bubble{bottom:calc(218px + env(safe-area-inset-bottom,0px));}
+      .funnel-presets{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;}
+      .funnel-presets button{border:1.5px solid var(--btn-line);background:var(--surface);border-radius:999px;padding:8px 13px;font:inherit;font-weight:700;cursor:pointer;}
+      .funnel-presets button.on{background:#162e52;color:#ffb02e;border-color:#162e52;}
+      .funnel-row{margin:0 0 14px;}
+      .funnel-row-head{display:flex;justify-content:space-between;gap:10px;font-weight:800;margin:0 0 6px;}
+      .funnel-track{height:18px;background:#f0ead6;border-radius:999px;overflow:hidden;}
+      .funnel-fill{height:100%;background:linear-gradient(90deg,#1e63c8,#ffb02e);border-radius:999px;min-width:0;transition:width .5s ease;}
+      .funnel-note{color:var(--ink-soft);font-size:13.5px;line-height:1.55;}
+      .funnel-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;}
+      .funnel-stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 15px;}
+      .funnel-stat b{display:block;font-size:24px;}
+      .funnel-trend{width:100%;border-collapse:collapse;font-size:13px;}
+      .funnel-trend th,.funnel-trend td{padding:7px 4px;border-bottom:1px solid var(--divider);text-align:right;}
+      .funnel-trend th:first-child,.funnel-trend td:first-child{text-align:left;}
       .fb-overlay-wrap {
         position: fixed; inset: 0; z-index: 200;
         display: flex; align-items: flex-end; justify-content: center;
@@ -3050,6 +3068,20 @@
         <div id="leagueBody"></div>
       </section>
 
+      <!-- ============ FUNNEL ANALYTICS (admin only) ============ -->
+      <section id="funnelScreen" hidden>
+        <div class="back-bar"><a class="back-link" href="#home"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> Home</a></div>
+        <h2 class="exp-title">Funnel analytics</h2>
+        <p class="exp-sub">Admin only. Unique players at each step, Singapore time.</p>
+        <div class="funnel-presets" id="funnelPresets">
+          <button type="button" data-days="1" data-offset="0" class="on">Today</button>
+          <button type="button" data-days="1" data-offset="1">Yesterday</button>
+          <button type="button" data-days="7" data-offset="0">Last 7 days</button>
+          <button type="button" data-days="30" data-offset="0">Last 30 days</button>
+        </div>
+        <div id="funnelBody"><p class="funnel-note">Loading funnel…</p></div>
+      </section>
+
       <!-- ============ FINISH ============ -->
       <section id="finishScreen" hidden>
         <p class="eyebrow green" id="finishDateline">Finished</p>
@@ -3107,6 +3139,7 @@
          message box and an optional name; sending POSTs to the
          counter Worker's /feedback endpoint and swaps the form
          for a warm thank-you. -->
+    <button type="button" class="funnel-bubble" id="funnelBubble" aria-label="Funnel analytics" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z" fill="currentColor" stroke="none"/></svg></button>
     <button type="button" class="fb-bubble" id="fbBubble" aria-label="Give feedback"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z" /><path d="M8.2 10.8h7.6M8.2 13.8h4.6" /></svg></button>
     <div class="fb-overlay-wrap" id="fbOverlay" hidden>
       <div class="fb-sheet" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
@@ -4382,6 +4415,63 @@
         try {
           fetch(WORKER_URL + "/play", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: kind, deviceId: getDeviceId() }) }).catch(function () {});
         } catch (e) { /* counting must never block or break gameplay */ }
+      }
+      function trackEvent(event, mode, value) {
+        try {
+          if (event === "home_view") {
+            var hk = "canlinkmeh:home-view:" + sgTodayKey();
+            if (window.sessionStorage.getItem(hk)) return;
+            window.sessionStorage.setItem(hk, "1");
+          }
+          fetch(WORKER_URL + "/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event: event, deviceId: getDeviceId(), mode: mode || "", value: value == null ? null : value }), keepalive: true }).catch(function () {});
+        } catch (e) {}
+      }
+      function raceMode(race) {
+        if (!race) return "";
+        if (race.id === "tutorial") return "tutorial";
+        if (isFlipRace(race)) return "flip";
+        if (race.id === "past" || state.isPractice) return "practice";
+        return "normal";
+      }
+      var funnelAdmin = false;
+      function checkFunnelAdmin() {
+        return fetch(WORKER_URL + "/admin/check?deviceId=" + encodeURIComponent(getDeviceId()))
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(d){ funnelAdmin = !!(d && d.admin); var b=$("funnelBubble"); if(b) b.hidden=!funnelAdmin; return funnelAdmin; })
+          .catch(function(){ return false; });
+      }
+      function renderFunnel(days, offset) {
+        var body=$("funnelBody"); if(!body) return;
+        body.innerHTML='<p class="funnel-note">Loading funnel…</p>';
+        fetch(WORKER_URL + "/admin/funnel?deviceId=" + encodeURIComponent(getDeviceId()) + "&days=" + days + "&offset=" + offset)
+          .then(function(r){ if(!r.ok) throw new Error("funnel"); return r.json(); })
+          .then(function(d){
+            var steps=[["home_view","Home view"],["play_start","Play start"],["first_click","First click"],["finish","Finish"]];
+            var max=Math.max(1,d.events.home_view.uniques);
+            var html="";
+            steps.forEach(function(st,i){
+              var u=d.events[st[0]].uniques;
+              var conv=i===0?"":(d.events[steps[i-1][0]].uniques?Math.round(u/d.events[steps[i-1][0]].uniques*100)+"% of previous":"—");
+              html+='<div class="funnel-row"><div class="funnel-row-head"><span>'+st[1]+'</span><span>'+u+(conv?' · '+conv:'')+'</span></div><div class="funnel-track"><div class="funnel-fill" style="width:'+Math.round(u/max*100)+'%"></div></div></div>';
+            });
+            var side=[["hint_used","Hints"],["restart","Restarts"],["share_click","Shares"],["league_join","League joins"]];
+            html+='<div class="funnel-grid">';
+            side.forEach(function(st){html+='<div class="funnel-stat"><b>'+d.events[st[0]].uniques+'</b>'+st[1]+' · '+d.events[st[0]].count+' total</div>';});
+            html+='<div class="funnel-stat"><b>'+(d.events.home_view.uniques?Math.round(d.events.finish.uniques/d.events.home_view.uniques*100):0)+'%</b>Home → finish</div>';
+            html+='<div class="funnel-stat"><b>'+(d.medianFinishSeconds==null?"—":fmtTime(d.medianFinishSeconds*1000))+'</b>Median finish</div></div>';
+            html+='<h3>Last 7 days</h3><table class="funnel-trend"><tr><th>Date</th><th>Home</th><th>Start</th><th>Click</th><th>Finish</th></tr>';
+            d.trend.forEach(function(t){html+='<tr><td>'+esc(t.date)+'</td><td>'+t.home_view+'</td><td>'+t.play_start+'</td><td>'+t.first_click+'</td><td>'+t.finish+'</td></tr>';});
+            html+='</table><p class="funnel-note">'+esc(d.start)+' to '+esc(d.end)+' · unique players per step.</p>';
+            body.innerHTML=html;
+          })
+          .catch(function(){ body.innerHTML='<p class="funnel-note">Nothing here.</p>'; });
+      }
+      function showFunnel() {
+        show("funnel");
+        checkFunnelAdmin().then(function(ok){
+          if(!ok){ $("funnelBody").innerHTML='<p class="funnel-note">Nothing here.</p>'; return; }
+          renderFunnel(1,0);
+        });
       }
       function dateKeyFor(d) {
         return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -6789,6 +6879,7 @@
         historyShareScreen.hidden = screen !== "historyShare";
         rankScreen.hidden = screen !== "rank";
         expScreen.hidden = screen !== "exp";
+        if ($("funnelScreen")) $("funnelScreen").hidden = screen !== "funnel";
         if ($("leagueScreen")) $("leagueScreen").hidden = screen !== "league";
         playScreen.hidden = screen !== "play";
         finishScreen.hidden = screen !== "finish";
@@ -6803,6 +6894,7 @@
         document.body.classList.toggle("playing", screen === "play");
         if (screen !== "home" && typeof hideSgHomeJoinPrompt === "function") hideSgHomeJoinPrompt();
         if (screen === "home") {
+          trackEvent("home_view");
           refreshDailyBest(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles(); refreshLiveStats(); refreshFlipCard();
           if (typeof refreshLeagueHome === "function") refreshLeagueHome();
           if (typeof leagueMaybeRevealHomeCard === "function") leagueMaybeRevealHomeCard();
@@ -8054,6 +8146,7 @@
                 .then(function (res) {
                   leagueRememberNickname(nick, leagueSelectedEmoji("leagueJoinNick"));
                   leagueMarkMember();
+                  trackEvent("league_join");
                   leagueRememberInvite(res.league.id, code);
                   leagueMine = null;
                   leagueShowJoined(res.league, false);
@@ -8103,6 +8196,7 @@
               .then(function (res) {
                 leagueRememberNickname(nick, leagueSelectedEmoji("leagueSgNick"));
                 leagueMarkMember();
+                trackEvent("league_join");
                 leagueMine = null; leagueSg = null;
                 leagueShowJoined(res.league, true);
                 refreshLeagueHome();
@@ -9438,6 +9532,7 @@
           setHintReady(true);
           if (countClick) {
             state.clicks += 1;
+            if (state.clicks === 1) trackEvent("first_click", raceMode(state.race));
             state.path.push(parse.title);
           } else if (state.clicks === 0) {
             // First page of the run: record it under its real title.
@@ -9551,6 +9646,7 @@
         state.runId += 1;
         var run = state.runId;
         recordPlay(race.id);
+        trackEvent("play_start", race.id === "tutorial" ? "tutorial" : (isFlipRace(race) ? "flip" : (race.id === "past" ? "practice" : "normal")));
         // Daily lock: if today's official result already exists,
         // this run is practice only. The tutorial is never locked.
         // A past-puzzle race is ALWAYS practice: its official
@@ -10025,6 +10121,7 @@
       }
 
       function winRace() {
+        trackEvent("finish", raceMode(state.race), Math.round(state.elapsedMs / 1000));
         var finishRankCardEl = $("finishRankCard");
         if (finishRankCardEl) finishRankCardEl.hidden = true;
         finishRankDate = null;
@@ -10948,6 +11045,7 @@
         if (typeof leagueHandleRoute === "function" && leagueHandleRoute()) return;
         if (location.hash === "#behind-the-scenes") { show("bts"); return; }
         if (location.hash === "#our-journey") { show("graph"); return; }
+        if (location.hash === "#funnel") { showFunnel(); return; }
         if (location.hash === "#experiments") { showExp(); return; }
         if (location.hash === "#past-puzzles") { renderPastPuzzles(); show("past"); return; }
         if (location.hash === "#past-flip-puzzles") { showFlipPastRoute(); return; }
@@ -13240,6 +13338,7 @@ function btsInit(btsData) {
           // counts exactly the same way.
           if (state.lastHintTitle !== state.currentTitle) {
             state.hintsUsed += 1;
+            trackEvent("hint_used", raceMode(state.race));
             state.lastHintTitle = state.currentTitle;
             renderStats();
           }
@@ -13294,6 +13393,7 @@ function btsInit(btsData) {
           // going back to a visited page.
           if (state.lastHintTitle !== state.currentTitle) {
             state.hintsUsed += 1;
+            trackEvent("hint_used", raceMode(state.race));
             state.lastHintTitle = state.currentTitle;
             renderStats();
           }
@@ -13338,6 +13438,7 @@ function btsInit(btsData) {
         if (!state.race) return;
         if (!armState.restart) { setArmed("restart", true); return; }
         setArmed("restart", false);
+        trackEvent("restart", raceMode(state.race));
         startRace(state.race);
       });
       /* Tapping anywhere else on the play screen disarms an armed
@@ -13357,8 +13458,9 @@ function btsInit(btsData) {
         disarmButtons();
       });
 
-      $("igShareBtn").addEventListener("click", shareToInstagram);
+      $("igShareBtn").addEventListener("click", function(){ trackEvent("share_click", raceMode(state.race)); shareToInstagram(); });
       $("copyBtn").addEventListener("click", function () {
+        trackEvent("share_click", raceMode(state.race));
         copyCardText($("shareCard").textContent, $("copiedNote"), this);
       });
       function fallbackCopy(text) {
@@ -13466,6 +13568,15 @@ function btsInit(btsData) {
         setTimeout(function () { setStage(4); }, 2800);
       })();
 
+      checkFunnelAdmin();
+      var funnelBubbleEl = $("funnelBubble");
+      if (funnelBubbleEl) funnelBubbleEl.addEventListener("click", function(){ location.hash = "#funnel"; if (location.hash === "#funnel") showFunnel(); });
+      var funnelPresetsEl = $("funnelPresets");
+      if (funnelPresetsEl) funnelPresetsEl.addEventListener("click", function(e){
+        var btn=e.target.closest("button"); if(!btn) return;
+        funnelPresetsEl.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b===btn);});
+        renderFunnel(Number(btn.dataset.days), Number(btn.dataset.offset));
+      });
       buildHome();
       // Search bar (Screen 26): wire the field. The bar is the
       // default experience for every player — no whitelist, no
@@ -13484,6 +13595,7 @@ function btsInit(btsData) {
       if (leagueInviteOpened) { /* join screen already showing */ }
       else if (location.hash === "#behind-the-scenes") show("bts");
       else if (location.hash === "#our-journey") show("graph");
+      else if (location.hash === "#funnel") showFunnel();
       else if (location.hash === "#experiments") showExp();
       else if (location.hash === "#past-puzzles") { renderPastPuzzles(); show("past"); }
       else if (location.hash === "#past-flip-puzzles") showFlipPastRoute();

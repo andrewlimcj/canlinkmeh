@@ -12,7 +12,8 @@
 //   POST /feedback, GET /feedback, DELETE /feedback (admin),
 //   POST /rank, GET /rank (single-day and multi-day ?dates=),
 //   GET /admin/rank-device (admin), DELETE /admin/rank (admin),
-//   GET /experiments, POST /admin/experiments-whitelist (admin).
+//   GET /experiments, POST /admin/experiments-whitelist (admin),
+//   POST /event, GET /admin/check, GET /admin/funnel (Andrew whitelist).
 // Flip mode (?mode=flip / body mode) uses rankings.mode = 'flip';
 // normal and flip boards are fully separate, exactly as the KV prefixes
 // were. Rank order: clicks + hints (lowest wins), then fewest clicks,
@@ -559,6 +560,23 @@ async function leagueRate(request,prefix,limit){
   return {key,exceeded:rateLimitExceeded(key,limit,3600000)};
 }
 
+
+
+// --- Funnel analytics ---------------------------------------------------
+const FUNNEL_EVENTS = new Set(["home_view","play_start","first_click","hint_used","restart","finish","league_join","share_click"]);
+const FUNNEL_MODES = new Set(["normal","flip","practice","tutorial","daily","past",""]);
+async function isAdminDevice(env, deviceId) {
+  if (!isValidDeviceId(deviceId)) return false;
+  try {
+    const row = await env.DB.prepare("SELECT player_id FROM admin_whitelist WHERE player_id=?").bind(deviceId.trim()).first();
+    return !!row;
+  } catch(e) { return false; }
+}
+function addDaysStr(dateStr, days) {
+  const d = new Date(dateStr + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0,10);
+}
 
 export default {
   async fetch(request, env, ctx) {
@@ -1203,6 +1221,61 @@ export default {
       }
     }
 
+
+
+    // --- Funnel analytics events ---
+    if (request.method === "POST" && url.pathname === "/event") {
+      const origin = request.headers.get("Origin");
+      if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({error:"Origin not allowed"},403);
+      const body = await request.json().catch(()=>null);
+      if (!body || !FUNNEL_EVENTS.has(body.event) || !isValidDeviceId(body.deviceId)) return json({error:"Invalid event"},400);
+      const mode = typeof body.mode === "string" && FUNNEL_MODES.has(body.mode) ? body.mode : "";
+      const value = typeof body.value === "number" && Number.isFinite(body.value) && body.value >= 0 && body.value <= 86400 ? body.value : null;
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const rlKey = "event:" + (await sha256Hex(ip)).slice(0,16);
+      if (rateLimitExceeded(rlKey, 300, 3600000)) return json({error:"Rate limited"},429);
+      try {
+        await env.DB.prepare("INSERT INTO events (device_id,date,event,mode,value,ts) VALUES (?,?,?,?,?,?)")
+          .bind(body.deviceId.trim(), todayStr(), body.event, mode, value, Date.now()).run();
+        rateLimitRecord(rlKey,3600000);
+        return json({ok:true});
+      } catch(e) { return json({error:"Event unavailable"},503); }
+    }
+    if (request.method === "GET" && url.pathname === "/admin/check") {
+      const deviceId=(url.searchParams.get("deviceId")||"").trim();
+      return json({admin: await isAdminDevice(env,deviceId)});
+    }
+    if (request.method === "GET" && url.pathname === "/admin/funnel") {
+      const deviceId=(url.searchParams.get("deviceId")||"").trim();
+      if (!(await isAdminDevice(env,deviceId))) return json({error:"Not authorized"},403);
+      const today=todayStr();
+      let days=parseInt(url.searchParams.get("days")||"1",10);
+      if (![1,7,30].includes(days)) days=1;
+      let end=today;
+      if (url.searchParams.get("offset")==="1") end=addDaysStr(today,-1);
+      const start=addDaysStr(end,-(days-1));
+      try {
+        const {results} = await env.DB.prepare(
+          "SELECT event, COUNT(*) AS count, COUNT(DISTINCT device_id) AS uniques FROM events WHERE date>=? AND date<=? GROUP BY event"
+        ).bind(start,end).all();
+        const events={};
+        for (const name of FUNNEL_EVENTS) events[name]={count:0,uniques:0};
+        for (const row of results||[]) if(events[row.event]) events[row.event]={count:num(row.count),uniques:num(row.uniques)};
+        const trendStart=addDaysStr(today,-6);
+        const {results:trendRows}=await env.DB.prepare(
+          "SELECT date,event,COUNT(DISTINCT device_id) AS uniques FROM events WHERE date>=? AND date<=? GROUP BY date,event ORDER BY date"
+        ).bind(trendStart,today).all();
+        const trend=[];
+        for(let i=6;i>=0;i--){const date=addDaysStr(today,-i);trend.push({date,home_view:0,play_start:0,first_click:0,finish:0});}
+        for(const row of trendRows||[]){const t=trend.find(x=>x.date===row.date);if(t&&row.event in t)t[row.event]=num(row.uniques);}
+        const {results:finishRows}=await env.DB.prepare(
+          "SELECT value FROM events WHERE date>=? AND date<=? AND event='finish' AND value IS NOT NULL ORDER BY value"
+        ).bind(start,end).all();
+        const vals=(finishRows||[]).map(r=>Number(r.value)).filter(Number.isFinite);
+        const medianFinishSeconds=vals.length?(vals.length%2?vals[(vals.length-1)/2]:(vals[vals.length/2-1]+vals[vals.length/2])/2):null;
+        return json({start,end,days,events,trend,medianFinishSeconds});
+      } catch(e) { return json({error:"Funnel unavailable"},503); }
+    }
 
     // --- Leagues (normal daily only; Flip never counts) ----------------
     if (url.pathname.startsWith("/league/")) {
