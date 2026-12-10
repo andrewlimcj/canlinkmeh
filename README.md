@@ -9,7 +9,7 @@ There is no minimum-click gate for the player. The joy is finishing at all, even
 
 ## Current live state
 
-As of 9 December 2026:
+As of 10 December 2026:
 
 - Daily normal puzzle plus **Flip mode** (the same pair reversed, with its own official result and ranking board; Flip unlocks after the normal daily is finished).
 - Anonymous daily **rankings** for normal and Flip, from 4 December 2026.
@@ -18,6 +18,7 @@ As of 9 December 2026:
 - Search bar for filtering links on the current article, on by default for everyone.
 - “Did you know?” facts on article pages, distance-coloured progress/share dots, past puzzles as practice, Our Journey stats, Behind the Scenes, changelog, and player feedback.
 - Backend storage is **Cloudflare D1** (migrated from KV on 9 December 2026); the site itself remains static on GitHub Pages.
+- **Funnel analytics** (10 December 2026): per-journey events in D1 with an Andrew-only admin page (`#funnel`) behind a floating button above Feedback.
 
 ## Architecture
 
@@ -27,7 +28,7 @@ Static single-page app. No build step and no framework.
 - Hosting: GitHub Pages from `main`, custom domain `canlinkmeh.fyi` with **Enforce HTTPS** enabled.
 - Runtime article data: Wikipedia API (live).
 - Static assets: puzzle list, per-date distance maps, Did-you-know facts, and SG emoji data (below).
-- Dynamic data: a Cloudflare Worker backed by D1 for play counts, rankings, feedback, experiments whitelist, and leagues. If the Worker is down, gameplay still works; stats/rankings/leagues degrade gracefully.
+- Dynamic data: a Cloudflare Worker backed by D1 for play counts, rankings, feedback, experiments whitelist, leagues, and funnel analytics events. If the Worker is down, gameplay still works; stats/rankings/leagues degrade gracefully.
 - Personal state (official results, bests, history, streak, device ID, league nickname/emoji preferences) is in per-origin `localStorage`. Clearing site data wipes it; scores do not carry across origins or browsers.
 
 ### Header and design
@@ -49,6 +50,7 @@ Static single-page app. No build step and no framework.
 ├── worker.js / worker-d1.js       # earlier Worker versions, kept for reference/rollback
 ├── d1-migration/                 # D1 schema and KV→D1 migration tooling
 ├── league/                       # league schema, tests, notes
+├── analytics/                    # funnel events/admin schema
 ├── README.md
 └── assets/
     ├── puzzles.json              # plain array of daily puzzles (see critical note below)
@@ -261,12 +263,21 @@ GET  /league/board          -> Overall/Today board (members only)
 POST /league/rematch        -> creator-only rematch of a finished league
 POST /league/leave          -> leave a league
 POST /league/emoji          -> change SG emoji (not on finished leagues)
-POST /event                 -> funnel event (home_view/play_start/first_click/hint_used/restart/finish/league_join/share_click)
+POST /event                 -> funnel event (see event list below)
 GET  /admin/check           -> Andrew-only admin check by deviceId
 GET  /admin/funnel          -> funnel analytics (admin_whitelist only)
 ```
 
-Funnel analytics: events in D1 `events`, each carrying a per-journey `session_id` (minted at Home, carried through play_start/first_click/hint/restart/finish; a second play the same day is a second journey; Restart stays in the same journey). Funnel counts distinct journeys, not unique devices — legacy rows without a session_id fall back to per-device-per-day. Admin page `#funnel` via floating amber/navy button above Feedback, visible only to Andrew's whitelisted device. League join/create/emoji-change events record the selected SG emoji ID in `events.detail`; the funnel shows the top 10 selected SG emoji for the chosen range.
+### Funnel analytics
+
+Events are stored in D1 `events` (`device_id`, `session_id`, Singapore `date`, `event`, `mode`, `value`, `detail`, `ts`; schema in `analytics/schema.sql`). Tracking is fire-and-forget and never blocks gameplay.
+
+- **Journey ID:** each event carries a per-journey `session_id`, minted at Home and carried through `play_start` / `first_click` / `hint_used` / `restart` / `finish`. Refreshing Home keeps the same ID (sessionStorage, no recount); Restart stays in the same journey; returning Home after a play or tapping Play again mints a fresh ID, so a second play the same day is a second journey.
+- **Counting:** the funnel counts distinct journeys, not unique devices. Legacy rows without a `session_id` fall back to per-device-per-day. Unique players (distinct devices) is shown separately as a KPI.
+- **Core funnel events:** `home_view` → `play_start` → `first_click` → `finish` (finish carries elapsed seconds in `value`, used for median finish time).
+- **Standalone events** (shown as “Also happening” cards, not funnel steps): `hint_used`, `restart`, `share_click`, `league_join`, `tutorial_start`, `tutorial_finish`, `flip_unlock`, `flip_play`, `league_create`, `invite_share`, `ranking_view`, `emoji_change`. Modes distinguish normal / Flip / practice / tutorial where relevant.
+- **Emoji tracking:** `league_join`, `league_create`, and `emoji_change` record the selected SG emoji ID in `events.detail` (validated against the allowed icon set); the admin page shows the top 10 selected SG emoji for the chosen range.
+- **Admin page:** `#funnel`, reached via a floating warm-amber-on-navy funnel button above the Feedback bubble, visible only to Andrew's device (`admin_whitelist` table; `GET /admin/check` gates the button and `GET /admin/funnel` returns 403 for anyone else). It offers a date picker plus Today / Yesterday / Last 7 days / Last 30 days presets, KPI cards (unique players, home→finish rate, median finish time), the normal-daily funnel with conversion/drop-off and biggest-leak insight, standalone-event cards, top SG emoji, and a 7-day starts/finishes trend.
 
 Admin endpoints require the `X-Admin-Key` header matching a Worker secret; secret values are never stored in this repo. Play counting: one play per game start; “today” is a Singapore day. Footer lines:
 
