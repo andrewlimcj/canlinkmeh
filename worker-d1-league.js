@@ -1319,7 +1319,23 @@ export default {
           startedPercent:newPlayers?newTutorialStarted/newPlayers*100:0,
           finishedPercent:newPlayers?newTutorialFinished/newPlayers*100:0
         };
-        return json({start,end,days,today,events,trend,medianFinishSeconds,uniquePlayers,topEmojis,perGame,newPlayerTutorial});
+        // Average plays by Singapore hour across the selected range:
+        // distinct play_start journeys in each hour, divided by the
+        // number of calendar days in the range.
+        const {results:hourlyRows}=await env.DB.prepare(
+          "SELECT CAST(strftime('%H', ts/1000, 'unixepoch', '+8 hours') AS INTEGER) AS hour, " +
+          "COUNT(DISTINCT COALESCE(session_id,'legacy:'||device_id||':'||date)) AS plays " +
+          "FROM events WHERE date>=? AND date<=? AND event='play_start' GROUP BY hour"
+        ).bind(start,end).all();
+        const hourlyPlays=Array.from({length:24},(_,hour)=>({hour,plays:0,averagePlays:0}));
+        for (const row of hourlyRows||[]) {
+          const hour=num(row.hour);
+          if (hour>=0 && hour<24) {
+            hourlyPlays[hour].plays=num(row.plays);
+            hourlyPlays[hour].averagePlays=hourlyPlays[hour].plays/days;
+          }
+        }
+        return json({start,end,days,today,events,trend,medianFinishSeconds,uniquePlayers,topEmojis,perGame,newPlayerTutorial,hourlyPlays});
       } catch(e) { return json({error:"Funnel unavailable"},503); }
     }
 

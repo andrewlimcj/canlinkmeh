@@ -282,6 +282,21 @@ r = await call("POST", "/event", { body: { event: "tutorial_finish", deviceId: D
 check("event tutorial_finish returning DEV_C", r.status === 200, r);
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=7");
 check("funnel new players through tutorial", r.status === 200 && r.data.newPlayerTutorial.newPlayers === 2 && r.data.newPlayerTutorial.tutorialStarted === 2 && r.data.newPlayerTutorial.tutorialFinished === 1 && r.data.newPlayerTutorial.startedPercent === 100 && r.data.newPlayerTutorial.finishedPercent === 50, r);
+// Average plays by Singapore hour: yesterday has two play starts at
+// 09:30 SGT and one at 21:15 SGT, so the 1-day averages are 2 and 1.
+const yesterdayDate = new Date(today + "T00:00:00Z");
+yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
+const yesterdayKey = yesterdayDate.toISOString().slice(0, 10);
+for (const [sessionId, utcTime] of [
+  ["55555555-5555-4555-8555-555555555555", "01:30:00"],
+  ["66666666-6666-4666-8666-666666666666", "01:45:00"],
+  ["77777777-7777-4777-8777-777777777777", "13:15:00"],
+]) {
+  db.prepare("INSERT INTO events (device_id,session_id,date,event,mode,value,detail,ts) VALUES (?,?,?,?,?,?,?,?)")
+    .run(DEV_A, sessionId, yesterdayKey, "play_start", "normal", null, null, Date.parse(yesterdayKey + "T" + utcTime + "Z"));
+}
+r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=1&offset=1");
+check("funnel average plays by hour", r.status === 200 && r.data.hourlyPlays.length === 24 && r.data.hourlyPlays[9].plays === 2 && r.data.hourlyPlays[9].averagePlays === 2 && r.data.hourlyPlays[21].plays === 1 && r.data.hourlyPlays[21].averagePlays === 1 && r.data.hourlyPlays.reduce((sum,h)=>sum+h.plays,0) === 3, r);
 
 // Rate limit: 10 plays/min/visitor in-memory. Fresh IP so earlier
 // plays do not count; the 11th within the minute is a 429.
