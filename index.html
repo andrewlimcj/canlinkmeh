@@ -7903,7 +7903,7 @@
           "<li>Late joiners start on <b>0 points</b>. Every league ends and a winner is declared.</li>" +
           "</ul></div>";
       }
-      var SG_EMOJI_IDS = ["kaya-toast", "laksa", "chicken-rice", "chilli-crab", "satay", "ice-kachang", "durian", "curry-puff", "prata", "bak-kut-teh", "carrot-cake", "hokkien-mee", "rojak", "nasi-lemak", "ang-ku-kueh", "tutu-kueh", "kopi-cup", "teh-tarik", "teh-c-siew-dai", "bubble-tea", "milo-dinosaur", "bandung", "merlion", "marina-bay-sands", "supertree", "hdb-block", "singapore-flyer", "chinatown-lantern", "esplanade", "artscience-museum", "jewel-changi-waterfall", "henderson-waves", "haw-par-villa-tiger", "raffles-hotel", "kampong-glam-dome", "little-india-temple", "orchid", "singapore-flag", "lion", "palm-tree", "kopitiam-stool", "void-deck-table", "tissue-packet-chope", "red-packet", "otter", "singapore-passport", "mrt-train", "sentosa-cable-car", "bumboat", "double-decker-bus", "ez-link-card"];
+      var SG_EMOJI_IDS = ["kaya-toast", "laksa", "chicken-rice", "chilli-crab", "satay", "ice-kachang", "durian", "curry-puff", "prata", "bak-kut-teh", "carrot-cake", "hokkien-mee", "rojak", "nasi-lemak", "ang-ku-kueh", "tutu-kueh", "kopi-cup", "teh-tarik", "teh-c-siew-dai", "bubble-tea", "milo-dinosaur", "bandung", "hup-seng-crackers", "mamee-snack", "yakult", "jiu-chen-gao", "iced-gem-biscuits", "white-rabbit-candy", "ice-cream-wafer", "michael-jackson-drink", "mommom-sweet", "merlion", "marina-bay-sands", "supertree", "hdb-block", "singapore-flyer", "chinatown-lantern", "esplanade", "artscience-museum", "jewel-changi-waterfall", "henderson-waves", "haw-par-villa-tiger", "raffles-hotel", "kampong-glam-dome", "little-india-temple", "dragon-playground", "mama-shop", "orchid", "singapore-flag", "lion", "palm-tree", "kopitiam-stool", "void-deck-table", "tissue-packet-chope", "red-packet", "otter", "singapore-passport", "cdc-voucher", "lion-dance", "saf-helmet", "field-pack", "camo-uniform", "country-flag-eraser", "mrt-train", "sentosa-cable-car", "bumboat", "double-decker-bus", "ez-link-card", "erp-gantry", "bus-stop"];
       function leagueSavedNickname() {
         try {
           var saved = localStorage.getItem("canlinkmeh:league-nickname");
@@ -7935,7 +7935,7 @@
       }
       function leagueNameHtml(nickname, emoji) { return esc(nickname) + leagueEmojiHtml(emoji); }
       function leagueEmojiLabel(id) {
-        var special = { "mrt": "MRT", "hdb": "HDB", "ez": "EZ", "artscience": "ArtScience" };
+        var special = { "mrt": "MRT", "hdb": "HDB", "ez": "EZ", "artscience": "ArtScience", "erp": "ERP", "cdc": "CDC", "saf": "SAF" };
         return id.split("-").map(function (w) {
           return special[w] || (w.charAt(0).toUpperCase() + w.slice(1));
         }).join(" ").replace("EZ Link", "EZ-Link");
@@ -7977,10 +7977,10 @@
         leagueEmojiTipEl.classList.add("show");
       }
       var SG_EMOJI_CATEGORIES = [
-        { name: "Food & Drinks", ids: SG_EMOJI_IDS.slice(0, 22) },
-        { name: "Places", ids: SG_EMOJI_IDS.slice(22, 36) },
-        { name: "Culture", ids: SG_EMOJI_IDS.slice(36, 46) },
-        { name: "Transport", ids: SG_EMOJI_IDS.slice(46, 51) }
+        { name: "Food & Drinks", ids: SG_EMOJI_IDS.slice(0, 31) },
+        { name: "Places", ids: SG_EMOJI_IDS.slice(31, 47) },
+        { name: "Culture", ids: SG_EMOJI_IDS.slice(47, 63) },
+        { name: "Transport", ids: SG_EMOJI_IDS.slice(63, 70) }
       ];
       function leagueEmojiPickerHtml(id, selected) {
         if (SG_EMOJI_IDS.indexOf(selected) < 0) selected = SG_EMOJI_IDS[0];

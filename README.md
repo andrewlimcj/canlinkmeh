@@ -14,7 +14,7 @@ As of 10 December 2026:
 - Daily normal puzzle plus **Flip mode** (the same pair reversed, with its own official result and ranking board; Flip unlocks after the normal daily is finished).
 - Anonymous daily **rankings** for normal and Flip, from 4 December 2026.
 - **Leagues**: friends leagues (7, 14 or 30 days) and the public 30-day Singapore League, launched 9 December 2026.
-- **51 curated SG emoji icons** for league nicknames.
+- **70 curated SG emoji icons** for league nicknames.
 - Search bar for filtering links on the current article, on by default for everyone.
 - “Did you know?” facts on article pages, distance-coloured progress/share dots, past puzzles as practice, Our Journey stats, Behind the Scenes, changelog, and player feedback.
 - Backend storage is **Cloudflare D1** (migrated from KV on 9 December 2026); the site itself remains static on GitHub Pages.
@@ -58,7 +58,7 @@ Static single-page app. No build step and no framework.
     ├── dist-YYYY-MM-DD-flip.json # Flip-mode distance map per date
     ├── dist-tutorial.json        # tutorial distance map
     ├── did-you-know.json         # article facts, keyed by title (814 entries)
-    └── sg-emoji.js               # 51 SG icons as WebP data URIs
+    └── sg-emoji.js               # 70 SG icons as WebP data URIs
 ```
 
 Local-only files that must **not** be pushed include feedback seen-IDs and D1 backfill SQL (it contains device IDs).
@@ -215,12 +215,12 @@ Launched publicly 9 December 2026. **Normal daily only — Flip does not count**
 
 ### SG emoji icons
 
-51 curated icons, compulsory when joining/creating (no None option), shown behind the nickname on boards and league lists. Categories:
+70 curated icons, compulsory when joining/creating (no None option), shown behind the nickname on boards and league lists. Categories:
 
-- **Food & Drinks (22)** — kaya toast, kopi, teh tarik, teh c siew dai, laksa, chicken rice, chilli crab, satay, ice kachang, durian, bubble tea, curry puff, prata, bak kut teh, carrot cake, Hokkien mee, rojak, nasi lemak, Milo dinosaur, bandung, ang ku kueh, tutu kueh
-- **Places (14)** — Merlion, Marina Bay Sands, Supertree, HDB block, Singapore Flyer, Chinatown lantern, Esplanade, ArtScience Museum, Jewel Changi waterfall, Henderson Waves, Haw Par Villa tiger, Raffles Hotel, Kampong Glam dome, Little India temple
-- **Culture (10)** — Singapore flag, lion, palm tree, kopitiam stool, void-deck table, tissue packet, red packet, orchid, otter, Singapore passport
-- **Transport (5)** — MRT train, Sentosa cable car, bumboat, EZ-Link card, double-decker bus
+- **Food & Drinks (31)** — kaya toast, kopi, teh tarik, teh c siew dai, laksa, chicken rice, chilli crab, satay, ice kachang, durian, bubble tea, curry puff, prata, bak kut teh, carrot cake, Hokkien mee, rojak, nasi lemak, Milo dinosaur, bandung, ang ku kueh, tutu kueh, Hup Seng crackers, Mamee snack, Yakult, jiu chen gao, iced gem biscuits, White Rabbit candy, ice cream wafer, Michael Jackson drink, mommom sweet
+- **Places (16)** — Merlion, Marina Bay Sands, Supertree, HDB block, Singapore Flyer, Chinatown lantern, Esplanade, ArtScience Museum, Jewel Changi waterfall, Henderson Waves, Haw Par Villa tiger, Raffles Hotel, Kampong Glam dome, Little India temple, dragon playground, mama shop
+- **Culture (16)** — Singapore flag, lion, palm tree, kopitiam stool, void-deck table, tissue packet, red packet, orchid, otter, Singapore passport, CDC voucher, lion dance, SAF helmet, field pack, camo uniform, country flag eraser
+- **Transport (7)** — MRT train, Sentosa cable car, bumboat, EZ-Link card, double-decker bus, ERP gantry, bus stop
 
 Icons are raster artwork (not SVG). Live they are served as transparent WebP data URIs from `assets/sg-emoji.js` (`window.SG_EMOJI_DATA` maps icon ID → data URI; the game inserts an `<img>`). Clicking an icon in the picker selects it and briefly shows its name. The icon can be changed later via a Change emoji popup (finished leagues are frozen). The Worker validates icon IDs against the allowed set.
 
