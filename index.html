@@ -2585,7 +2585,7 @@
           <p class="history-empty" id="historyEmpty">No games yet — your first win will live here. Play today's puzzle and get your streak going; only your first scored attempt each day counts.</p>
         </section>
 
-        <p class="home-footer">A fresh puzzle every day. Fewer clicks is better — and every puzzle is checked to make sure a route exists.</p>
+        <p class="home-footer">A fresh puzzle every day. Lowest clicks + hints wins — and every puzzle is checked to make sure a route exists.</p>
         <p class="home-footer support-footer">Free to play, ad-free, made in Singapore ❤️<br />if this made your day a little brighter, feel free to<br /><a class="support-link" href="https://ko-fi.com/canlinkmeh" target="_blank" rel="noopener noreferrer">buy me a kaya toast</a></p>
         <div class="live-stats" id="liveStats" hidden></div>
         <p class="view-graph-wrap"><button type="button" class="view-graph-link" id="viewGraphBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 15l4-5 3 3 5-7" /><circle cx="7" cy="15" r="1.3" fill="currentColor" stroke="none" /><circle cx="11" cy="10" r="1.3" fill="currentColor" stroke="none" /><circle cx="14" cy="13" r="1.3" fill="currentColor" stroke="none" /><circle cx="19" cy="6" r="1.3" fill="currentColor" stroke="none" /></svg>Our journey</button><a class="github-link" href="https://github.com/andrewlimcj/canlinkmeh" target="_blank" rel="noopener noreferrer" aria-label="CanLinkMeh on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a class="linkedin-link" href="https://www.linkedin.com/in/andrewlcja" target="_blank" rel="noopener noreferrer" aria-label="Andrew Lim on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a></p>
@@ -3004,7 +3004,7 @@
         <div class="play-actions sb-face-actions" id="playActions">
           <div class="sb-actions" id="sbActions">
           <button class="btn small home-btn" id="playHomeBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8" /><path d="M5.5 9.5V21h13V9.5" /><path d="M9.5 21v-6h5v6" /></svg>Home</button>
-          <button class="btn small hint-btn" id="hintBtn" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4" /><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.7.6 1.1 1.4 1.1 2.3h5.6c0-.9.4-1.7 1.1-2.3A6.5 6.5 0 0 0 12 2.5z" /></svg>Hint</button>
+          <button class="btn small hint-btn" id="hintBtn" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4" /><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.7.6 1.1 1.4 1.1 2.3h5.6c0-.9.4-1.7 1.1-2.3A6.5 6.5 0 0 0 12 2.5z" /></svg>Hint (+1)</button>
           <button class="btn small restart-btn" id="restartBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>Restart</button>
           </div>
           <!-- Search face (Screen 26): the same sticky slot,
@@ -3016,7 +3016,7 @@
             <input class="sb-input" id="sbInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Filter these links…" aria-label="Filter the list of links" />
             <span class="sb-count" id="sbCount"></span>
             <button type="button" class="sb-clear" id="sbClear" aria-label="Clear search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-            <button type="button" class="sb-hint-pill" id="sbHintBtn">Hint</button>
+            <button type="button" class="sb-hint-pill" id="sbHintBtn">Hint (+1)</button>
           </div>
         </div>
         <div id="sbSlotSpacer" hidden></div>
@@ -3129,6 +3129,7 @@
           <textarea class="fb-textbox" id="fbMessage" rows="4" maxlength="500" placeholder="What did you love? What confused you? Got an idea to share?"></textarea>
           <label class="fb-field-label" for="fbName">YOUR NAME <span>· optional</span></label>
           <input class="fb-input" id="fbName" type="text" maxlength="60" autocomplete="name" placeholder="Your name — only if you&rsquo;d like to share" />
+          <p class="fb-sub">Your message and name may be shown on Our journey. Leave your name blank to stay anonymous.</p>
           <p class="fb-error" id="fbError" role="alert" hidden></p>
           <button type="button" class="btn primary block" id="fbSend">Send feedback — thank you!</button>
         </div>
@@ -3194,8 +3195,8 @@
             <li><strong>Tap the green finish link.</strong><span class="step-sub">When the finish word appears in green, tap it to win.</span></li>
             <li><strong>Your clicks are counted.</strong><span class="step-sub">Every link you tap adds one click to your count.</span></li>
             <li><strong>Your timer is counted.</strong><span class="step-sub">The clock keeps running from your first click.</span></li>
-            <li><strong>Fewer clicks is better.</strong><span class="step-sub">Try to beat the fewest clicks for each puzzle.</span></li>
-            <li><strong>Hints can help you find a route.</strong><span class="step-sub">Hints are free — they don't cost clicks or add time — but each hint you use is counted and shown in your result.</span></li>
+            <li><strong>Lowest clicks + hints wins.</strong><span class="step-sub">Your score is clicks plus hints; time breaks ties.</span></li>
+            <li><strong>Hints can help you find a route.</strong><span class="step-sub">Each hint adds +1 to your score. Hints don't add clicks or time.</span></li>
             <li><strong>Come back daily for a new puzzle.</strong><span class="step-sub">A fresh puzzle arrives every day.</span></li>
             <li><strong>Practice anytime — it won’t count.</strong><span class="step-sub">Use the Practice button on a puzzle you’ve already played, or open Past puzzles and tap a past day to play it in practice. Practice runs never change your official result.</span></li>
           </ol>
@@ -3384,8 +3385,8 @@
         <svg viewBox="0 0 52 52"><rect x="4" y="5" width="44" height="15" rx="3" fill="#ef3340"/><circle cx="13" cy="12.5" r="4.6" fill="#fff"/><circle cx="15" cy="12.5" r="3.9" fill="#ef3340"/><g fill="#fff"><circle cx="21" cy="9" r="1.1"/><circle cx="23.4" cy="11.2" r="1.1"/><circle cx="22.4" cy="14" r="1.1"/><circle cx="19.8" cy="14" r="1.1"/><circle cx="18.9" cy="11.2" r="1.1"/></g><path d="M4 38c5-7 8-10 11-10 2 0 3 2 5 2l3-9h4l2 7c4 0 6-2 9-2 3 0 5 3 6 6l4 6z" fill="#1e63c8" opacity=".16"/><path d="M6 40h40M10 40v-6h5v6M20 40V28h3l2 4 2-4h3v12M35 40v-8h6v8" fill="none" stroke="#1e63c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 44h44" stroke="#a92c34" stroke-width="2.4" stroke-linecap="round"/></svg>
         </span>
         <span class="wn-sg-copy">
-        <span class="wn-sg-title">Singapore League — starts today</span>
-        <span class="wn-sg-sub">The public <b>30-day</b> league: everyone in, one big table. <b>Day 1 is today, Wed 9 Dec</b>, and it ends <b>Thu 7 Jan</b>. Already played today? That score counts.</span>
+        <span class="wn-sg-title">Singapore League</span>
+        <span class="wn-sg-sub">The public <b>30-day</b> league: everyone in, one big table. Join any time — you start on <b>0 points</b>, and today is your first scoring day. Already played today? That score counts.</span>
         </span>
         </div>
 
@@ -3395,7 +3396,7 @@
         <span class="wn-or" aria-hidden="true">or</span>
         <button class="btn primary block" type="button" id="wnCreate">Create a league</button>
         </div>
-        <p class="wn-foot">New leagues you create start <b>tomorrow, Thu 10 Dec</b>, so everyone in them gets a full first day. You can also join or create from the Leagues card on Home at any time.</p>
+        <p class="wn-foot">New leagues you create start <b>tomorrow</b>, so everyone in them gets a full first day. You can also join or create from the Leagues card on Home at any time.</p>
       </div>
     </div>
     </div>
@@ -6195,9 +6196,9 @@
         var par = historyParFor(entry);
         var challenge;
         if (par != null && entry.clicks === par) {
-          challenge = "You matched the fewest clicks we know. Can you do it faster?";
+          challenge = "Can you beat " + entry.clicks + (entry.clicks === 1 ? " click" : " clicks") + " in " + time + "?";
         } else if (par != null && entry.clicks < par) {
-          challenge = "You beat the fewest clicks we know — can you do it faster?";
+          challenge = "Can you beat " + entry.clicks + (entry.clicks === 1 ? " click" : " clicks") + " in " + time + "?";
         } else {
           challenge = "Can you beat " + entry.clicks + (entry.clicks === 1 ? " click" : " clicks") + " in " + time + "?";
         }
@@ -6248,9 +6249,9 @@
           out.stats = clicks + " • " + time + " • " + hints;
           var par = historyParFor(entry);
           if (par != null && entry.clicks === par) {
-            out.challenge = "You matched the fewest clicks we know. Can you do it faster?";
+            out.challenge = "Can you beat " + entry.clicks + (entry.clicks === 1 ? " click" : " clicks") + " in " + time + "?";
           } else if (par != null && entry.clicks < par) {
-            out.challenge = "You beat the fewest clicks we know — can you do it faster?";
+            out.challenge = "Can you beat " + entry.clicks + (entry.clicks === 1 ? " click" : " clicks") + " in " + time + "?";
           } else {
             out.challenge = "Can you beat " + clicks + " in " + time + "?";
           }
@@ -7935,7 +7936,7 @@
           '<p class="past-page-sub"><b>' + esc(league.name) + "</b> is ready. Anyone with this link can join — they just pick a nickname. No account, no sign-up.</p>" +
           leagueBannerHtml("<b>League created.</b> " + league.durationDays + " days · " +
             esc(leagueFmtDate(league.startsOn)) + " – " + esc(leagueFmtDate(league.endsOn)) +
-            ". You&rsquo;re the first member — your score today already counts.") +
+            ". You&rsquo;re the first member — " + (league.status === "upcoming" || league.startsOn > sgTodayKey() ? "scoring starts " + esc(leagueFmtDate(league.startsOn)) + "; today&rsquo;s puzzle won&rsquo;t count." : "today is your first scoring day; already played? That score counts.")) +
           '<div class="league-share-card league-joined-card"><b>' + esc(leagueInviteUrl(code)) + "</b>" +
           "<span>Late joiners are welcome any time; they start on 0 points. Normal daily only — Flip doesn&rsquo;t count.</span></div>" +
           leagueShareButtonsHtml() +
@@ -7954,7 +7955,7 @@
         var nick = league.myNickname || leagueSavedNickname();
         var banner = "<b>You&rsquo;re in!</b> You joined " +
           (isSg ? "the <b>Singapore League</b>" : "<b>" + esc(league.name) + "</b>") +
-          " as <b>" + leagueNameHtml(nick, league.myEmoji || leagueSavedEmoji()) + "</b>. You start on <b>0 points</b> — today is your first scoring day.";
+          " as <b>" + leagueNameHtml(nick, league.myEmoji || leagueSavedEmoji()) + "</b>. You start on <b>0 points</b> — " + ((league.status === "upcoming" || league.startsOn > sgTodayKey()) ? "scoring starts <b>" + esc(leagueFmtDate(league.startsOn)) + "</b>; today&rsquo;s puzzle won&rsquo;t count." : "today is your first scoring day; already played? That score counts.") + "";
         var bullets = isSg
           ? "<li><b>Play today&rsquo;s normal daily puzzle as usual</b> — your clicks, hints and time are your score for the day, here and in every other league you&rsquo;re in. Flip doesn&rsquo;t count.</li>" +
             "<li>At <b>midnight SGT</b> the day&rsquo;s points freeze. The round ends <b>" + esc(leagueFmtDate(league.endsOn)) +
@@ -7963,6 +7964,7 @@
           : "<li><b>Play today&rsquo;s normal daily puzzle as usual</b> — your clicks, hints and time are your score for the day. Flip doesn&rsquo;t count.</li>" +
             "<li>At <b>midnight SGT</b> the day&rsquo;s league points freeze: 1st of the players who played gets the most points, last gets 1, and anyone who didn&rsquo;t play gets 0.</li>" +
             "<li>Check the <b>league board on Home</b> any time to see the overall table and today&rsquo;s live ranking.</li>";
+        if (league.status === "upcoming" || league.startsOn > sgTodayKey()) bullets = bullets.replace("Play today&rsquo;s normal daily puzzle as usual", "From " + esc(leagueFmtDate(league.startsOn)) + ", play the normal daily puzzle as usual");
         var html = leagueBannerHtml(banner) +
           '<div class="card league-joined-card"><p class="card-tag">What happens next</p>' +
           '<ul class="league-next-rules">' + bullets + "</ul></div>" +
@@ -8026,7 +8028,7 @@
               '<p class="lede">Play <b>today&rsquo;s normal daily</b> as usual — <b>Flip doesn&rsquo;t count</b> — and your score is ranked against the league each day. Points add up.</p>' +
               '<div class="card"><p class="card-tag">League invite</p><div class="league-card-head"><span class="league-name">' + esc(l.name) + "</span>" +
               leagueDaysPill(l) + '</div><p class="league-meta">' + leagueMetaLine(l) + "</p>" +
-              '<p class="blurb">Late joiners start on <b>0 points</b> — today is your first scoring day.</p>' +
+              '<p class="blurb">' + ((l.status === "upcoming" || l.startsOn > sgTodayKey()) ? "Starts <b>" + esc(leagueFmtDate(l.startsOn)) + "</b> — today&rsquo;s puzzle won&rsquo;t count. You start on <b>0 points</b>." : "Late joiners start on <b>0 points</b> — today is your first scoring day; already played? That score counts.") + '</p>' +
               '<button class="btn primary block" type="button" id="leagueJoinStart">Join this league</button></div>';
             leagueShow(html, "Home", null);
             $("leagueJoinStart").addEventListener("click", showNickname);
@@ -8894,7 +8896,7 @@
         var pill = $("sbHintBtn");
         if (pill) {
           pill.classList.toggle("hint-used", used);
-          pill.textContent = used ? "Hint \u2713" : "Hint";
+          pill.textContent = used ? "Hint \u2713" : "Hint (+1)";
         }
       }
       function sbWire() {
@@ -9652,12 +9654,7 @@
       }
 
       function scoreLabel(clicks, best) {
-        if (best == null) return "Finished";
-        var d = clicks - best;
-        if (d < 0) return "You beat the fewest clicks we know!";
-        if (d === 0) return "You matched the fewest clicks we know!";
-        if (d === 1) return "One click over the fewest we know";
-        return d + " clicks over the fewest we know";
+        return state.hintsUsed > 0 ? "Solved" : "Solved · No hints";
       }
 
       /* Coloured dots for the share card: one dot per click, and
@@ -9718,9 +9715,9 @@
         var hints = hintsUsed + (hintsUsed === 1 ? " hint" : " hints");
         var challenge;
         if (r.par != null && clicks === r.par) {
-          challenge = "You matched the fewest clicks we know. Can you do it faster?";
+          challenge = "Can you beat " + clicks + (clicks === 1 ? " click" : " clicks") + " in " + time + "?";
         } else if (r.par != null && clicks < r.par) {
-          challenge = "You beat the fewest clicks we know — can you do it faster?";
+          challenge = "Can you beat " + clicks + (clicks === 1 ? " click" : " clicks") + " in " + time + "?";
         } else {
           challenge = "Can you beat " + clicks + (clicks === 1 ? " click" : " clicks") + " in " + time + "?";
         }
@@ -10344,9 +10341,9 @@
         } else {
           d.stats = clicks + " • " + time + " • " + hints;
           if (r.par != null && effClicks === r.par) {
-            d.challenge = "You matched the fewest clicks we know. Can you do it faster?";
+            d.challenge = "Can you beat " + clicks + (clicks === 1 ? " click" : " clicks") + " in " + time + "?";
           } else if (r.par != null && effClicks < r.par) {
-            d.challenge = "You beat the fewest clicks we know — can you do it faster?";
+            d.challenge = "Can you beat " + clicks + (clicks === 1 ? " click" : " clicks") + " in " + time + "?";
           } else {
             d.challenge = "Can you beat " + clicks + " in " + time + "?";
           }
