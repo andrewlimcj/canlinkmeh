@@ -1265,18 +1265,25 @@ export default {
         const events={};
         for (const name of FUNNEL_EVENTS) events[name]={count:0,uniques:0,journeys:0};
         for (const row of results||[]) if(events[row.event]) events[row.event]={count:num(row.count),uniques:num(row.uniques),journeys:num(row.journeys)};
-        // Main funnel: Normal Daily only, linked by journey and
-        // sequential. A journey reaches a stage only if it reached
-        // every earlier stage in that same journey, so practice /
-        // tutorial / Flip starts cannot inflate it and a normal
-        // start with no home_view cannot offset the Home leak.
-        // Legacy rows without session_id keep the per-device-per-day
-        // fallback journey key.
+        // Home outcomes + main funnel, linked by journey. Each Home
+        // journey is counted once in the outcome breakdown, by
+        // priority Normal > Flip > Practice > Tutorial > Started
+        // nothing, so a tutorial-then-normal journey counts as
+        // Normal and the outcomes sum to total Home journeys. The
+        // Normal Daily funnel itself is sequential: a journey
+        // reaches a stage only if it reached every earlier stage in
+        // that same journey, so practice / tutorial / Flip starts
+        // cannot inflate it and a normal start with no home_view is
+        // excluded. Legacy rows without session_id keep the
+        // per-device-per-day fallback journey key.
         const {results:normalFunnelRows}=await env.DB.prepare(
           "WITH journeys AS (" +
             "SELECT COALESCE(session_id,'legacy:'||device_id||':'||date) AS journey, " +
             "MAX(event='home_view') AS has_home, " +
             "MAX(event='play_start' AND mode='normal') AS has_start, " +
+            "MAX(event='play_start' AND mode='flip') AS has_flip_start, " +
+            "MAX(event='play_start' AND mode='practice') AS has_practice_start, " +
+            "MAX(event='play_start' AND mode='tutorial') AS has_tutorial_start, " +
             "MAX(event='first_click' AND mode='normal') AS has_first, " +
             "MAX(event='second_click' AND mode='normal') AS has_second, " +
             "MAX(event='finish' AND mode='normal') AS has_finish " +
@@ -1285,7 +1292,11 @@ export default {
           "COALESCE(SUM(has_home AND has_start),0) AS play_start, " +
           "COALESCE(SUM(has_home AND has_start AND has_first),0) AS first_click, " +
           "COALESCE(SUM(has_home AND has_start AND has_first AND has_second),0) AS second_click, " +
-          "COALESCE(SUM(has_home AND has_start AND has_first AND has_second AND has_finish),0) AS finish " +
+          "COALESCE(SUM(has_home AND has_start AND has_first AND has_second AND has_finish),0) AS finish, " +
+          "COALESCE(SUM(has_home AND NOT has_start AND has_flip_start),0) AS outcome_flip, " +
+          "COALESCE(SUM(has_home AND NOT has_start AND NOT has_flip_start AND has_practice_start),0) AS outcome_practice, " +
+          "COALESCE(SUM(has_home AND NOT has_start AND NOT has_flip_start AND NOT has_practice_start AND has_tutorial_start),0) AS outcome_tutorial, " +
+          "COALESCE(SUM(has_home AND NOT has_start AND NOT has_flip_start AND NOT has_practice_start AND NOT has_tutorial_start),0) AS outcome_nothing " +
           "FROM journeys"
         ).bind(start,end).all();
         const nf=(normalFunnelRows&&normalFunnelRows[0])||{};
@@ -1296,6 +1307,15 @@ export default {
           second_click:num(nf.second_click),
           finish:num(nf.finish)
         };
+        const homeOutcomes={
+          total:normalFunnel.home_view,
+          normal:normalFunnel.play_start,
+          flip:num(nf.outcome_flip),
+          practice:num(nf.outcome_practice),
+          tutorial:num(nf.outcome_tutorial),
+          nothing:num(nf.outcome_nothing)
+        };
+        homeOutcomes.startedSomething=homeOutcomes.total-homeOutcomes.nothing;
         // Daily trend: same linked Normal Daily definition, grouped
         // by the journey's home-view date.
         const trendStart=addDaysStr(today,-6);
@@ -1463,7 +1483,7 @@ export default {
             d7Percent:d7Due&&cohortNew?d7Returned/cohortNew*100:null
           });
         }
-        return json({start,end,days,today,events,normalFunnel,trend,medianFinishSeconds,uniquePlayers,topEmojis,perGame,newPlayerTutorial,hourlyPlays,retentionCohorts});
+        return json({start,end,days,today,events,normalFunnel,homeOutcomes,trend,medianFinishSeconds,uniquePlayers,topEmojis,perGame,newPlayerTutorial,hourlyPlays,retentionCohorts});
       } catch(e) { return json({error:"Funnel unavailable"},503); }
     }
 

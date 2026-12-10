@@ -647,6 +647,19 @@
       .s47-h{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--ink);margin:20px 0 10px;}
       .s47-h:first-of-type{margin-top:2px;}
       .s47-funnel{display:flex;flex-direction:column;gap:0;}
+      .s47-home-card{background:#fff;border:1px solid #e7dfca;border-radius:14px;padding:12px 13px 11px;}
+      .s47-home-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;}
+      .s47-home-title{font-size:15px;font-weight:800;}
+      .s47-home-started{font-size:12px;font-weight:700;color:#8a94a3;white-space:nowrap;}
+      .s47-home-bar{display:flex;height:14px;border-radius:999px;background:#f0ead6;overflow:hidden;}
+      .s47-home-seg{display:block;height:100%;min-width:0;}
+      .s47-home-seg.normal{background:var(--accent);} .s47-home-seg.flip{background:#e8710a;} .s47-home-seg.practice{background:#7c5cd6;} .s47-home-seg.tutorial{background:#d9940d;} .s47-home-seg.nothing{background:#b8ad97;}
+      .s47-home-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:11px;}
+      .s47-home-item{font-size:13.5px;font-weight:800;line-height:1.25;min-width:0;}
+      .s47-home-item i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;}
+      .s47-home-item i.normal{background:var(--accent);} .s47-home-item i.flip{background:#e8710a;} .s47-home-item i.practice{background:#7c5cd6;} .s47-home-item i.tutorial{background:#d9940d;} .s47-home-item i.nothing{background:#b8ad97;}
+      .s47-home-item span{display:block;font-size:12px;font-weight:700;color:#8a94a3;margin:1px 0 0 16px;}
+      .s47-home-note{font-size:12.5px;line-height:1.5;color:var(--ink-soft);margin:8px 2px 0;}
       .s47-stage{background:#fff;border:1px solid #e7dfca;border-radius:14px;padding:12px 13px 11px;}
       .s47-stage-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;}
       .s47-stage-name{font-size:15px;font-weight:800;}
@@ -3183,7 +3196,7 @@
         </header>
         <div class="s47-body">
           <h2 class="s47-title">Where do players drop off?</h2>
-          <p class="s47-sub">One row per event in D1 — <b>home_view, play_start, first_click, second_click, finish</b> — main funnel linked by journey, Normal Daily only, Singapore day.</p>
+          <p class="s47-sub">One row per event in D1 — <b>home_view, play_start, first_click, second_click, finish</b> — Home outcomes counted once per journey, then the Normal Daily funnel linked by journey, Singapore day.</p>
           <div class="s47-datebox">
             <label class="s47-datelabel" for="funnelDate">DATE</label>
             <input class="s47-dateinput" type="date" id="funnelDate" min="2026-11-30" />
@@ -4604,13 +4617,17 @@
               else if (range==="yesterday" || range==="date") rangeLabel.textContent = funnelDateLabel(d.end) + (d.end===partialDate ? " · Partial data" : " · Full day");
               else rangeLabel.textContent = funnelShortLabel(d.start) + " – " + funnelDateLabel(d.end) + " · Last " + d.days + " days" + (includesPartial ? " · Includes partial 10 Dec" : "") + (d.start < partialDate ? " · Earlier days have no tracking data" : "");
             }
-            // Main funnel is the Worker's linked Normal Daily funnel:
-            // same-journey home_view -> normal play_start -> normal
-            // first/second click -> normal finish. Practice, tutorial
-            // and Flip never inflate these stages.
+            // Home outcomes branch first: every Home journey counted
+            // once (Normal > Flip > Practice > Tutorial > Nothing),
+            // so choosing Practice/Tutorial is not shown as Normal
+            // drop-off. The Normal Daily funnel below is the Worker's
+            // linked sequential funnel, measured from Normal starts.
             var nf=d.normalFunnel||{home_view:d.events.home_view.journeys,play_start:0,first_click:0,second_click:0,finish:0};
             var home=nf.home_view||0, start=nf.play_start||0,
                 first=nf.first_click||0, second=nf.second_click||0, finish=nf.finish||0;
+            var ho=d.homeOutcomes||{total:home,normal:start,flip:0,practice:0,tutorial:0,nothing:Math.max(0,home-start),startedSomething:start};
+            var homeTotal=ho.total||0;
+            var homeStarted=(typeof ho.startedSomething==="number"?ho.startedSomething:Math.max(0,homeTotal-(ho.nothing||0)));
             var perGame=d.perGame||{games:start,totalHints:0,hintJourneys:0,totalRestarts:0,restartJourneys:0,shareJourneys:0,rankingViewJourneys:0,hintsPerGame:0,restartsPerGame:0};
             var hint=perGame.hintJourneys||0, restart=perGame.restartJourneys||0,
                 share=perGame.shareJourneys||0, league=d.events.league_join.journeys, leaguePlayers=d.events.league_join.uniques||0;
@@ -4626,23 +4643,43 @@
             else if (includesPartial) html+='<p class="s47-partial" role="note"><b>Partial data — Thu, 10 Dec 2026.</b> Tracking was reset and second-click tracking started during the day, so 10 Dec counts are incomplete and not comparable with full days.</p>';
             html+='<div class="s47-kpis">'
               +'<div class="s47-kpi"><b>'+funnelFmt(players)+'</b><span>UNIQUE<br />PLAYERS</span></div>'
-              +'<div class="s47-kpi"><b>'+funnelOne(funnelPct(finish,home))+'</b><span>HOME → NORMAL<br />FINISH</span></div>'
+              +'<div class="s47-kpi"><b>'+funnelOne(funnelPct(finish,start))+'</b><span>NORMAL START<br />TO FINISH</span></div>'
               +'<div class="s47-kpi"><b>'+(d.medianFinishSeconds==null?"—":fmtTime(d.medianFinishSeconds*1000))+'</b><span>MEDIAN NORMAL<br />FINISH TIME</span></div></div>';
+            var outcomes=[["normal","Normal daily",ho.normal||0],["flip","Flip",ho.flip||0],["practice","Practice",ho.practice||0],["tutorial","Tutorial",ho.tutorial||0],["nothing","Started nothing",ho.nothing||0]];
+            // Flip only appears when it actually happened, matching the
+            // mockup's four outcomes on a no-Flip day.
+            outcomes=outcomes.filter(function(o){ return o[0]!=="flip" || o[2]>0; });
+            var wholePct=function(part,whole){ return whole?Math.round(part/whole*100)+"%":"0%"; };
+            html+='<h3 class="s47-h">WHAT HAPPENED AFTER HOME</h3>'
+              +'<div class="s47-home-card"><div class="s47-home-top"><span class="s47-home-title">'+funnelNoun(homeTotal,"Home journey","Home journeys")+'</span><span class="s47-home-started">'+funnelFmt(homeStarted)+' started something · '+wholePct(homeStarted,homeTotal)+'</span></div>'
+              +'<div class="s47-home-bar" role="img" aria-label="'+outcomes.map(function(o){return o[1]+" "+funnelFmt(o[2]);}).join(", ")+'">';
+            outcomes.forEach(function(o){
+              if(o[2]>0) html+='<span class="s47-home-seg '+o[0]+'" style="width:'+funnelPct(o[2],homeTotal)+'%"></span>';
+            });
+            html+='</div><div class="s47-home-legend">';
+            outcomes.forEach(function(o){
+              html+='<div class="s47-home-item"><i class="'+o[0]+'" aria-hidden="true"></i>'+o[1]+'<span>'+funnelFmt(o[2])+' · '+wholePct(o[2],homeTotal)+'</span></div>';
+            });
+            html+='</div></div>'
+              +'<p class="s47-home-note">Each journey counted once: Normal &gt; Flip &gt; Practice &gt; Tutorial &gt; Nothing.</p>';
             html+='<h3 class="s47-h">FUNNEL · NORMAL DAILY</h3><div class="s47-funnel">';
-            var stages=[["1 · Home view",home,"",null],["2 · Normal start",start,"light",home],["3 · First click",first,"mid",start],["4 · Second click",second,"mid",first],["5 · Normal finish",finish,"green",second]];
+            var stages=[["1 · Normal start",start,"",null],["2 · First click",first,"mid",start],["3 · Second click",second,"mid",first],["4 · Normal finish",finish,"green",second]];
             stages.forEach(function(st,i){
               if(i>0){
                 var conv=funnelPct(st[1],st[3]);
                 html+='<div class="s47-connector"><span class="arr" aria-hidden="true">↓</span>'+(st[3]?'<span>'+funnelOne(conv)+' go on</span><span class="s47-drop">−'+funnelOne(100-conv)+' drop-off</span>':'<span>— go on</span><span class="s47-drop">no journeys yet</span>')+'</div>';
               }
-              var pctHome = i===0 ? "· 100%" : "· " + funnelOne(funnelPct(st[1],home)) + " of home";
-              html+='<div class="s47-stage"><div class="s47-stage-top"><span class="s47-stage-name">'+st[0]+'</span><span class="s47-stage-count"><span>'+funnelFmt(st[1])+'</span> <span>'+pctHome+'</span></span></div>'
-                +'<div class="s47-track"><span class="s47-fill'+(st[2]?" "+st[2]:"")+'" style="width:'+Math.max(home?2:0,funnelPct(st[1],home))+'%"></span></div></div>';
+              var pctStarts = i===0 ? "· 100% of starts" : "· " + funnelOne(funnelPct(st[1],start)) + " of starts";
+              html+='<div class="s47-stage"><div class="s47-stage-top"><span class="s47-stage-name">'+st[0]+'</span><span class="s47-stage-count"><span>'+funnelFmt(st[1])+'</span> <span>'+pctStarts+'</span></span></div>'
+                +'<div class="s47-track"><span class="s47-fill'+(st[2]?" "+st[2]:"")+'" style="width:'+(st[1]?Math.max(2,funnelPct(st[1],start)):0)+'%"></span></div></div>';
             });
             html+='</div>';
-            var leaks=[["Home → Normal start",Math.max(0,home-start),"home journeys did not start the normal daily"],["Normal start → First click",Math.max(0,start-first),"normal-daily journeys started, then did not click"],["First → Second click",Math.max(0,first-second),"normal-daily journeys clicked once, then stopped"],["Second click → Normal finish",Math.max(0,second-finish),"normal-daily journeys reached the second click, then did not finish"]];
+            var leaks=[["Normal start to First click",Math.max(0,start-first),start,"started the normal daily, then did not click"],["First click to Second click",Math.max(0,first-second),first,"clicked once, then stopped"],["Second click to Normal finish",Math.max(0,second-finish),second,"reached a second click, then did not finish"]];
             leaks.sort(function(a,b){return b[1]-a[1];});
-            html+=home?'<p class="s47-insight"><b>Biggest leak: '+leaks[0][0]+'.</b> '+funnelFmt(leaks[0][1])+' '+leaks[0][2]+'. Next is '+leaks[1][0]+' — '+funnelFmt(leaks[1][1])+' '+leaks[1][2]+'.</p>':'<p class="s47-insight"><b>No home journeys recorded in this range yet.</b> There is no drop-off to measure until players visit Home.</p>';
+            if(!homeTotal) html+='<p class="s47-insight"><b>No home journeys recorded in this range yet.</b> There is no drop-off to measure until players visit Home.</p>';
+            else if(!start) html+='<p class="s47-insight"><b>No normal starts recorded in this range yet.</b> There is no Normal Daily drop-off to measure until a Home journey starts the normal daily.</p>';
+            else if(!leaks[0][1]) html+='<p class="s47-insight"><b>No Normal Daily drop-off recorded in this range.</b> Every linked normal journey reached the next stage.</p>';
+            else html+='<p class="s47-insight"><b>Biggest leak: '+leaks[0][0]+'.</b> '+funnelFmt(leaks[0][1])+' of the '+funnelNoun(leaks[0][2],"journey","journeys")+' that '+leaks[0][3]+'.</p>';
             var hourlyPlays=d.hourlyPlays||[];
             var hourlyByHour={};
             hourlyPlays.forEach(function(h){ hourlyByHour[h.hour]=h; });
