@@ -620,6 +620,7 @@
       }
       /* Admin funnel (Screen 47) — matches mockup exactly. */
       body.funnel-mode .site-header{display:none;}
+      body.funnel-mode .funnel-bubble{display:none !important;}
       #funnelScreen{margin:-24px -18px -56px;}
       .s47-adminbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1c2430;color:#fff;padding:11px 16px;}
       .s47-adminbar b{font-size:13px;letter-spacing:.06em;}
@@ -627,7 +628,7 @@
       .s47-lock{font-size:11.5px;font-weight:700;color:#cbd5e1;white-space:nowrap;}
       .s47-header{background:#fffdf8;display:flex;align-items:center;justify-content:space-between;padding:14px 18px 12px;border-bottom:1px solid #eee5cf;}
       .s47-brand{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;letter-spacing:-.01em;color:var(--ink);text-decoration:none;}
-      .s47-body{padding:16px 18px 22px;}
+      .s47-body{padding:16px 18px calc(112px + env(safe-area-inset-bottom,0px));}
       .s47-title{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:0 0 4px;}
       .s47-sub{font-size:13.5px;line-height:1.55;color:var(--ink-soft);margin:0 0 16px;}
       .s47-datebox{background:#fff;border:1px solid #e7dfca;border-radius:16px;padding:14px;margin:0 0 14px;}
@@ -706,7 +707,7 @@
       .s47-foot{font-size:12px;line-height:1.55;color:#8a94a3;text-align:center;margin:14px 4px 0;}
       .funnel-note{color:var(--ink-soft);font-size:13.5px;line-height:1.55;}
       @media (prefers-reduced-motion:reduce){.s47-fill,.s47-mini-fill{transition:none;}}
-      @media (max-width:380px){.s47-body{padding:14px 14px 20px;}.s47-kpi span{font-size:9.5px;letter-spacing:.03em;}.s47-h{letter-spacing:.05em;}.s47-event-name{font-size:12.5px;}.s47-retention{font-size:12px;}.s47-retention td{padding:7px 4px;}.s47-trow span{white-space:normal;text-align:right;}}
+      @media (max-width:380px){.s47-body{padding:14px 14px calc(112px + env(safe-area-inset-bottom,0px));}.s47-kpi span{font-size:9.5px;letter-spacing:.03em;}.s47-h{letter-spacing:.05em;}.s47-event-name{font-size:12.5px;}.s47-retention{font-size:12px;}.s47-retention td{padding:7px 4px;}.s47-trow span{white-space:normal;text-align:right;}}
       .fb-overlay-wrap {
         position: fixed; inset: 0; z-index: 200;
         display: flex; align-items: flex-end; justify-content: center;
@@ -4557,6 +4558,7 @@
       }
       var funnelRange = "today";
       function funnelFmt(n){ return Number(n||0).toLocaleString("en-SG"); }
+      function funnelNoun(n,singular,plural){ return funnelFmt(n)+" "+(Number(n)===1?singular:plural); }
       function funnelPct(part, whole){ return whole ? (part/whole*100) : 0; }
       function funnelOne(n){ return n.toFixed(1) + "%"; }
       function funnelPerGame(n){ return Number(n||0).toFixed(2); }
@@ -4687,8 +4689,8 @@
             }
             html+='</tbody></table></div>';
             html+='<h3 class="s47-h">ALSO HAPPENING</h3><div class="s47-events">'
-              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">💡 Hints per normal game</span></div><b>'+funnelPerGame(perGame.hintsPerGame)+'</b><p>'+funnelFmt(perGame.totalHints)+' normal hints across '+funnelFmt(perGame.games)+' normal games · '+funnelFmt(hint)+' journeys used a hint</p><div class="s47-mini-track"><span class="s47-mini-fill" style="width:'+Math.min(100,Math.max(hint?2:0,funnelPct(hint,perGame.games)))+'%"></span></div></div>'
-              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↺ Restarts per normal game</span></div><b>'+funnelPerGame(perGame.restartsPerGame)+'</b><p>'+funnelFmt(perGame.totalRestarts)+' normal restarts across '+funnelFmt(perGame.games)+' normal games · '+funnelOne(funnelPct(restart,perGame.games))+' restarted at least once</p><div class="s47-mini-track"><span class="s47-mini-fill orange" style="width:'+Math.min(100,Math.max(restart?2:0,funnelPct(restart,perGame.games)))+'%"></span></div></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">💡 Hints per normal game</span></div><b>'+funnelPerGame(perGame.hintsPerGame)+'</b><p>'+funnelNoun(perGame.totalHints,'normal hint','normal hints')+' across '+funnelNoun(perGame.games,'normal start journey','normal start journeys')+' · '+funnelNoun(hint,'journey','journeys')+' used a hint</p><div class="s47-mini-track"><span class="s47-mini-fill" style="width:'+Math.min(100,Math.max(hint?2:0,funnelPct(hint,perGame.games)))+'%"></span></div></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↺ Restarts per normal game</span></div><b>'+funnelPerGame(perGame.restartsPerGame)+'</b><p>'+funnelNoun(perGame.totalRestarts,'normal restart','normal restarts')+' across '+funnelNoun(perGame.games,'normal start journey','normal start journeys')+' · '+funnelOne(funnelPct(restart,perGame.games))+' restarted at least once</p><div class="s47-mini-track"><span class="s47-mini-fill orange" style="width:'+Math.min(100,Math.max(restart?2:0,funnelPct(restart,perGame.games)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↗ Share</span></div><b>'+funnelFmt(share)+'</b><p>'+funnelOne(funnelPct(share,finish))+' of normal finishers shared their card</p><div class="s47-mini-track"><span class="s47-mini-fill gold" style="width:'+Math.min(100,Math.max(share?2:0,funnelPct(share,finish)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🏆 League join</span></div><b>'+funnelFmt(league)+'</b><p>'+funnelOne(funnelPct(leaguePlayers,players))+' of unique players joined a league</p><div class="s47-mini-track"><span class="s47-mini-fill green" style="width:'+Math.min(100,Math.max(league?2:0,funnelPct(league,players)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 New players through tutorial</span></div><b>'+funnelOne(newPlayerTutorial.finishedPercent||0)+'</b><p>'+funnelFmt(newPlayerTutorial.tutorialFinished)+' of '+funnelFmt(newPlayerTutorial.newPlayers)+' new players finished · '+funnelFmt(newPlayerTutorial.tutorialStarted)+' started ('+funnelOne(newPlayerTutorial.startedPercent||0)+')</p><div class="s47-mini-track"><span class="s47-mini-fill green" style="width:'+Math.min(100,Math.max(newPlayerTutorial.tutorialFinished?2:0,newPlayerTutorial.finishedPercent||0))+'%"></span></div></div>'
@@ -4713,7 +4715,7 @@
             var maxStart=Math.max.apply(null,trend.map(function(t){return t.play_start;}).concat([1]));
             html+='<h3 class="s47-h">DAILY TREND · NORMAL DAILY · LAST 7 DAYS</h3><div class="s47-trend">'
               +'<p class="s47-legend"><span><i style="background:#c9daf5"></i>Normal starts</span><span><i style="background:var(--good)"></i>Normal finishes</span></p>'
-              +(trend.length && trend[0].date < partialDate ? '<p class="s47-hourly-note">Tracking was reset on 10 Dec; earlier days have no events, so their zeroes do not mean nobody played.</p>' : '')
+              +'<p class="s47-hourly-note">Linked from Home, so normal starts without a Home view are excluded.'+(trend.length && trend[0].date < partialDate ? ' Tracking was reset on 10 Dec; earlier days have no events, so their zeroes do not mean nobody played.' : '')+'</p>'
               +'<div class="s47-chart" aria-label="Bar chart, last 7 days: play starts and finishes per day">';
             trend.forEach(function(t){
               var sel = t.date===today ? " is-selected" : "";
@@ -4721,10 +4723,10 @@
             });
             html+='</div><div class="s47-trendrows">';
             trend.slice(-3).reverse().forEach(function(t){
-              html+='<div class="s47-trow"><b>'+funnelDateLabel(t.date).replace(/ \d{4}$/,"")+(t.date===partialDate ? " · Partial" : "")+'</b><span>'+funnelFmt(t.play_start)+' normal starts · '+funnelFmt(t.finish)+' normal finishes · '+funnelOne(funnelPct(t.finish,t.play_start))+'</span></div>';
+              html+='<div class="s47-trow"><b>'+funnelDateLabel(t.date).replace(/ \d{4}$/,"")+(t.date===partialDate ? " · Partial" : "")+'</b><span>'+funnelNoun(t.play_start,'normal start','normal starts')+' · '+funnelNoun(t.finish,'normal finish','normal finishes')+' · '+funnelOne(funnelPct(t.finish,t.play_start))+'</span></div>';
             });
             var totStart=trend.reduce(function(a,t){return a+t.play_start;},0), totFinish=trend.reduce(function(a,t){return a+t.finish;},0);
-            html+='<div class="s47-trow"><b>7-day total</b><span>'+funnelFmt(totStart)+' normal starts · '+funnelFmt(totFinish)+' normal finishes · '+funnelOne(funnelPct(totFinish,totStart))+'</span></div>';
+            html+='<div class="s47-trow"><b>7-day total</b><span>'+funnelNoun(totStart,'normal start','normal starts')+' · '+funnelNoun(totFinish,'normal finish','normal finishes')+' · '+funnelOne(funnelPct(totFinish,totStart))+'</span></div>';
             html+='</div></div>';
             html+='<p class="s47-foot">Live data · Reads the D1 <b>events</b> table via an admin-gated Worker route — <b>#funnel</b> — opened from the floating button. Andrew only.</p>';
             body.innerHTML=html;
