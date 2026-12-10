@@ -688,6 +688,15 @@
       .s47-hour-bar{width:100%;max-width:14px;border-radius:3px 3px 0 0;background:#8fb0e2;}
       .s47-hour.is-peak .s47-hour-bar{background:var(--accent);}
       .s47-hour span{font-size:9.5px;font-weight:700;color:#8a94a3;margin-top:7px;white-space:nowrap;}
+      .s47-retention-note{font-size:12.5px;line-height:1.5;color:var(--ink-soft);margin:0 0 12px;}
+      .s47-retention{width:100%;border-collapse:collapse;font-size:13px;}
+      .s47-retention th{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#8a94a3;text-align:right;padding:0 6px 8px;}
+      .s47-retention th:first-child{text-align:left;padding-left:2px;}
+      .s47-retention td{padding:7px 6px;border-top:1px solid #f0ead6;text-align:right;font-weight:700;white-space:nowrap;}
+      .s47-retention td:first-child{text-align:left;font-weight:800;padding-left:2px;}
+      .s47-retention td small{display:block;font-size:10.5px;font-weight:700;color:#8a94a3;}
+      .s47-retention td.is-due{border-radius:8px;}
+      .s47-retention td.is-pending{color:#b9ac8a;font-weight:700;}
       .s47-trendrows{margin-top:10px;border-top:1px solid #f0ead6;}
       .s47-trow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid #f7f2e7;font-size:12.5px;}
       .s47-trow:last-child{border-bottom:none;}
@@ -4640,6 +4649,27 @@
               html+='<div class="s47-hour'+(hour===hourlyPeak.hour && hourData.averagePlays?' is-peak':'')+'" title="'+funnelHourLabel(hour)+'–'+funnelHourLabel((hour+1)%24)+': '+funnelPerGame(hourData.averagePlays)+' plays per day ('+funnelFmt(hourData.plays)+' total)"><span class="s47-hour-bar" style="height:'+hourHeight+'px"></span><span>'+(hour%3===0?funnelHourLabel(hour):'')+'</span></div>';
             }
             html+='</div></div>';
+            var retentionCohorts=d.retentionCohorts||[];
+            var retentionCell=function(pct,returned,due){
+              if(!due || pct==null) return '<td class="is-pending" title="Not yet due">—</td>';
+              var alpha=Math.min(0.55,Math.max(0.04,pct/100*0.55));
+              return '<td class="is-due" style="background:rgba(26,158,75,'+alpha.toFixed(2)+')">'+funnelOne(pct)+'<small>'+funnelFmt(returned)+' back</small></td>';
+            };
+            html+='<h3 class="s47-h">RETURNING PLAYERS · COHORT RETENTION</h3><div class="s47-trend">'
+              +'<p class="s47-retention-note">Last 14 cohort days. New players grouped by their first Home view. <b>D1</b> came back the next day, <b>D7</b> came back exactly a week later. <b>—</b> means that day has not arrived yet.</p>'
+              +'<table class="s47-retention" aria-label="Returning player cohort retention by first Home view date"><thead><tr><th scope="col">COHORT</th><th scope="col">NEW</th><th scope="col">D1</th><th scope="col">D7</th></tr></thead><tbody>';
+            if (retentionCohorts.length) {
+              retentionCohorts.slice().reverse().forEach(function(c){
+                html+='<tr><td>'+funnelDateLabel(c.date).replace(/ \d{4}$/,"")+(c.date===partialDate ? '<small>Partial</small>' : '')+'</td>'
+                  +'<td>'+funnelFmt(c.newPlayers)+'</td>'
+                  +retentionCell(c.d1Percent,c.d1Returned,c.d1Due)
+                  +retentionCell(c.d7Percent,c.d7Returned,c.d7Due)
+                  +'</tr>';
+              });
+            } else {
+              html+='<tr><td colspan="4">No cohorts yet.</td></tr>';
+            }
+            html+='</tbody></table></div>';
             html+='<h3 class="s47-h">ALSO HAPPENING</h3><div class="s47-events">'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">💡 Hints per game</span></div><b>'+funnelPerGame(perGame.hintsPerGame)+'</b><p>'+funnelFmt(perGame.totalHints)+' hints across '+funnelFmt(perGame.games)+' games · '+funnelFmt(hint)+' journeys used a hint</p><div class="s47-mini-track"><span class="s47-mini-fill" style="width:'+Math.min(100,Math.max(hint?2:0,funnelPct(hint,start)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↺ Restarts per game</span></div><b>'+funnelPerGame(perGame.restartsPerGame)+'</b><p>'+funnelFmt(perGame.totalRestarts)+' restarts across '+funnelFmt(perGame.games)+' games · '+funnelOne(funnelPct(restart,start))+' restarted at least once</p><div class="s47-mini-track"><span class="s47-mini-fill orange" style="width:'+Math.min(100,Math.max(restart?2:0,funnelPct(restart,start)))+'%"></span></div></div>'

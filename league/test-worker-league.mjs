@@ -297,6 +297,24 @@ for (const [sessionId, utcTime] of [
 }
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=1&offset=1");
 check("funnel average plays by hour", r.status === 200 && r.data.hourlyPlays.length === 24 && r.data.hourlyPlays[9].plays === 2 && r.data.hourlyPlays[9].averagePlays === 2 && r.data.hourlyPlays[21].plays === 1 && r.data.hourlyPlays[21].averagePlays === 1 && r.data.hourlyPlays.reduce((sum,h)=>sum+h.plays,0) === 3, r);
+// Cohort retention: two devices first seen 7 days ago, one returns on
+// D1 (6 days ago) and D7 (today), the other never returns, so that
+// cohort is 50% / 50%. Today's cohort (DEV_A + DEV_B) is not yet due.
+const DEV_E = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+const DEV_F = "ffffffffffffffffffffffffffffffff";
+const cohortDate = new Date(today + "T00:00:00Z");
+cohortDate.setUTCDate(cohortDate.getUTCDate() - 7);
+const cohortKey = cohortDate.toISOString().slice(0, 10);
+const d1Date = new Date(today + "T00:00:00Z");
+d1Date.setUTCDate(d1Date.getUTCDate() - 6);
+for (const [deviceId, dateKey] of [[DEV_E, cohortKey], [DEV_F, cohortKey], [DEV_E, d1Date.toISOString().slice(0, 10)], [DEV_E, today]]) {
+  db.prepare("INSERT INTO events (device_id,session_id,date,event,mode,value,detail,ts) VALUES (?,?,?,?,?,?,?,?)")
+    .run(deviceId, "88888888-8888-4888-8888-888888888888", dateKey, "home_view", "", null, null, Date.parse(dateKey + "T01:00:00Z"));
+}
+r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=7");
+const cohort7 = r.data.retentionCohorts.find(c => c.date === cohortKey);
+const cohortToday = r.data.retentionCohorts[r.data.retentionCohorts.length - 1];
+check("funnel cohort retention D1/D7", r.status === 200 && r.data.retentionCohorts.length === 14 && cohort7.newPlayers === 2 && cohort7.d1Returned === 1 && cohort7.d1Percent === 50 && cohort7.d7Returned === 1 && cohort7.d7Percent === 50 && cohortToday.date === today && cohortToday.newPlayers === 2 && cohortToday.d1Due === false && cohortToday.d1Percent === null && cohortToday.d7Due === false && cohortToday.d7Percent === null, r);
 
 // Rate limit: 10 plays/min/visitor in-memory. Fresh IP so earlier
 // plays do not count; the 11th within the minute is a 429.

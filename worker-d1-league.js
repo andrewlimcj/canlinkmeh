@@ -1335,7 +1335,42 @@ export default {
             hourlyPlays[hour].averagePlays=hourlyPlays[hour].plays/days;
           }
         }
-        return json({start,end,days,today,events,trend,medianFinishSeconds,uniquePlayers,topEmojis,perGame,newPlayerTutorial,hourlyPlays});
+        // Returning-player cohort retention: a cohort is the devices
+        // whose first-ever recorded home_view was on that date. D1/D7
+        // are exact-day retention — the share of the cohort with a
+        // home_view again exactly 1 / 7 days later. A cohort whose
+        // D1/D7 date has not arrived yet reports null (not 0%), so
+        // immature cohorts do not look like total churn. The table
+        // always shows the last 14 cohort days ending at `end`
+        // (independent of the funnel range, like the 7-day trend), so
+        // half the rows have a mature D7.
+        const cohortStart=addDaysStr(end,-13);
+        const {results:cohortRows}=await env.DB.prepare(
+          "WITH first_home AS (" +
+            "SELECT device_id, MIN(date) AS first_date FROM events WHERE event='home_view' GROUP BY device_id" +
+          ") SELECT first_date AS cohort_date, COUNT(*) AS new_players, " +
+            "COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM events r WHERE r.device_id=first_home.device_id AND r.event='home_view' AND r.date=date(first_home.first_date,'+1 day')) THEN 1 ELSE 0 END),0) AS d1_returned, " +
+            "COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM events r WHERE r.device_id=first_home.device_id AND r.event='home_view' AND r.date=date(first_home.first_date,'+7 days')) THEN 1 ELSE 0 END),0) AS d7_returned " +
+          "FROM first_home WHERE first_date>=? AND first_date<=? GROUP BY first_date ORDER BY first_date"
+        ).bind(cohortStart,end).all();
+        const cohortByDate={};
+        for (const row of cohortRows||[]) cohortByDate[row.cohort_date]=row;
+        const retentionCohorts=[];
+        for (let d=cohortStart; d<=end; d=addDaysStr(d,1)) {
+          const row=cohortByDate[d]||{};
+          const cohortNew=num(row.new_players);
+          const d1Returned=num(row.d1_returned), d7Returned=num(row.d7_returned);
+          const d1Due=addDaysStr(d,1)<=today, d7Due=addDaysStr(d,7)<=today;
+          retentionCohorts.push({
+            date:d,
+            newPlayers:cohortNew,
+            d1Returned, d1Due,
+            d1Percent:d1Due&&cohortNew?d1Returned/cohortNew*100:null,
+            d7Returned, d7Due,
+            d7Percent:d7Due&&cohortNew?d7Returned/cohortNew*100:null
+          });
+        }
+        return json({start,end,days,today,events,trend,medianFinishSeconds,uniquePlayers,topEmojis,perGame,newPlayerTutorial,hourlyPlays,retentionCohorts});
       } catch(e) { return json({error:"Funnel unavailable"},503); }
     }
 
