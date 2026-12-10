@@ -1,0 +1,36 @@
+# Changelog
+
+Player-facing highlights only. This file powers the What's new popup in the game — add new entries at the top under a `## <date>` heading, one `- **Title** — description` bullet per highlight.
+
+## 10 Dec 2026
+
+- **Singapore League on Home** — the Singapore League now always shows on your home page, so you can check the table at a glance.
+
+## 9 Dec 2026
+
+- **Leagues are here** — create a friends league for 7, 14 or 30 days and share the invite link, or join the public Singapore League. Your normal daily score counts automatically (Flip doesn’t count); each day 1st gets the most points and a winner is declared when the league ends. Pick a nickname and an SG emoji to show on the board.
+
+## 8 Dec 2026
+
+- **Flip is here** — finish the daily puzzle, then tap Flip to play the same two words reversed, with its own ranking. Your streak is unchanged.
+
+## 7 Dec 2026
+
+- **“See also” links count now** — Wikipedia’s related-topic lists now appear as tappable chips too, alongside links in the article text. Navboxes, references and external links still don’t count.
+- **Did you know?** — Singapore-related pages now carry a small extra fact beyond the article preview, so you can learn as you link.
+
+## 5 Dec 2026
+
+- **Search is here** — scroll down and the bottom bar becomes a search bar — type a few letters to filter the links on the page, then tap the one you want.
+
+## 4 Dec 2026
+
+- **Live rankings are here** — your rank updates as more people finish. Tap the ranking pill to see that day’s top 10.
+
+## 1 Dec 2026
+
+- **Feedback is open** — tap the blue bubble in the corner to leave stars and a message, and see what other players are saying on the Our journey page.
+
+## 30 Nov 2026 — Launch day
+
+- **CanLinkMeh is live** — the daily Singapore word game launches at canlinkmeh.fyi, with a fresh puzzle every day.

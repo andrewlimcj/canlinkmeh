@@ -3321,59 +3321,11 @@
           <h2 id="changelogTitle">What's new</h2>
           <button type="button" class="howto-close" id="changelogClose" aria-label="Close What's new"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         </div>
-        <div class="howto-body changelog-body">
+        <div class="howto-body changelog-body" id="changelogBody" aria-live="polite">
+          <!-- Populated from CHANGELOG.md; fallback below if it cannot load. -->
           <h3>9 Dec 2026</h3>
           <ul>
-            <li><strong>Leagues are here</strong> — create a friends league for 7, 14 or 30 days and share the invite link, or join the public Singapore League. Your normal daily score counts automatically (Flip doesn&rsquo;t count); each day 1st gets the most points and a winner is declared when the league ends. Pick a nickname and an SG emoji to show on the board.</li>
-          </ul>
-          <h3>8 Dec 2026</h3>
-          <ul>
-            <li><strong>Flip is here</strong> — finish the daily puzzle, then tap Flip to play the same two words reversed, with its own ranking. Your streak is unchanged.</li>
-          </ul>
-          <h3>7 Dec 2026</h3>
-          <ul>
-            <li><strong>“See also” links count now</strong> — Wikipedia’s related-topic lists now appear as tappable chips too, alongside links in the article text. Navboxes, references and external links still don’t count.</li>
-            <li><strong>Give up removed</strong> — Restart tries again and Home leaves the run, so the extra button is gone. If you gave up today before this change, your official attempt is unlocked again.</li>
-            <li><strong>Hints favour Singapore pages</strong> — when a Singapore-related page is nearly as close to the finish, the hint now points there instead of a less sensible detour.</li>
-            <li><strong>Hints explain the bridge</strong> — hint reasons now say what kind of ground the suggested page leads into, without giving away the route.</li>
-            <li><strong>Did you know?</strong> — Singapore-related pages now carry a small extra fact beyond the article preview, so you can learn as you link.</li>
-          </ul>
-          <h3>5 Dec 2026</h3>
-          <ul>
-            <li><strong>Search is here</strong> — scroll down and the bottom bar becomes a search bar — type a few letters to filter the links on the page, then tap the one you want.</li>
-          </ul>
-          <h3>4 Dec 2026</h3>
-          <ul>
-            <li><strong>Live rankings are here</strong> — your rank now updates as more people finish, with a 5-day history and a ranking pill on the daily card. Tap any pill to see that day's top 10.</li>
-            <li><strong>Daily rankings launched</strong> — anonymous, official scores only.</li>
-          </ul>
-          <h3>3 Dec 2026</h3>
-          <ul>
-            <li><strong>Behind the scenes, polished</strong> — the hints-and-dots page now matches its design exactly, with a smoother Play animation that scrolls first, then zooms in.</li>
-            <li><strong>Better hints for tomorrow</strong> — the NEWater hints map grew from 67 to 146 pages.</li>
-            <li><strong>Show link button</strong> — the green finish banner now has a button that scrolls you straight to the finish word.</li>
-          </ul>
-          <h3>2 Dec 2026</h3>
-          <ul>
-            <li><strong>Warmer hints</strong> — every hint now ends with a gentle nudge in the right direction.</li>
-            <li><strong>Headline, retuned</strong> — two lines, second line in italics.</li>
-            <li><strong>How to Play, animated</strong> — the three tutorial taps now play out step by step.</li>
-            <li><strong>Milestone pill</strong> — the "Over 300 plays" celebration now updates itself as plays grow.</li>
-          </ul>
-          <h3>1 Dec 2026</h3>
-          <ul>
-            <li><strong>Feedback is open</strong> — tap the blue bubble in the corner, leave 1–5 stars and a message, and see what other players are saying on the Our journey page. Every entry shows its true submission time.</li>
-            <li><strong>Lightning logo</strong> — the header now fires bolts that pull Can and Meh together, then Link pops in blue at the icon's spot, settling as Can Link Meh. It plays once per load, with a short calm pause first.</li>
-            <li><strong>Share from history</strong> — every finished day in your history now has a share icon, so you can rebuild and share any past result's card. History cards show no dots — just the result.</li>
-            <li><strong>Win celebrations</strong> — five confetti styles (Classic, Firework, Stars rain, Golden rain, Neon glow), picked at random every time you win.</li>
-          </ul>
-          <h3>30 Nov 2026 — Launch day</h3>
-          <ul>
-            <li><strong>CanLinkMeh is live</strong> — the daily Singapore word game launches at canlinkmeh.fyi, with a fresh puzzle every day.</li>
-            <li><strong>Live plays counter</strong> — the footer shows plays and players, live from the game counter.</li>
-            <li><strong>Distance-based share dots</strong> — your share card's dots are coloured by how close each step was to the finish.</li>
-            <li><strong>How to Play illustrations</strong> — the tutorial's three taps, shown step by step.</li>
-            <li><strong>Warmer copy throughout</strong> — friendlier mid-route nudges and tips.</li>
+            <li><strong>Leagues are here</strong> — create a friends league or join the public Singapore League. Your normal daily score counts automatically.</li>
           </ul>
         </div>
       </div>
@@ -12174,7 +12126,41 @@ function btsInit(btsData) {
          the close button, tapping the overlay, or Escape. No hash
          routing — it is a popup only, never a page. */
       var changelogLastFocus = null;
+      var changelogLoaded = false;
+      function changelogInline(text) {
+        var esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return esc.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+                  .replace(/`([^`]+)`/g, "$1");
+      }
+      function renderChangelog(md) {
+        var html = "", inList = false;
+        md.split(/\r?\n/).forEach(function (line) {
+          var h = line.match(/^##\s+(.+)$/);
+          var li = line.match(/^[-*]\s+(.+)$/);
+          if (h) {
+            if (inList) { html += "</ul>"; inList = false; }
+            html += "<h3>" + changelogInline(h[1].trim()) + "</h3>";
+          } else if (li) {
+            if (!inList) { html += "<ul>"; inList = true; }
+            html += "<li>" + changelogInline(li[1].trim()) + "</li>";
+          }
+        });
+        if (inList) html += "</ul>";
+        return html;
+      }
+      function loadChangelog() {
+        if (changelogLoaded || !window.fetch) return;
+        changelogLoaded = true;
+        fetch("CHANGELOG.md", { cache: "no-cache" })
+          .then(function (r) { if (!r.ok) throw new Error("changelog " + r.status); return r.text(); })
+          .then(function (md) {
+            var html = renderChangelog(md);
+            if (html) $("changelogBody").innerHTML = html;
+          })
+          .catch(function () { /* keep embedded fallback */ });
+      }
       function openChangelog() {
+        loadChangelog();
         var overlay = $("changelogOverlay");
         if (!overlay || !overlay.hidden) return;
         changelogLastFocus = document.activeElement;
