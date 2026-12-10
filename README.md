@@ -191,6 +191,7 @@ Anonymous official daily finishes only, from 4 December 2026 (earlier days show 
 - Separate normal and Flip boards.
 - Identity is a fixed device ID in `localStorage`; IP is used only for rate limiting / old-version fallback.
 - Today’s rank is live and refetched; past days are frozen.
+- Worker guard: `POST /rank` rejects clicks below that date/mode’s verified minimum (`RANK_MIN_CLICKS` in `worker-d1-league.js` — add each new puzzle’s normal + Flip minima when banking) and times under 2 seconds per click. No route proof, so a plausible at-minimum fake still passes.
 - Ranking pill sits inside the green result box on the stats line; history rows have their own pills.
 
 ## Leagues

@@ -123,22 +123,31 @@ r = await call("GET", "/history");
 check("history", r.data.days.length === 1 && r.data.days[0].plays === 5 && r.data.days[0].unique === 3, r);
 
 // Rankings: ordering by clicks+hints, then clicks, then time.
-r = await call("POST", "/rank", { body: { date: today, deviceId: DEV_A, clicks: 4, hints: 0, timeSeconds: 60 } });
+r = await call("POST", "/rank", { body: { date: today, deviceId: DEV_A, clicks: 6, hints: 0, timeSeconds: 60 } });
 check("rank A first", r.data.rank === 1 && r.data.total === 1 && r.data.mode === "normal" && r.data.top.length === 1, r);
-r = await call("POST", "/rank", { body: { date: today, deviceId: DEV_B, clicks: 3, hints: 1, timeSeconds: 30 } });
+r = await call("POST", "/rank", { body: { date: today, deviceId: DEV_B, clicks: 5, hints: 1, timeSeconds: 30 } });
 check("rank B ahead on clicks tiebreak", r.data.rank === 1 && r.data.total === 2, r);
-r = await call("POST", "/rank", { body: { date: today, deviceId: DEV_C, clicks: 3, hints: 0, timeSeconds: 90 } });
+r = await call("POST", "/rank", { body: { date: today, deviceId: DEV_C, clicks: 5, hints: 0, timeSeconds: 90 } });
 check("rank C best score", r.data.rank === 1 && r.data.total === 3, r);
 r = await call("GET", "/rank?date=" + today + "&deviceId=" + DEV_A);
-check("rank GET A is 3rd", r.data.rank === 3 && r.data.total === 3 && r.data.top[0].clicks === 3, r);
+check("rank GET A is 3rd", r.data.rank === 3 && r.data.total === 3 && r.data.top[0].clicks === 5, r);
 // Duplicate never overwrites.
-r = await call("POST", "/rank", { body: { date: today, deviceId: DEV_A, clicks: 1, hints: 0, timeSeconds: 10 } });
+r = await call("POST", "/rank", { body: { date: today, deviceId: DEV_A, clicks: 5, hints: 0, timeSeconds: 20 } });
 check("rank duplicate kept out", r.data.duplicate === true && r.data.rank === 3 && r.data.total === 3, r);
 // Flip board is separate; same device may enter both.
 r = await call("POST", "/rank", { body: { date: today, deviceId: DEV_A, clicks: 5, hints: 0, timeSeconds: 80, mode: "flip" } });
 check("rank flip separate", r.data.mode === "flip" && r.data.rank === 1 && r.data.total === 1, r);
 r = await call("GET", "/rank?date=" + today + "&mode=flip");
 check("rank flip GET", r.data.mode === "flip" && r.data.total === 1, r);
+// Minimum-clicks + minimum-time guard: blatant fakes are rejected.
+if (today <= "2026-12-13") {
+  r = await call("POST", "/rank", { body: { date: today, deviceId: "dddddddddddddddddddddddddddddddd", clicks: 2, hints: 0, timeSeconds: 60 } });
+  check("rank below minimum clicks 400", r.status === 400, r);
+  r = await call("POST", "/rank?mode=flip", { body: { date: today, deviceId: "dddddddddddddddddddddddddddddddd", clicks: 1, hints: 0, timeSeconds: 60 } });
+  check("rank flip below minimum clicks 400", r.status === 400, r);
+}
+r = await call("POST", "/rank", { body: { date: today, deviceId: "dddddddddddddddddddddddddddddddd", clicks: 5, hints: 0, timeSeconds: 5 } });
+check("rank too fast per click 400", r.status === 400, r);
 r = await call("GET", "/rank?date=" + today + "&mode=bogus");
 check("rank bad mode 400", r.status === 400, r);
 // Multi-day ranks.

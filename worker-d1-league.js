@@ -200,7 +200,29 @@ const RANK_LAUNCH_DATE = "2026-12-04";
 const RANK_MAX_CLICKS = 20;
 const RANK_MAX_TIME_SECONDS = 86400; // 24h — anything longer is nonsense
 const RANK_MIN_TIME_1_CLICK_SECONDS = 5; // a 1-click solve faster than this is impossible
+const RANK_MIN_SECONDS_PER_CLICK = 2; // faster than this per click is not a real run
 const RANK_MAX_SUBMITS_PER_IP_PER_HOUR = 5;
+// Minimum possible clicks per banked puzzle, normal and Flip, from the
+// verified shortest routes. Submissions below the minimum are rejected
+// (the error never states the number — the ideal count stays hidden).
+// Dates not listed here have no minimum-clicks guard, so ADD each new
+// puzzle's normal + Flip minima here when it is banked.
+const RANK_MIN_CLICKS = {
+  "2026-11-30": { normal: 4, flip: 4 },
+  "2026-12-01": { normal: 3, flip: 3 },
+  "2026-12-02": { normal: 4, flip: 3 },
+  "2026-12-03": { normal: 4, flip: 3 },
+  "2026-12-04": { normal: 4, flip: 4 },
+  "2026-12-05": { normal: 4, flip: 2 },
+  "2026-12-06": { normal: 4, flip: 3 },
+  "2026-12-07": { normal: 4, flip: 4 },
+  "2026-12-08": { normal: 5, flip: 5 },
+  "2026-12-09": { normal: 3, flip: 3 },
+  "2026-12-10": { normal: 4, flip: 4 },
+  "2026-12-11": { normal: 5, flip: 3 },
+  "2026-12-12": { normal: 4, flip: 4 },
+  "2026-12-13": { normal: 3, flip: 3 },
+};
 
 // Ranking mode: absent / empty / "normal" is the normal board, "flip"
 // is the separate flip board. Anything else returns null so callers
@@ -235,9 +257,11 @@ function isValidDeviceId(id) {
 }
 
 // Validate a POST /rank body. Returns an error string, or null if OK.
-// Trust-based beyond this: there is no route proof, so a plausible
-// score is accepted at face value.
-function rankProblem(body) {
+// `mode` is the effective mode (body or query, already resolved by the
+// caller) so the minimum-clicks guard uses the right board. Trust-based
+// beyond this: there is no route proof, so a plausible score at or
+// above the minimum is accepted at face value.
+function rankProblem(body, mode) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return "A JSON object {date, deviceId, clicks, hints, timeSeconds} is required";
   }
@@ -274,8 +298,15 @@ function rankProblem(body) {
   ) {
     return "TimeSeconds must be a number of seconds from 0 to 86400";
   }
+  const minClicks = (RANK_MIN_CLICKS[body.date] || {})[mode || "normal"];
+  if (minClicks !== undefined && body.clicks < minClicks) {
+    return "Clicks below the minimum possible for today's puzzle";
+  }
   if (body.clicks === 1 && body.timeSeconds < RANK_MIN_TIME_1_CLICK_SECONDS) {
     return "That time is too fast for a 1-click solve";
+  }
+  if (body.timeSeconds < body.clicks * RANK_MIN_SECONDS_PER_CLICK) {
+    return "That time is too fast for that many clicks";
   }
   return null;
 }
@@ -797,26 +828,26 @@ export default {
       } catch (e) {
         return json({ error: "Invalid JSON" }, 400);
       }
-      const problem = rankProblem(body);
-      if (problem) return json({ error: problem }, 400);
-
       // Mode may come from the body (preferred) or the query string;
-      // if both are given they must agree. rankProblem has already
-      // validated body.mode; an invalid or conflicting query mode is
-      // rejected here, never silently treated as the normal board.
+      // if both are given they must agree. An invalid or conflicting
+      // mode is rejected, never silently treated as the normal board.
+      // Resolved before validation so the minimum-clicks guard checks
+      // the right board; a bogus body mode still fails in rankProblem.
       const queryModeRaw = url.searchParams.get("mode");
       const queryMode = parseRankMode(queryModeRaw);
       if (queryMode === null) {
         return json({ error: "Mode must be 'normal' or 'flip'" }, 400);
       }
-      const bodyMode = parseRankMode(body.mode);
+      const bodyMode = parseRankMode(body && body.mode);
       const queryModePresent = queryModeRaw !== null && queryModeRaw !== "";
       const bodyModePresent =
-        body.mode !== undefined && body.mode !== null && body.mode !== "";
+        !!body && body.mode !== undefined && body.mode !== null && body.mode !== "";
       if (queryModePresent && bodyModePresent && queryMode !== bodyMode) {
         return json({ error: "Mode in body and query disagree" }, 400);
       }
       const mode = bodyModePresent ? bodyMode : queryMode;
+      const problem = rankProblem(body, mode);
+      if (problem) return json({ error: problem }, 400);
 
       const date = body.date;
       const deviceId = body.deviceId.trim();
