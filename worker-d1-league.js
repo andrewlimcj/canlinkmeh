@@ -1338,16 +1338,30 @@ export default {
         // journey counts ride along for the Also Happening cards so
         // their denominators can be normal finishers.
         const {results:normalMetricRows}=await env.DB.prepare(
-          "SELECT " +
-          "COUNT(DISTINCT CASE WHEN event='play_start' AND mode='normal' THEN journey END) AS games, " +
-          "COALESCE(SUM(event='hint_used' AND mode='normal'),0) AS total_hints, " +
-          "COUNT(DISTINCT CASE WHEN event='hint_used' AND mode='normal' THEN journey END) AS hint_journeys, " +
-          "COALESCE(SUM(event='restart' AND mode='normal'),0) AS total_restarts, " +
-          "COUNT(DISTINCT CASE WHEN event='restart' AND mode='normal' THEN journey END) AS restart_journeys, " +
-          "COUNT(DISTINCT CASE WHEN event='share_click' AND mode='normal' THEN journey END) AS share_journeys, " +
-          "COUNT(DISTINCT CASE WHEN event='ranking_view' AND mode='normal' THEN journey END) AS ranking_view_journeys " +
-          "FROM (SELECT event, mode, COALESCE(session_id,'legacy:'||device_id||':'||date) AS journey FROM events WHERE date>=? AND date<=?)"
-        ).bind(start,end).all();
+          "WITH journeys AS (" +
+            "SELECT COALESCE(session_id,'legacy:'||device_id||':'||date) AS journey, " +
+            "MAX(event='home_view') AS has_home, " +
+            "MAX(event='play_start' AND mode='normal') AS has_start, " +
+            "MAX(event='first_click' AND mode='normal') AS has_first, " +
+            "MAX(event='second_click' AND mode='normal') AS has_second, " +
+            "MAX(event='finish' AND mode='normal') AS has_finish, " +
+            "MAX(event='share_click' AND mode='normal') AS has_share, " +
+            "MAX(event='ranking_view' AND mode='normal') AS has_ranking, " +
+            "MAX(event='flip_unlock') AS has_flip_unlock " +
+            "FROM events WHERE date>=? AND date<=? GROUP BY journey" +
+          "), totals AS (" +
+            "SELECT COUNT(DISTINCT CASE WHEN event='play_start' AND mode='normal' THEN journey END) AS games, " +
+            "COALESCE(SUM(event='hint_used' AND mode='normal'),0) AS total_hints, " +
+            "COUNT(DISTINCT CASE WHEN event='hint_used' AND mode='normal' THEN journey END) AS hint_journeys, " +
+            "COALESCE(SUM(event='restart' AND mode='normal'),0) AS total_restarts, " +
+            "COUNT(DISTINCT CASE WHEN event='restart' AND mode='normal' THEN journey END) AS restart_journeys " +
+            "FROM (SELECT event, mode, COALESCE(session_id,'legacy:'||device_id||':'||date) AS journey FROM events WHERE date>=? AND date<=?)" +
+          ") SELECT totals.*, " +
+          "COALESCE(SUM(has_home AND has_start AND has_first AND has_second AND has_finish AND has_share),0) AS share_journeys, " +
+          "COALESCE(SUM(has_home AND has_start AND has_first AND has_second AND has_finish AND has_ranking),0) AS ranking_view_journeys, " +
+          "COALESCE(SUM(has_home AND has_start AND has_first AND has_second AND has_finish AND has_flip_unlock),0) AS flip_unlock_journeys " +
+          "FROM journeys, totals"
+        ).bind(start,end,start,end).all();
         const nm=(normalMetricRows&&normalMetricRows[0])||{};
         const games=num(nm.games);
         const perGame={
@@ -1358,6 +1372,7 @@ export default {
           restartJourneys:num(nm.restart_journeys),
           shareJourneys:num(nm.share_journeys),
           rankingViewJourneys:num(nm.ranking_view_journeys),
+          flipUnlockJourneys:num(nm.flip_unlock_journeys),
           hintsPerGame:games?num(nm.total_hints)/games:0,
           restartsPerGame:games?num(nm.total_restarts)/games:0
         };
@@ -1434,7 +1449,7 @@ export default {
           const cohortNew=num(row.new_players);
           const d1Returned=num(row.d1_returned), d3Returned=num(row.d3_returned), d5Returned=num(row.d5_returned), d7Returned=num(row.d7_returned);
           if (!cohortNew) continue;
-          const d1Due=addDaysStr(d,1)<=today, d3Due=addDaysStr(d,3)<=today, d5Due=addDaysStr(d,5)<=today, d7Due=addDaysStr(d,7)<=today;
+          const d1Due=addDaysStr(d,1)<=end, d3Due=addDaysStr(d,3)<=end, d5Due=addDaysStr(d,5)<=end, d7Due=addDaysStr(d,7)<=end;
           retentionCohorts.push({
             date:d,
             newPlayers:cohortNew,

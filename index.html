@@ -706,6 +706,7 @@
       .s47-foot{font-size:12px;line-height:1.55;color:#8a94a3;text-align:center;margin:14px 4px 0;}
       .funnel-note{color:var(--ink-soft);font-size:13.5px;line-height:1.55;}
       @media (prefers-reduced-motion:reduce){.s47-fill,.s47-mini-fill{transition:none;}}
+      @media (max-width:380px){.s47-body{padding:14px 14px 20px;}.s47-kpi span{font-size:9.5px;letter-spacing:.03em;}.s47-h{letter-spacing:.05em;}.s47-event-name{font-size:12.5px;}.s47-retention{font-size:12px;}.s47-retention td{padding:7px 4px;}.s47-trow span{white-space:normal;text-align:right;}}
       .fb-overlay-wrap {
         position: fixed; inset: 0; z-index: 200;
         display: flex; align-items: flex-end; justify-content: center;
@@ -4596,9 +4597,10 @@
             var includesPartial = d.start <= partialDate && d.end >= partialDate;
             var rangeLabel = $("funnelRangeLabel");
             if (rangeLabel) {
-              if (range==="today") rangeLabel.textContent = funnelDateLabel(d.end) + " · Today so far" + (d.end===partialDate ? " · Partial data" : "");
+              if (d.end < partialDate) rangeLabel.textContent = funnelDateLabel(d.end) + " · No tracking data";
+              else if (range==="today") rangeLabel.textContent = funnelDateLabel(d.end) + " · Today so far" + (d.end===partialDate ? " · Partial data" : "");
               else if (range==="yesterday" || range==="date") rangeLabel.textContent = funnelDateLabel(d.end) + (d.end===partialDate ? " · Partial data" : " · Full day");
-              else rangeLabel.textContent = funnelShortLabel(d.start) + " – " + funnelDateLabel(d.end) + " · Last " + d.days + " days" + (includesPartial ? " · Includes partial 10 Dec" : "");
+              else rangeLabel.textContent = funnelShortLabel(d.start) + " – " + funnelDateLabel(d.end) + " · Last " + d.days + " days" + (includesPartial ? " · Includes partial 10 Dec" : "") + (d.start < partialDate ? " · Earlier days have no tracking data" : "");
             }
             // Main funnel is the Worker's linked Normal Daily funnel:
             // same-journey home_view -> normal play_start -> normal
@@ -4609,16 +4611,17 @@
                 first=nf.first_click||0, second=nf.second_click||0, finish=nf.finish||0;
             var perGame=d.perGame||{games:start,totalHints:0,hintJourneys:0,totalRestarts:0,restartJourneys:0,shareJourneys:0,rankingViewJourneys:0,hintsPerGame:0,restartsPerGame:0};
             var hint=perGame.hintJourneys||0, restart=perGame.restartJourneys||0,
-                share=perGame.shareJourneys||0, league=d.events.league_join.journeys;
+                share=perGame.shareJourneys||0, league=d.events.league_join.journeys, leaguePlayers=d.events.league_join.uniques||0;
             var evJ=function(n){ return (d.events[n]||{}).journeys||0; };
             var tutStart=evJ("tutorial_start"), tutFinish=evJ("tutorial_finish"),
-                flipUnlock=evJ("flip_unlock"), flipPlay=evJ("flip_play"),
-                leagueCreate=evJ("league_create"), inviteShare=evJ("invite_share"),
+                flipUnlock=(typeof perGame.flipUnlockJourneys==="number"?perGame.flipUnlockJourneys:evJ("flip_unlock")), flipPlay=evJ("flip_play"),
+                leagueCreate=evJ("league_create"), leagueCreatePlayers=(d.events.league_create||{}).uniques||0, tutStartPlayers=(d.events.tutorial_start||{}).uniques||0, inviteShare=evJ("invite_share"),
                 rankingView=perGame.rankingViewJourneys||0;
             var players = (typeof d.uniquePlayers==="number") ? d.uniquePlayers : home;
             var newPlayerTutorial=d.newPlayerTutorial||{newPlayers:0,tutorialStarted:0,tutorialFinished:0,startedPercent:0,finishedPercent:0};
             var html="";
-            if (includesPartial) html+='<p class="s47-partial" role="note"><b>Partial data — Thu, 10 Dec 2026.</b> Tracking was reset and second-click tracking started during the day, so 10 Dec counts are incomplete and not comparable with full days.</p>';
+            if (d.end < partialDate) html+='<p class="s47-partial" role="note"><b>No tracking data for this date.</b> Funnel tracking was reset on Thu, 10 Dec 2026, so earlier dates have no events and zeroes here do not mean nobody played.</p>';
+            else if (includesPartial) html+='<p class="s47-partial" role="note"><b>Partial data — Thu, 10 Dec 2026.</b> Tracking was reset and second-click tracking started during the day, so 10 Dec counts are incomplete and not comparable with full days.</p>';
             html+='<div class="s47-kpis">'
               +'<div class="s47-kpi"><b>'+funnelFmt(players)+'</b><span>UNIQUE<br />PLAYERS</span></div>'
               +'<div class="s47-kpi"><b>'+funnelOne(funnelPct(finish,home))+'</b><span>HOME → NORMAL<br />FINISH</span></div>'
@@ -4628,7 +4631,7 @@
             stages.forEach(function(st,i){
               if(i>0){
                 var conv=funnelPct(st[1],st[3]);
-                html+='<div class="s47-connector"><span class="arr" aria-hidden="true">↓</span><span>'+funnelOne(conv)+' go on</span><span class="s47-drop">−'+funnelOne(100-conv)+' drop-off</span></div>';
+                html+='<div class="s47-connector"><span class="arr" aria-hidden="true">↓</span>'+(st[3]?'<span>'+funnelOne(conv)+' go on</span><span class="s47-drop">−'+funnelOne(100-conv)+' drop-off</span>':'<span>— go on</span><span class="s47-drop">no journeys yet</span>')+'</div>';
               }
               var pctHome = i===0 ? "· 100%" : "· " + funnelOne(funnelPct(st[1],home)) + " of home";
               html+='<div class="s47-stage"><div class="s47-stage-top"><span class="s47-stage-name">'+st[0]+'</span><span class="s47-stage-count"><span>'+funnelFmt(st[1])+'</span> <span>'+pctHome+'</span></span></div>'
@@ -4637,7 +4640,7 @@
             html+='</div>';
             var leaks=[["Home → Normal start",Math.max(0,home-start),"home journeys did not start the normal daily"],["Normal start → First click",Math.max(0,start-first),"normal-daily journeys started, then did not click"],["First → Second click",Math.max(0,first-second),"normal-daily journeys clicked once, then stopped"],["Second click → Normal finish",Math.max(0,second-finish),"normal-daily journeys reached the second click, then did not finish"]];
             leaks.sort(function(a,b){return b[1]-a[1];});
-            html+='<p class="s47-insight"><b>Biggest leak: '+leaks[0][0]+'.</b> '+funnelFmt(leaks[0][1])+' '+leaks[0][2]+'. Next is '+leaks[1][0]+' — '+funnelFmt(leaks[1][1])+' '+leaks[1][2]+'.</p>';
+            html+=home?'<p class="s47-insight"><b>Biggest leak: '+leaks[0][0]+'.</b> '+funnelFmt(leaks[0][1])+' '+leaks[0][2]+'. Next is '+leaks[1][0]+' — '+funnelFmt(leaks[1][1])+' '+leaks[1][2]+'.</p>':'<p class="s47-insight"><b>No home journeys recorded in this range yet.</b> There is no drop-off to measure until players visit Home.</p>';
             var hourlyPlays=d.hourlyPlays||[];
             var hourlyByHour={};
             hourlyPlays.forEach(function(h){ hourlyByHour[h.hour]=h; });
@@ -4667,7 +4670,7 @@
               return '<td class="is-due" style="background:rgba(26,158,75,'+alpha.toFixed(2)+')">'+funnelOne(pct)+'<small>'+funnelFmt(returned)+' back</small></td>';
             };
             html+='<h3 class="s47-h">RETURNING PLAYERS · COHORT RETENTION</h3><div class="s47-trend">'
-              +'<p class="s47-retention-note">Cohorts with new players in the last 14 days. New players grouped by their first Home view. <b>D1</b> came back the next day, <b>D3</b> three days later, <b>D5</b> five days later, <b>D7</b> exactly a week later. <b>—</b> means that day has not arrived yet.</p>'
+              +'<p class="s47-retention-note">Cohorts with new players in the 14 days ending '+funnelDateLabel(d.end)+'. New players grouped by their first Home view. <b>D1</b> came back the next day, <b>D3</b> three days later, <b>D5</b> five days later, <b>D7</b> exactly a week later. <b>—</b> means that day has not arrived yet.</p>'
               +'<table class="s47-retention" aria-label="Returning player cohort retention by first Home view date"><thead><tr><th scope="col">COHORT</th><th scope="col">NEW</th><th scope="col">D1</th><th scope="col">D3</th><th scope="col">D5</th><th scope="col">D7</th></tr></thead><tbody>';
             if (retentionCohorts.length) {
               retentionCohorts.slice().reverse().forEach(function(c){
@@ -4687,13 +4690,13 @@
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">💡 Hints per normal game</span></div><b>'+funnelPerGame(perGame.hintsPerGame)+'</b><p>'+funnelFmt(perGame.totalHints)+' normal hints across '+funnelFmt(perGame.games)+' normal games · '+funnelFmt(hint)+' journeys used a hint</p><div class="s47-mini-track"><span class="s47-mini-fill" style="width:'+Math.min(100,Math.max(hint?2:0,funnelPct(hint,perGame.games)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↺ Restarts per normal game</span></div><b>'+funnelPerGame(perGame.restartsPerGame)+'</b><p>'+funnelFmt(perGame.totalRestarts)+' normal restarts across '+funnelFmt(perGame.games)+' normal games · '+funnelOne(funnelPct(restart,perGame.games))+' restarted at least once</p><div class="s47-mini-track"><span class="s47-mini-fill orange" style="width:'+Math.min(100,Math.max(restart?2:0,funnelPct(restart,perGame.games)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↗ Share</span></div><b>'+funnelFmt(share)+'</b><p>'+funnelOne(funnelPct(share,finish))+' of normal finishers shared their card</p><div class="s47-mini-track"><span class="s47-mini-fill gold" style="width:'+Math.min(100,Math.max(share?2:0,funnelPct(share,finish)))+'%"></span></div></div>'
-              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🏆 League join</span></div><b>'+funnelFmt(league)+'</b><p>'+funnelOne(funnelPct(league,players))+' of unique players joined a league</p><div class="s47-mini-track"><span class="s47-mini-fill green" style="width:'+Math.min(100,Math.max(league?2:0,funnelPct(league,players)))+'%"></span></div></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🏆 League join</span></div><b>'+funnelFmt(league)+'</b><p>'+funnelOne(funnelPct(leaguePlayers,players))+' of unique players joined a league</p><div class="s47-mini-track"><span class="s47-mini-fill green" style="width:'+Math.min(100,Math.max(league?2:0,funnelPct(league,players)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 New players through tutorial</span></div><b>'+funnelOne(newPlayerTutorial.finishedPercent||0)+'</b><p>'+funnelFmt(newPlayerTutorial.tutorialFinished)+' of '+funnelFmt(newPlayerTutorial.newPlayers)+' new players finished · '+funnelFmt(newPlayerTutorial.tutorialStarted)+' started ('+funnelOne(newPlayerTutorial.startedPercent||0)+')</p><div class="s47-mini-track"><span class="s47-mini-fill green" style="width:'+Math.min(100,Math.max(newPlayerTutorial.tutorialFinished?2:0,newPlayerTutorial.finishedPercent||0))+'%"></span></div></div>'
-              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 Tutorial start</span></div><b>'+funnelFmt(tutStart)+'</b><p>'+funnelOne(funnelPct(tutStart,players))+' of unique players started the tutorial</p></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 Tutorial start</span></div><b>'+funnelFmt(tutStart)+'</b><p>'+funnelOne(funnelPct(tutStartPlayers,players))+' of unique players started the tutorial</p></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 Tutorial finish</span></div><b>'+funnelFmt(tutFinish)+'</b><p>'+funnelOne(funnelPct(tutFinish,tutStart))+' of tutorial starters finished</p></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🔓 Flip unlock</span></div><b>'+funnelFmt(flipUnlock)+'</b><p>'+funnelOne(funnelPct(flipUnlock,finish))+' of normal finishers unlocked Flip</p></div>'
-              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🔀 Flip play</span></div><b>'+funnelFmt(flipPlay)+'</b><p>'+funnelOne(funnelPct(flipPlay,flipUnlock))+' of Flip unlocks played Flip</p></div>'
-              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🏆 League create</span></div><b>'+funnelFmt(leagueCreate)+'</b><p>'+funnelOne(funnelPct(leagueCreate,players))+' of unique players created a league</p></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🔀 Flip play</span></div><b>'+funnelFmt(flipPlay)+'</b><p>Flip play journeys in this range</p></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🏆 League create</span></div><b>'+funnelFmt(leagueCreate)+'</b><p>'+funnelOne(funnelPct(leagueCreatePlayers,players))+' of unique players created a league</p></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">✉️ Invite share</span></div><b>'+funnelFmt(inviteShare)+'</b><p>Invite link copied or shared</p></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">📊 Ranking view</span></div><b>'+funnelFmt(rankingView)+'</b><p>'+funnelOne(funnelPct(rankingView,finish))+' of normal finishers viewed rankings</p></div>'
               +'</div>';
@@ -4710,6 +4713,7 @@
             var maxStart=Math.max.apply(null,trend.map(function(t){return t.play_start;}).concat([1]));
             html+='<h3 class="s47-h">DAILY TREND · NORMAL DAILY · LAST 7 DAYS</h3><div class="s47-trend">'
               +'<p class="s47-legend"><span><i style="background:#c9daf5"></i>Normal starts</span><span><i style="background:var(--good)"></i>Normal finishes</span></p>'
+              +(trend.length && trend[0].date < partialDate ? '<p class="s47-hourly-note">Tracking was reset on 10 Dec; earlier days have no events, so their zeroes do not mean nobody played.</p>' : '')
               +'<div class="s47-chart" aria-label="Bar chart, last 7 days: play starts and finishes per day">';
             trend.forEach(function(t){
               var sel = t.date===today ? " is-selected" : "";
@@ -4725,7 +4729,7 @@
             html+='<p class="s47-foot">Live data · Reads the D1 <b>events</b> table via an admin-gated Worker route — <b>#funnel</b> — opened from the floating button. Andrew only.</p>';
             body.innerHTML=html;
           })
-          .catch(function(){ body.innerHTML='<p class="funnel-note">Nothing here.</p>'; });
+          .catch(function(){ body.innerHTML='<p class="funnel-note"><b>⚠ Could not load funnel data.</b> Check your connection and try again.</p><button class="btn block" type="button" id="funnelRetry">Try again</button>'; var rb=$("funnelRetry"); if(rb) rb.addEventListener("click",function(){ renderFunnel(range,pickedDate); }); });
       }
       function showFunnel() {
         show("funnel");
