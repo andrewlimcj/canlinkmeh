@@ -601,20 +601,75 @@
       .funnel-bubble[hidden]{display:none;}
       .funnel-bubble .icon{width:26px;height:26px;vertical-align:0;}
       body.playing .funnel-bubble{bottom:calc(218px + env(safe-area-inset-bottom,0px));}
-      .funnel-presets{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;}
-      .funnel-presets button{border:1.5px solid var(--btn-line);background:var(--surface);border-radius:999px;padding:8px 13px;font:inherit;font-weight:700;cursor:pointer;}
-      .funnel-presets button.on{background:#162e52;color:#ffb02e;border-color:#162e52;}
-      .funnel-row{margin:0 0 14px;}
-      .funnel-row-head{display:flex;justify-content:space-between;gap:10px;font-weight:800;margin:0 0 6px;}
-      .funnel-track{height:18px;background:#f0ead6;border-radius:999px;overflow:hidden;}
-      .funnel-fill{height:100%;background:linear-gradient(90deg,#1e63c8,#ffb02e);border-radius:999px;min-width:0;transition:width .5s ease;}
+      /* Admin funnel (Screen 47) — matches mockup exactly. */
+      body.funnel-mode .site-header{display:none;}
+      #funnelScreen{margin:-24px -18px -56px;}
+      .s47-adminbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1c2430;color:#fff;padding:11px 16px;}
+      .s47-adminbar b{font-size:13px;letter-spacing:.06em;}
+      .s47-adminpill{display:inline-flex;align-items:center;gap:6px;background:#f0b90b;color:#1c2430;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:900;letter-spacing:.07em;white-space:nowrap;}
+      .s47-lock{font-size:11.5px;font-weight:700;color:#cbd5e1;white-space:nowrap;}
+      .s47-header{background:#fffdf8;display:flex;align-items:center;justify-content:space-between;padding:14px 18px 12px;border-bottom:1px solid #eee5cf;}
+      .s47-brand{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;letter-spacing:-.01em;color:var(--ink);text-decoration:none;}
+      .s47-body{padding:16px 18px 22px;}
+      .s47-title{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:0 0 4px;}
+      .s47-sub{font-size:13.5px;line-height:1.55;color:var(--ink-soft);margin:0 0 16px;}
+      .s47-datebox{background:#fff;border:1px solid #e7dfca;border-radius:16px;padding:14px;margin:0 0 14px;}
+      .s47-datelabel{display:block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.1em;color:#8a94a3;margin:0 0 8px;}
+      .s47-dateinput{width:100%;border:1.5px solid #d8d2c0;border-radius:12px;background:#fffdf8;padding:11px 12px;font:inherit;font-size:16px;font-weight:700;color:var(--ink);min-height:48px;}
+      .s47-presets{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;}
+      .s47-preset{border:1.5px solid #d8d2c0;background:#fff;color:var(--ink-soft);border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;min-height:38px;}
+      .s47-preset[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;}
+      .s47-range{font-size:12.5px;font-weight:700;color:var(--accent-ink);margin:10px 0 0;}
+      .s47-kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 16px;}
+      .s47-kpi{background:#fff;border:1px solid #e7dfca;border-radius:14px;padding:11px 8px 9px;text-align:center;}
+      .s47-kpi b{display:block;font-size:20px;font-weight:800;line-height:1.1;}
+      .s47-kpi span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:#8a94a3;margin-top:4px;line-height:1.3;}
+      .s47-h{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--ink);margin:20px 0 10px;}
+      .s47-h:first-of-type{margin-top:2px;}
+      .s47-funnel{display:flex;flex-direction:column;gap:0;}
+      .s47-stage{background:#fff;border:1px solid #e7dfca;border-radius:14px;padding:12px 13px 11px;}
+      .s47-stage-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;}
+      .s47-stage-name{font-size:15px;font-weight:800;}
+      .s47-stage-count{font-size:15px;font-weight:800;white-space:nowrap;}
+      .s47-stage-count span{font-size:12px;font-weight:700;color:#8a94a3;}
+      .s47-track{height:10px;border-radius:999px;background:#f0ead6;overflow:hidden;}
+      .s47-fill{display:block;height:100%;border-radius:999px;background:var(--accent);transition:width .45s ease;}
+      .s47-fill.green{background:var(--good);}
+      .s47-fill.mid{background:#5b8dd6;}
+      .s47-fill.light{background:#8fb0e2;}
+      .s47-connector{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12.5px;line-height:1.4;color:var(--ink-soft);}
+      .s47-connector .arr{color:#b9ac8a;font-size:15px;}
+      .s47-drop{display:inline-flex;background:#fdeeee;color:#9b1c1c;border:1px solid #f3c2c2;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:800;white-space:nowrap;}
+      .s47-keep{display:inline-flex;background:var(--good-bg);color:var(--good-dark);border:1px solid #a9dcbc;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:800;white-space:nowrap;}
+      .s47-insight{background:var(--accent-soft);border:1px solid #c9daf5;border-radius:14px;padding:12px 13px;font-size:13.5px;line-height:1.55;color:var(--ink-soft);margin:12px 0 0;}
+      .s47-insight b{color:var(--ink);}
+      .s47-events{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+      .s47-event{background:#fff;border:1px solid #e7dfca;border-radius:14px;padding:12px 12px 10px;}
+      .s47-event-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;}
+      .s47-event-name{font-size:13.5px;font-weight:800;}
+      .s47-event b{display:block;font-size:22px;font-weight:800;line-height:1.1;}
+      .s47-event p{font-size:12px;line-height:1.45;color:var(--ink-soft);margin:4px 0 8px;}
+      .s47-mini-track{height:6px;border-radius:999px;background:#f0ead6;overflow:hidden;}
+      .s47-mini-fill{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .45s ease;}
+      .s47-mini-fill.orange{background:#e8710a;} .s47-mini-fill.green{background:var(--good);} .s47-mini-fill.gold{background:#d9940d;}
+      .s47-trend{background:#fff;border:1px solid #e7dfca;border-radius:16px;padding:14px 13px 12px;}
+      .s47-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:700;color:var(--ink-soft);margin:0 0 12px;}
+      .s47-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+      .s47-chart{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:118px;border-bottom:1.5px solid #e7dfca;padding:0 2px;}
+      .s47-day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:0;}
+      .s47-bars{display:flex;align-items:flex-end;gap:3px;height:92px;}
+      .s47-bar{width:11px;border-radius:4px 4px 0 0;}
+      .s47-bar.start{background:#c9daf5;} .s47-bar.finish{background:var(--good);}
+      .s47-day span{font-size:10.5px;font-weight:700;color:#8a94a3;margin-top:7px;white-space:nowrap;}
+      .s47-day.is-selected span{color:var(--accent-ink);}
+      .s47-day.is-selected .s47-bar.finish{box-shadow:0 0 0 2px rgba(26,158,75,.25);}
+      .s47-trendrows{margin-top:10px;border-top:1px solid #f0ead6;}
+      .s47-trow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid #f7f2e7;font-size:12.5px;}
+      .s47-trow:last-child{border-bottom:none;}
+      .s47-trow b{font-weight:800;} .s47-trow span{color:var(--ink-soft);white-space:nowrap;}
+      .s47-foot{font-size:12px;line-height:1.55;color:#8a94a3;text-align:center;margin:14px 4px 0;}
       .funnel-note{color:var(--ink-soft);font-size:13.5px;line-height:1.55;}
-      .funnel-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;}
-      .funnel-stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 15px;}
-      .funnel-stat b{display:block;font-size:24px;}
-      .funnel-trend{width:100%;border-collapse:collapse;font-size:13px;}
-      .funnel-trend th,.funnel-trend td{padding:7px 4px;border-bottom:1px solid var(--divider);text-align:right;}
-      .funnel-trend th:first-child,.funnel-trend td:first-child{text-align:left;}
+      @media (prefers-reduced-motion:reduce){.s47-fill,.s47-mini-fill{transition:none;}}
       .fb-overlay-wrap {
         position: fixed; inset: 0; z-index: 200;
         display: flex; align-items: flex-end; justify-content: center;
@@ -3068,18 +3123,32 @@
         <div id="leagueBody"></div>
       </section>
 
-      <!-- ============ FUNNEL ANALYTICS (admin only) ============ -->
+      <!-- ============ FUNNEL ANALYTICS (admin only, Screen 47) ============ -->
       <section id="funnelScreen" hidden>
-        <div class="back-bar"><a class="back-link" href="#home"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> Home</a></div>
-        <h2 class="exp-title">Funnel analytics</h2>
-        <p class="exp-sub">Admin only. Unique players at each step, Singapore time.</p>
-        <div class="funnel-presets" id="funnelPresets">
-          <button type="button" data-days="1" data-offset="0" class="on">Today</button>
-          <button type="button" data-days="1" data-offset="1">Yesterday</button>
-          <button type="button" data-days="7" data-offset="0">Last 7 days</button>
-          <button type="button" data-days="30" data-offset="0">Last 30 days</button>
+        <div class="s47-adminbar"><b>🔒 ADMIN ONLY</b><span class="s47-lock">Not in the player app</span></div>
+        <header class="s47-header">
+          <a class="s47-brand" href="#home" aria-label="CanLinkMeh home">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.6 13.4a4.5 4.5 0 0 0 6.4 0l3-3a4.54 4.54 0 1 0-6.4-6.4l-1.5 1.5" stroke="#1e63c8" stroke-width="2.4" stroke-linecap="round"/><path d="M13.4 10.6a4.5 4.5 0 0 0-6.4 0l-3 3a4.54 4.54 0 1 0 6.4 6.4l1.5-1.5" stroke="#1e63c8" stroke-width="2.4" stroke-linecap="round"/></svg>
+            CanLinkMeh
+          </a>
+          <span class="s47-adminpill">FUNNEL</span>
+        </header>
+        <div class="s47-body">
+          <h2 class="s47-title">Where do players drop off?</h2>
+          <p class="s47-sub">One row per event in D1 — <b>home_view, play_start, first_click, finish</b> — counted by device, Singapore day.</p>
+          <div class="s47-datebox">
+            <label class="s47-datelabel" for="funnelDate">DATE</label>
+            <input class="s47-dateinput" type="date" id="funnelDate" min="2026-11-30" />
+            <div class="s47-presets" id="funnelPresets" role="group" aria-label="Date range presets">
+              <button class="s47-preset" type="button" data-range="today" aria-pressed="true">Today</button>
+              <button class="s47-preset" type="button" data-range="yesterday" aria-pressed="false">Yesterday</button>
+              <button class="s47-preset" type="button" data-range="7d" aria-pressed="false">Last 7 days</button>
+              <button class="s47-preset" type="button" data-range="30d" aria-pressed="false">Last 30 days</button>
+            </div>
+            <p class="s47-range" id="funnelRangeLabel"></p>
+          </div>
+          <div id="funnelBody"><p class="funnel-note">Loading funnel…</p></div>
         </div>
-        <div id="funnelBody"><p class="funnel-note">Loading funnel…</p></div>
       </section>
 
       <!-- ============ FINISH ============ -->
@@ -4440,28 +4509,91 @@
           .then(function(d){ funnelAdmin = !!(d && d.admin); var b=$("funnelBubble"); if(b) b.hidden=!funnelAdmin; return funnelAdmin; })
           .catch(function(){ return false; });
       }
-      function renderFunnel(days, offset) {
+      var funnelRange = "today";
+      function funnelFmt(n){ return Number(n||0).toLocaleString("en-SG"); }
+      function funnelPct(part, whole){ return whole ? (part/whole*100) : 0; }
+      function funnelOne(n){ return n.toFixed(1) + "%"; }
+      function funnelDateLabel(key){
+        var d = dateFromKey(key); if(!d) return key;
+        return d.toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+      }
+      function funnelShortLabel(key){
+        var d = dateFromKey(key); if(!d) return key;
+        return d.toLocaleDateString("en-SG",{day:"numeric",month:"short"});
+      }
+      function renderFunnel(range, pickedDate) {
+        funnelRange = range;
         var body=$("funnelBody"); if(!body) return;
+        var today = sgTodayKey();
+        var dateInput = $("funnelDate");
+        if (dateInput) { dateInput.max = today; if (range==="today") dateInput.value=today; }
+        var presets = $("funnelPresets");
+        if (presets) presets.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.range===range ? "true" : "false"); });
+        var q = "/admin/funnel?deviceId=" + encodeURIComponent(getDeviceId());
+        if (range==="yesterday") q += "&days=1&offset=1";
+        else if (range==="7d") q += "&days=7";
+        else if (range==="30d") q += "&days=30";
+        else if (range==="date" && pickedDate) q += "&days=1&date=" + encodeURIComponent(pickedDate);
+        else q += "&days=1";
         body.innerHTML='<p class="funnel-note">Loading funnel…</p>';
-        fetch(WORKER_URL + "/admin/funnel?deviceId=" + encodeURIComponent(getDeviceId()) + "&days=" + days + "&offset=" + offset)
+        fetch(WORKER_URL + q)
           .then(function(r){ if(!r.ok) throw new Error("funnel"); return r.json(); })
           .then(function(d){
-            var steps=[["home_view","Home view"],["play_start","Play start"],["first_click","First click"],["finish","Finish"]];
-            var max=Math.max(1,d.events.home_view.uniques);
+            if (dateInput && range!=="7d" && range!=="30d") dateInput.value = d.end;
+            var rangeLabel = $("funnelRangeLabel");
+            if (rangeLabel) {
+              if (range==="today") rangeLabel.textContent = funnelDateLabel(d.end) + " · Today so far";
+              else if (range==="yesterday" || range==="date") rangeLabel.textContent = funnelDateLabel(d.end) + " · Full day";
+              else rangeLabel.textContent = funnelShortLabel(d.start) + " – " + funnelDateLabel(d.end) + " · Last " + d.days + " days";
+            }
+            var home=d.events.home_view.uniques, start=d.events.play_start.uniques,
+                first=d.events.first_click.uniques, finish=d.events.finish.uniques;
+            var hint=d.events.hint_used.uniques, restart=d.events.restart.uniques,
+                share=d.events.share_click.uniques, league=d.events.league_join.uniques;
+            var players = (typeof d.uniquePlayers==="number") ? d.uniquePlayers : home;
             var html="";
-            steps.forEach(function(st,i){
-              var u=d.events[st[0]].uniques;
-              var conv=i===0?"":(d.events[steps[i-1][0]].uniques?Math.round(u/d.events[steps[i-1][0]].uniques*100)+"% of previous":"—");
-              html+='<div class="funnel-row"><div class="funnel-row-head"><span>'+st[1]+'</span><span>'+u+(conv?' · '+conv:'')+'</span></div><div class="funnel-track"><div class="funnel-fill" style="width:'+Math.round(u/max*100)+'%"></div></div></div>';
+            html+='<div class="s47-kpis">'
+              +'<div class="s47-kpi"><b>'+funnelFmt(players)+'</b><span>UNIQUE<br />PLAYERS</span></div>'
+              +'<div class="s47-kpi"><b>'+funnelOne(funnelPct(finish,home))+'</b><span>HOME →<br />FINISH</span></div>'
+              +'<div class="s47-kpi"><b>'+(d.medianFinishSeconds==null?"—":fmtTime(d.medianFinishSeconds*1000))+'</b><span>MEDIAN<br />FINISH TIME</span></div></div>';
+            html+='<h3 class="s47-h">FUNNEL · NORMAL DAILY</h3><div class="s47-funnel">';
+            var stages=[["1 · Home view",home,"",null],["2 · Play start",start,"light",home],["3 · First click",first,"mid",start],["4 · Finish",finish,"green",first]];
+            stages.forEach(function(st,i){
+              if(i>0){
+                var conv=funnelPct(st[1],st[3]);
+                html+='<div class="s47-connector"><span class="arr" aria-hidden="true">↓</span><span>'+funnelOne(conv)+' go on</span><span class="s47-drop">−'+funnelOne(100-conv)+' drop-off</span></div>';
+              }
+              var pctHome = i===0 ? "· 100%" : "· " + funnelOne(funnelPct(st[1],home)) + " of home";
+              html+='<div class="s47-stage"><div class="s47-stage-top"><span class="s47-stage-name">'+st[0]+'</span><span class="s47-stage-count"><span>'+funnelFmt(st[1])+'</span> <span>'+pctHome+'</span></span></div>'
+                +'<div class="s47-track"><span class="s47-fill'+(st[2]?" "+st[2]:"")+'" style="width:'+Math.max(home?2:0,funnelPct(st[1],home))+'%"></span></div></div>';
             });
-            var side=[["hint_used","Hints"],["restart","Restarts"],["share_click","Shares"],["league_join","League joins"]];
-            html+='<div class="funnel-grid">';
-            side.forEach(function(st){html+='<div class="funnel-stat"><b>'+d.events[st[0]].uniques+'</b>'+st[1]+' · '+d.events[st[0]].count+' total</div>';});
-            html+='<div class="funnel-stat"><b>'+(d.events.home_view.uniques?Math.round(d.events.finish.uniques/d.events.home_view.uniques*100):0)+'%</b>Home → finish</div>';
-            html+='<div class="funnel-stat"><b>'+(d.medianFinishSeconds==null?"—":fmtTime(d.medianFinishSeconds*1000))+'</b>Median finish</div></div>';
-            html+='<h3>Last 7 days</h3><table class="funnel-trend"><tr><th>Date</th><th>Home</th><th>Start</th><th>Click</th><th>Finish</th></tr>';
-            d.trend.forEach(function(t){html+='<tr><td>'+esc(t.date)+'</td><td>'+t.home_view+'</td><td>'+t.play_start+'</td><td>'+t.first_click+'</td><td>'+t.finish+'</td></tr>';});
-            html+='</table><p class="funnel-note">'+esc(d.start)+' to '+esc(d.end)+' · unique players per step.</p>';
+            html+='</div>';
+            var dHome=Math.max(0,home-start), dPlay=Math.max(0,first-finish);
+            if (dHome>=dPlay) html+='<p class="s47-insight"><b>Biggest leak: Home → Start.</b> '+funnelFmt(dHome)+' people saw Home and never started. Second leak is inside the puzzle — '+funnelFmt(dPlay)+' players clicked once, then never finished.</p>';
+            else html+='<p class="s47-insight"><b>Biggest leak: inside the puzzle.</b> '+funnelFmt(dPlay)+' players clicked once, then never finished — more than the '+funnelFmt(dHome)+' who saw Home and never started.</p>';
+            html+='<h3 class="s47-h">ALSO HAPPENING</h3><div class="s47-events">'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">💡 Hint used</span></div><b>'+funnelFmt(hint)+'</b><p>'+funnelOne(funnelPct(hint,finish))+' of finishers · '+funnelOne(funnelPct(hint,start))+' of starters</p><div class="s47-mini-track"><span class="s47-mini-fill" style="width:'+Math.min(100,Math.max(hint?2:0,funnelPct(hint,finish)))+'%"></span></div></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↺ Restart</span></div><b>'+funnelFmt(restart)+'</b><p>'+funnelOne(funnelPct(restart,start))+' of starters restarted at least once</p><div class="s47-mini-track"><span class="s47-mini-fill orange" style="width:'+Math.min(100,Math.max(restart?2:0,funnelPct(restart,start)))+'%"></span></div></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↗ Share</span></div><b>'+funnelFmt(share)+'</b><p>'+funnelOne(funnelPct(share,finish))+' of finishers shared their card</p><div class="s47-mini-track"><span class="s47-mini-fill gold" style="width:'+Math.min(100,Math.max(share?2:0,funnelPct(share,finish)))+'%"></span></div></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🏆 League join</span></div><b>'+funnelFmt(league)+'</b><p>'+funnelOne(funnelPct(league,players))+' of unique players joined a league</p><div class="s47-mini-track"><span class="s47-mini-fill green" style="width:'+Math.min(100,Math.max(league?2:0,funnelPct(league,players)))+'%"></span></div></div>'
+              +'</div>';
+            var trend=d.trend||[];
+            var maxStart=Math.max.apply(null,trend.map(function(t){return t.play_start;}).concat([1]));
+            html+='<h3 class="s47-h">DAILY TREND · LAST 7 DAYS</h3><div class="s47-trend">'
+              +'<p class="s47-legend"><span><i style="background:#c9daf5"></i>Play starts</span><span><i style="background:var(--good)"></i>Finishes</span></p>'
+              +'<div class="s47-chart" aria-label="Bar chart, last 7 days: play starts and finishes per day">';
+            trend.forEach(function(t){
+              var sel = t.date===today ? " is-selected" : "";
+              html+='<div class="s47-day'+sel+'"><div class="s47-bars"><span class="s47-bar start" style="height:'+Math.round(t.play_start/maxStart*92)+'px"></span><span class="s47-bar finish" style="height:'+Math.round(t.finish/maxStart*92)+'px"></span></div><span>'+funnelShortLabel(t.date)+'</span></div>';
+            });
+            html+='</div><div class="s47-trendrows">';
+            trend.slice(-3).reverse().forEach(function(t){
+              html+='<div class="s47-trow"><b>'+funnelDateLabel(t.date).replace(/ \d{4}$/,"")+'</b><span>'+funnelFmt(t.play_start)+' starts · '+funnelFmt(t.finish)+' finishes · '+funnelOne(funnelPct(t.finish,t.play_start))+'</span></div>';
+            });
+            var totStart=trend.reduce(function(a,t){return a+t.play_start;},0), totFinish=trend.reduce(function(a,t){return a+t.finish;},0);
+            html+='<div class="s47-trow"><b>7-day total</b><span>'+funnelFmt(totStart)+' starts · '+funnelFmt(totFinish)+' finishes · '+funnelOne(funnelPct(totFinish,totStart))+'</span></div>';
+            html+='</div></div>';
+            html+='<p class="s47-foot">Live data · Reads the D1 <b>events</b> table via an admin-gated Worker route — <b>#funnel</b> — opened from the floating button. Andrew only.</p>';
             body.innerHTML=html;
           })
           .catch(function(){ body.innerHTML='<p class="funnel-note">Nothing here.</p>'; });
@@ -4470,7 +4602,7 @@
         show("funnel");
         checkFunnelAdmin().then(function(ok){
           if(!ok){ $("funnelBody").innerHTML='<p class="funnel-note">Nothing here.</p>'; return; }
-          renderFunnel(1,0);
+          renderFunnel("today");
         });
       }
       function dateKeyFor(d) {
@@ -6892,6 +7024,7 @@
         // stats bar sits at the very top of the play screen, with
         // no logo and no back button in it.
         document.body.classList.toggle("playing", screen === "play");
+        document.body.classList.toggle("funnel-mode", screen === "funnel");
         if (screen !== "home" && typeof hideSgHomeJoinPrompt === "function") hideSgHomeJoinPrompt();
         if (screen === "home") {
           trackEvent("home_view");
@@ -13574,8 +13707,13 @@ function btsInit(btsData) {
       var funnelPresetsEl = $("funnelPresets");
       if (funnelPresetsEl) funnelPresetsEl.addEventListener("click", function(e){
         var btn=e.target.closest("button"); if(!btn) return;
-        funnelPresetsEl.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b===btn);});
-        renderFunnel(Number(btn.dataset.days), Number(btn.dataset.offset));
+        renderFunnel(btn.dataset.range);
+      });
+      var funnelDateEl = $("funnelDate");
+      if (funnelDateEl) funnelDateEl.addEventListener("change", function(){
+        if (!funnelDateEl.value) return;
+        if (funnelDateEl.value === sgTodayKey()) renderFunnel("today");
+        else renderFunnel("date", funnelDateEl.value);
       });
       buildHome();
       // Search bar (Screen 26): wire the field. The bar is the

@@ -1253,6 +1253,8 @@ export default {
       if (![1,7,30].includes(days)) days=1;
       let end=today;
       if (url.searchParams.get("offset")==="1") end=addDaysStr(today,-1);
+      const dateParam=(url.searchParams.get("date")||"").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateParam) && dateParam<=today) end=dateParam;
       const start=addDaysStr(end,-(days-1));
       try {
         const {results} = await env.DB.prepare(
@@ -1273,7 +1275,11 @@ export default {
         ).bind(start,end).all();
         const vals=(finishRows||[]).map(r=>Number(r.value)).filter(Number.isFinite);
         const medianFinishSeconds=vals.length?(vals.length%2?vals[(vals.length-1)/2]:(vals[vals.length/2-1]+vals[vals.length/2])/2):null;
-        return json({start,end,days,events,trend,medianFinishSeconds});
+        const {results:playerRows}=await env.DB.prepare(
+          "SELECT COUNT(DISTINCT device_id) AS uniques FROM events WHERE date>=? AND date<=?"
+        ).bind(start,end).all();
+        const uniquePlayers=num(playerRows&&playerRows[0]&&playerRows[0].uniques);
+        return json({start,end,days,today,events,trend,medianFinishSeconds,uniquePlayers});
       } catch(e) { return json({error:"Funnel unavailable"},503); }
     }
 
