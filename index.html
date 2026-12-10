@@ -2564,6 +2564,16 @@
       .skel-chip.w1 { width: 96px; } .skel-chip.w2 { width: 128px; } .skel-chip.w3 { width: 76px; } .skel-chip.w4 { width: 112px; }
       .skel-stats { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 2px 0; }
       .skel-stats .skel-line { margin: 0; }
+      /* Admin funnel skeleton — mirrors the KPI row + stage cards
+         so the layout doesn't jump when data lands. */
+      .skel-funnel-kpis { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 0 0 16px; }
+      .skel-funnel-kpi { height: 64px; border-radius: 14px; }
+      .skel-funnel-stage { background: #fff; border: 1px solid #e7dfca; border-radius: 14px; padding: 12px 13px 11px; margin: 0 0 8px; }
+      .skel-funnel-stage .skel-line { margin: 0 0 9px; }
+      .skel-funnel-track { height: 10px; border-radius: 999px; }
+      .skel-funnel-track.w100 { width: 100%; } .skel-funnel-track.w72 { width: 72%; }
+      .skel-funnel-track.w58 { width: 58%; } .skel-funnel-track.w46 { width: 46%; }
+      .skel-funnel-track.w30 { width: 30%; }
       .rank-pill-skel { display: inline-block; width: 86px; height: 24px; border-radius: 999px; vertical-align: middle; }
       .card-rank-pill .rank-pill-skel { width: 72px; height: 16px; }
       .card-rank-pill:disabled { cursor: default; opacity: 1; }
@@ -3149,7 +3159,7 @@
             </div>
             <p class="s47-range" id="funnelRangeLabel"></p>
           </div>
-          <div id="funnelBody"><p class="funnel-note">Loading funnel…</p></div>
+          <div id="funnelBody"><div class="skel" role="status" aria-live="polite" aria-label="Loading funnel"><span class="skel-sr">Loading funnel</span><div aria-hidden="true"><div class="skel-funnel-kpis"><span class="skel-block skel-funnel-kpi"></span><span class="skel-block skel-funnel-kpi"></span><span class="skel-block skel-funnel-kpi"></span></div><div class="skel-funnel-stage"><div class="skel-bar skel-line w60"></div><div class="skel-block skel-funnel-track w100"></div></div><div class="skel-funnel-stage"><div class="skel-bar skel-line w60"></div><div class="skel-block skel-funnel-track w72"></div></div><div class="skel-funnel-stage"><div class="skel-bar skel-line w60"></div><div class="skel-block skel-funnel-track w58"></div></div><div class="skel-funnel-stage"><div class="skel-bar skel-line w60"></div><div class="skel-block skel-funnel-track w46"></div></div><div class="skel-funnel-stage"><div class="skel-bar skel-line w60"></div><div class="skel-block skel-funnel-track w30"></div></div><div class="skel-dots"><i></i><i></i><i></i></div></div></div></div>
         </div>
       </section>
 
@@ -4537,7 +4547,7 @@
         else if (range==="30d") q += "&days=30";
         else if (range==="date" && pickedDate) q += "&days=1&date=" + encodeURIComponent(pickedDate);
         else q += "&days=1";
-        body.innerHTML='<p class="funnel-note">Loading funnel…</p>';
+        body.innerHTML = skeletonLoadingHtml("Loading funnel", "funnel");
         fetch(WORKER_URL + q)
           .then(function(r){ if(!r.ok) throw new Error("funnel"); return r.json(); })
           .then(function(d){
@@ -4629,6 +4639,7 @@
       }
       function showFunnel() {
         show("funnel");
+        $("funnelBody").innerHTML = skeletonLoadingHtml("Loading funnel", "funnel");
         checkFunnelAdmin().then(function(ok){
           if(!ok){ $("funnelBody").innerHTML='<p class="funnel-note">Nothing here.</p>'; return; }
           renderFunnel("today");
@@ -7807,6 +7818,17 @@
             '<div class="skel-chips"><span class="skel-pill skel-chip w1"></span>' +
             '<span class="skel-pill skel-chip w2"></span><span class="skel-pill skel-chip w3"></span>' +
             '<span class="skel-pill skel-chip w4"></span></div>' + dots;
+        } else if (variant === "funnel") {
+          var stage = function(w) {
+            return '<div class="skel-funnel-stage"><div class="skel-bar skel-line w60"></div>' +
+              '<div class="skel-block skel-funnel-track ' + w + '"></div></div>';
+          };
+          inner = '<div class="skel-funnel-kpis"><span class="skel-block skel-funnel-kpi"></span>' +
+            '<span class="skel-block skel-funnel-kpi"></span><span class="skel-block skel-funnel-kpi"></span></div>' +
+            stage("w100") + stage("w72") + stage("w58") + stage("w46") + stage("w30") + dots;
+          return '<div class="skel" role="status" aria-live="polite" aria-label="' + esc(label) + '">' +
+            '<span class="skel-sr">' + esc(label) + '</span>' +
+            '<div aria-hidden="true">' + inner + '</div></div>';
         } else if (variant === "stats") {
           inner = '<div class="skel-stats"><span class="skel-bar skel-line w75"></span>' +
             '<span class="skel-bar skel-line w60"></span></div>';
