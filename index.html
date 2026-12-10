@@ -3135,7 +3135,7 @@
         </header>
         <div class="s47-body">
           <h2 class="s47-title">Where do players drop off?</h2>
-          <p class="s47-sub">One row per event in D1 — <b>home_view, play_start, first_click, finish</b> — counted by journey — each play is its own journey, Singapore day.</p>
+          <p class="s47-sub">One row per event in D1 — <b>home_view, play_start, first_click, second_click, finish</b> — counted by journey — each play is its own journey, Singapore day.</p>
           <div class="s47-datebox">
             <label class="s47-datelabel" for="funnelDate">DATE</label>
             <input class="s47-dateinput" type="date" id="funnelDate" min="2026-11-30" />
@@ -4439,7 +4439,7 @@
       }
       /* Funnel journeys: one correlation ID per journey. A journey
          starts at Home and carries through play_start, first_click,
-         hints, restarts and finish. Returning Home after a play (or
+         second_click, hints, restarts and finish. Returning Home after a play (or
          tapping Play again) mints a fresh ID, so two plays by the
          same device on the same day count as two journeys. Restart
          stays in the same journey — it is the same play, restarted.
@@ -4547,7 +4547,7 @@
               else rangeLabel.textContent = funnelShortLabel(d.start) + " – " + funnelDateLabel(d.end) + " · Last " + d.days + " days";
             }
             var home=d.events.home_view.journeys, start=d.events.play_start.journeys,
-                first=d.events.first_click.journeys, finish=d.events.finish.journeys;
+                first=d.events.first_click.journeys, second=(d.events.second_click||{}).journeys||0, finish=d.events.finish.journeys;
             var hint=d.events.hint_used.journeys, restart=d.events.restart.journeys,
                 share=d.events.share_click.journeys, league=d.events.league_join.journeys;
             var perGame=d.perGame||{games:start,totalHints:d.events.hint_used.count||0,totalRestarts:d.events.restart.count||0,hintsPerGame:start?(d.events.hint_used.count||0)/start:0,restartsPerGame:start?(d.events.restart.count||0)/start:0};
@@ -4563,7 +4563,7 @@
               +'<div class="s47-kpi"><b>'+funnelOne(funnelPct(finish,home))+'</b><span>HOME →<br />FINISH</span></div>'
               +'<div class="s47-kpi"><b>'+(d.medianFinishSeconds==null?"—":fmtTime(d.medianFinishSeconds*1000))+'</b><span>MEDIAN<br />FINISH TIME</span></div></div>';
             html+='<h3 class="s47-h">FUNNEL · NORMAL DAILY</h3><div class="s47-funnel">';
-            var stages=[["1 · Home view",home,"",null],["2 · Play start",start,"light",home],["3 · First click",first,"mid",start],["4 · Finish",finish,"green",first]];
+            var stages=[["1 · Home view",home,"",null],["2 · Play start",start,"light",home],["3 · First click",first,"mid",start],["4 · Second click",second,"mid",first],["5 · Finish",finish,"green",second]];
             stages.forEach(function(st,i){
               if(i>0){
                 var conv=funnelPct(st[1],st[3]);
@@ -4574,9 +4574,9 @@
                 +'<div class="s47-track"><span class="s47-fill'+(st[2]?" "+st[2]:"")+'" style="width:'+Math.max(home?2:0,funnelPct(st[1],home))+'%"></span></div></div>';
             });
             html+='</div>';
-            var dHome=Math.max(0,home-start), dPlay=Math.max(0,first-finish);
-            if (dHome>=dPlay) html+='<p class="s47-insight"><b>Biggest leak: Home → Start.</b> '+funnelFmt(dHome)+' home visits never started a play. Second leak is inside the puzzle — '+funnelFmt(dPlay)+' journeys clicked once, then never finished.</p>';
-            else html+='<p class="s47-insight"><b>Biggest leak: inside the puzzle.</b> '+funnelFmt(dPlay)+' journeys clicked once, then never finished — more than the '+funnelFmt(dHome)+' home visits that never started.</p>';
+            var leaks=[["Home → Start",Math.max(0,home-start),"home visits never started a play"],["Start → First click",Math.max(0,start-first),"journeys started, then never clicked"],["First → Second click",Math.max(0,first-second),"journeys clicked once, then stopped"],["Second click → Finish",Math.max(0,second-finish),"journeys reached the second click, then never finished"]];
+            leaks.sort(function(a,b){return b[1]-a[1];});
+            html+='<p class="s47-insight"><b>Biggest leak: '+leaks[0][0]+'.</b> '+funnelFmt(leaks[0][1])+' '+leaks[0][2]+'. Next is '+leaks[1][0]+' — '+funnelFmt(leaks[1][1])+' '+leaks[1][2]+'.</p>';
             html+='<h3 class="s47-h">ALSO HAPPENING</h3><div class="s47-events">'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">💡 Hints per game</span></div><b>'+funnelPerGame(perGame.hintsPerGame)+'</b><p>'+funnelFmt(perGame.totalHints)+' hints across '+funnelFmt(perGame.games)+' games · '+funnelFmt(hint)+' journeys used a hint</p><div class="s47-mini-track"><span class="s47-mini-fill" style="width:'+Math.min(100,Math.max(hint?2:0,funnelPct(hint,start)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↺ Restarts per game</span></div><b>'+funnelPerGame(perGame.restartsPerGame)+'</b><p>'+funnelFmt(perGame.totalRestarts)+' restarts across '+funnelFmt(perGame.games)+' games · '+funnelOne(funnelPct(restart,start))+' restarted at least once</p><div class="s47-mini-track"><span class="s47-mini-fill orange" style="width:'+Math.min(100,Math.max(restart?2:0,funnelPct(restart,start)))+'%"></span></div></div>'
@@ -9695,6 +9695,7 @@
           if (countClick) {
             state.clicks += 1;
             if (state.clicks === 1) trackEvent("first_click", raceMode(state.race));
+            if (state.clicks === 2) trackEvent("second_click", raceMode(state.race));
             state.path.push(parse.title);
           } else if (state.clicks === 0) {
             // First page of the run: record it under its real title.

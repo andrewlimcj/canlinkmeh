@@ -233,6 +233,8 @@ r = await call("POST", "/event", { body: { event: "play_start", deviceId: DEV_A,
 check("event play_start journey 2", r.status === 200, r);
 r = await call("POST", "/event", { body: { event: "first_click", deviceId: DEV_A, sessionId: JOURNEY_2, mode: "flip" } });
 check("event first_click journey 2", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "second_click", deviceId: DEV_A, sessionId: JOURNEY_2, mode: "flip" } });
+check("event second_click journey 2", r.status === 200, r);
 r = await call("POST", "/event", { body: { event: "restart", deviceId: DEV_A, sessionId: "bad session!" } });
 check("event bad sessionId accepted as legacy", r.status === 200, r);
 for (let i = 0; i < 3; i++) {
@@ -264,7 +266,7 @@ check("event invalid emoji detail dropped", r.status === 200, r);
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_B + "&days=1");
 check("funnel forbidden other", r.status === 403, r);
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=7");
-check("funnel counts journeys per play", r.status === 200 && r.data.events.home_view.journeys === 2 && r.data.events.play_start.journeys === 2 && r.data.events.first_click.journeys === 1 && r.data.events.finish.journeys === 1 && r.data.events.home_view.uniques === 1 && r.data.uniquePlayers === 1 && r.data.medianFinishSeconds === 60 && r.data.trend.length === 7 && r.data.trend[6].play_start === 2 && r.data.trend[6].finish === 1 && r.data.events.tutorial_start.journeys === 1 && r.data.events.flip_play.journeys === 1 && r.data.events.ranking_view.journeys === 1 && r.data.topEmojis.length === 2 && r.data.topEmojis[0].emoji === "laksa" && r.data.topEmojis[0].count === 2 && r.data.topEmojis[1].emoji === "merlion" && r.data.topEmojis[1].count === 1 && r.data.perGame.games === 2 && r.data.perGame.totalHints === 4 && r.data.perGame.hintsPerGame === 2 && r.data.perGame.totalRestarts === 2 && r.data.perGame.restartsPerGame === 1, r);
+check("funnel counts journeys per play", r.status === 200 && r.data.events.home_view.journeys === 2 && r.data.events.play_start.journeys === 2 && r.data.events.first_click.journeys === 1 && r.data.events.second_click.journeys === 1 && r.data.trend[6].second_click === 1 && r.data.events.finish.journeys === 1 && r.data.events.home_view.uniques === 1 && r.data.uniquePlayers === 1 && r.data.medianFinishSeconds === 60 && r.data.trend.length === 7 && r.data.trend[6].play_start === 2 && r.data.trend[6].finish === 1 && r.data.events.tutorial_start.journeys === 1 && r.data.events.flip_play.journeys === 1 && r.data.events.ranking_view.journeys === 1 && r.data.topEmojis.length === 2 && r.data.topEmojis[0].emoji === "laksa" && r.data.topEmojis[0].count === 2 && r.data.topEmojis[1].emoji === "merlion" && r.data.topEmojis[1].count === 1 && r.data.perGame.games === 2 && r.data.perGame.totalHints === 4 && r.data.perGame.hintsPerGame === 2 && r.data.perGame.totalRestarts === 2 && r.data.perGame.restartsPerGame === 1, r);
 
 // Rate limit: 10 plays/min/visitor in-memory. Fresh IP so earlier
 // plays do not count; the 11th within the minute is a 429.
