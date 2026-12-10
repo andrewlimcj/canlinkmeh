@@ -8590,10 +8590,9 @@
           /* Points-added: rows are already in before-yesterday
              order with before totals. Chips pop (CSS, 400ms),
              points count up from before (500ms), then rows FLIP
-             into final order and the rank card updates. */
-          var line = $("leagueSummaryLine");
-          if (line) leagueSummarySet(+line.getAttribute("data-before-rank"),
-            +line.getAttribute("data-before-points"));
+             into final order. The summary card is deliberately
+             left at its final Overall rank/points throughout —
+             never flash the pre-animation rank or 0 pts. */
           var paStep = items.length > 12 ? Math.max(20, Math.floor(600 / items.length)) : 60;
           items.forEach(function (item, idx) {
             leagueCascade.timers.push(setTimeout(function () {
@@ -8623,9 +8622,6 @@
                 row.style.transform = "";
               }
             });
-            var line2 = $("leagueSummaryLine");
-            if (line2) leagueSummarySet(+line2.getAttribute("data-final-rank"),
-              +line2.getAttribute("data-final-points"));
           }, 1300));
           leagueCascade.timers.push(setTimeout(leagueCascadeFinish, 2100));
           return;
@@ -8805,9 +8801,7 @@
           html += '<div class="rank-card rank-card-static league-board-summary' +
             (meRow.rank === 1 ? " rank-card-first" : "") + '" id="leagueSummaryCard"><span class="rank-card-main">' +
             '<span class="rank-big" id="leagueSummaryLine" data-final-rank="' + meRow.rank +
-            '" data-before-rank="' + (meRow.rankBeforeYesterday || meRow.rank) +
             '" data-final-points="' + meRow.points +
-            '" data-before-points="' + (typeof meRow.pointsBeforeYesterday === "number" ? meRow.pointsBeforeYesterday : meRow.points) +
             '" data-member-count="' + (l.memberCount || (d.overall || []).length) +
             '">You&rsquo;re <span class="rank-num-big">#' + meRow.rank + "</span> of " +
             (l.memberCount || (d.overall || []).length) + " · " + meRow.points + " pts</span>" +
