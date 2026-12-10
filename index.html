@@ -601,6 +601,23 @@
       .funnel-bubble[hidden]{display:none;}
       .funnel-bubble .icon{width:26px;height:26px;vertical-align:0;}
       body.playing .funnel-bubble{bottom:calc(218px + env(safe-area-inset-bottom,0px));}
+      /* Whitelist-gated icons (flask + funnel) arrive after an async
+         check — ease them in instead of blinking/pop-in. The flask
+         also grows from zero width so the header icons beside it
+         glide over rather than jumping. */
+      @keyframes funnelBubbleIn {
+        from { opacity: 0; transform: translateY(10px) scale(.72); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .funnel-bubble.gated-icon-enter { animation: funnelBubbleIn .45s cubic-bezier(.22,1,.36,1) both; }
+      @keyframes flaskIconIn {
+        from { opacity: 0; width: 0; min-width: 0; margin-right: -8px; transform: scale(.6); }
+        to { opacity: 1; width: 36px; min-width: 36px; margin-right: 0; transform: scale(1); }
+      }
+      #expFlaskBtn.gated-icon-enter { overflow: hidden; animation: flaskIconIn .45s cubic-bezier(.22,1,.36,1) both; }
+      @media (prefers-reduced-motion: reduce) {
+        .funnel-bubble.gated-icon-enter, #expFlaskBtn.gated-icon-enter { animation: none; }
+      }
       /* Admin funnel (Screen 47) — matches mockup exactly. */
       body.funnel-mode .site-header{display:none;}
       #funnelScreen{margin:-24px -18px -56px;}
@@ -4517,7 +4534,7 @@
       function checkFunnelAdmin() {
         return fetch(WORKER_URL + "/admin/check?deviceId=" + encodeURIComponent(getDeviceId()))
           .then(function(r){ return r.ok ? r.json() : null; })
-          .then(function(d){ funnelAdmin = !!(d && d.admin); var b=$("funnelBubble"); if(b) b.hidden=!funnelAdmin; return funnelAdmin; })
+          .then(function(d){ funnelAdmin = !!(d && d.admin); var b=$("funnelBubble"); if(b){ if(funnelAdmin && b.hidden){ b.classList.add("gated-icon-enter"); b.hidden=false; } else if(!funnelAdmin){ b.hidden=true; b.classList.remove("gated-icon-enter"); } } return funnelAdmin; })
           .catch(function(){ return false; });
       }
       var funnelRange = "today";
@@ -7324,7 +7341,7 @@
         if (!actions || !changelog || $("expFlaskBtn")) return;
         var b = document.createElement("a");
         b.href = "#experiments";
-        b.className = "changelog-btn";
+        b.className = "changelog-btn gated-icon-enter";
         b.id = "expFlaskBtn";
         b.setAttribute("aria-label", "Experimental features");
         b.innerHTML = ICON_FLASK;
