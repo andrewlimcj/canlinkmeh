@@ -1285,7 +1285,15 @@ export default {
           "SELECT detail AS emoji, COUNT(*) AS count FROM events WHERE date>=? AND date<=? AND event IN ('league_join','league_create','emoji_change') AND detail IS NOT NULL GROUP BY detail ORDER BY count DESC, detail ASC LIMIT 10"
         ).bind(start,end).all();
         const topEmojis=(emojiRows||[]).filter(r=>SG_EMOJI_IDS.includes(r.emoji)).map(r=>({emoji:r.emoji,count:num(r.count)}));
-        return json({start,end,days,today,events,trend,medianFinishSeconds,uniquePlayers,topEmojis});
+        const games=events.play_start.journeys;
+        const perGame={
+          games,
+          totalHints:events.hint_used.count,
+          totalRestarts:events.restart.count,
+          hintsPerGame:games?events.hint_used.count/games:0,
+          restartsPerGame:games?events.restart.count/games:0
+        };
+        return json({start,end,days,today,events,trend,medianFinishSeconds,uniquePlayers,topEmojis,perGame});
       } catch(e) { return json({error:"Funnel unavailable"},503); }
     }
 

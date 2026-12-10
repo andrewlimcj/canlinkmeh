@@ -4512,6 +4512,7 @@
       function funnelFmt(n){ return Number(n||0).toLocaleString("en-SG"); }
       function funnelPct(part, whole){ return whole ? (part/whole*100) : 0; }
       function funnelOne(n){ return n.toFixed(1) + "%"; }
+      function funnelPerGame(n){ return Number(n||0).toFixed(2); }
       function funnelDateLabel(key){
         var d = dateFromKey(key); if(!d) return key;
         return d.toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
@@ -4549,6 +4550,7 @@
                 first=d.events.first_click.journeys, finish=d.events.finish.journeys;
             var hint=d.events.hint_used.journeys, restart=d.events.restart.journeys,
                 share=d.events.share_click.journeys, league=d.events.league_join.journeys;
+            var perGame=d.perGame||{games:start,totalHints:d.events.hint_used.count||0,totalRestarts:d.events.restart.count||0,hintsPerGame:start?(d.events.hint_used.count||0)/start:0,restartsPerGame:start?(d.events.restart.count||0)/start:0};
             var evJ=function(n){ return (d.events[n]||{}).journeys||0; };
             var tutStart=evJ("tutorial_start"), tutFinish=evJ("tutorial_finish"),
                 flipUnlock=evJ("flip_unlock"), flipPlay=evJ("flip_play"),
@@ -4576,8 +4578,8 @@
             if (dHome>=dPlay) html+='<p class="s47-insight"><b>Biggest leak: Home → Start.</b> '+funnelFmt(dHome)+' home visits never started a play. Second leak is inside the puzzle — '+funnelFmt(dPlay)+' journeys clicked once, then never finished.</p>';
             else html+='<p class="s47-insight"><b>Biggest leak: inside the puzzle.</b> '+funnelFmt(dPlay)+' journeys clicked once, then never finished — more than the '+funnelFmt(dHome)+' home visits that never started.</p>';
             html+='<h3 class="s47-h">ALSO HAPPENING</h3><div class="s47-events">'
-              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">💡 Hint used</span></div><b>'+funnelFmt(hint)+'</b><p>'+funnelOne(funnelPct(hint,finish))+' of finishers · '+funnelOne(funnelPct(hint,start))+' of starters</p><div class="s47-mini-track"><span class="s47-mini-fill" style="width:'+Math.min(100,Math.max(hint?2:0,funnelPct(hint,finish)))+'%"></span></div></div>'
-              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↺ Restart</span></div><b>'+funnelFmt(restart)+'</b><p>'+funnelOne(funnelPct(restart,start))+' of play journeys restarted at least once</p><div class="s47-mini-track"><span class="s47-mini-fill orange" style="width:'+Math.min(100,Math.max(restart?2:0,funnelPct(restart,start)))+'%"></span></div></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">💡 Hints per game</span></div><b>'+funnelPerGame(perGame.hintsPerGame)+'</b><p>'+funnelFmt(perGame.totalHints)+' hints across '+funnelFmt(perGame.games)+' games · '+funnelFmt(hint)+' journeys used a hint</p><div class="s47-mini-track"><span class="s47-mini-fill" style="width:'+Math.min(100,Math.max(hint?2:0,funnelPct(hint,start)))+'%"></span></div></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↺ Restarts per game</span></div><b>'+funnelPerGame(perGame.restartsPerGame)+'</b><p>'+funnelFmt(perGame.totalRestarts)+' restarts across '+funnelFmt(perGame.games)+' games · '+funnelOne(funnelPct(restart,start))+' restarted at least once</p><div class="s47-mini-track"><span class="s47-mini-fill orange" style="width:'+Math.min(100,Math.max(restart?2:0,funnelPct(restart,start)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↗ Share</span></div><b>'+funnelFmt(share)+'</b><p>'+funnelOne(funnelPct(share,finish))+' of finishers shared their card</p><div class="s47-mini-track"><span class="s47-mini-fill gold" style="width:'+Math.min(100,Math.max(share?2:0,funnelPct(share,finish)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🏆 League join</span></div><b>'+funnelFmt(league)+'</b><p>'+funnelOne(funnelPct(league,players))+' of unique players joined a league</p><div class="s47-mini-track"><span class="s47-mini-fill green" style="width:'+Math.min(100,Math.max(league?2:0,funnelPct(league,players)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 Tutorial start</span></div><b>'+funnelFmt(tutStart)+'</b><p>'+funnelOne(funnelPct(tutStart,players))+' of unique players started the tutorial</p></div>'
