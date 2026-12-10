@@ -683,11 +683,13 @@
       .s47-day.is-selected span{color:var(--accent-ink);}
       .s47-day.is-selected .s47-bar.finish{box-shadow:0 0 0 2px rgba(26,158,75,.25);}
       .s47-hourly-note{font-size:12.5px;line-height:1.5;color:var(--ink-soft);margin:0 0 12px;}
-      .s47-hourly-chart{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:118px;border-bottom:1.5px solid #e7dfca;padding:0 1px;}
-      .s47-hour{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;}
-      .s47-hour-bar{width:100%;max-width:14px;border-radius:3px 3px 0 0;background:#8fb0e2;}
+      .s47-hourly-chart{padding:0 1px;}
+      .s47-hourly-bars{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:92px;border-bottom:1.5px solid #e7dfca;}
+      .s47-hour{display:flex;align-items:flex-end;justify-content:center;height:100%;min-width:0;}
+      .s47-hour-bar{display:block;width:100%;max-width:14px;border-radius:3px 3px 0 0;background:#8fb0e2;}
       .s47-hour.is-peak .s47-hour-bar{background:var(--accent);}
-      .s47-hour span{font-size:9.5px;font-weight:700;color:#8a94a3;margin-top:7px;white-space:nowrap;}
+      .s47-hourly-labels{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:7px;}
+      .s47-hourly-labels span{font-size:9.5px;font-weight:700;color:#8a94a3;text-align:center;white-space:nowrap;min-width:0;}
       .s47-retention-note{font-size:12.5px;line-height:1.5;color:var(--ink-soft);margin:0 0 12px;}
       .s47-retention{width:100%;border-collapse:collapse;font-size:13px;}
       .s47-retention th{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#8a94a3;text-align:right;padding:0 6px 8px;}
@@ -4640,15 +4642,19 @@
               if (hp.averagePlays>hourlyPeak.averagePlays) hourlyPeak=hp;
             }
             var maxHourlyAverage=Math.max(hourlyPeak.averagePlays,0.01);
-            html+='<h3 class="s47-h">AVERAGE PLAYS BY HOUR</h3><div class="s47-trend">'
-              +'<p class="s47-hourly-note">Average play starts per day by Singapore hour, across the selected '+d.days+(d.days===1?' day':' days')+'. Peak: <b>'+funnelHourLabel(hourlyPeak.hour)+'–'+funnelHourLabel((hourlyPeak.hour+1)%24)+'</b> at <b>'+funnelPerGame(hourlyPeak.averagePlays)+'</b> plays per day.</p>'
-              +'<div class="s47-hourly-chart" role="img" aria-label="Bar chart of average plays per day by Singapore hour. Peak at '+funnelHourLabel(hourlyPeak.hour)+' with '+funnelPerGame(hourlyPeak.averagePlays)+' plays per day.">';
+            html+='<h3 class="s47-h">AVERAGE PLAYS PER HOUR</h3><div class="s47-trend">'
+              +'<p class="s47-hourly-note">Average play starts per hour (Singapore time), across the selected '+d.days+(d.days===1?' day':' days')+'. Peak: <b>'+funnelHourLabel(hourlyPeak.hour)+'–'+funnelHourLabel((hourlyPeak.hour+1)%24)+'</b> at <b>'+funnelPerGame(hourlyPeak.averagePlays)+'</b> plays per hour.</p>'
+              +'<div class="s47-hourly-chart" role="img" aria-label="Bar chart of average plays per hour, Singapore time. Peak at '+funnelHourLabel(hourlyPeak.hour)+' with '+funnelPerGame(hourlyPeak.averagePlays)+' plays per hour."><div class="s47-hourly-bars">';
             for (var hour=0; hour<24; hour++) {
               var hourData=hourlyByHour[hour]||{hour:hour,plays:0,averagePlays:0};
               var hourHeight=hourData.averagePlays ? Math.max(3,Math.round(hourData.averagePlays/maxHourlyAverage*92)) : 0;
-              html+='<div class="s47-hour'+(hour===hourlyPeak.hour && hourData.averagePlays?' is-peak':'')+'" title="'+funnelHourLabel(hour)+'–'+funnelHourLabel((hour+1)%24)+': '+funnelPerGame(hourData.averagePlays)+' plays per day ('+funnelFmt(hourData.plays)+' total)"><span class="s47-hour-bar" style="height:'+hourHeight+'px"></span><span>'+(hour%3===0?funnelHourLabel(hour):'')+'</span></div>';
+              html+='<div class="s47-hour'+(hour===hourlyPeak.hour && hourData.averagePlays?' is-peak':'')+'" title="'+funnelHourLabel(hour)+'–'+funnelHourLabel((hour+1)%24)+': '+funnelPerGame(hourData.averagePlays)+' plays per hour ('+funnelFmt(hourData.plays)+' total)"><span class="s47-hour-bar" style="height:'+hourHeight+'px"></span></div>';
             }
-            html+='</div></div>';
+            html+='</div><div class="s47-hourly-labels" aria-hidden="true">';
+            for (var labelHour=0; labelHour<24; labelHour++) {
+              html+='<span>'+(labelHour%3===0?funnelHourLabel(labelHour):'')+'</span>';
+            }
+            html+='</div></div></div>';
             var retentionCohorts=d.retentionCohorts||[];
             var retentionCell=function(pct,returned,due){
               if(!due || pct==null) return '<td class="is-pending" title="Not yet due">—</td>';
