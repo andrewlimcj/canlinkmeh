@@ -563,7 +563,7 @@ async function leagueRate(request,prefix,limit){
 
 
 // --- Funnel analytics ---------------------------------------------------
-const FUNNEL_EVENTS = new Set(["home_view","play_start","first_click","hint_used","restart","finish","league_join","share_click","tutorial_start","tutorial_finish","flip_unlock","flip_play","league_create","invite_share","ranking_view"]);
+const FUNNEL_EVENTS = new Set(["home_view","play_start","first_click","hint_used","restart","finish","league_join","share_click","tutorial_start","tutorial_finish","flip_unlock","flip_play","league_create","invite_share","ranking_view","emoji_change"]);
 const FUNNEL_MODES = new Set(["normal","flip","practice","tutorial","daily","past",""]);
 async function isAdminDevice(env, deviceId) {
   if (!isValidDeviceId(deviceId)) return false;
@@ -1232,12 +1232,13 @@ export default {
       const mode = typeof body.mode === "string" && FUNNEL_MODES.has(body.mode) ? body.mode : "";
       const sessionId = typeof body.sessionId === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(body.sessionId) ? body.sessionId : null;
       const value = typeof body.value === "number" && Number.isFinite(body.value) && body.value >= 0 && body.value <= 86400 ? body.value : null;
+      const detail = ["league_join","league_create","emoji_change"].includes(body.event) ? cleanEmoji(body.detail) || null : null;
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
       const rlKey = "event:" + (await sha256Hex(ip)).slice(0,16);
       if (rateLimitExceeded(rlKey, 300, 3600000)) return json({error:"Rate limited"},429);
       try {
-        await env.DB.prepare("INSERT INTO events (device_id,session_id,date,event,mode,value,ts) VALUES (?,?,?,?,?,?,?)")
-          .bind(body.deviceId.trim(), sessionId, todayStr(), body.event, mode, value, Date.now()).run();
+        await env.DB.prepare("INSERT INTO events (device_id,session_id,date,event,mode,value,detail,ts) VALUES (?,?,?,?,?,?,?,?)")
+          .bind(body.deviceId.trim(), sessionId, todayStr(), body.event, mode, value, detail, Date.now()).run();
         rateLimitRecord(rlKey,3600000);
         return json({ok:true});
       } catch(e) { return json({error:"Event unavailable"},503); }
@@ -1280,7 +1281,11 @@ export default {
           "SELECT COUNT(DISTINCT device_id) AS uniques FROM events WHERE date>=? AND date<=?"
         ).bind(start,end).all();
         const uniquePlayers=num(playerRows&&playerRows[0]&&playerRows[0].uniques);
-        return json({start,end,days,today,events,trend,medianFinishSeconds,uniquePlayers});
+        const {results:emojiRows}=await env.DB.prepare(
+          "SELECT detail AS emoji, COUNT(*) AS count FROM events WHERE date>=? AND date<=? AND event IN ('league_join','league_create','emoji_change') AND detail IS NOT NULL GROUP BY detail ORDER BY count DESC, detail ASC LIMIT 10"
+        ).bind(start,end).all();
+        const topEmojis=(emojiRows||[]).filter(r=>SG_EMOJI_IDS.includes(r.emoji)).map(r=>({emoji:r.emoji,count:num(r.count)}));
+        return json({start,end,days,today,events,trend,medianFinishSeconds,uniquePlayers,topEmojis});
       } catch(e) { return json({error:"Funnel unavailable"},503); }
     }
 

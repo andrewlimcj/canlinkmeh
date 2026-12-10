@@ -4535,11 +4535,11 @@
         if (event === "finish") { funnelJourney.stage = "finished"; funnelJourneySave(); }
         return funnelJourney.id;
       }
-      function trackEvent(event, mode, value) {
+      function trackEvent(event, mode, value, detail) {
         try {
           var sessionId = funnelSessionFor(event);
           if (!sessionId) return;
-          fetch(WORKER_URL + "/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event: event, deviceId: getDeviceId(), sessionId: sessionId, mode: mode || "", value: value == null ? null : value }), keepalive: true }).catch(function () {});
+          fetch(WORKER_URL + "/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event: event, deviceId: getDeviceId(), sessionId: sessionId, mode: mode || "", value: value == null ? null : value, detail: detail || null }), keepalive: true }).catch(function () {});
         } catch (e) {}
       }
       function raceMode(race) {
@@ -4636,6 +4636,15 @@
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">✉️ Invite share</span></div><b>'+funnelFmt(inviteShare)+'</b><p>Invite link copied or shared</p></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">📊 Ranking view</span></div><b>'+funnelFmt(rankingView)+'</b><p>'+funnelOne(funnelPct(rankingView,finish))+' of finishers viewed rankings</p></div>'
               +'</div>';
+            var topEmojis=d.topEmojis||[];
+            html+='<h3 class="s47-h">TOP SG EMOJI</h3>';
+            if (topEmojis.length) {
+              html+='<div class="s47-events">'+topEmojis.map(function(e){
+                return '<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">'+leagueEmojiHtml(e.emoji)+' '+esc(leagueEmojiLabel(e.emoji))+'</span></div><b>'+funnelFmt(e.count)+'</b><p>Selected on league join, create or change</p></div>';
+              }).join("")+'</div>';
+            } else {
+              html+='<p class="s47-insight">No SG emoji selections recorded in this range yet.</p>';
+            }
             var trend=d.trend||[];
             var maxStart=Math.max.apply(null,trend.map(function(t){return t.play_start;}).concat([1]));
             html+='<h3 class="s47-h">DAILY TREND · LAST 7 DAYS</h3><div class="s47-trend">'
@@ -8122,14 +8131,15 @@
           if (problem) { $("leagueCreateError").innerHTML = leagueErrorHtml(new Error(problem)); return; }
           $("leagueCreateError").innerHTML = "";
           leagueSetBusy(btn, true, "Creating…");
+          var selectedEmoji = leagueSelectedEmoji("leagueCreatorNick") || null;
           leagueApi("/league/create", { method: "POST", body: {
-            deviceId: getDeviceId(), name: name, nickname: nick, emoji: leagueSelectedEmoji("leagueCreatorNick") || null, durationDays: duration } })
+            deviceId: getDeviceId(), name: name, nickname: nick, emoji: selectedEmoji, durationDays: duration } })
             .then(function (d) {
               leagueRememberNickname(nick, leagueSelectedEmoji("leagueCreatorNick"));
               leagueMarkMember();
               leagueRememberInvite(d.league.id, d.inviteCode);
               leagueRememberCreator(d.league.id);
-              trackEvent("league_create");
+              trackEvent("league_create", "", null, selectedEmoji);
               leagueMine = null;
               leagueShowInvite(d.league, d.inviteCode, "League created");
               refreshLeagueHome();
@@ -8337,11 +8347,12 @@
               if (problem) { $("leagueJoinError").innerHTML = leagueErrorHtml(new Error(problem)); return; }
               $("leagueJoinError").innerHTML = "";
               leagueSetBusy(btn, true, "Joining…");
-              leagueApi("/league/join", { method: "POST", body: { deviceId: getDeviceId(), code: code, nickname: nick, emoji: leagueSelectedEmoji("leagueJoinNick") || null } })
+              var selectedEmoji = leagueSelectedEmoji("leagueJoinNick") || null;
+              leagueApi("/league/join", { method: "POST", body: { deviceId: getDeviceId(), code: code, nickname: nick, emoji: selectedEmoji } })
                 .then(function (res) {
                   leagueRememberNickname(nick, leagueSelectedEmoji("leagueJoinNick"));
                   leagueMarkMember();
-                  trackEvent("league_join");
+                  trackEvent("league_join", "", null, selectedEmoji);
                   leagueRememberInvite(res.league.id, code);
                   leagueMine = null;
                   leagueShowJoined(res.league, false);
@@ -8387,11 +8398,12 @@
             if (problem) { $("leagueSgError").innerHTML = leagueErrorHtml(new Error(problem)); return; }
             $("leagueSgError").innerHTML = "";
             leagueSetBusy(btn, true, "Joining…");
-            leagueApi("/league/singapore/join", { method: "POST", body: { deviceId: getDeviceId(), nickname: nick, emoji: leagueSelectedEmoji("leagueSgNick") || null } })
+            var selectedEmoji = leagueSelectedEmoji("leagueSgNick") || null;
+            leagueApi("/league/singapore/join", { method: "POST", body: { deviceId: getDeviceId(), nickname: nick, emoji: selectedEmoji } })
               .then(function (res) {
                 leagueRememberNickname(nick, leagueSelectedEmoji("leagueSgNick"));
                 leagueMarkMember();
-                trackEvent("league_join");
+                trackEvent("league_join", "", null, selectedEmoji);
                 leagueMine = null; leagueSg = null;
                 leagueShowJoined(res.league, true);
                 refreshLeagueHome();
@@ -8654,6 +8666,7 @@
                 (d.overall || []).forEach(function (r) { if (r.isMe) r.emoji = emoji; });
                 ((d.today && d.today.entries) || []).forEach(function (r) { if (r.isMe) r.emoji = emoji; });
               }
+              trackEvent("emoji_change", "", null, emoji);
               leagueMine = null;
               leagueEmojiChangeOpen = false;
               document.body.classList.remove("modal-open");

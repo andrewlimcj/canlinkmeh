@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS events (
   event TEXT NOT NULL,
   mode TEXT NOT NULL DEFAULT '',
   value REAL,
+  detail TEXT,
   ts INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_events_date_event ON events(date, event);

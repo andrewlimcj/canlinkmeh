@@ -241,14 +241,22 @@ r = await call("GET", "/admin/check?deviceId=" + DEV_A);
 check("admin check Andrew", r.data.admin === true, r);
 r = await call("GET", "/admin/check?deviceId=" + DEV_B);
 check("admin check other false", r.data.admin === false, r);
-for (const ev of ["tutorial_start","tutorial_finish","flip_unlock","flip_play","league_create","invite_share","ranking_view"]) {
+for (const ev of ["tutorial_start","tutorial_finish","flip_unlock","flip_play","invite_share","ranking_view"]) {
   r = await call("POST", "/event", { body: { event: ev, deviceId: DEV_A, sessionId: JOURNEY_1 } });
   check("event " + ev, r.status === 200 && r.data.ok === true, r);
 }
+r = await call("POST", "/event", { body: { event: "league_create", deviceId: DEV_A, sessionId: JOURNEY_1, detail: "laksa" } });
+check("event league_create emoji detail", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "league_join", deviceId: DEV_A, sessionId: JOURNEY_1, detail: "laksa" } });
+check("event league_join emoji detail", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "emoji_change", deviceId: DEV_A, sessionId: JOURNEY_1, detail: "merlion" } });
+check("event emoji_change detail", r.status === 200, r);
+r = await call("POST", "/event", { body: { event: "emoji_change", deviceId: DEV_A, sessionId: JOURNEY_1, detail: "not-real" } });
+check("event invalid emoji detail dropped", r.status === 200, r);
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_B + "&days=1");
 check("funnel forbidden other", r.status === 403, r);
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=7");
-check("funnel counts journeys per play", r.status === 200 && r.data.events.home_view.journeys === 2 && r.data.events.play_start.journeys === 2 && r.data.events.first_click.journeys === 1 && r.data.events.finish.journeys === 1 && r.data.events.home_view.uniques === 1 && r.data.uniquePlayers === 1 && r.data.medianFinishSeconds === 60 && r.data.trend.length === 7 && r.data.trend[6].play_start === 2 && r.data.trend[6].finish === 1 && r.data.events.tutorial_start.journeys === 1 && r.data.events.flip_play.journeys === 1 && r.data.events.ranking_view.journeys === 1, r);
+check("funnel counts journeys per play", r.status === 200 && r.data.events.home_view.journeys === 2 && r.data.events.play_start.journeys === 2 && r.data.events.first_click.journeys === 1 && r.data.events.finish.journeys === 1 && r.data.events.home_view.uniques === 1 && r.data.uniquePlayers === 1 && r.data.medianFinishSeconds === 60 && r.data.trend.length === 7 && r.data.trend[6].play_start === 2 && r.data.trend[6].finish === 1 && r.data.events.tutorial_start.journeys === 1 && r.data.events.flip_play.journeys === 1 && r.data.events.ranking_view.journeys === 1 && r.data.topEmojis.length === 2 && r.data.topEmojis[0].emoji === "laksa" && r.data.topEmojis[0].count === 2 && r.data.topEmojis[1].emoji === "merlion" && r.data.topEmojis[1].count === 1, r);
 
 // Rate limit: 10 plays/min/visitor in-memory. Fresh IP so earlier
 // plays do not count; the 11th within the minute is a 429.

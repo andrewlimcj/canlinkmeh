@@ -266,7 +266,7 @@ GET  /admin/check           -> Andrew-only admin check by deviceId
 GET  /admin/funnel          -> funnel analytics (admin_whitelist only)
 ```
 
-Funnel analytics: events in D1 `events`, each carrying a per-journey `session_id` (minted at Home, carried through play_start/first_click/hint/restart/finish; a second play the same day is a second journey; Restart stays in the same journey). Funnel counts distinct journeys, not unique devices — legacy rows without a session_id fall back to per-device-per-day. Admin page `#funnel` via floating amber/navy button above Feedback, visible only to Andrew's whitelisted device.
+Funnel analytics: events in D1 `events`, each carrying a per-journey `session_id` (minted at Home, carried through play_start/first_click/hint/restart/finish; a second play the same day is a second journey; Restart stays in the same journey). Funnel counts distinct journeys, not unique devices — legacy rows without a session_id fall back to per-device-per-day. Admin page `#funnel` via floating amber/navy button above Feedback, visible only to Andrew's whitelisted device. League join/create/emoji-change events record the selected SG emoji ID in `events.detail`; the funnel shows the top 10 selected SG emoji for the chosen range.
 
 Admin endpoints require the `X-Admin-Key` header matching a Worker secret; secret values are never stored in this repo. Play counting: one play per game start; “today” is a Singapore day. Footer lines:
 
