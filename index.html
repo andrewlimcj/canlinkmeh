@@ -4597,6 +4597,11 @@
                 first=d.events.first_click.journeys, finish=d.events.finish.journeys;
             var hint=d.events.hint_used.journeys, restart=d.events.restart.journeys,
                 share=d.events.share_click.journeys, league=d.events.league_join.journeys;
+            var evJ=function(n){ return (d.events[n]||{}).journeys||0; };
+            var tutStart=evJ("tutorial_start"), tutFinish=evJ("tutorial_finish"),
+                flipUnlock=evJ("flip_unlock"), flipPlay=evJ("flip_play"),
+                leagueCreate=evJ("league_create"), inviteShare=evJ("invite_share"),
+                rankingView=evJ("ranking_view");
             var players = (typeof d.uniquePlayers==="number") ? d.uniquePlayers : home;
             var html="";
             html+='<div class="s47-kpis">'
@@ -4623,6 +4628,13 @@
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↺ Restart</span></div><b>'+funnelFmt(restart)+'</b><p>'+funnelOne(funnelPct(restart,start))+' of play journeys restarted at least once</p><div class="s47-mini-track"><span class="s47-mini-fill orange" style="width:'+Math.min(100,Math.max(restart?2:0,funnelPct(restart,start)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↗ Share</span></div><b>'+funnelFmt(share)+'</b><p>'+funnelOne(funnelPct(share,finish))+' of finishers shared their card</p><div class="s47-mini-track"><span class="s47-mini-fill gold" style="width:'+Math.min(100,Math.max(share?2:0,funnelPct(share,finish)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🏆 League join</span></div><b>'+funnelFmt(league)+'</b><p>'+funnelOne(funnelPct(league,players))+' of unique players joined a league</p><div class="s47-mini-track"><span class="s47-mini-fill green" style="width:'+Math.min(100,Math.max(league?2:0,funnelPct(league,players)))+'%"></span></div></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 Tutorial start</span></div><b>'+funnelFmt(tutStart)+'</b><p>'+funnelOne(funnelPct(tutStart,players))+' of unique players started the tutorial</p></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 Tutorial finish</span></div><b>'+funnelFmt(tutFinish)+'</b><p>'+funnelOne(funnelPct(tutFinish,tutStart))+' of tutorial starters finished</p></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🔓 Flip unlock</span></div><b>'+funnelFmt(flipUnlock)+'</b><p>'+funnelOne(funnelPct(flipUnlock,finish))+' of finishers unlocked Flip</p></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🔀 Flip play</span></div><b>'+funnelFmt(flipPlay)+'</b><p>'+funnelOne(funnelPct(flipPlay,flipUnlock))+' of Flip unlocks played Flip</p></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🏆 League create</span></div><b>'+funnelFmt(leagueCreate)+'</b><p>'+funnelOne(funnelPct(leagueCreate,players))+' of unique players created a league</p></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">✉️ Invite share</span></div><b>'+funnelFmt(inviteShare)+'</b><p>Invite link copied or shared</p></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">📊 Ranking view</span></div><b>'+funnelFmt(rankingView)+'</b><p>'+funnelOne(funnelPct(rankingView,finish))+' of finishers viewed rankings</p></div>'
               +'</div>';
             var trend=d.trend||[];
             var maxStart=Math.max.apply(null,trend.map(function(t){return t.play_start;}).concat([1]));
@@ -5840,6 +5852,7 @@
       function openRankBoard(dateKey, mode) {
         if (!dateKey) return;
         mode = rankModeNorm(mode);
+        trackEvent("ranking_view", mode);
         rankBoardDate = dateKey;
         rankBoardMode = mode;
         if (rankScreen) rankScreen.classList.toggle("is-flip", mode === "flip");
@@ -8116,6 +8129,7 @@
               leagueMarkMember();
               leagueRememberInvite(d.league.id, d.inviteCode);
               leagueRememberCreator(d.league.id);
+              trackEvent("league_create");
               leagueMine = null;
               leagueShowInvite(d.league, d.inviteCode, "League created");
               refreshLeagueHome();
@@ -8154,11 +8168,12 @@
           }
         };
         var copyBtn = $("leagueCopyInvite");
-        if (copyBtn) copyBtn.addEventListener("click", function () { copy(this); });
+        if (copyBtn) copyBtn.addEventListener("click", function () { trackEvent("invite_share"); copy(this); });
         var shareBtn = $("leagueShareInvite");
         if (shareBtn) shareBtn.addEventListener("click", function () {
           var btn = this;
           if (btn.disabled) return;
+          trackEvent("invite_share");
           if (navigator.share) {
             leagueSetBusy(btn, true, "Sharing…");
             navigator.share({ title: inviteText, text: inviteText, url: url })
@@ -9827,6 +9842,8 @@
         var run = state.runId;
         recordPlay(race.id);
         trackEvent("play_start", race.id === "tutorial" ? "tutorial" : (isFlipRace(race) ? "flip" : (race.id === "past" ? "practice" : "normal")));
+        if (race.id === "tutorial") trackEvent("tutorial_start", "tutorial");
+        if (isFlipRace(race)) trackEvent("flip_play", "flip");
         // Daily lock: if today's official result already exists,
         // this run is practice only. The tutorial is never locked.
         // A past-puzzle race is ALWAYS practice: its official
@@ -10302,6 +10319,8 @@
 
       function winRace() {
         trackEvent("finish", raceMode(state.race), Math.round(state.elapsedMs / 1000));
+        if (state.race && state.race.id === "tutorial") trackEvent("tutorial_finish", "tutorial");
+        else if (state.race && state.race.id === "daily" && !isFlipRace(state.race) && !state.isPractice) trackEvent("flip_unlock", "flip");
         var finishRankCardEl = $("finishRankCard");
         if (finishRankCardEl) finishRankCardEl.hidden = true;
         finishRankDate = null;

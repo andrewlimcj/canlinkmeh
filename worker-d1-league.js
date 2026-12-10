@@ -563,7 +563,7 @@ async function leagueRate(request,prefix,limit){
 
 
 // --- Funnel analytics ---------------------------------------------------
-const FUNNEL_EVENTS = new Set(["home_view","play_start","first_click","hint_used","restart","finish","league_join","share_click"]);
+const FUNNEL_EVENTS = new Set(["home_view","play_start","first_click","hint_used","restart","finish","league_join","share_click","tutorial_start","tutorial_finish","flip_unlock","flip_play","league_create","invite_share","ranking_view"]);
 const FUNNEL_MODES = new Set(["normal","flip","practice","tutorial","daily","past",""]);
 async function isAdminDevice(env, deviceId) {
   if (!isValidDeviceId(deviceId)) return false;
