@@ -563,7 +563,7 @@ async function leagueRate(request,prefix,limit){
 
 
 // --- Funnel analytics ---------------------------------------------------
-const FUNNEL_EVENTS = new Set(["home_view","play_start","first_click","second_click","hint_used","restart","finish","league_join","share_click","tutorial_start","tutorial_finish","flip_unlock","flip_play","league_create","invite_share","ranking_view","emoji_change","sg_home_popup_dismissed","league_board_view","home_exit"]);
+const FUNNEL_EVENTS = new Set(["home_view","play_start","first_click","second_click","hint_used","restart","finish","league_join","share_click","tutorial_start","tutorial_finish","flip_unlock","flip_play","league_create","invite_share","ranking_view","emoji_change","sg_home_popup_dismissed","league_points_popup_dismissed","league_board_view","home_exit"]);
 const FUNNEL_MODES = new Set(["normal","flip","practice","tutorial","daily","past",""]);
 async function isAdminDevice(env, deviceId) {
   if (!isValidDeviceId(deviceId)) return false;
@@ -1322,7 +1322,7 @@ export default {
         // Started-nothing breakdown: the same Home journeys with no
         // play start in any mode, classified once by priority:
         // already finished today > checked rankings/league (incl.
-        // joining) > dismissed the SG League Home popup > new
+        // joining) > dismissed a Home popup > new
         // player > returning quick exit (<=10s) > returning stayed
         // (>10s) > no exit recorded. Already-finished is inferred
         // for historical journeys from a same-day normal ranking
@@ -1341,7 +1341,7 @@ export default {
             "MAX(e.event='play_start') AS has_any_start, " +
             "COALESCE(MAX(e.event='home_view' AND e.detail='finished_today'),0) AS flag_finished, " +
             "MAX(e.event IN ('ranking_view','league_board_view','league_join')) AS checked_league, " +
-            "MAX(e.event='sg_home_popup_dismissed') AS dismissed_popup, " +
+            "MAX(e.event IN ('sg_home_popup_dismissed','league_points_popup_dismissed')) AS dismissed_popup, " +
             "MIN(CASE WHEN e.event='home_exit' THEN e.value END) AS home_seconds " +
             "FROM events e WHERE e.date>=? AND e.date<=? GROUP BY journey, e.device_id" +
           "), idle AS (" +

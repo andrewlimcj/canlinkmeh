@@ -1980,6 +1980,26 @@
       .sg-home-row.counts .sg-home-mark { background: var(--good-dark); color: #fff; }
       .sg-home-row.misses .sg-home-mark { background: var(--surface-2); color: var(--ink-soft); }
       @media (max-width: 480px) { .sg-home-modal h3 { font-size: 24px; } }
+      /* Home league-points popup (Screen 51): What's New shell,
+         concise points stakes, dots-to-trophy illustration. */
+      .league-points-modal { width: min(440px, 100%); animation: lm-wn-pop .35s cubic-bezier(.22,.8,.32,1) both; }
+      .league-points-modal .wn-title { margin-right: 8px; }
+      .league-points-illus { text-align: center; padding: 16px 12px 12px; }
+      .league-points-route { display: flex; align-items: center; justify-content: center; gap: 9px; }
+      .league-points-dot { width: 13px; height: 13px; border-radius: 50%; flex: none; }
+      .league-points-dot.black { background: var(--ink); }
+      .league-points-dot.red { background: var(--danger); }
+      .league-points-dot.orange { background: var(--dot-orange); }
+      .league-points-dot.yellow { background: var(--yellow); }
+      .league-points-dot.green { background: var(--good); }
+      .league-points-trophy { width: 44px; height: 44px; flex: none; margin-left: 2px; }
+      .league-points-pills { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+      .league-points-pill { border-radius: 999px; padding: 4px 11px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+      .league-points-pill.points { background: var(--good-bg); border: 1.5px solid #a9dcbc; color: var(--good-dark); }
+      .league-points-pill.zero { background: #fff; border: 1.5px solid var(--btn-line); color: var(--ink-faint); }
+      .league-points-actions { display: flex; flex-direction: column; gap: 10px; }
+      .league-points-actions .btn { width: 100%; font-size: 15.5px; font-weight: 700; padding: 13px 16px; min-height: 50px; }
+      @media (prefers-reduced-motion: reduce) { .league-points-modal { animation: none; } }
       .finish-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
       .finish-actions .btn { width: 100%; font-size: 16px; font-weight: 700; padding: 14px 16px; min-height: 50px; }
       .copied-note { font-size: 13.5px; color: var(--good-dark); margin: 10px 0 0; min-height: 20px; font-weight: 700; }
@@ -2819,6 +2839,31 @@
               <div class="sg-home-row misses"><span class="sg-home-mark" aria-hidden="true">&#10005;</span><span><b>Join tomorrow · <span id="sgHomeJoinTomorrow"></span> — today doesn&rsquo;t count.</b> Only scores from your join day onwards count, so you would start on <span id="sgHomeJoinTomorrowDay"></span> with 0 for <span id="sgHomeJoinTodayDay"></span>.</span></div>
             </div>
             <a class="btn primary sg block" id="sgHomeJoinCta" href="#singapore-league"><svg class="sg-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="1.5" fill="#fff" /><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h21A1.5 1.5 0 0 1 24 1.5V8H0z" fill="#ef3340" /><circle cx="6" cy="4" r="2.6" fill="#fff" /><circle cx="7.1" cy="4" r="2.2" fill="#ef3340" /><g fill="#fff"><circle cx="10.2" cy="2" r=".62" /><circle cx="11.4" cy="3.2" r=".62" /><circle cx="10.9" cy="4.9" r=".62" /><circle cx="9.5" cy="4.9" r=".62" /><circle cx="9" cy="3.2" r=".62" /></g></svg>Join Singapore League</a>
+          </div>
+        </div>
+
+        <div class="wn-overlay" id="leaguePointsPrompt" hidden>
+          <div class="wn-modal league-points-modal" role="dialog" aria-modal="true" aria-labelledby="leaguePointsTitle">
+            <div class="modal-head">
+              <span class="wn-spark" aria-hidden="true">&#9733;</span>
+              <h2>Your leagues</h2>
+              <button type="button" class="howto-close" id="leaguePointsDismiss" aria-label="Dismiss league points prompt"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+            </div>
+            <div class="wn-body">
+              <h3 class="wn-title" id="leaguePointsTitle">Earn league points today</h3>
+              <div class="wn-illus league-points-illus" role="img" aria-label="Linking the words earns league points and a trophy; skipping today earns 0 points">
+                <div class="league-points-route" aria-hidden="true">
+                  <span class="league-points-dot black"></span><span class="league-points-dot red"></span><span class="league-points-dot orange"></span><span class="league-points-dot yellow"></span><span class="league-points-dot green"></span>
+                  <svg class="league-points-trophy" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8c0 7-4 12-10 12S14 21 14 14z" fill="#f2c94c" stroke="#c99700" stroke-width="2"/><path d="M14 10H8c0 7 3 11 8 12M34 10h6c0 7-3 11-8 12" fill="none" stroke="#c99700" stroke-width="2.5" stroke-linecap="round"/><path d="M24 26v6M16 40h16M19 32h10l2 8H17z" fill="#f2c94c" stroke="#c99700" stroke-width="2" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="league-points-pills" aria-hidden="true"><span class="league-points-pill points">POINTS</span><span class="league-points-pill zero">0 PTS</span></div>
+              </div>
+              <p class="wn-lede">Play today to earn league points. Skip it and you get <b>0</b>.</p>
+              <div class="league-points-actions">
+                <button type="button" class="btn primary" id="leaguePointsPlay">Play now</button>
+                <button type="button" class="btn" id="leaguePointsNotToday">Not today</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -4799,7 +4844,7 @@
               var nothingRows=[
                 ["finished","Already finished today",sn.alreadyFinished||0],
                 ["checked","Checked rankings / league",sn.checkedRankingsLeague||0],
-                ["dismissed","Dismissed SG League popup",sn.dismissedPopup||0],
+                ["dismissed","Dismissed Home popup",sn.dismissedPopup||0],
                 ["new","New player, no start",sn.newPlayer||0],
                 ["quick","Returning, left within 10s",sn.returningQuickExit||0],
                 ["stayed","Returning, stayed over 10s",sn.returningStayed||0],
@@ -7370,7 +7415,7 @@
         document.body.classList.toggle("funnel-mode", screen === "funnel");
         if (screen !== "home") {
           if (typeof trackHomeExit === "function") trackHomeExit(screen);
-          if (typeof hideSgHomeJoinPrompt === "function") hideSgHomeJoinPrompt();
+          if (typeof hideHomeLeaguePopups === "function") hideHomeLeaguePopups();
         }
         if (screen === "home") {
           funnelHomeEnteredAt = Date.now();
@@ -7379,7 +7424,7 @@
           refreshDailyBest(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles(); refreshLiveStats(); refreshFlipCard();
           if (typeof refreshLeagueHome === "function") refreshLeagueHome();
           if (typeof leagueMaybeRevealHomeCard === "function") leagueMaybeRevealHomeCard();
-          if (typeof maybeShowSgHomeJoinPrompt === "function") maybeShowSgHomeJoinPrompt();
+          if (typeof maybeShowHomeLeaguePopup === "function") maybeShowHomeLeaguePopup();
         }
         playScreen.classList.remove("is-scrolled");
         window.scrollTo(0, 0);
@@ -7675,8 +7720,9 @@
       var SG_JOIN_PROMPT_DISMISSED_KEY = "canlinkmeh:sg-league-join-prompt-dismissed:v1";
       var sgJoinPromptToken = 0;
       var sgJoinPromptWired = false;
-      var sgHomeJoinToken = 0;
-      var sgHomeJoinWired = false;
+      var LEAGUE_POINTS_POPUP_DISMISSED_KEY = "canlinkmeh:league-points-popup-dismissed:v1";
+      var homeLeaguePopupToken = 0;
+      var homeLeaguePopupWired = false;
       var leagueMine = null;      // {leagues, homeLeagues} from /league/mine
       var leagueSg = null;        // {league, joined} from /league/singapore
       var leagueHomeLoading = false;
@@ -7751,63 +7797,129 @@
           })
           .catch(function () { /* stay quiet */ });
       }
-      /* Home Singapore League join popup: every non-member
-         sees it on Home until they join — no allowlist and no
-         finished-today requirement. Dismissing (×, backdrop or
-         Escape) closes it for that visit only — nothing is
-         stored, so the next Home visit asks again. Membership
-         is confirmed fresh from the Worker each time; if the
-         check fails, stay quiet. This is the only auto-popup
-         on Home. */
+      /* Home league popups: exactly one automatic popup per Home
+         load, decided by one fresh membership check. League
+         members who have not finished today's scored normal
+         daily get the concise points prompt (once per Singapore
+         day; Play / Not today / \u00d7 / backdrop / Escape all set
+         the per-day flag). Otherwise Singapore League
+         non-members get the join popup (dismissal lasts that
+         visit only). If membership cannot be confirmed, stay
+         quiet rather than risk the wrong or a double prompt. */
       function hideSgHomeJoinPrompt() {
-        sgHomeJoinToken += 1;
         var el = $("sgHomeJoinPrompt");
         if (el) el.hidden = true;
         document.body.classList.remove("modal-open");
+      }
+      function hideLeaguePointsPrompt() {
+        var el = $("leaguePointsPrompt");
+        if (el) el.hidden = true;
+        document.body.classList.remove("modal-open");
+      }
+      function hideHomeLeaguePopups() {
+        homeLeaguePopupToken += 1;
+        hideSgHomeJoinPrompt();
+        hideLeaguePointsPrompt();
       }
       function dismissSgHomeJoinPrompt() {
         var el = $("sgHomeJoinPrompt");
         if (el && !el.hidden) trackEvent("sg_home_popup_dismissed");
         hideSgHomeJoinPrompt();
       }
-      function sgHomeJoinEligible() {
+      function dismissLeaguePointsPrompt() {
+        var el = $("leaguePointsPrompt");
+        if (el && !el.hidden) {
+          leagueStoreSet(LEAGUE_POINTS_POPUP_DISMISSED_KEY, sgTodayKey());
+          trackEvent("league_points_popup_dismissed");
+        }
+        hideLeaguePointsPrompt();
+      }
+      function playLeaguePointsPrompt() {
+        var el = $("leaguePointsPrompt");
+        if (el && !el.hidden) leagueStoreSet(LEAGUE_POINTS_POPUP_DISMISSED_KEY, sgTodayKey());
+        hideLeaguePointsPrompt();
+        playDailyRace();
+      }
+      function homeLeaguePopupEligible() {
         var home = $("homeScreen");
         return !!(home && !home.hidden);
       }
-      function maybeShowSgHomeJoinPrompt() {
-        var el = $("sgHomeJoinPrompt");
-        if (!el || !el.hidden) return;
-        if (!sgHomeJoinEligible()) return;
-        if (!sgHomeJoinWired) {
-          sgHomeJoinWired = true;
-          var dismiss = $("sgHomeJoinDismiss");
-          if (dismiss) dismiss.addEventListener("click", dismissSgHomeJoinPrompt);
-          el.addEventListener("click", function (e) { if (e.target === el) dismissSgHomeJoinPrompt(); });
-          el.addEventListener("keydown", function (e) { if (e.key === "Escape") dismissSgHomeJoinPrompt(); });
-          var cta = $("sgHomeJoinCta");
-          if (cta) cta.addEventListener("click", hideSgHomeJoinPrompt);
+      function wireHomeLeaguePopups() {
+        if (homeLeaguePopupWired) return;
+        homeLeaguePopupWired = true;
+        var sgEl = $("sgHomeJoinPrompt"), pointsEl = $("leaguePointsPrompt");
+        var sgDismiss = $("sgHomeJoinDismiss");
+        if (sgDismiss) sgDismiss.addEventListener("click", dismissSgHomeJoinPrompt);
+        if (sgEl) {
+          sgEl.addEventListener("click", function (e) { if (e.target === sgEl) dismissSgHomeJoinPrompt(); });
+          sgEl.addEventListener("keydown", function (e) { if (e.key === "Escape") dismissSgHomeJoinPrompt(); });
         }
-        var token = ++sgHomeJoinToken;
-        leagueApi("/league/singapore?deviceId=" + encodeURIComponent(getDeviceId()))
-          .then(function (d) {
-            leagueSg = d;
-            if (token !== sgHomeJoinToken) return;
-            if (!d || d.joined) return;
-            if (!sgHomeJoinEligible()) return;
-            var today = sgTodayKey();
-            var tomorrow = leagueAddDays(today, 1);
-            var todayLabel = leagueFmtDate(today);
-            var tomorrowLabel = leagueFmtDate(tomorrow);
-            $("sgHomeJoinToday").textContent = todayLabel;
-            $("sgHomeJoinTomorrow").textContent = tomorrowLabel;
-            $("sgHomeJoinTodayDay").textContent = todayLabel.split(" ")[0];
-            $("sgHomeJoinTomorrowDay").textContent = tomorrowLabel.split(" ")[0];
-            el.hidden = false;
-            document.body.classList.add("modal-open");
-            var dismissBtn = $("sgHomeJoinDismiss");
-            if (dismissBtn) { try { dismissBtn.focus(); } catch (e) {} }
-          })
-          .catch(function () { /* stay quiet */ });
+        var sgCta = $("sgHomeJoinCta");
+        if (sgCta) sgCta.addEventListener("click", hideSgHomeJoinPrompt);
+        var pointsDismiss = $("leaguePointsDismiss");
+        if (pointsDismiss) pointsDismiss.addEventListener("click", dismissLeaguePointsPrompt);
+        var notToday = $("leaguePointsNotToday");
+        if (notToday) notToday.addEventListener("click", dismissLeaguePointsPrompt);
+        var play = $("leaguePointsPlay");
+        if (play) play.addEventListener("click", playLeaguePointsPrompt);
+        if (pointsEl) {
+          pointsEl.addEventListener("click", function (e) { if (e.target === pointsEl) dismissLeaguePointsPrompt(); });
+          pointsEl.addEventListener("keydown", function (e) { if (e.key === "Escape") dismissLeaguePointsPrompt(); });
+        }
+      }
+      function showSgHomeJoinPrompt() {
+        var el = $("sgHomeJoinPrompt");
+        if (!el) return;
+        var today = sgTodayKey();
+        var tomorrow = leagueAddDays(today, 1);
+        var todayLabel = leagueFmtDate(today);
+        var tomorrowLabel = leagueFmtDate(tomorrow);
+        $("sgHomeJoinToday").textContent = todayLabel;
+        $("sgHomeJoinTomorrow").textContent = tomorrowLabel;
+        $("sgHomeJoinTodayDay").textContent = todayLabel.split(" ")[0];
+        $("sgHomeJoinTomorrowDay").textContent = tomorrowLabel.split(" ")[0];
+        el.hidden = false;
+        document.body.classList.add("modal-open");
+        var dismissBtn = $("sgHomeJoinDismiss");
+        if (dismissBtn) { try { dismissBtn.focus(); } catch (e) {} }
+      }
+      function showLeaguePointsPrompt() {
+        var el = $("leaguePointsPrompt");
+        if (!el) return;
+        el.hidden = false;
+        document.body.classList.add("modal-open");
+        var dismissBtn = $("leaguePointsDismiss");
+        if (dismissBtn) { try { dismissBtn.focus(); } catch (e) {} }
+      }
+      function maybeShowHomeLeaguePopup() {
+        var sgEl = $("sgHomeJoinPrompt"), pointsEl = $("leaguePointsPrompt");
+        if (!sgEl || !pointsEl || !sgEl.hidden || !pointsEl.hidden) return;
+        if (!homeLeaguePopupEligible()) return;
+        wireHomeLeaguePopups();
+        var token = ++homeLeaguePopupToken;
+        var deviceId = encodeURIComponent(getDeviceId());
+        var mineP = leagueApi("/league/mine?deviceId=" + deviceId)
+          .then(function (d) { leagueMine = d; return d; })
+          .catch(function () { return null; });
+        var sgP = leagueApi("/league/singapore?deviceId=" + deviceId)
+          .then(function (d) { leagueSg = d; return d; })
+          .catch(function () { return null; });
+        Promise.all([mineP, sgP]).then(function (results) {
+          if (token !== homeLeaguePopupToken) return;
+          if (!homeLeaguePopupEligible()) return;
+          var mine = results[0], sg = results[1];
+          if (!mine) return; // membership unconfirmed — stay quiet
+          var today = sgTodayKey();
+          var activeLeagues = (mine.leagues || []).filter(function (l) { return l.status === "active"; });
+          var official = (typeof DAILY !== "undefined" && DAILY && DAILY.date === today) ? loadOfficial(DAILY) : null;
+          var finishedToday = funnelFinishedTodayDetail() === "finished_today";
+          if (activeLeagues.length && DAILY.date === today && !official && !finishedToday &&
+              leagueStoreGet(LEAGUE_POINTS_POPUP_DISMISSED_KEY) !== today) {
+            showLeaguePointsPrompt();
+            return;
+          }
+          if (sg && !sg.joined) showSgHomeJoinPrompt();
+        }).catch(function () { /* stay quiet */ });
       }
       function leagueInviteMap() {
         try { return JSON.parse(leagueStoreGet(LEAGUE_INVITES_KEY) || "{}") || {}; } catch (e) { return {}; }
