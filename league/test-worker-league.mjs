@@ -466,12 +466,12 @@ delete env.LEAGUE_EXPERIMENTAL;
 // Singapore League
 r = await call("GET", "/league/singapore?deviceId=" + DEV_D);
 check("singapore season 30d", r.data.league.durationDays === 30 && r.data.joined === false, r);
-check("home join prompt not eligible before allowlist", r.data.homeJoinPromptEligible === false, r);
+check("home join prompt eligible for any non-member", r.data.homeJoinPromptEligible === true, r);
 db.prepare("INSERT INTO sg_home_join_prompt_allowlist (player_id,source_date,created_at) VALUES (?,?,?)").run(DEV_D, "2026-12-09", Date.now());
 r = await call("GET", "/league/singapore?deviceId=" + DEV_D);
-check("home join prompt eligible when allowlisted non-member", r.data.homeJoinPromptEligible === true && r.data.joined === false, r);
+check("home join prompt eligible regardless of old allowlist", r.data.homeJoinPromptEligible === true && r.data.joined === false, r);
 r = await call("GET", "/league/singapore?deviceId=" + DEV_A);
-check("home join prompt not eligible when not allowlisted", r.data.homeJoinPromptEligible === false, r);
+check("home join prompt eligible for non-allowlisted non-member", r.data.homeJoinPromptEligible === true, r);
 const sgId = r.data.league.id;
 r = await call("POST", "/league/singapore/join", { body: { deviceId: DEV_D, nickname: "Dee", emoji: "durian" } });
 check("singapore join", r.status === 200 && r.data.league.name === "Singapore League", r);

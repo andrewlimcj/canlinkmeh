@@ -1559,9 +1559,9 @@ export default {
           return json({ ok: true, league: await leagueSummary(env, league, deviceId, today) });
         }
         // GET /league/singapore?deviceId= — current public round.
-        // homeJoinPromptEligible is true only for the server-side
-        // allowlist (the 13 specific 9 Dec 2026 non-member finishers)
-        // who still have not joined; no IDs leave the Worker.
+        // homeJoinPromptEligible is true for every non-member:
+        // the Home join popup shows until they join (no allowlist,
+        // no finished-today requirement).
         if (request.method === "GET" && url.pathname === "/league/singapore") {
           const league = await ensureSingaporeLeague(env, today);
           const deviceId = (url.searchParams.get("deviceId") || "").trim();
@@ -1569,12 +1569,7 @@ export default {
           let joined = false, homeJoinPromptEligible = false;
           if (isValidDeviceId(deviceId)) {
             joined = !!(await getMember(env, league.id, deviceId));
-            if (!joined) {
-              const allow = await env.DB.prepare(
-                "SELECT player_id FROM sg_home_join_prompt_allowlist WHERE player_id=?"
-              ).bind(deviceId).first();
-              homeJoinPromptEligible = !!allow;
-            }
+            homeJoinPromptEligible = !joined;
           }
           return json({ league: leaguePublic(league, today, num(row && row.c)), joined, homeJoinPromptEligible });
         }

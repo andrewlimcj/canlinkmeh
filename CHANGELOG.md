@@ -4,6 +4,7 @@ Player-facing highlights only. This file powers the What's new popup in the game
 
 ## 11 Dec 2026
 
+- **Singapore League invite** — if you are not in the Singapore League yet, Home now invites you to join.
 - **League tiebreakers are clearer** — Overall rows now show daily wins, which separate players tied on points.
 
 ## 10 Dec 2026

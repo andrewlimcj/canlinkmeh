@@ -202,7 +202,7 @@ Launched publicly 9 December 2026. **Normal daily only — Flip does not count**
 
 - Create a friends league for **7, 14 or 30 days** (no ongoing leagues; a league must end). New friends leagues and rematches start the next day so everyone gets a full first day.
 - Share an invite link (`canlinkmeh.fyi/#join=CODE`); friends join by picking a nickname and a compulsory SG emoji. Someone already in the league who opens the link sees already-member wording and a View league board button, not the join page.
-- Public **Singapore League**: 30-day rounds; current round Day 1 was 9 Dec 2026, ending 7 Jan 2027. A finish-screen popup prompts non-members to join (including after practice finishes; Flip/tutorial excluded).
+- Public **Singapore League**: 30-day rounds; current round Day 1 was 9 Dec 2026, ending 7 Jan 2027. A finish-screen popup prompts non-members to join (including after practice finishes; Flip/tutorial excluded), and the Home join popup shows to every non-member on Home until they join (dismissal lasts that visit only) — it is the only auto-popup on Home; What’s new is opened from the header changelog button.
 - Nicknames are unique within each league (case-insensitive), 2–20 chars, letters/numbers/spaces/`_`/`-` only, validated in frontend and Worker. Nickname and emoji are remembered and prefilled across leagues.
 - Daily league rank uses the global score (clicks + hints, lowest wins; ties fewest clicks, then fastest time). Points by daily rank: 1st = N (players that day), 2nd = N−1, down to 1 for last; missing the day = 0. Highest total wins.
 - Late joining is allowed and starts at 0. A normal daily played before or after joining on the join day counts; scores before the join date do not.

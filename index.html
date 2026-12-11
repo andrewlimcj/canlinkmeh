@@ -1894,10 +1894,9 @@
       .sg-join-dismiss { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; min-height: 36px; border-radius: 50%; background: #fff; border: 1.5px solid var(--btn-line); color: var(--ink-soft); font-size: 18px; line-height: 1; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
       @media (max-width: 480px) { .sg-join-overlay { padding: 12px; } .sg-join-modal { padding: 18px 16px; max-height: calc(100dvh - 24px); } }
       @media (prefers-reduced-motion: reduce) { .sg-join-modal { animation: none; } }
-      /* Home Singapore League join popup (Screen 21): shown to
-         non-members who finished today's normal puzzle, on every
-         Home visit until they join. Dismissal closes it for that
-         visit only — nothing is stored. */
+      /* Home Singapore League join popup: shown to every
+         non-member on Home until they join. Dismissal closes it
+         for that visit only — nothing is stored. */
       .sg-home-modal h3 { font-size: 26px; line-height: 1.25; margin: 12px 44px 16px 0; }
       .sg-home-eyebrow { display: inline-flex; align-items: center; gap: 7px; background: #fdf0ee; border: 1.5px solid #eec9c4; color: #b23a48; border-radius: 999px; padding: 5px 12px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
       .sg-home-eyebrow .sg-flag { width: 18px; height: auto; display: block; }
@@ -2733,10 +2732,10 @@
           <div class="sg-join-modal sg-home-modal" role="dialog" aria-modal="true" aria-labelledby="sgHomeJoinTitle">
             <button type="button" class="sg-join-dismiss" id="sgHomeJoinDismiss" aria-label="Dismiss Singapore League prompt">&times;</button>
             <span class="sg-home-eyebrow"><svg class="sg-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="1.5" fill="#fff" /><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h21A1.5 1.5 0 0 1 24 1.5V8H0z" fill="#ef3340" /><circle cx="6" cy="4" r="2.6" fill="#fff" /><circle cx="7.1" cy="4" r="2.2" fill="#ef3340" /><g fill="#fff"><circle cx="10.2" cy="2" r=".62" /><circle cx="11.4" cy="3.2" r=".62" /><circle cx="10.9" cy="4.9" r=".62" /><circle cx="9.5" cy="4.9" r=".62" /><circle cx="9" cy="3.2" r=".62" /></g></svg>Singapore League</span>
-            <h3 id="sgHomeJoinTitle">You finished today&rsquo;s puzzle — now make it count</h3>
+            <h3 id="sgHomeJoinTitle">Join the Singapore League</h3>
             <div class="sg-home-when">
-              <div class="sg-home-row counts"><span class="sg-home-mark" aria-hidden="true">&#10003;</span><span><b>Join today · <span id="sgHomeJoinToday"></span> — today counts.</b> This score becomes your first league score — no need to play again.</span></div>
-              <div class="sg-home-row misses"><span class="sg-home-mark" aria-hidden="true">&#10005;</span><span><b>Join tomorrow · <span id="sgHomeJoinTomorrow"></span> — today doesn&rsquo;t count.</b> Only scores from your join day onwards count, so you&rsquo;d start on <span id="sgHomeJoinTomorrowDay"></span> with 0 for <span id="sgHomeJoinTodayDay"></span>.</span></div>
+              <div class="sg-home-row counts"><span class="sg-home-mark" aria-hidden="true">&#10003;</span><span><b>Join today · <span id="sgHomeJoinToday"></span> — today counts.</b> Your normal daily score from today onwards counts — whether you have already played today or play after joining.</span></div>
+              <div class="sg-home-row misses"><span class="sg-home-mark" aria-hidden="true">&#10005;</span><span><b>Join tomorrow · <span id="sgHomeJoinTomorrow"></span> — today doesn&rsquo;t count.</b> Only scores from your join day onwards count, so you would start on <span id="sgHomeJoinTomorrowDay"></span> with 0 for <span id="sgHomeJoinTodayDay"></span>.</span></div>
             </div>
             <a class="btn primary sg block" id="sgHomeJoinCta" href="#singapore-league"><svg class="sg-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="1.5" fill="#fff" /><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h21A1.5 1.5 0 0 1 24 1.5V8H0z" fill="#ef3340" /><circle cx="6" cy="4" r="2.6" fill="#fff" /><circle cx="7.1" cy="4" r="2.2" fill="#ef3340" /><g fill="#fff"><circle cx="10.2" cy="2" r=".62" /><circle cx="11.4" cy="3.2" r=".62" /><circle cx="10.9" cy="4.9" r=".62" /><circle cx="9.5" cy="4.9" r=".62" /><circle cx="9" cy="3.2" r=".62" /></g></svg>Join Singapore League</a>
           </div>
@@ -3397,128 +3396,6 @@
       </div>
     </div>
 
-    <!-- ============ WHAT'S NEW POPUP — Leagues launch ============
-         Shows once per user on the first home visit on or after 9 Dec 2026;
-         dismissing (CTAs, \u2715, overlay tap, Escape) sets a localStorage
-         flag and it never shows again. No date badge, no Maybe later. -->
-    <div class="wn-overlay" id="wnOverlay" hidden>
-      <div class="wn-modal wn-lg-modal" role="dialog" aria-modal="true" aria-labelledby="wnTitle">
-        <button type="button" class="wn-close" id="wnClose" aria-label="Close What's New popup">&times;</button>
-        <p class="wn-eyebrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4" /><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4.5A2.5 2.5 0 0 0 7 11M17 6h2.5A2.5 2.5 0 0 1 17 11" /></svg>What&rsquo;s new</p>
-        <h3 class="wn-title" id="wnTitle">Leagues are here!</h3>
-        <p class="wn-lede">The daily puzzle you already play — now with <b>a table to climb</b>. Play as usual, score points each day, and see who finishes on top when the league ends.</p>
-
-        <!-- Hero illustration: a mini league table, the daily route dots, and the winner's trophy -->
-        <div class="wn-hero" aria-hidden="true">
-        <svg viewBox="0 0 560 190" role="img" aria-label="Illustration of a league table with a trophy">
-        <!-- table card -->
-        <rect x="14" y="18" width="300" height="154" rx="14" fill="#ffffff" stroke="#c9dcf5" stroke-width="2"/>
-        <g class="wn-table-head">
-        <rect x="14" y="18" width="300" height="34" rx="14" fill="#1e63c8"/>
-        <rect x="14" y="38" width="300" height="14" fill="#1e63c8"/>
-        <text x="30" y="41" font-family="inherit" font-size="13" font-weight="800" fill="#ffffff" letter-spacing="1">LEAGUE TABLE</text>
-        <text x="298" y="41" font-family="inherit" font-size="12" font-weight="700" fill="#c9dcf5" text-anchor="end">PTS</text>
-        </g>
-        <!-- row 1 (you, highlighted) — cascades in first, points count up, ▲ slides up last -->
-        <g class="wn-row" style="--wn-i:0">
-        <rect x="24" y="62" width="280" height="32" rx="9" fill="#e6f6ec" stroke="#1a9e4b" stroke-width="1.6"/>
-        <text x="36" y="83" font-family="inherit" font-size="13" font-weight="800" fill="#0e7a34">#1</text>
-        <text x="66" y="83" font-family="inherit" font-size="13.5" font-weight="700" fill="#1c2430">You</text>
-        <rect x="102" y="69" width="34" height="18" rx="9" fill="#1e63c8"/>
-        <text x="119" y="82" font-family="inherit" font-size="9.5" font-weight="800" fill="#ffffff" text-anchor="middle">YOU</text>
-        <g class="wn-move wn-move-up"><text x="252" y="83" font-family="inherit" font-size="12" font-weight="800" fill="#0e7a34">&#9650; 2</text></g>
-        <text class="wn-pts" data-wn-pts="19" x="292" y="83" font-family="inherit" font-size="13.5" font-weight="800" fill="#1c2430" text-anchor="end">19</text>
-        </g>
-        <!-- row 2 -->
-        <g class="wn-row" style="--wn-i:1">
-        <text x="36" y="117" font-family="inherit" font-size="13" font-weight="700" fill="#4a5568">#2</text>
-        <text x="66" y="117" font-family="inherit" font-size="13.5" font-weight="600" fill="#1c2430">KayaQueen</text>
-        <g class="wn-move wn-move-down"><text x="252" y="117" font-family="inherit" font-size="12" font-weight="800" fill="#d92b2b">&#9660; 1</text></g>
-        <text class="wn-pts" data-wn-pts="17" x="292" y="117" font-family="inherit" font-size="13.5" font-weight="700" fill="#1c2430" text-anchor="end">17</text>
-        </g>
-        <!-- row 3 -->
-        <g class="wn-row" style="--wn-i:2">
-        <text x="36" y="149" font-family="inherit" font-size="13" font-weight="700" fill="#4a5568">#3</text>
-        <text x="66" y="149" font-family="inherit" font-size="13.5" font-weight="600" fill="#1c2430">MeeSiamMike</text>
-        <g class="wn-move wn-move-new"><text x="252" y="149" font-family="inherit" font-size="12" font-weight="800" fill="#0e7a34">NEW</text></g>
-        <text class="wn-pts" data-wn-pts="14" x="292" y="149" font-family="inherit" font-size="13.5" font-weight="700" fill="#1c2430" text-anchor="end">14</text>
-        </g>
-        <!-- route dots from table to trophy — pop along the path in order -->
-        <path d="M322 95 C 356 95, 368 78, 402 72" fill="none" stroke="#8a94a3" stroke-width="2.4" stroke-dasharray="1 8" stroke-linecap="round"/>
-        <circle class="wn-dot" style="--wn-i:0" cx="330" cy="94" r="6" fill="#d92b2b"/>
-        <circle class="wn-dot" style="--wn-i:1" cx="352" cy="88" r="6" fill="#e8710a"/>
-        <circle class="wn-dot" style="--wn-i:2" cx="374" cy="79" r="6" fill="#e9b949"/>
-        <circle class="wn-dot" style="--wn-i:3" cx="398" cy="73" r="6" fill="#1a9e4b"/>
-        <!-- podium + trophy -->
-        <g class="wn-hero-trophy">
-        <path d="M448 22h64v30a32 32 0 0 1-64 0z" fill="#e9b949" stroke="#c99612" stroke-width="2.5"/>
-        <path d="M448 30h-16a14 14 0 0 0 15 22M512 30h16a14 14 0 0 1-15 22" fill="none" stroke="#c99612" stroke-width="5" stroke-linecap="round"/>
-        <path d="M480 84v16M462 116h36" stroke="#c99612" stroke-width="6" stroke-linecap="round"/>
-        <path d="M466 100h28l4 16h-36z" fill="#e9b949" stroke="#c99612" stroke-width="2.5"/>
-        <path d="M480 34l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L480 50.5l-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1z" fill="#fff7dd"/>
-        </g>
-        <rect x="408" y="132" width="46" height="28" rx="4" fill="#dbe7f8"/>
-        <rect x="454" y="116" width="52" height="44" rx="4" fill="#1e63c8"/>
-        <rect x="506" y="140" width="42" height="20" rx="4" fill="#dbe7f8"/>
-        <text x="480" y="144" font-family="inherit" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
-        <!-- sparkles -->
-        <path d="M424 30l2.2 5.4 5.4 2.2-5.4 2.2L424 45.2l-2.2-5.4-5.4-2.2 5.4-2.2z" fill="#1e63c8"/>
-        <path d="M532 52l1.7 4.2 4.2 1.7-4.2 1.7-1.7 4.2-1.7-4.2-4.2-1.7 4.2-1.7z" fill="#e8710a"/>
-        <circle cx="542" cy="26" r="3.5" fill="#1a9e4b"/>
-        </svg>
-        </div>
-
-        <!-- Three illustrated steps -->
-        <div class="wn-steps">
-        <div class="wn-step">
-        <span class="wn-step-art blue" aria-hidden="true">
-        <svg viewBox="0 0 48 48"><rect x="4" y="8" width="19" height="13" rx="6.5" fill="#fff" stroke="#1e63c8" stroke-width="2"/><circle cx="10.5" cy="14.5" r="1.8" fill="#1e63c8"/><rect x="25" y="27" width="19" height="13" rx="6.5" fill="#e6f6ec" stroke="#1a9e4b" stroke-width="2"/><circle cx="31.5" cy="33.5" r="1.8" fill="#0e7a34"/><path d="M20 21c5 1 3 5 8 6" fill="none" stroke="#8a94a3" stroke-width="2" stroke-dasharray="1 4.5" stroke-linecap="round"/><circle cx="21" cy="22" r="2.4" fill="#d92b2b"/><circle cx="25" cy="25" r="2.4" fill="#e9b949"/><circle cx="29" cy="27" r="2.4" fill="#1a9e4b"/></svg>
-        </span>
-        <span class="wn-step-copy">
-        <span class="wn-step-title">1 · Play the daily, as usual</span>
-        <span class="wn-step-sub">Nothing new to learn. Your <b>normal daily</b> score counts automatically — <b>Flip doesn&rsquo;t count</b>, and neither do practice replays.</span>
-        </span>
-        </div>
-        <div class="wn-step">
-        <span class="wn-step-art gold" aria-hidden="true">
-        <svg viewBox="0 0 48 48"><rect x="7" y="28" width="9" height="13" rx="2" fill="#dbe7f8"/><rect x="19.5" y="20" width="9" height="21" rx="2" fill="#7aa8e8"/><rect x="32" y="11" width="9" height="30" rx="2" fill="#1e63c8"/><path d="M9 22l9-6 8-4 11-6" fill="none" stroke="#c99612" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="6" r="3" fill="#e9b949" stroke="#c99612" stroke-width="1.6"/><text x="36.5" y="24" font-family="inherit" font-size="10" font-weight="800" fill="#ffffff" text-anchor="middle">N</text></svg>
-        </span>
-        <span class="wn-step-copy">
-        <span class="wn-step-title">2 · Score points every day</span>
-        <span class="wn-step-sub">Each day the league is ranked by <b>clicks + hints</b> — lowest wins. <b>1st gets the most points</b>, last still gets 1, and a missed day scores 0.</span>
-        </span>
-        </div>
-        <div class="wn-step">
-        <span class="wn-step-art green" aria-hidden="true">
-        <svg viewBox="0 0 48 48"><rect x="8" y="10" width="32" height="30" rx="5" fill="#fff" stroke="#0e7a34" stroke-width="2"/><path d="M8 18h32" stroke="#0e7a34" stroke-width="2"/><circle cx="14" cy="14" r="1.8" fill="#0e7a34"/><circle cx="21" cy="14" r="1.8" fill="#0e7a34"/><path d="M29 25h7v4.5a3.5 3.5 0 0 1-7 0z" fill="#e9b949" stroke="#c99612" stroke-width="1.6"/><path d="M29 26.5h-2.6a2.4 2.4 0 0 0 2.7 3.4M36 26.5h2.6a2.4 2.4 0 0 1-2.7 3.4M32.5 33.5v2.2M30 38.5h5" stroke="#c99612" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M13 27l3 3 5-6" fill="none" stroke="#1a9e4b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 35h9" stroke="#a9dcbc" stroke-width="2.4" stroke-linecap="round"/></svg>
-        </span>
-        <span class="wn-step-copy">
-        <span class="wn-step-title">3 · Every league ends — a winner is declared</span>
-        <span class="wn-step-sub">Leagues run <b>7, 14 or 30 days</b>. Today&rsquo;s points are <b>provisional until midnight SGT</b>, then they freeze. Movement arrows show yesterday&rsquo;s change. Overall updates at midnight; today is provisional in the Today tab.</span>
-        </span>
-        </div>
-        </div>
-
-        <!-- Singapore League spotlight -->
-        <div class="wn-sg-box">
-        <span class="wn-sg-art" aria-hidden="true">
-        <svg viewBox="0 0 52 52"><rect x="4" y="5" width="44" height="15" rx="3" fill="#ef3340"/><circle cx="13" cy="12.5" r="4.6" fill="#fff"/><circle cx="15" cy="12.5" r="3.9" fill="#ef3340"/><g fill="#fff"><circle cx="21" cy="9" r="1.1"/><circle cx="23.4" cy="11.2" r="1.1"/><circle cx="22.4" cy="14" r="1.1"/><circle cx="19.8" cy="14" r="1.1"/><circle cx="18.9" cy="11.2" r="1.1"/></g><path d="M4 38c5-7 8-10 11-10 2 0 3 2 5 2l3-9h4l2 7c4 0 6-2 9-2 3 0 5 3 6 6l4 6z" fill="#1e63c8" opacity=".16"/><path d="M6 40h40M10 40v-6h5v6M20 40V28h3l2 4 2-4h3v12M35 40v-8h6v8" fill="none" stroke="#1e63c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 44h44" stroke="#a92c34" stroke-width="2.4" stroke-linecap="round"/></svg>
-        </span>
-        <span class="wn-sg-copy">
-        <span class="wn-sg-title">Singapore League</span>
-        <span class="wn-sg-sub">The public <b>30-day</b> league: everyone in, one big table. Join any time — you start on <b>0 points</b>, and today is your first scoring day. Already played today? That score counts.</span>
-        </span>
-        </div>
-
-        <!-- CTAs: join Singapore, or create your own -->
-        <div class="wn-ctas">
-        <button class="btn primary sg block" type="button" id="wnJoinSg"><svg class="sg-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="1.5" fill="#fff" /><path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h21A1.5 1.5 0 0 1 24 1.5V8H0z" fill="#ef3340" /><circle cx="6" cy="4" r="2.6" fill="#fff" /><circle cx="7.1" cy="4" r="2.2" fill="#ef3340" /><g fill="#fff"><circle cx="10.2" cy="2" r=".62" /><circle cx="11.4" cy="3.2" r=".62" /><circle cx="10.9" cy="4.9" r=".62" /><circle cx="9.5" cy="4.9" r=".62" /><circle cx="9" cy="3.2" r=".62" /></g></svg>Join Singapore League</button>
-        <span class="wn-or" aria-hidden="true">or</span>
-        <button class="btn primary block" type="button" id="wnCreate">Create a league</button>
-        </div>
-        <p class="wn-foot">New leagues you create start <b>tomorrow</b>, so everyone in them gets a full first day. You can also join or create from the Leagues card on Home at any time.</p>
-      </div>
-    </div>
     </div>
 
     <script src="assets/sg-emoji.js?v=70-20261210"></script>
@@ -7618,16 +7495,14 @@
           })
           .catch(function () { /* stay quiet */ });
       }
-      /* Home Singapore League join popup (Screen 21): only the
-         specific 9 Dec 2026 non-member finishers on the Worker's
-         server-side allowlist see it, on Home visits after
-         finishing that day's normal puzzle, until they join.
-         Future non-members never see it. Dismissing (×, backdrop
-         or Escape) closes it for that visit only — nothing is
-         stored, so the next Home visit asks again. Eligibility
-         and membership are confirmed fresh from the Worker each
-         time; if the check fails, stay quiet. It never stacks
-         over the What's New popup — closing that re-runs this. */
+      /* Home Singapore League join popup: every non-member
+         sees it on Home until they join — no allowlist and no
+         finished-today requirement. Dismissing (×, backdrop or
+         Escape) closes it for that visit only — nothing is
+         stored, so the next Home visit asks again. Membership
+         is confirmed fresh from the Worker each time; if the
+         check fails, stay quiet. This is the only auto-popup
+         on Home. */
       function hideSgHomeJoinPrompt() {
         sgHomeJoinToken += 1;
         var el = $("sgHomeJoinPrompt");
@@ -7636,17 +7511,12 @@
       }
       function sgHomeJoinEligible() {
         var home = $("homeScreen");
-        if (!home || home.hidden) return false;
-        if (!DAILY || DAILY.date !== sgTodayKey()) return false;
-        var official = loadOfficial(DAILY);
-        return !!(official && official.outcome === "finished");
+        return !!(home && !home.hidden);
       }
       function maybeShowSgHomeJoinPrompt() {
         var el = $("sgHomeJoinPrompt");
         if (!el || !el.hidden) return;
         if (!sgHomeJoinEligible()) return;
-        var wn = $("wnOverlay");
-        if (wn && !wn.hidden) return;
         if (!sgHomeJoinWired) {
           sgHomeJoinWired = true;
           var dismiss = $("sgHomeJoinDismiss");
@@ -7661,10 +7531,8 @@
           .then(function (d) {
             leagueSg = d;
             if (token !== sgHomeJoinToken) return;
-            if (!d || d.joined || !d.homeJoinPromptEligible) return;
+            if (!d || d.joined) return;
             if (!sgHomeJoinEligible()) return;
-            var wnEl = $("wnOverlay");
-            if (wnEl && !wnEl.hidden) return;
             var today = sgTodayKey();
             var tomorrow = leagueAddDays(today, 1);
             var todayLabel = leagueFmtDate(today);
@@ -12392,73 +12260,6 @@ function btsInit(btsData) {
         if (e.key === "Escape") closeChangelog();
       });
 
-      /* ---------- What's New popup — Leagues launch ----------
-         Shows once per user on first home visit on/after 9 Dec 2026. */
-      var WN_SEEN_KEY = "canlinkmeh:whatsnew-leagues:v1";
-      var WN_LAUNCH_DATE = "2026-12-09";
-      var wnLastFocus = null;
-      function wnSeen() {
-        try { return !!window.localStorage.getItem(WN_SEEN_KEY); } catch (e) { return false; }
-      }
-      function wnMarkSeen() {
-        try { window.localStorage.setItem(WN_SEEN_KEY, "1"); } catch (e) { /* storage unavailable — the popup may show again next visit */ }
-      }
-      function openWhatsNew() {
-        var overlay = $("wnOverlay");
-        if (!overlay || !overlay.hidden) return;
-        wnLastFocus = document.activeElement;
-        overlay.hidden = false;
-        document.body.classList.add("modal-open");
-        var closeBtn = $("wnClose");
-        if (closeBtn) closeBtn.focus();
-      }
-      function closeWhatsNew() {
-        var overlay = $("wnOverlay");
-        if (!overlay || overlay.hidden) return;
-        overlay.hidden = true;
-        document.body.classList.remove("modal-open");
-        wnMarkSeen();
-        if (wnLastFocus && document.contains(wnLastFocus)) {
-          try { wnLastFocus.focus(); } catch (e) { /* focus is a nicety only */ }
-        }
-        wnLastFocus = null;
-        if (typeof maybeShowSgHomeJoinPrompt === "function") maybeShowSgHomeJoinPrompt();
-      }
-      function maybeShowWhatsNew() {
-        if (sgTodayKey() < WN_LAUNCH_DATE) return;
-        if (wnSeen()) return;
-        var home = $("homeScreen");
-        if (home && home.hidden) return;
-        openWhatsNew();
-      }
-      $("wnClose").addEventListener("click", closeWhatsNew);
-      function wnCountUp() {
-        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        document.querySelectorAll("#wnOverlay .wn-pts").forEach(function (el, idx) {
-          var target = parseInt(el.getAttribute("data-wn-pts"), 10) || 0;
-          if (reduce) { el.textContent = target; return; }
-          var start = null, delay = 260 + idx * 90, dur = 550;
-          el.textContent = "0";
-          function tick(ts) {
-            if (!start) start = ts;
-            var t = Math.min(1, Math.max(0, (ts - start - delay) / dur));
-            el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
-            if (t < 1) requestAnimationFrame(tick);
-          }
-          requestAnimationFrame(tick);
-        });
-      }
-      var _openWhatsNew = openWhatsNew;
-      openWhatsNew = function () { _openWhatsNew(); wnCountUp(); };
-      $("wnJoinSg").addEventListener("click", function () { closeWhatsNew(); location.hash = "#singapore-league"; });
-      $("wnCreate").addEventListener("click", function () { closeWhatsNew(); location.hash = "#create-league"; });
-      $("wnOverlay").addEventListener("click", function (e) {
-        if (e.target === this) closeWhatsNew();
-      });
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") closeWhatsNew();
-      });
-
       /* ---------- Feedback bubble + form (Screen 14, views 1 + 2) ----------
          The bubble sits on every page; tapping it opens the
          feedback sheet. Sending POSTs { rating, message, name }
@@ -14014,10 +13815,6 @@ function btsInit(btsData) {
       else if (location.hash === "#past-puzzles") { renderPastPuzzles(); show("past"); }
       else if (location.hash === "#past-flip-puzzles") showFlipPastRoute();
       else show("home");
-      // First home visit on or after 5 Dec gets the search popup once;
-      // a deep-link landing on another page doesn't fire it (Home isn't
-      // on screen), so the next plain home load does.
-      maybeShowWhatsNew();
     </script>
   </body>
 </html>
