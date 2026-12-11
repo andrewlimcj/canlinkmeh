@@ -4789,11 +4789,11 @@
             } else {
               html+='<p class="s47-insight">No SG emoji selections recorded in this range yet.</p>';
             }
-            var trend=d.trend||[];
+            var trend=(d.trend||[]).filter(function(t){return t.date>=partialDate;});
             var maxStart=Math.max.apply(null,trend.map(function(t){return t.play_start;}).concat([1]));
             html+='<h3 class="s47-h">DAILY TREND · NORMAL DAILY · LAST 7 DAYS</h3><div class="s47-trend">'
               +'<p class="s47-legend"><span><i style="background:#c9daf5"></i>Normal starts</span><span><i style="background:var(--good)"></i>Normal finishes</span></p>'
-              +'<p class="s47-hourly-note">Linked from Home, so normal starts without a Home view are excluded.'+(trend.length && trend[0].date < partialDate ? ' Tracking was reset on 10 Dec; earlier days have no events, so their zeroes do not mean nobody played.' : '')+'</p>'
+              +'<p class="s47-hourly-note">Linked from Home, so normal starts without a Home view are excluded.'+(trend.length && trend[0].date===partialDate ? ' Tracking starts on 10 Dec (partial); earlier days are hidden.' : '')+'</p>'
               +'<div class="s47-chart" aria-label="Bar chart, last 7 days: play starts and finishes per day">';
             trend.forEach(function(t){
               var sel = t.date===today ? " is-selected" : "";
@@ -4804,7 +4804,7 @@
               html+='<div class="s47-trow"><b>'+funnelDateLabel(t.date).replace(/ \d{4}$/,"")+(t.date===partialDate ? " · Partial" : "")+'</b><span>'+funnelNoun(t.play_start,'normal start','normal starts')+' · '+funnelNoun(t.finish,'normal finish','normal finishes')+' · '+funnelOne(funnelPct(t.finish,t.play_start))+'</span></div>';
             });
             var totStart=trend.reduce(function(a,t){return a+t.play_start;},0), totFinish=trend.reduce(function(a,t){return a+t.finish;},0);
-            html+='<div class="s47-trow"><b>7-day total</b><span>'+funnelNoun(totStart,'normal start','normal starts')+' · '+funnelNoun(totFinish,'normal finish','normal finishes')+' · '+funnelOne(funnelPct(totFinish,totStart))+'</span></div>';
+            html+='<div class="s47-trow"><b>'+trend.length+'-day total</b><span>'+funnelNoun(totStart,'normal start','normal starts')+' · '+funnelNoun(totFinish,'normal finish','normal finishes')+' · '+funnelOne(funnelPct(totFinish,totStart))+'</span></div>';
             html+='</div></div>';
             html+='<p class="s47-foot">Live data · Reads the D1 <b>events</b> table via an admin-gated Worker route — <b>#funnel</b> — opened from the floating button. Andrew only.</p>';
             body.innerHTML=html;
