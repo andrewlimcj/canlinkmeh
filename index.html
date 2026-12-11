@@ -4917,23 +4917,27 @@
                 ? funnelHourDetailHtml(hourlyPeak.hour, hourlyPeak.averagePlays, hourlyPeak.plays, true)
                 : 'No play starts recorded in this range yet. Tap an hour to see its count.')
               +'</p></div></div>';
-            var retentionCohorts=(d.retentionCohorts||[]).filter(function(c){return c.newPlayers>0;});
-            var retentionCell=function(pct,returned,due){
-              if(!due || pct==null) return '<td class="is-pending" title="Not yet due">—</td>';
+            var retentionCohorts=(d.retentionCohorts||[]).filter(function(c){return (c.firstNormalStarts||c.newPlayers)>0;});
+            var retentionCell=function(c,days){
+              var due=c["d"+days+"Due"], pct=c["d"+days+"Percent"];
+              var started=c["d"+days+"StartedNormal"]||0, home=c["d"+days+"ReturnedHome"]||0;
+              if(!due) return '<td class="is-pending" title="Not yet due">—</td>';
+              if(c.partialReset || pct==null) return '<td title="Partial / reset cohort — counts only, percentage hidden">'+funnelFmt(started)+' started<small>'+funnelFmt(home)+' home · counts only</small></td>';
               var alpha=Math.min(0.55,Math.max(0.04,pct/100*0.55));
-              return '<td class="is-due" style="background:rgba(26,158,75,'+alpha.toFixed(2)+')">'+funnelOne(pct)+'<small>'+funnelFmt(returned)+' back</small></td>';
+              return '<td class="is-due" style="background:rgba(26,158,75,'+alpha.toFixed(2)+')" title="Started the normal daily again; returned Home in small text">'+funnelOne(pct)+'<small>'+funnelFmt(started)+' started · '+funnelFmt(home)+' home'+(c["d"+days+"Provisional"]?' · provisional':'')+'</small></td>';
             };
-            html+='<h3 class="s47-h">RETURNING PLAYERS · COHORT RETENTION</h3><div class="s47-trend">'
-              +'<p class="s47-retention-note">Cohorts with new players in the 14 days ending '+funnelDateLabel(d.end)+'. New players grouped by their first Home view. <b>D1</b> came back the next day, <b>D3</b> three days later, <b>D5</b> five days later, <b>D7</b> exactly a week later. <b>—</b> means that day has not arrived yet.</p>'
-              +'<table class="s47-retention" aria-label="Returning player cohort retention by first Home view date"><thead><tr><th scope="col">COHORT</th><th scope="col">NEW</th><th scope="col">D1</th><th scope="col">D3</th><th scope="col">D5</th><th scope="col">D7</th></tr></thead><tbody>';
+            html+='<h3 class="s47-h">RETENTION · FIRST NORMAL DAILY START</h3><div class="s47-trend">'
+              +'<p class="s47-retention-note">Primary cohorts in the 14 days ending '+funnelDateLabel(d.end)+', grouped by <b>first tracked normal-daily start</b> since funnel tracking reset on 10 Dec. Start, not finish, so players who tried but did not finish still count. <b>New</b> excludes devices with earlier counted play, a ranking or league membership, and is the denominator. <b>D1/D3/D7</b> headline % started the normal daily again exactly 1 / 3 / 7 days later; small text also shows how many returned Home. <b>—</b> means that day has not arrived yet; a checkpoint falling today is provisional. The 10 Dec partial/reset cohort shows counts only, with percentages hidden.</p>'
+              +'<table class="s47-retention" aria-label="Retention by first tracked normal daily start date, excluding devices with earlier play, ranking or league membership from the new-player denominator; headline is started normal daily again, small text is returned Home"><thead><tr><th scope="col">COHORT</th><th scope="col">FIRST<br>NORMAL<br>START</th><th scope="col">NEW</th><th scope="col">D1</th><th scope="col">D3</th><th scope="col">D7</th></tr></thead><tbody>';
             if (retentionCohorts.length) {
               retentionCohorts.slice().reverse().forEach(function(c){
-                html+='<tr><td>'+funnelDateLabel(c.date).replace(/ \d{4}$/,"")+(c.date===partialDate ? '<small>Partial</small>' : '')+'</td>'
-                  +'<td>'+funnelFmt(c.newPlayers)+'</td>'
-                  +retentionCell(c.d1Percent,c.d1Returned,c.d1Due)
-                  +retentionCell(c.d3Percent,c.d3Returned,c.d3Due)
-                  +retentionCell(c.d5Percent,c.d5Returned,c.d5Due)
-                  +retentionCell(c.d7Percent,c.d7Returned,c.d7Due)
+                var partial=!!c.partialReset || c.date===partialDate;
+                html+='<tr><td>'+funnelDateLabel(c.date).replace(/ \d{4}$/,"")+(partial ? '<small>Partial / reset</small>' : '')+'</td>'
+                  +'<td>'+funnelFmt(c.firstNormalStarts||c.newPlayers)+'</td>'
+                  +'<td>'+funnelFmt(c.newPlayers)+(c.priorPlayers?'<small>−'+funnelFmt(c.priorPlayers)+' prior</small>':'')+'</td>'
+                  +retentionCell(c,1)
+                  +retentionCell(c,3)
+                  +retentionCell(c,7)
                   +'</tr>';
               });
             } else {
@@ -4945,7 +4949,7 @@
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↺ Restarts per normal game</span></div><b>'+funnelPerGame(perGame.restartsPerGame)+'</b><p>'+funnelNoun(perGame.totalRestarts,'normal restart','normal restarts')+' across '+funnelNoun(perGame.games,'normal start journey','normal start journeys')+' · '+funnelOne(funnelPct(restart,perGame.games))+' restarted at least once</p><div class="s47-mini-track"><span class="s47-mini-fill orange" style="width:'+Math.min(100,Math.max(restart?2:0,funnelPct(restart,perGame.games)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">↗ Share</span></div><b>'+funnelFmt(share)+'</b><p>'+funnelOne(funnelPct(share,finish))+' of normal finishers shared their card</p><div class="s47-mini-track"><span class="s47-mini-fill gold" style="width:'+Math.min(100,Math.max(share?2:0,funnelPct(share,finish)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🏆 League join</span></div><b>'+funnelFmt(league)+'</b><p>'+funnelOne(funnelPct(leaguePlayers,players))+' of unique players joined a league</p><div class="s47-mini-track"><span class="s47-mini-fill green" style="width:'+Math.min(100,Math.max(league?2:0,funnelPct(league,players)))+'%"></span></div></div>'
-              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 New players through tutorial</span></div><b>'+funnelOne(newPlayerTutorial.finishedPercent||0)+'</b><p>'+funnelFmt(newPlayerTutorial.tutorialFinished)+' of '+funnelFmt(newPlayerTutorial.newPlayers)+' new players finished · '+funnelFmt(newPlayerTutorial.tutorialStarted)+' started ('+funnelOne(newPlayerTutorial.startedPercent||0)+')</p><div class="s47-mini-track"><span class="s47-mini-fill green" style="width:'+Math.min(100,Math.max(newPlayerTutorial.tutorialFinished?2:0,newPlayerTutorial.finishedPercent||0))+'%"></span></div></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 New players through tutorial</span></div><b>'+funnelOne(newPlayerTutorial.finishedPercent||0)+'</b><p>'+funnelFmt(newPlayerTutorial.tutorialFinished)+' of '+funnelFmt(newPlayerTutorial.newPlayers)+' new players finished · '+funnelFmt(newPlayerTutorial.tutorialStarted)+' started ('+funnelOne(newPlayerTutorial.startedPercent||0)+')'+(newPlayerTutorial.priorPlayers?' · '+funnelFmt(newPlayerTutorial.firstTrackedHome)+' first tracked Home, −'+funnelFmt(newPlayerTutorial.priorPlayers)+' prior players':'')+'</p><div class="s47-mini-track"><span class="s47-mini-fill green" style="width:'+Math.min(100,Math.max(newPlayerTutorial.tutorialFinished?2:0,newPlayerTutorial.finishedPercent||0))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 Tutorial start</span></div><b>'+funnelFmt(tutStart)+'</b><p>'+funnelOne(funnelPct(tutStartPlayers,players))+' of unique players started the tutorial</p></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 Tutorial finish</span></div><b>'+funnelFmt(tutFinish)+'</b><p>'+funnelOne(funnelPct(tutFinish,tutStart))+' of tutorial starters finished</p></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🔀 Flip play rate</span></div><b>'+funnelOne(funnelPct(flipPlayed,finish))+'</b><p>'+funnelFmt(flipPlayed)+' of '+funnelFmt(finish)+' normal finishers played Flip</p><div class="s47-mini-track"><span class="s47-mini-fill orange" style="width:'+Math.min(100,Math.max(flipPlayed?2:0,funnelPct(flipPlayed,finish)))+'%"></span></div></div>'

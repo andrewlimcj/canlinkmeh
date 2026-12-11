@@ -317,8 +317,9 @@ check("funnel empty range home outcomes", r.status === 200 && r.data.homeOutcome
 const indexHtml = readFileSync(join(here, "..", "index.html"), "utf8");
 const startRaceSegment = indexHtml.slice(indexHtml.indexOf("function startRace(race)"), indexHtml.indexOf("state.race = race;", indexHtml.indexOf("function startRace(race)")));
 check("daily practice play_start mode", startRaceSegment.indexOf("state.isPractice = !!existingOfficial") !== -1 && startRaceSegment.indexOf("state.isPractice = !!existingOfficial") < startRaceSegment.indexOf('trackEvent("play_start", raceMode(race))'), startRaceSegment);
-// New-player tutorial cohort: DEV_A (above) is new and finished.
-// DEV_B is also new today but only starts; DEV_C first saw Home
+// New-player tutorial cohort: DEV_A first tracked Home today but
+// already played/ranked earlier today, so DEV_A is a prior player,
+// not new. DEV_B is new today and only starts; DEV_C first saw Home
 // 8 days ago, so its tutorial finish today must not count as new.
 r = await call("POST", "/event", { body: { event: "home_view", deviceId: DEV_B, sessionId: "33333333-3333-4333-8333-333333333333" } });
 check("event home_view new DEV_B", r.status === 200, r);
@@ -331,7 +332,7 @@ db.prepare("INSERT INTO events (device_id,session_id,date,event,mode,value,detai
 r = await call("POST", "/event", { body: { event: "tutorial_finish", deviceId: DEV_C, sessionId: "44444444-4444-4444-8444-444444444444", mode: "tutorial" } });
 check("event tutorial_finish returning DEV_C", r.status === 200, r);
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=7");
-check("funnel new players through tutorial", r.status === 200 && r.data.newPlayerTutorial.newPlayers === 2 && r.data.newPlayerTutorial.tutorialStarted === 2 && r.data.newPlayerTutorial.tutorialFinished === 1 && r.data.newPlayerTutorial.startedPercent === 100 && r.data.newPlayerTutorial.finishedPercent === 50, r);
+check("funnel new players through tutorial", r.status === 200 && r.data.newPlayerTutorial.firstTrackedHome === 2 && r.data.newPlayerTutorial.priorPlayers === 1 && r.data.newPlayerTutorial.newPlayers === 1 && r.data.newPlayerTutorial.tutorialStarted === 1 && r.data.newPlayerTutorial.tutorialFinished === 0 && r.data.newPlayerTutorial.startedPercent === 100 && r.data.newPlayerTutorial.finishedPercent === 0, r);
 // Average plays by Singapore hour (all modes, labelled as such):
 // yesterday has two normal play starts and one practice start around
 // 09:30 SGT and one normal start at 21:15 SGT, so the 1-day
@@ -351,24 +352,42 @@ db.prepare("INSERT INTO events (device_id,session_id,date,event,mode,value,detai
   .run(DEV_A, "99999999-9999-4999-8999-999999999999", yesterdayKey, "play_start", "practice", null, null, Date.parse(yesterdayKey + "T01:50:00Z"));
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=1&offset=1");
 check("funnel average plays by hour", r.status === 200 && r.data.hourlyPlays.length === 24 && r.data.hourlyPlays[9].plays === 3 && r.data.hourlyPlays[9].averagePlays === 3 && r.data.hourlyPlays[21].plays === 1 && r.data.hourlyPlays[21].averagePlays === 1 && r.data.hourlyPlays.reduce((sum,h)=>sum+h.plays,0) === 4, r);
-// Cohort retention: two devices first seen 7 days ago, one returns on
-// D1 (6 days ago), D3 (4 days ago), D5 (2 days ago) and D7 (today),
-// the other never returns, so that cohort is 50% at every checkpoint.
-// Today's cohort (DEV_A + DEV_B) is not yet due.
+// Primary cohort retention: two new devices first start the normal
+// daily 7 days ago. DEV_E returns Home on D1/D3/D7 and starts normal
+// again on D1 and D7 (not D3); DEV_F never returns. Three older
+// players first tracked starting normal in the same cohort must be
+// excluded from "new": prior counted play, prior ranking, prior league.
 const DEV_E = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
 const DEV_F = "ffffffffffffffffffffffffffffffff";
 const cohortDate = new Date(today + "T00:00:00Z");
 cohortDate.setUTCDate(cohortDate.getUTCDate() - 7);
 const cohortKey = cohortDate.toISOString().slice(0, 10);
 const daysAgoKey = (n) => { const d = new Date(today + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
-for (const [deviceId, dateKey] of [[DEV_E, cohortKey], [DEV_F, cohortKey], [DEV_E, daysAgoKey(6)], [DEV_E, daysAgoKey(4)], [DEV_E, daysAgoKey(2)], [DEV_E, today]]) {
+const insertCohortEvent = (deviceId, dateKey, event, mode = "", time = "01:00:00") =>
   db.prepare("INSERT INTO events (device_id,session_id,date,event,mode,value,detail,ts) VALUES (?,?,?,?,?,?,?,?)")
-    .run(deviceId, "88888888-8888-4888-8888-888888888888", dateKey, "home_view", "", null, null, Date.parse(dateKey + "T01:00:00Z"));
+    .run(deviceId, "88888888-8888-4888-8888-888888888888", dateKey, event, mode, null, null, Date.parse(dateKey + "T" + time + "Z"));
+for (const deviceId of [DEV_E, DEV_F]) insertCohortEvent(deviceId, cohortKey, "play_start", "normal");
+for (const dateKey of [daysAgoKey(6), daysAgoKey(4), today]) insertCohortEvent(DEV_E, dateKey, "home_view");
+for (const dateKey of [daysAgoKey(6), today]) insertCohortEvent(DEV_E, dateKey, "play_start", "normal", "01:05:00");
+const DEV_G = "11111111111111111111111111111111";
+const DEV_H = "22222222222222222222222222222222";
+const DEV_I = "33333333333333333333333333333333";
+db.prepare("INSERT INTO daily_players (date,player_id) VALUES (?,?)").run(daysAgoKey(8), DEV_G);
+db.prepare("INSERT INTO rankings (date,mode,player_id,clicks,hints,time_seconds,submitted_at) VALUES (?, 'normal', ?, 4, 0, 60, ?)")
+  .run(daysAgoKey(8), DEV_H, Date.parse(daysAgoKey(8) + "T01:00:00Z"));
+db.prepare("INSERT INTO leagues (id,kind,name,invite_code,creator_id,duration_days,starts_on,ends_on,created_at) VALUES ('cohort-prior-league','friends','Prior League',NULL,?,7,?,?,?)")
+  .run(DEV_I, daysAgoKey(8), daysAgoKey(2), Date.parse(daysAgoKey(8) + "T01:00:00Z"));
+db.prepare("INSERT INTO league_members (league_id,player_id,nickname,nickname_key,emoji,joined_on,joined_at) VALUES ('cohort-prior-league',?,'Prior','prior',NULL,?,?)")
+  .run(DEV_I, daysAgoKey(8), Date.parse(daysAgoKey(8) + "T01:00:00Z"));
+for (const deviceId of [DEV_G, DEV_H, DEV_I]) {
+  insertCohortEvent(deviceId, cohortKey, "play_start", "normal", "02:00:00");
+  insertCohortEvent(deviceId, daysAgoKey(6), "home_view", "", "02:00:00");
+  insertCohortEvent(deviceId, daysAgoKey(6), "play_start", "normal", "02:05:00");
 }
 r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=7");
 const cohort7 = r.data.retentionCohorts.find(c => c.date === cohortKey);
-const cohortToday = r.data.retentionCohorts[r.data.retentionCohorts.length - 1];
-check("funnel cohort retention D1/D3/D5/D7", r.status === 200 && r.data.retentionCohorts.length > 0 && r.data.retentionCohorts.every(c => c.newPlayers > 0) && cohort7.newPlayers === 2 && cohort7.d1Returned === 1 && cohort7.d1Percent === 50 && cohort7.d3Returned === 1 && cohort7.d3Percent === 50 && cohort7.d5Returned === 1 && cohort7.d5Percent === 50 && cohort7.d7Returned === 1 && cohort7.d7Percent === 50 && cohortToday.date === today && cohortToday.newPlayers === 2 && cohortToday.d1Due === false && cohortToday.d1Percent === null && cohortToday.d3Due === false && cohortToday.d3Percent === null && cohortToday.d5Due === false && cohortToday.d5Percent === null && cohortToday.d7Due === false && cohortToday.d7Percent === null, r);
+const cohortPartial = r.data.retentionCohorts[r.data.retentionCohorts.length - 1];
+check("funnel cohort retention first normal start D1/D3/D7", r.status === 200 && r.data.retentionCohorts.length > 0 && r.data.retentionCohorts.every(c => c.firstNormalStarts > 0) && cohort7.firstNormalStarts === 5 && cohort7.priorPlayers === 3 && cohort7.newPlayers === 2 && cohort7.d1StartedNormal === 1 && cohort7.d1ReturnedHome === 1 && cohort7.d1Percent === 50 && cohort7.d1HomePercent === 50 && cohort7.d3StartedNormal === 0 && cohort7.d3ReturnedHome === 1 && cohort7.d3Percent === 0 && cohort7.d3HomePercent === 50 && cohort7.d7StartedNormal === 1 && cohort7.d7ReturnedHome === 1 && cohort7.d7Percent === 50 && cohort7.d7Provisional === true && cohortPartial.date === "2026-12-10" && cohortPartial.partialReset === true && cohortPartial.firstNormalStarts === 1 && cohortPartial.newPlayers === 1 && cohortPartial.d1Due === true && cohortPartial.d1Provisional === true && cohortPartial.d1Percent === null && cohortPartial.d3Due === false && cohortPartial.d3Percent === null && cohortPartial.d7Due === false && cohortPartial.d7Percent === null, r);
 
 // Started-nothing breakdown on an isolated historical day: each
 // journey classified once by priority, with already-finished

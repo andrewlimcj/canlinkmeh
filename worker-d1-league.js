@@ -1476,17 +1476,28 @@ export default {
           hintsPerGame:games?num(nm.total_hints)/games:0,
           restartsPerGame:games?num(nm.total_restarts)/games:0
         };
-        // New-player tutorial cohort: a device is "new" in this range
-        // when its first-ever recorded home_view falls in the range.
-        // Tutorial start/finish are then matched back to that same
-        // device (on/after its first home view, by the range end), so
-        // returning players doing the tutorial do not inflate it.
+        // New-player tutorial cohort: "first tracked Home" is the
+        // first recorded home_view since funnel tracking began (the
+        // 10 Dec 2026 reset), which on its own misclassifies older
+        // players as new. A device only counts as new here if it
+        // also has no earlier counted play (daily_players), ranking
+        // or league membership before that first tracked Home view.
+        // Tutorial start/finish are matched back to those devices.
+        const priorPlayerExprFor=(alias)=>
+          "(EXISTS (SELECT 1 FROM daily_players dp WHERE dp.player_id="+alias+".device_id AND dp.date<"+alias+".first_date) " +
+          "OR EXISTS (SELECT 1 FROM rankings rk WHERE rk.player_id="+alias+".device_id AND (rk.date<"+alias+".first_date OR rk.submitted_at<"+alias+".first_ts)) " +
+          "OR EXISTS (SELECT 1 FROM league_members lm WHERE lm.player_id="+alias+".device_id AND (lm.joined_on<"+alias+".first_date OR lm.joined_at<"+alias+".first_ts)))";
+        const priorPlayerExpr=priorPlayerExprFor("first_home");
         const {results:newPlayerRows}=await env.DB.prepare(
           "WITH first_home AS (" +
-            "SELECT device_id, MIN(date) AS first_date FROM events WHERE event='home_view' GROUP BY device_id" +
+            "SELECT device_id, MIN(date) AS first_date, MIN(ts) AS first_ts FROM events WHERE event='home_view' GROUP BY device_id" +
+          "), classified AS (" +
+            "SELECT device_id, first_date, CASE WHEN " + priorPlayerExpr + " THEN 1 ELSE 0 END AS prior_player FROM first_home WHERE first_date>=? AND first_date<=?" +
           "), new_players AS (" +
-            "SELECT device_id, first_date FROM first_home WHERE first_date>=? AND first_date<=?" +
-          ") SELECT COUNT(*) AS new_players, " +
+            "SELECT device_id, first_date FROM classified WHERE prior_player=0" +
+          ") SELECT (SELECT COUNT(*) FROM classified) AS first_tracked_home, " +
+            "(SELECT COALESCE(SUM(prior_player),0) FROM classified) AS prior_players, " +
+            "COUNT(*) AS new_players, " +
             "COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM events t WHERE t.device_id=new_players.device_id AND t.event='tutorial_start' AND t.date>=new_players.first_date AND t.date<=?) THEN 1 ELSE 0 END),0) AS tutorial_started, " +
             "COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM events t WHERE t.device_id=new_players.device_id AND t.event='tutorial_finish' AND t.date>=new_players.first_date AND t.date<=?) THEN 1 ELSE 0 END),0) AS tutorial_finished " +
           "FROM new_players"
@@ -1496,6 +1507,8 @@ export default {
         const newTutorialStarted=num(newPlayerRow.tutorial_started);
         const newTutorialFinished=num(newPlayerRow.tutorial_finished);
         const newPlayerTutorial={
+          firstTrackedHome:num(newPlayerRow.first_tracked_home),
+          priorPlayers:num(newPlayerRow.prior_players),
           newPlayers,
           tutorialStarted:newTutorialStarted,
           tutorialFinished:newTutorialFinished,
@@ -1519,48 +1532,73 @@ export default {
             hourlyPlays[hour].averagePlays=hourlyPlays[hour].plays/days;
           }
         }
-        // Returning-player cohort retention: a cohort is the devices
-        // whose first-ever recorded home_view was on that date.
-        // D1/D3/D5/D7 are exact-day retention — the share of the
-        // cohort with a home_view again exactly 1 / 3 / 5 / 7 days
-        // later. A cohort whose checkpoint date has not arrived yet
-        // reports null (not 0%), so
-        // immature cohorts do not look like total churn. The table
-        // covers the last 14 cohort days ending at `end`
-        // (independent of the funnel range, like the 7-day trend), so
-        // half the rows have a mature D7. Empty cohorts (no new
-        // players that day, e.g. before tracking started) are omitted.
+        // Primary cohort retention: cohorts are grouped by first
+        // tracked normal-daily START since the 10 Dec 2026 funnel
+        // reset. Start (not finish) is the cohort event so players
+        // who tried but did not finish are not silently dropped
+        // (finish would be an activation/quality cohort, with
+        // survivorship bias). The raw count is firstNormalStarts;
+        // the denominator (newPlayers) excludes devices with
+        // earlier counted play, a ranking or league membership
+        // before that start, so older players first tracked after
+        // the reset are not called new. D1/D3/D7 headline retention
+        // is exact-day started-normal-again; returned Home that day
+        // is reported secondarily. The 10 Dec partial/reset cohort
+        // shows counts only (percent null). Checkpoints falling
+        // today are provisional (day unfinished).
         const cohortStart=addDaysStr(end,-13);
+        const cohortCheckpoint=(days,event,mode)=>
+          "COALESCE(SUM(CASE WHEN prior_player=0 AND EXISTS (SELECT 1 FROM events r WHERE r.device_id=classified.device_id AND r.event='"+event+"'" +
+          (mode?" AND r.mode='"+mode+"'":"") +
+          " AND r.date=date(classified.first_date,'+"+days+" day"+(days===1?"":"s")+"')) THEN 1 ELSE 0 END),0)";
         const {results:cohortRows}=await env.DB.prepare(
-          "WITH first_home AS (" +
-            "SELECT device_id, MIN(date) AS first_date FROM events WHERE event='home_view' GROUP BY device_id" +
-          ") SELECT first_date AS cohort_date, COUNT(*) AS new_players, " +
-            "COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM events r WHERE r.device_id=first_home.device_id AND r.event='home_view' AND r.date=date(first_home.first_date,'+1 day')) THEN 1 ELSE 0 END),0) AS d1_returned, " +
-            "COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM events r WHERE r.device_id=first_home.device_id AND r.event='home_view' AND r.date=date(first_home.first_date,'+3 days')) THEN 1 ELSE 0 END),0) AS d3_returned, " +
-            "COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM events r WHERE r.device_id=first_home.device_id AND r.event='home_view' AND r.date=date(first_home.first_date,'+5 days')) THEN 1 ELSE 0 END),0) AS d5_returned, " +
-            "COALESCE(SUM(CASE WHEN EXISTS (SELECT 1 FROM events r WHERE r.device_id=first_home.device_id AND r.event='home_view' AND r.date=date(first_home.first_date,'+7 days')) THEN 1 ELSE 0 END),0) AS d7_returned " +
-          "FROM first_home WHERE first_date>=? AND first_date<=? GROUP BY first_date ORDER BY first_date"
+          "WITH first_start AS (" +
+            "SELECT device_id, MIN(date) AS first_date, MIN(ts) AS first_ts FROM events WHERE event='play_start' AND mode='normal' GROUP BY device_id" +
+          "), classified AS (" +
+            "SELECT device_id, first_date, CASE WHEN " + priorPlayerExprFor("first_start") + " THEN 1 ELSE 0 END AS prior_player FROM first_start" +
+          ") SELECT first_date AS cohort_date, COUNT(*) AS first_normal_starts, " +
+            "COALESCE(SUM(prior_player),0) AS prior_players, " +
+            "COALESCE(SUM(CASE WHEN prior_player=0 THEN 1 ELSE 0 END),0) AS new_players, " +
+            cohortCheckpoint(1,"play_start","normal") + " AS d1_started_normal, " +
+            cohortCheckpoint(1,"home_view") + " AS d1_returned_home, " +
+            cohortCheckpoint(3,"play_start","normal") + " AS d3_started_normal, " +
+            cohortCheckpoint(3,"home_view") + " AS d3_returned_home, " +
+            cohortCheckpoint(7,"play_start","normal") + " AS d7_started_normal, " +
+            cohortCheckpoint(7,"home_view") + " AS d7_returned_home " +
+          "FROM classified WHERE first_date>=? AND first_date<=? GROUP BY first_date ORDER BY first_date"
         ).bind(cohortStart,end).all();
         const cohortByDate={};
         for (const row of cohortRows||[]) cohortByDate[row.cohort_date]=row;
         const retentionCohorts=[];
         for (let d=cohortStart; d<=end; d=addDaysStr(d,1)) {
           const row=cohortByDate[d]||{};
+          const firstNormalStarts=num(row.first_normal_starts);
           const cohortNew=num(row.new_players);
-          const d1Returned=num(row.d1_returned), d3Returned=num(row.d3_returned), d5Returned=num(row.d5_returned), d7Returned=num(row.d7_returned);
-          if (!cohortNew) continue;
-          const d1Due=addDaysStr(d,1)<=end, d3Due=addDaysStr(d,3)<=end, d5Due=addDaysStr(d,5)<=end, d7Due=addDaysStr(d,7)<=end;
+          if (!firstNormalStarts) continue;
+          const partialReset=d==="2026-12-10";
+          const pct=(due,count)=>due&&cohortNew&&!partialReset?count/cohortNew*100:null;
+          const checkpoint=(days)=>{
+            const startedNormal=num(row["d"+days+"_started_normal"]);
+            const returnedHome=num(row["d"+days+"_returned_home"]);
+            const due=addDaysStr(d,days)<=end;
+            return {
+              ["d"+days+"StartedNormal"]:startedNormal,
+              ["d"+days+"ReturnedHome"]:returnedHome,
+              ["d"+days+"Due"]:due,
+              ["d"+days+"Provisional"]:addDaysStr(d,days)===today,
+              ["d"+days+"Percent"]:pct(due,startedNormal),
+              ["d"+days+"HomePercent"]:pct(due,returnedHome)
+            };
+          };
           retentionCohorts.push({
             date:d,
+            partialReset,
+            firstNormalStarts,
+            priorPlayers:num(row.prior_players),
             newPlayers:cohortNew,
-            d1Returned, d1Due,
-            d1Percent:d1Due&&cohortNew?d1Returned/cohortNew*100:null,
-            d3Returned, d3Due,
-            d3Percent:d3Due&&cohortNew?d3Returned/cohortNew*100:null,
-            d5Returned, d5Due,
-            d5Percent:d5Due&&cohortNew?d5Returned/cohortNew*100:null,
-            d7Returned, d7Due,
-            d7Percent:d7Due&&cohortNew?d7Returned/cohortNew*100:null
+            ...checkpoint(1),
+            ...checkpoint(3),
+            ...checkpoint(7)
           });
         }
         return json({start,end,days,today,events,normalFunnel,homeOutcomes,startedNothing,trend,medianFinishSeconds,uniquePlayers,topEmojis,perGame,newPlayerTutorial,hourlyPlays,retentionCohorts});
