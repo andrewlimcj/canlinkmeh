@@ -173,6 +173,7 @@ Yellow means “Very close”, not “One step away”. Unknown/off-map pages ar
 
 ## Scoring, Flip, and state
 
+- Home has two views (Screen 49): players with no completed scored normal daily see the full headline, shortened intro, how-it-works illustration, highlighted tutorial card, daily card second, a quieter Singapore League join card and no streak/history; after one scored normal daily, Home drops the large intro/tutorial card for a compact Done/Flip/streak status row and a quiet tutorial replay link, with daily/leagues/streak/history card designs unchanged.
 - One scored attempt per day per mode. Replays and past puzzles are practice only and never update official result, best, history, streak, or share card.
 - There is no Give up button (removed 7 December 2026). Play bar: Home / Hint, with Restart full-width below. Players who had given up that day before removal were unlocked to play an official attempt.
 - Personal best ordering: fewest clicks → fewest hints → fastest time.

@@ -87,8 +87,50 @@
       h1 .hl-bold { font-weight: 800; }
       h1 .thin { font-weight: 400; font-size: 19px; color: var(--ink-soft); font-style: italic; }
       .unrelated { color: var(--orange-ink); }
-      .lede { color: var(--ink-soft); font-size: 15px; line-height: 1.6; margin: 0 0 24px; }
+      .lede { color: var(--ink-soft); font-size: 15px; line-height: 1.6; margin: 0 0 18px; }
       .lede b { color: var(--ink); }
+      /* Screen 49: two Home views. New players keep the full
+         explanation + highlighted tutorial; existing players
+         (one scored daily completed) get a compact status row
+         and the unchanged daily/leagues/streak cards. */
+      .home-how { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 12px; margin: 0 0 18px; box-shadow: var(--card-shadow); }
+      .home-how-title { font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+      .home-how-route { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+      .home-how-chip { background: var(--chip); border: 1px solid var(--chip-line); border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: 700; line-height: 1.25; }
+      .home-how-chip.finish { background: var(--good-bg); border-color: #a9dcbc; color: var(--good-dark); }
+      .home-how-arrow { color: var(--ink-faint); font-weight: 700; }
+      .home-how-dots { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ink-soft); font-size: 12.5px; line-height: 1.45; }
+      .home-how-dots i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+      .home-how-dots .d-far { background: #d64541; } .home-how-dots .d-mid { background: #e08a2e; }
+      .home-how-dots .d-close { background: #e9c46a; } .home-how-dots .d-target { background: var(--good); }
+      #tutorialCard.tutorial-highlight { border: 2px solid var(--accent); position: relative; }
+      .tutorial-start-pill { display: inline-flex; margin-left: auto; background: var(--accent); color: #fff; border-radius: 999px; padding: 3px 9px; font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+      .tutorial-meta { color: var(--ink-soft); font-size: 13px; font-weight: 600; margin: -6px 0 14px; }
+      @keyframes tutorial-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(30,99,200,.28); } 50% { box-shadow: 0 0 0 7px rgba(30,99,200,0); } }
+      #homeScreen.is-new-player #tutStartBtn { animation: tutorial-pulse 2.2s ease-in-out infinite; }
+      .home-status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; margin: 2px 0 16px; box-shadow: var(--card-shadow); }
+      .home-status-item { display: inline-flex; align-items: center; gap: 5px; font-size: 12.4px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
+      .home-status-item .icon { width: 16px; height: 16px; vertical-align: 0; }
+      .home-status-item.done .icon { color: var(--good-dark); }
+      .home-status-item.flip .icon { color: var(--orange-ink); }
+      .home-status-item.streak .icon { color: #d9940d; }
+      .home-status-item.is-muted { color: var(--ink-soft); }
+      .home-status-item.is-muted .icon { color: var(--ink-faint); }
+      .home-status-div { width: 1px; align-self: stretch; background: var(--line); flex: none; }
+      @media (max-width: 380px) { .home-status-row { padding: 10px 8px; gap: 5px; } .home-status-item { font-size: 11.4px; gap: 3px; } }
+      .quiet-tutorial-wrap { text-align: center; margin: 18px 0 4px; }
+      .quiet-tutorial-link { border: none; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 700; padding: 8px 10px; cursor: pointer; }
+      #homeScreen.is-new-player #leagueHomeCard { border-style: dashed; box-shadow: none; }
+      #homeScreen.is-new-player #leagueHomeCard .league-actions { display: none; }
+      #homeScreen.is-new-player #leagueSgJoinBtn { background: var(--surface); color: var(--accent); border: 1.5px solid var(--accent); box-shadow: none; }
+      @keyframes home-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      #homeScreen.is-new-player .home-rise { animation: home-rise .5s ease both; }
+      #homeScreen.is-new-player .home-rise-2 { animation-delay: .08s; }
+      #homeScreen.is-new-player .home-rise-3 { animation-delay: .16s; }
+      #homeScreen.is-new-player .home-rise-4 { animation-delay: .24s; }
+      @media (prefers-reduced-motion: reduce) {
+        #homeScreen.is-new-player #tutStartBtn, #homeScreen.is-new-player .home-rise { animation: none; }
+      }
 
       .card {
         background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
@@ -2687,13 +2729,22 @@
            a refresh on #experiments / #our-journey /
            #behind-the-scenes never paints Home first. -->
       <section id="homeScreen" hidden>
-        <h1><span class="hl-bold">Two <span class="unrelated">unrelated</span> Singapore words</span><br /><span class="thin">How many clicks to link them?</span></h1>
-        <p class="lede"><b>CanLinkMeh is a daily Wikiracing-style puzzle</b> linking two Singapore words that seem to have nothing in common — your challenge is to connect them. Today's pair looks completely unrelated, but trust us: there's a route hiding in there, and sniffing it out is half the fun. Each page gives you a short preview and its links as tappable chips, so there's no wading through the whole article. Every route is checked in advance, and every click and second counts.</p>
+        <div id="homeNewIntro">
+          <h1 class="home-rise"><span class="hl-bold">Two <span class="unrelated">unrelated</span> Singapore words</span><br /><span class="thin">How many clicks to link them?</span></h1>
+          <p class="lede home-rise home-rise-2">CanLinkMeh is a daily puzzle linking two Singapore words that seem to have nothing in common. Tap through Wikipedia links to connect them — every route is checked in advance, and every click and second counts.</p>
+          <div class="home-how home-rise home-rise-3" aria-label="How it works">
+            <p class="home-how-title">How it works</p>
+            <p class="home-how-route"><span class="home-how-chip">Kaya toast</span><span class="home-how-arrow" aria-hidden="true">&rarr;</span><span class="home-how-chip">Singaporean cuisine</span><span class="home-how-arrow" aria-hidden="true">&rarr;</span><span class="home-how-chip">Grass jelly</span><span class="home-how-arrow" aria-hidden="true">&rarr;</span><span class="home-how-chip finish">Bubble tea · Finish</span></p>
+            <p class="home-how-dots"><i class="d-far" aria-hidden="true"></i><i class="d-mid" aria-hidden="true"></i><i class="d-close" aria-hidden="true"></i><i class="d-target" aria-hidden="true"></i><span>Dots warm up as you get closer to the finish.</span></p>
+          </div>
+        </div>
+        <div class="home-status-row" id="homeStatusRow" hidden aria-label="Today's status"></div>
 
-        <div class="card" id="tutorialCard">
-          <p class="card-tag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></svg>Tutorial</p>
+        <div class="card tutorial-highlight home-rise home-rise-4" id="tutorialCard">
+          <p class="card-tag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></svg>Tutorial<span class="tutorial-start-pill">Start here</span></p>
           <p class="pair"><span class="pair-start-lab">Start at</span><span class="from">Kaya toast</span><span class="pair-finish-lab">Finish at</span><span class="finish-word-card">Bubble tea</span></p>
           <p class="blurb">New here? Warm up with the tutorial — it's the real puzzle screen, with friendly tips to guide you as you play.</p>
+          <p class="tutorial-meta">About 1 minute · nothing is scored</p>
           <button class="btn primary block" id="tutStartBtn"><svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Start tutorial</button>
         </div>
 
@@ -2737,6 +2788,7 @@
           <div id="historyPager"></div>
           <p class="history-empty" id="historyEmpty">No games yet — your first win will live here. Play today's puzzle and get your streak going; only your first scored attempt each day counts.</p>
         </section>
+        <p class="quiet-tutorial-wrap" id="quietTutorialWrap" hidden><button type="button" class="quiet-tutorial-link" id="quietTutorialBtn">Replay the tutorial</button></p>
 
         <p class="home-footer">A fresh puzzle every day. Lowest clicks + hints wins — and every puzzle is checked to make sure a route exists.</p>
         <p class="home-footer support-footer">Free to play, ad-free, made in Singapore ❤️<br />if this made your day a little brighter, feel free to<br /><a class="support-link" href="https://ko-fi.com/canlinkmeh" target="_blank" rel="noopener noreferrer">buy me a kaya toast</a></p>
@@ -4096,6 +4148,60 @@
           return "Gave up after " + official.clicks + (official.clicks === 1 ? " click" : " clicks") + " • " + fmtTime(official.timeMs) + " • " + official.hints + (official.hints === 1 ? " hint" : " hints");
         }
         return bestText(official);
+      }
+      /* Screen 49 Home views: one completed scored daily (normal
+         mode) is the switch. Tutorial-only and Flip-only players
+         stay on the new-player view. History is primary; stored
+         official/best records for known normal pairs are checked
+         too so a cleared/legacy history cannot flip a returning
+         player back to new. */
+      function hasCompletedScoredDaily() {
+        try {
+          backfillHistoryFromOfficial();
+          var history = loadHistory();
+          for (var i = 0; i < history.length; i++) {
+            if (history[i].mode !== "flip" && (history[i].outcome === "finished" || history[i].outcome === "gaveup")) return true;
+          }
+          var todayOfficial = loadOfficial(DAILY);
+          if (todayOfficial) return true;
+          var entries = (typeof allPuzzles !== "undefined" && Array.isArray(allPuzzles)) ? allPuzzles : [];
+          for (var e = 0; e < entries.length; e++) {
+            var entry = entries[e];
+            if (!entry || !entry.date || entry.date > sgTodayKey()) continue;
+            var race = { id: entry.date === sgTodayKey() ? "daily" : "past", date: entry.date, start: entry.start, target: entry.end || entry.target };
+            if (race.start && race.target && loadOfficial(race)) return true;
+          }
+        } catch (err) { /* storage unavailable — treat as new */ }
+        return false;
+      }
+      function refreshHomeView() {
+        var existing = hasCompletedScoredDaily();
+        homeScreen.classList.toggle("is-existing-player", existing);
+        homeScreen.classList.toggle("is-new-player", !existing);
+        var intro = $("homeNewIntro"), tutorial = $("tutorialCard"), historyCard = $("historyCard");
+        var status = $("homeStatusRow"), quiet = $("quietTutorialWrap");
+        if (intro) intro.hidden = existing;
+        if (tutorial) tutorial.hidden = existing;
+        if (historyCard) historyCard.hidden = !existing;
+        if (quiet) quiet.hidden = !existing;
+        if (status) {
+          status.hidden = !existing;
+          if (existing) {
+            var official = loadOfficial(DAILY);
+            var done = !!(official && official.outcome === "finished");
+            var streak = computeStreak(loadHistory());
+            var check = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>';
+            var swap = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>';
+            var flame = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4.4 0 7-2.8 7-6.5 0-3.2-2-5.4-3.6-7.4C14 6.3 13 4.8 13 2c-3 1.8-5 4.6-5 7.5 0 .7.1 1.4.3 2C7.5 10.7 6.8 9.7 6.5 8.5 5.6 10 5 11.7 5 13.5 5 18.2 7.6 22 12 22z"/></svg>';
+            status.innerHTML =
+              '<span class="home-status-item done' + (done ? "" : " is-muted") + '">' + check + (done ? "Done for today" : (official ? "Played today" : "Not played yet")) + '</span>' +
+              '<span class="home-status-div" aria-hidden="true"></span>' +
+              '<span class="home-status-item flip' + (done ? "" : " is-muted") + '">' + swap + (done ? "Flip unlocked" : "Flip locked") + '</span>' +
+              '<span class="home-status-div" aria-hidden="true"></span>' +
+              '<span class="home-status-item streak' + (streak ? "" : " is-muted") + '">' + flame + (streak ? streak + "-day streak" : "No streak yet") + '</span>';
+          }
+        }
+        return existing;
       }
       function refreshDailyBest() {
         var wrap = $("dailyBest");
@@ -7200,6 +7306,7 @@
         if (screen === "home") {
           funnelHomeEnteredAt = Date.now();
           trackEvent("home_view", "", null, funnelFinishedTodayDetail());
+          refreshHomeView();
           refreshDailyBest(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles(); refreshLiveStats(); refreshFlipCard();
           if (typeof refreshLeagueHome === "function") refreshLeagueHome();
           if (typeof leagueMaybeRevealHomeCard === "function") leagueMaybeRevealHomeCard();
@@ -11247,10 +11354,12 @@
         sanitiseStoredBests();
         migrateDec2PuzzleSwap();
         migrateGaveUpUnlock();
+        refreshHomeView();
         refreshDailyBest();
         refreshHistory();
         loadPuzzles().then(function () {
           migrateGaveUpUnlock();
+          refreshHomeView();
           refreshDailyBest();
           refreshHistory();
           renderPastPuzzles(); renderFlipPastPuzzles();
@@ -12818,6 +12927,7 @@ function btsInit(btsData) {
          card, just a message plus Play today's puzzle / Home (see
          setFinishMode). */
       $("tutStartBtn").addEventListener("click", function () { startRace(TUTORIAL); });
+      if ($("quietTutorialBtn")) $("quietTutorialBtn").addEventListener("click", function () { startRace(TUTORIAL); });
 
       $("articleArea").addEventListener("click", function (e) {
         if (e.target.closest && e.target.closest("[data-show-all]")) return; // handled in wireLinkControls
