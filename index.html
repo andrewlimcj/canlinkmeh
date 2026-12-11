@@ -4766,7 +4766,7 @@
                 share=perGame.shareJourneys||0, league=d.events.league_join.journeys, leaguePlayers=d.events.league_join.uniques||0;
             var evJ=function(n){ return (d.events[n]||{}).journeys||0; };
             var tutStart=evJ("tutorial_start"), tutFinish=evJ("tutorial_finish"),
-                flipUnlock=(typeof perGame.flipUnlockJourneys==="number"?perGame.flipUnlockJourneys:evJ("flip_unlock")), flipPlay=evJ("flip_play"),
+                flipPlay=evJ("flip_play"), flipPlayed=(typeof perGame.flipPlayFinishers==="number"?perGame.flipPlayFinishers:Math.min(flipPlay,finish)),
                 leagueCreate=evJ("league_create"), leagueCreatePlayers=(d.events.league_create||{}).uniques||0, tutStartPlayers=(d.events.tutorial_start||{}).uniques||0, inviteShare=evJ("invite_share"),
                 rankingView=perGame.rankingViewJourneys||0;
             var players = (typeof d.uniquePlayers==="number") ? d.uniquePlayers : home;
@@ -4903,8 +4903,7 @@
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 New players through tutorial</span></div><b>'+funnelOne(newPlayerTutorial.finishedPercent||0)+'</b><p>'+funnelFmt(newPlayerTutorial.tutorialFinished)+' of '+funnelFmt(newPlayerTutorial.newPlayers)+' new players finished · '+funnelFmt(newPlayerTutorial.tutorialStarted)+' started ('+funnelOne(newPlayerTutorial.startedPercent||0)+')</p><div class="s47-mini-track"><span class="s47-mini-fill green" style="width:'+Math.min(100,Math.max(newPlayerTutorial.tutorialFinished?2:0,newPlayerTutorial.finishedPercent||0))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 Tutorial start</span></div><b>'+funnelFmt(tutStart)+'</b><p>'+funnelOne(funnelPct(tutStartPlayers,players))+' of unique players started the tutorial</p></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🎓 Tutorial finish</span></div><b>'+funnelFmt(tutFinish)+'</b><p>'+funnelOne(funnelPct(tutFinish,tutStart))+' of tutorial starters finished</p></div>'
-              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🔓 Flip unlock</span></div><b>'+funnelFmt(flipUnlock)+'</b><p>'+funnelOne(funnelPct(flipUnlock,finish))+' of normal finishers unlocked Flip</p></div>'
-              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🔀 Flip play</span></div><b>'+funnelFmt(flipPlay)+'</b><p>Flip play journeys in this range</p></div>'
+              +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🔀 Flip play rate</span></div><b>'+funnelOne(funnelPct(flipPlayed,finish))+'</b><p>'+funnelFmt(flipPlayed)+' of '+funnelFmt(finish)+' normal finishers played Flip</p><div class="s47-mini-track"><span class="s47-mini-fill orange" style="width:'+Math.min(100,Math.max(flipPlayed?2:0,funnelPct(flipPlayed,finish)))+'%"></span></div></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">🏆 League create</span></div><b>'+funnelFmt(leagueCreate)+'</b><p>'+funnelOne(funnelPct(leagueCreatePlayers,players))+' of unique players created a league</p></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">✉️ Invite share</span></div><b>'+funnelFmt(inviteShare)+'</b><p>Invite link copied or shared</p></div>'
               +'<div class="s47-event"><div class="s47-event-top"><span class="s47-event-name">📊 Ranking view</span></div><b>'+funnelFmt(rankingView)+'</b><p>'+funnelOne(funnelPct(rankingView,finish))+' of normal finishers viewed rankings</p></div>'

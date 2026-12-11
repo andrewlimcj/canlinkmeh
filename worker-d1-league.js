@@ -1430,18 +1430,24 @@ export default {
         // or not that journey recorded a home_view), numerator is
         // normal-mode hint/restart events. Normal share/ranking
         // journey counts ride along for the Also Happening cards so
-        // their denominators can be normal finishers.
+        // their denominators can be normal finishers. Flip play rate
+        // uses those same linked normal finishers as denominator;
+        // numerator is finishers whose device recorded flip_play on
+        // the same Singapore date, in any journey (starting Flip
+        // mints a fresh journey, whether tapped on the finish screen
+        // or later from Home), counted once per finisher.
         const {results:normalMetricRows}=await env.DB.prepare(
           "WITH journeys AS (" +
             "SELECT COALESCE(session_id,'legacy:'||device_id||':'||date) AS journey, " +
+            "MIN(device_id) AS device_id, " +
+            "MAX(CASE WHEN event='finish' AND mode='normal' THEN date END) AS finish_date, " +
             "MAX(event='home_view') AS has_home, " +
             "MAX(event='play_start' AND mode='normal') AS has_start, " +
             "MAX(event='first_click' AND mode='normal') AS has_first, " +
             "MAX(event='second_click' AND mode='normal') AS has_second, " +
             "MAX(event='finish' AND mode='normal') AS has_finish, " +
             "MAX(event='share_click' AND mode='normal') AS has_share, " +
-            "MAX(event='ranking_view' AND mode='normal') AS has_ranking, " +
-            "MAX(event='flip_unlock') AS has_flip_unlock " +
+            "MAX(event='ranking_view' AND mode='normal') AS has_ranking " +
             "FROM events WHERE date>=? AND date<=? GROUP BY journey" +
           "), totals AS (" +
             "SELECT COUNT(DISTINCT CASE WHEN event='play_start' AND mode='normal' THEN journey END) AS games, " +
@@ -1453,7 +1459,7 @@ export default {
           ") SELECT totals.*, " +
           "COALESCE(SUM(has_home AND has_start AND has_first AND has_second AND has_finish AND has_share),0) AS share_journeys, " +
           "COALESCE(SUM(has_home AND has_start AND has_first AND has_second AND has_finish AND has_ranking),0) AS ranking_view_journeys, " +
-          "COALESCE(SUM(has_home AND has_start AND has_first AND has_second AND has_finish AND has_flip_unlock),0) AS flip_unlock_journeys " +
+          "COALESCE(SUM(has_home AND has_start AND has_first AND has_second AND has_finish AND EXISTS (SELECT 1 FROM events fp WHERE fp.device_id=journeys.device_id AND fp.date=journeys.finish_date AND fp.event='flip_play')),0) AS flip_play_finishers " +
           "FROM journeys, totals"
         ).bind(start,end,start,end).all();
         const nm=(normalMetricRows&&normalMetricRows[0])||{};
@@ -1466,7 +1472,7 @@ export default {
           restartJourneys:num(nm.restart_journeys),
           shareJourneys:num(nm.share_journeys),
           rankingViewJourneys:num(nm.ranking_view_journeys),
-          flipUnlockJourneys:num(nm.flip_unlock_journeys),
+          flipPlayFinishers:num(nm.flip_play_finishers),
           hintsPerGame:games?num(nm.total_hints)/games:0,
           restartsPerGame:games?num(nm.total_restarts)/games:0
         };
