@@ -89,10 +89,12 @@
       .unrelated { color: var(--orange-ink); }
       .lede { color: var(--ink-soft); font-size: 15px; line-height: 1.6; margin: 0 0 18px; }
       .lede b { color: var(--ink); }
-      /* Screen 49: two Home views. New players keep the full
-         explanation + highlighted tutorial; existing players
-         (one scored daily completed) get a compact status row
-         and the unchanged daily/leagues/streak cards. */
+      /* Screen 49: three Home views. New players keep the full
+         explanation + highlighted tutorial; tutorial-done players
+         (tutorial finished, no scored daily yet) get a compact
+         status row, the daily first and the intro below it;
+         existing players (one scored daily completed) get the
+         status row and unchanged daily/leagues/streak cards. */
       .home-how { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 12px; margin: 0 0 18px; box-shadow: var(--card-shadow); }
       .home-how-title { font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
       .home-how-route { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
@@ -112,17 +114,29 @@
       .home-status-item { display: inline-flex; align-items: center; gap: 5px; font-size: 12.4px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
       .home-status-item .icon { width: 16px; height: 16px; vertical-align: 0; }
       .home-status-item.done .icon { color: var(--good-dark); }
+      .home-status-item.daily .icon { color: var(--accent); }
       .home-status-item.flip .icon { color: var(--orange-ink); }
       .home-status-item.streak .icon { color: #d9940d; }
       .home-status-item.is-muted { color: var(--ink-soft); }
       .home-status-item.is-muted .icon { color: var(--ink-faint); }
       .home-status-div { width: 1px; align-self: stretch; background: var(--line); flex: none; }
       @media (max-width: 380px) { .home-status-row { padding: 10px 8px; gap: 5px; } .home-status-item { font-size: 11.4px; gap: 3px; } }
+      /* Tutorial-done labels are longer — scale type with the
+         viewport so the row always holds one line on mobile. */
+      #homeScreen.is-tutorial-done .home-status-row { gap: 4px; padding: 11px 9px; }
+      #homeScreen.is-tutorial-done .home-status-item { font-size: clamp(10px, 3.05vw, 12.4px); gap: 3px; letter-spacing: -0.01em; }
+      #homeScreen.is-tutorial-done .home-status-item .icon { width: 14px; height: 14px; flex: none; }
+      /* Compact intro reminder below the daily card. */
+      #homeScreen.is-tutorial-done #homeNewIntro h1 { font-size: 21px; margin-bottom: 8px; }
+      #homeScreen.is-tutorial-done #homeNewIntro h1 .thin { font-size: 16px; }
+      #homeScreen.is-tutorial-done #homeNewIntro .lede { font-size: 14px; margin-bottom: 12px; }
+      #homeScreen.is-tutorial-done .home-how { padding: 11px 12px 10px; margin-bottom: 18px; }
+      #homeScreen.is-tutorial-done .quiet-tutorial-wrap { margin: 2px 0 14px; }
       .quiet-tutorial-wrap { text-align: center; margin: 18px 0 4px; }
       .quiet-tutorial-link { border: none; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 700; padding: 8px 10px; cursor: pointer; }
-      #homeScreen.is-new-player #leagueHomeCard { border-style: dashed; box-shadow: none; }
-      #homeScreen.is-new-player #leagueHomeCard .league-actions { display: none; }
-      #homeScreen.is-new-player #leagueSgJoinBtn { background: var(--surface); color: var(--accent); border: 1.5px solid var(--accent); box-shadow: none; }
+      #homeScreen.is-new-player #leagueHomeCard, #homeScreen.is-tutorial-done #leagueHomeCard { border-style: dashed; box-shadow: none; }
+      #homeScreen.is-new-player #leagueHomeCard .league-actions, #homeScreen.is-tutorial-done #leagueHomeCard .league-actions { display: none; }
+      #homeScreen.is-new-player #leagueSgJoinBtn, #homeScreen.is-tutorial-done #leagueSgJoinBtn { background: var(--surface); color: var(--accent); border: 1.5px solid var(--accent); box-shadow: none; }
       @keyframes home-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
       #homeScreen.is-new-player .home-rise { animation: home-rise .5s ease both; }
       #homeScreen.is-new-player .home-rise-2 { animation-delay: .08s; }
@@ -4150,8 +4164,9 @@
         return bestText(official);
       }
       /* Screen 49 Home views: one completed scored daily (normal
-         mode) is the switch. Tutorial-only and Flip-only players
-         stay on the new-player view. History is primary; stored
+         mode) is the switch to the existing-player view;
+         tutorial-done players get the middle view below, and
+         Flip-only players stay on the new-player view. History is primary; stored
          official/best records for known normal pairs are checked
          too so a cleared/legacy history cannot flip a returning
          player back to new. */
@@ -4174,31 +4189,90 @@
         } catch (err) { /* storage unavailable — treat as new */ }
         return false;
       }
+      var TUTORIAL_DONE_KEY = "canlinkmeh:tutorial-completed:v1";
+      function markTutorialCompleted() {
+        try { window.localStorage.setItem(TUTORIAL_DONE_KEY, JSON.stringify({ completedAt: Date.now() })); } catch (e) { /* storage unavailable */ }
+      }
+      /* Tutorial completion: the stored flag is primary. Players
+         who finished before the flag existed left no tutorial
+         record (it never saved best/official/history), so also
+         scan for any legacy record of the tutorial pair and
+         backfill the flag if one turns up; otherwise they simply
+         see the new-player view until they finish it again —
+         graceful, never a broken state. */
+      function hasCompletedTutorial() {
+        try {
+          if (window.localStorage.getItem(TUTORIAL_DONE_KEY)) return true;
+          var history = loadHistory();
+          for (var i = 0; i < history.length; i++) {
+            if (history[i].start === "Kaya toast" && history[i].target === "Bubble tea") { markTutorialCompleted(); return true; }
+          }
+          for (var k = window.localStorage.length - 1; k >= 0; k--) {
+            var key = window.localStorage.key(k);
+            if (key && key.indexOf("canlinkmeh:") === 0 && key.indexOf("Kaya toast->Bubble tea") !== -1) { markTutorialCompleted(); return true; }
+          }
+        } catch (err) { /* storage unavailable — treat as not done */ }
+        return false;
+      }
       function refreshHomeView() {
         var existing = hasCompletedScoredDaily();
+        var tutorialDone = !existing && hasCompletedTutorial();
         homeScreen.classList.toggle("is-existing-player", existing);
-        homeScreen.classList.toggle("is-new-player", !existing);
+        homeScreen.classList.toggle("is-tutorial-done", tutorialDone);
+        homeScreen.classList.toggle("is-new-player", !existing && !tutorialDone);
         var intro = $("homeNewIntro"), tutorial = $("tutorialCard"), historyCard = $("historyCard");
         var status = $("homeStatusRow"), quiet = $("quietTutorialWrap");
+        var dailyScene = $("dailyFlipScene"), leagueCard = $("leagueHomeCard");
         if (intro) intro.hidden = existing;
-        if (tutorial) tutorial.hidden = existing;
+        if (tutorial) tutorial.hidden = existing || tutorialDone;
         if (historyCard) historyCard.hidden = !existing;
-        if (quiet) quiet.hidden = !existing;
+        if (quiet) {
+          quiet.hidden = !(existing || tutorialDone);
+          var quietBtn = $("quietTutorialBtn");
+          if (quietBtn) quietBtn.textContent = tutorialDone ? "Tutorial completed \u2713 \u00b7 Replay" : "Replay the tutorial";
+        }
+        /* Order per view by moving the existing nodes (ids and
+           listeners untouched): new = intro, tutorial, daily;
+           tutorial-done = status, daily, replay link, compact
+           intro, league; existing = status, daily, league,
+           history, replay link. Everything stays above the
+           footer; hidden nodes ride along harmlessly. */
+        var footer = homeScreen.querySelector(".home-footer");
+        var order = existing
+          ? [status, dailyScene, leagueCard, historyCard, quiet, intro, tutorial]
+          : tutorialDone
+            ? [status, dailyScene, quiet, intro, leagueCard, tutorial, historyCard]
+            : [intro, status, tutorial, dailyScene, leagueCard, historyCard, quiet];
+        if (footer) {
+          for (var o = 0; o < order.length; o++) {
+            if (order[o]) homeScreen.insertBefore(order[o], footer);
+          }
+        }
         if (status) {
-          status.hidden = !existing;
-          if (existing) {
-            var official = loadOfficial(DAILY);
-            var done = !!(official && official.outcome === "finished");
-            var streak = computeStreak(loadHistory());
+          status.hidden = !(existing || tutorialDone);
+          if (existing || tutorialDone) {
             var check = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>';
-            var swap = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>';
             var flame = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4.4 0 7-2.8 7-6.5 0-3.2-2-5.4-3.6-7.4C14 6.3 13 4.8 13 2c-3 1.8-5 4.6-5 7.5 0 .7.1 1.4.3 2C7.5 10.7 6.8 9.7 6.5 8.5 5.6 10 5 11.7 5 13.5 5 18.2 7.6 22 12 22z"/></svg>';
-            status.innerHTML =
-              '<span class="home-status-item done' + (done ? "" : " is-muted") + '">' + check + (done ? "Done for today" : (official ? "Played today" : "Not played yet")) + '</span>' +
-              '<span class="home-status-div" aria-hidden="true"></span>' +
-              '<span class="home-status-item flip' + (done ? "" : " is-muted") + '">' + swap + (done ? "Flip unlocked" : "Flip locked") + '</span>' +
-              '<span class="home-status-div" aria-hidden="true"></span>' +
-              '<span class="home-status-item streak' + (streak ? "" : " is-muted") + '">' + flame + (streak ? streak + "-day streak" : "No streak yet") + '</span>';
+            if (tutorialDone) {
+              var clock = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>';
+              status.innerHTML =
+                '<span class="home-status-item done">' + check + "Tutorial done</span>" +
+                '<span class="home-status-div" aria-hidden="true"></span>' +
+                '<span class="home-status-item daily">' + clock + "Daily not played</span>" +
+                '<span class="home-status-div" aria-hidden="true"></span>' +
+                '<span class="home-status-item streak">' + flame + "Streak starts today</span>";
+            } else {
+              var official = loadOfficial(DAILY);
+              var done = !!(official && official.outcome === "finished");
+              var streak = computeStreak(loadHistory());
+              var swap = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>';
+              status.innerHTML =
+                '<span class="home-status-item done' + (done ? "" : " is-muted") + '">' + check + (done ? "Done for today" : (official ? "Played today" : "Not played yet")) + '</span>' +
+                '<span class="home-status-div" aria-hidden="true"></span>' +
+                '<span class="home-status-item flip' + (done ? "" : " is-muted") + '">' + swap + (done ? "Flip unlocked" : "Flip locked") + '</span>' +
+                '<span class="home-status-div" aria-hidden="true"></span>' +
+                '<span class="home-status-item streak' + (streak ? "" : " is-muted") + '">' + flame + (streak ? streak + "-day streak" : "No streak yet") + '</span>';
+            }
           }
         }
         return existing;
@@ -10548,7 +10622,7 @@
 
       function winRace() {
         trackEvent("finish", raceMode(state.race), Math.round(state.elapsedMs / 1000));
-        if (state.race && state.race.id === "tutorial") trackEvent("tutorial_finish", "tutorial");
+        if (state.race && state.race.id === "tutorial") { trackEvent("tutorial_finish", "tutorial"); markTutorialCompleted(); }
         else if (state.race && state.race.id === "daily" && !isFlipRace(state.race) && !state.isPractice) trackEvent("flip_unlock", "flip");
         var finishRankCardEl = $("finishRankCard");
         if (finishRankCardEl) finishRankCardEl.hidden = true;

@@ -19,4 +19,9 @@ for (const e of ['home_view','home_exit','play_start','first_click','second_clic
 }
 // Quiet tutorial uses same startRace(TUTORIAL) path as highlighted tutorial.
 if (count('startRace(TUTORIAL)') < 2) fail('tutorial start paths changed');
+// Third view (tutorial done, no scored daily): flag, labels, order, replay link.
+for (const s of ['canlinkmeh:tutorial-completed:v1','markTutorialCompleted()','is-tutorial-done','Tutorial done','Daily not played','Streak starts today','Tutorial completed','[status, dailyScene, quiet, intro, leagueCard, tutorial, historyCard]','historyCard.hidden = !existing','tutorial.hidden = existing || tutorialDone']) {
+  if (!html.includes(s)) fail('third view missing: ' + s);
+}
+if (count('markTutorialCompleted(); }') !== 1) fail('tutorial completion must be marked once, in winRace');
 console.log('Screen 49 funnel checks passed: one home_view site, render emits nothing, journey rules and event inventory preserved.');
