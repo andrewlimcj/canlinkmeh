@@ -1541,7 +1541,7 @@ export default {
         // the denominator (newPlayers) excludes devices with
         // earlier counted play, a ranking or league membership
         // before that start, so older players first tracked after
-        // the reset are not called new. D1/D3/D7 headline retention
+        // the reset are not called new. D1/D3/D5/D7 headline retention
         // is exact-day started-normal-again; returned Home that day
         // is reported secondarily. The 10 Dec partial/reset cohort
         // shows counts only (percent null). Checkpoints falling
@@ -1563,6 +1563,8 @@ export default {
             cohortCheckpoint(1,"home_view") + " AS d1_returned_home, " +
             cohortCheckpoint(3,"play_start","normal") + " AS d3_started_normal, " +
             cohortCheckpoint(3,"home_view") + " AS d3_returned_home, " +
+            cohortCheckpoint(5,"play_start","normal") + " AS d5_started_normal, " +
+            cohortCheckpoint(5,"home_view") + " AS d5_returned_home, " +
             cohortCheckpoint(7,"play_start","normal") + " AS d7_started_normal, " +
             cohortCheckpoint(7,"home_view") + " AS d7_returned_home " +
           "FROM classified WHERE first_date>=? AND first_date<=? GROUP BY first_date ORDER BY first_date"
@@ -1598,6 +1600,7 @@ export default {
             newPlayers:cohortNew,
             ...checkpoint(1),
             ...checkpoint(3),
+            ...checkpoint(5),
             ...checkpoint(7)
           });
         }

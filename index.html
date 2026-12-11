@@ -4917,26 +4917,25 @@
                 ? funnelHourDetailHtml(hourlyPeak.hour, hourlyPeak.averagePlays, hourlyPeak.plays, true)
                 : 'No play starts recorded in this range yet. Tap an hour to see its count.')
               +'</p></div></div>';
-            var retentionCohorts=(d.retentionCohorts||[]).filter(function(c){return (c.firstNormalStarts||c.newPlayers)>0;});
+            var retentionCohorts=(d.retentionCohorts||[]).filter(function(c){return c.date>="2026-12-11" && (c.firstNormalStarts||c.newPlayers)>0;});
             var retentionCell=function(c,days){
               var due=c["d"+days+"Due"], pct=c["d"+days+"Percent"];
               var started=c["d"+days+"StartedNormal"]||0, home=c["d"+days+"ReturnedHome"]||0;
               if(!due) return '<td class="is-pending" title="Not yet due">—</td>';
-              if(c.partialReset || pct==null) return '<td title="Partial / reset cohort — counts only, percentage hidden">'+funnelFmt(started)+' started<small>'+funnelFmt(home)+' home · counts only</small></td>';
+              if(pct==null) return '<td title="Started the normal daily again; returned Home in small text">'+funnelFmt(started)+' started<small>'+funnelFmt(home)+' home</small></td>';
               var alpha=Math.min(0.55,Math.max(0.04,pct/100*0.55));
               return '<td class="is-due" style="background:rgba(26,158,75,'+alpha.toFixed(2)+')" title="Started the normal daily again; returned Home in small text">'+funnelOne(pct)+'<small>'+funnelFmt(started)+' started · '+funnelFmt(home)+' home'+(c["d"+days+"Provisional"]?' · provisional':'')+'</small></td>';
             };
             html+='<h3 class="s47-h">RETENTION · FIRST NORMAL DAILY START</h3><div class="s47-trend">'
-              +'<p class="s47-retention-note">Grouped by first normal-daily start. “New” excludes earlier players and is the denominator. D1/D3/D7 = started the normal daily again exactly 1/3/7 days later; small text shows returned Home. 10 Dec was partial/reset, so percentages are hidden.</p>'
-              +'<table class="s47-retention" aria-label="Retention by first tracked normal daily start date, excluding devices with earlier play, ranking or league membership from the new-player denominator; headline is started normal daily again, small text is returned Home"><thead><tr><th scope="col">COHORT</th><th scope="col">FIRST<br>NORMAL<br>START</th><th scope="col">NEW</th><th scope="col">D1</th><th scope="col">D3</th><th scope="col">D7</th></tr></thead><tbody>';
+              +'<p class="s47-retention-note">Cohorts start Fri 11 Dec, grouped by first normal-daily start. “New players” excludes earlier players. D1/D3/D5/D7 = started again exactly 1/3/5/7 days later; small text shows returned Home.</p>'
+              +'<table class="s47-retention" aria-label="Retention cohorts from 11 December 2026 by first normal daily start date, excluding devices with earlier play, ranking or league membership from the new players denominator; headline is started normal daily again, small text is returned Home"><thead><tr><th scope="col">COHORT</th><th scope="col">NEW<br>PLAYERS</th><th scope="col">D1</th><th scope="col">D3</th><th scope="col">D5</th><th scope="col">D7</th></tr></thead><tbody>';
             if (retentionCohorts.length) {
               retentionCohorts.slice().reverse().forEach(function(c){
-                var partial=!!c.partialReset || c.date===partialDate;
-                html+='<tr><td>'+funnelDateLabel(c.date).replace(/ \d{4}$/,"")+(partial ? '<small>Partial / reset</small>' : '')+'</td>'
-                  +'<td>'+funnelFmt(c.firstNormalStarts||c.newPlayers)+'</td>'
-                  +'<td>'+funnelFmt(c.newPlayers)+(c.priorPlayers?'<small>−'+funnelFmt(c.priorPlayers)+' prior</small>':'')+'</td>'
+                html+='<tr><td>'+funnelDateLabel(c.date).replace(/ \d{4}$/,"")+'</td>'
+                  +'<td>'+funnelFmt(c.newPlayers)+'</td>'
                   +retentionCell(c,1)
                   +retentionCell(c,3)
+                  +retentionCell(c,5)
                   +retentionCell(c,7)
                   +'</tr>';
               });
