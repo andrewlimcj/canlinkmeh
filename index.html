@@ -660,12 +660,21 @@
       .s47-home-item i.normal{background:var(--accent);} .s47-home-item i.flip{background:#e8710a;} .s47-home-item i.practice{background:#7c5cd6;} .s47-home-item i.tutorial{background:#d9940d;} .s47-home-item i.nothing{background:#b8ad97;}
       .s47-home-item span{display:block;font-size:12px;font-weight:700;color:#8a94a3;margin:1px 0 0 16px;}
       .s47-home-note{font-size:12.5px;line-height:1.5;color:var(--ink-soft);margin:8px 2px 0;}
-      .s47-nothing{margin-top:11px;border-top:1px solid #eee5cf;padding-top:10px;}
-      .s47-nothing-title{font-size:13px;font-weight:800;margin:0 0 7px;}
-      .s47-nothing-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:1.35;padding:3px 0;}
-      .s47-nothing-row span:first-child{color:var(--ink-soft);font-weight:700;}
+      .s47-nothing{margin-top:12px;border-top:1px solid #eee5cf;padding-top:11px;}
+      .s47-nothing-title{font-size:13px;font-weight:800;margin:0 0 8px;}
+      .s47-nothing-bar{display:flex;height:16px;border-radius:999px;background:#f0ead6;overflow:hidden;margin:0 0 10px;}
+      .s47-nothing-seg{display:block;height:100%;min-width:0;}
+      .s47-nothing-rows{display:flex;flex-direction:column;gap:7px;}
+      .s47-nothing-row{font-size:13px;line-height:1.35;}
+      .s47-nothing-row-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;}
+      .s47-nothing-label{display:flex;align-items:baseline;gap:7px;min-width:0;color:var(--ink-soft);font-weight:700;}
+      .s47-nothing-label i{flex:0 0 auto;width:10px;height:10px;border-radius:50%;align-self:center;}
       .s47-nothing-row b{white-space:nowrap;}
-      .s47-nothing-note{font-size:12px;line-height:1.5;color:#8a94a3;margin:7px 0 0;}
+      .s47-nothing-row.is-zero{opacity:.48;}
+      .s47-nothing-track{height:7px;border-radius:999px;background:#f0ead6;overflow:hidden;margin:4px 0 0 17px;}
+      .s47-nothing-fill{display:block;height:100%;border-radius:999px;}
+      .s47-nothing .finished{background:#1a9e4b;} .s47-nothing .checked{background:var(--accent);} .s47-nothing .dismissed{background:#e8710a;} .s47-nothing .new{background:#7c5cd6;} .s47-nothing .quick{background:#d64545;} .s47-nothing .stayed{background:#d9940d;} .s47-nothing .noexit{background:#b8ad97;}
+      .s47-nothing-note{font-size:12px;line-height:1.5;color:#8a94a3;margin:9px 0 0;}
       .s47-stage{background:#fff;border:1px solid #e7dfca;border-radius:14px;padding:12px 13px 11px;}
       .s47-stage-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;}
       .s47-stage-name{font-size:15px;font-weight:800;}
@@ -4612,18 +4621,25 @@
             var sn=d.startedNothing||null;
             if (sn && (ho.nothing||0)>0) {
               var nothingRows=[
-                ["Already finished today",sn.alreadyFinished||0],
-                ["Checked rankings / league",sn.checkedRankingsLeague||0],
-                ["Dismissed SG League popup",sn.dismissedPopup||0],
-                ["New player, no start",sn.newPlayer||0],
-                ["Returning, left within 10s",sn.returningQuickExit||0],
-                ["Returning, stayed over 10s",sn.returningStayed||0],
-                ["Returning, no exit recorded",sn.noExitRecorded||0]
+                ["finished","Already finished today",sn.alreadyFinished||0],
+                ["checked","Checked rankings / league",sn.checkedRankingsLeague||0],
+                ["dismissed","Dismissed SG League popup",sn.dismissedPopup||0],
+                ["new","New player, no start",sn.newPlayer||0],
+                ["quick","Returning, left within 10s",sn.returningQuickExit||0],
+                ["stayed","Returning, stayed over 10s",sn.returningStayed||0],
+                ["noexit","Returning, no exit recorded",sn.noExitRecorded||0]
               ];
-              html+='<div class="s47-nothing"><p class="s47-nothing-title">Started nothing breakdown · '+funnelFmt(ho.nothing||0)+'</p>';
+              html+='<div class="s47-nothing"><p class="s47-nothing-title">Started nothing breakdown · '+funnelFmt(ho.nothing||0)+'</p>'
+                +'<div class="s47-nothing-bar" role="img" aria-label="'+nothingRows.map(function(r){return r[1]+" "+funnelFmt(r[2])+" ("+wholePct(r[2],ho.nothing||0)+")";}).join(", ")+'">';
               nothingRows.forEach(function(r){
-                html+='<div class="s47-nothing-row"><span>'+r[0]+'</span><b>'+funnelFmt(r[1])+' · '+wholePct(r[1],ho.nothing||0)+'</b></div>';
+                if(r[2]>0) html+='<span class="s47-nothing-seg '+r[0]+'" title="'+r[1]+': '+funnelFmt(r[2])+' · '+wholePct(r[2],ho.nothing||0)+'" style="width:'+funnelPct(r[2],ho.nothing||0)+'%"></span>';
               });
+              html+='</div><div class="s47-nothing-rows">';
+              nothingRows.forEach(function(r){
+                html+='<div class="s47-nothing-row'+(r[2]?'':' is-zero')+'"><div class="s47-nothing-row-top"><span class="s47-nothing-label"><i class="'+r[0]+'" aria-hidden="true"></i><span>'+r[1]+'</span></span><b>'+funnelFmt(r[2])+' · '+wholePct(r[2],ho.nothing||0)+'</b></div>'
+                  +'<div class="s47-nothing-track" aria-hidden="true"><span class="s47-nothing-fill '+r[0]+'" style="width:'+(r[2]?Math.max(2,funnelPct(r[2],ho.nothing||0)):0)+'%"></span></div></div>';
+              });
+              html+='</div>';
               html+='<p class="s47-nothing-note">Counted once in that order. Overall: '+funnelFmt(sn.newPlayers||0)+' new · '+funnelFmt(sn.returningPlayers||0)+' returning'
                 +(sn.exitRecorded?' · Home exit recorded for '+funnelFmt(sn.exitRecorded)+' ('+funnelFmt(sn.quickExits||0)+' within 10s'+(sn.medianHomeSeconds==null?'':', median '+funnelPerGame(sn.medianHomeSeconds)+'s')+')':' · no Home exits recorded yet')
                 +'. Popup, league-board and Home-exit tracking starts 11 Dec; earlier journeys are inferred from rankings, finishes, ranking views, league joins and first Home view, so some fall into no exit recorded.</p></div>';
