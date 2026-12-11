@@ -15,15 +15,17 @@ if (/Science Centre Singapore|Under One Roof/.test(popup)) fail('popup must not 
 if (count('maybeShowHomeLeaguePopup()') !== 2) fail('coordinator must have one call site plus definition');
 const coord = html.slice(html.indexOf('function maybeShowHomeLeaguePopup()'), html.indexOf('function leagueInviteMap()'));
 for (const s of ['l.status === "active"', 'DAILY.date === today', '!official', '!finishedToday',
-                 'LEAGUE_POINTS_POPUP_DISMISSED_KEY) !== today', 'showLeaguePointsPrompt();',
+                 'showLeaguePointsPrompt();',
                  'if (sg && !sg.joined) showSgHomeJoinPrompt();', 'if (!mine) return;']) {
   if (!coord.includes(s)) fail('coordinator missing: ' + s);
 }
 if (!(coord.indexOf('showLeaguePointsPrompt();') < coord.indexOf('showSgHomeJoinPrompt();'))) fail('points popup must take priority');
 
-// Dismissal flag on Play / Not today / X / backdrop / Escape; event only on dismiss.
+// No per-day suppression: dismissal only closes that instance (event each time),
+// so the popup returns on the next Home load until today's daily is finished.
 const block = html.slice(html.indexOf('function dismissLeaguePointsPrompt()'), html.indexOf('function homeLeaguePopupEligible()'));
-if (count('leagueStoreSet(LEAGUE_POINTS_POPUP_DISMISSED_KEY, sgTodayKey())') !== 2) fail('flag must be set on dismiss and on Play');
+if (html.includes('LEAGUE_POINTS_POPUP_DISMISSED_KEY')) fail('per-day dismissal flag must be gone');
+if (coord.includes('leagueStoreGet')) fail('coordinator must not gate on a stored dismissal');
 if (!block.includes('trackEvent("league_points_popup_dismissed")')) fail('dismiss event missing');
 if (!block.includes('playDailyRace()')) fail('Play now must start today\'s daily');
 for (const s of ['pointsEl.addEventListener("click"', 'e.target === pointsEl', 'e.key === "Escape"',
@@ -36,4 +38,4 @@ if (count('trackEvent("home_view"') !== 1) fail('home_view must have exactly one
 if (!worker.includes('"league_points_popup_dismissed"')) fail('worker must accept league_points_popup_dismissed');
 if (!worker.includes("e.event IN ('sg_home_popup_dismissed','league_points_popup_dismissed')")) fail('started-nothing must classify Home popup dismissals');
 if (!html.includes('Dismissed Home popup')) fail('admin label must cover both Home popups');
-console.log('Screen 51 popup checks passed: concise copy, one-popup coordinator, per-day flag, funnel preserved.');
+console.log('Screen 51 popup checks passed: concise copy, one-popup coordinator, reappears every Home load, funnel preserved.');

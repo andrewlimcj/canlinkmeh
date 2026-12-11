@@ -7723,7 +7723,6 @@
       var SG_JOIN_PROMPT_DISMISSED_KEY = "canlinkmeh:sg-league-join-prompt-dismissed:v1";
       var sgJoinPromptToken = 0;
       var sgJoinPromptWired = false;
-      var LEAGUE_POINTS_POPUP_DISMISSED_KEY = "canlinkmeh:league-points-popup-dismissed:v1";
       var homeLeaguePopupToken = 0;
       var homeLeaguePopupWired = false;
       var leagueMine = null;      // {leagues, homeLeagues} from /league/mine
@@ -7803,9 +7802,10 @@
       /* Home league popups: exactly one automatic popup per Home
          load, decided by one fresh membership check. League
          members who have not finished today's scored normal
-         daily get the concise points prompt (once per Singapore
-         day; Play / Not today / \u00d7 / backdrop / Escape all set
-         the per-day flag). Otherwise Singapore League
+         daily get the concise points prompt on every Home load
+         until they finish it (Play starts the daily; Not today /
+         \u00d7 / backdrop / Escape only close that instance, so it
+         returns on the next Home load). Otherwise Singapore League
          non-members get the join popup (dismissal lasts that
          visit only). If membership cannot be confirmed, stay
          quiet rather than risk the wrong or a double prompt. */
@@ -7831,15 +7831,10 @@
       }
       function dismissLeaguePointsPrompt() {
         var el = $("leaguePointsPrompt");
-        if (el && !el.hidden) {
-          leagueStoreSet(LEAGUE_POINTS_POPUP_DISMISSED_KEY, sgTodayKey());
-          trackEvent("league_points_popup_dismissed");
-        }
+        if (el && !el.hidden) trackEvent("league_points_popup_dismissed");
         hideLeaguePointsPrompt();
       }
       function playLeaguePointsPrompt() {
-        var el = $("leaguePointsPrompt");
-        if (el && !el.hidden) leagueStoreSet(LEAGUE_POINTS_POPUP_DISMISSED_KEY, sgTodayKey());
         hideLeaguePointsPrompt();
         playDailyRace();
       }
@@ -7916,8 +7911,7 @@
           var activeLeagues = (mine.leagues || []).filter(function (l) { return l.status === "active"; });
           var official = (typeof DAILY !== "undefined" && DAILY && DAILY.date === today) ? loadOfficial(DAILY) : null;
           var finishedToday = funnelFinishedTodayDetail() === "finished_today";
-          if (activeLeagues.length && DAILY.date === today && !official && !finishedToday &&
-              leagueStoreGet(LEAGUE_POINTS_POPUP_DISMISSED_KEY) !== today) {
+          if (activeLeagues.length && DAILY.date === today && !official && !finishedToday) {
             showLeaguePointsPrompt();
             return;
           }

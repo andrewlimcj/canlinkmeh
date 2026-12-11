@@ -2,6 +2,10 @@
 
 Player-facing highlights only. This file powers the What's new popup in the game — add new entries at the top under a `## <date>` heading, one `- **Title** — description` bullet per highlight.
 
+## 12 Dec 2026
+
+- **League points reminder** — the Home reminder now keeps appearing on each visit until you finish today's puzzle, so you don't miss your league points.
+
 ## 11 Dec 2026
 
 - **A calmer Home** — new players get a clearer tutorial-first start, tutorial finishers are pointed straight at today's puzzle, and returning players see today's status at a glance without the big intro or tutorial replay link.
