@@ -2,6 +2,10 @@
 
 Player-facing highlights only. This file powers the What's new popup in the game — add new entries at the top under a `## <date>` heading, one `- **Title** — description` bullet per highlight.
 
+## 11 Dec 2026
+
+- **League tiebreakers are clearer** — Overall rows now show daily wins, which separate players tied on points.
+
 ## 10 Dec 2026
 
 - **More SG emoji** — 19 new league icons, from dragon playground and mama shop to iced gem biscuits and White Rabbit candy. There are now 70 to choose from.

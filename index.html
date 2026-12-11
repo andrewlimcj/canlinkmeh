@@ -8940,11 +8940,12 @@
               '<span class="league-row-main"><span class="league-row-name">' + leagueNameHtml(r.nickname, r.emoji) +
               (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
               '<span class="league-row-sub">' + r.daysPlayed + (r.daysPlayed === 1 ? " day" : " days") +
-              " played</span></span>" +
+              " played · " + (r.wins || 0) + ((r.wins || 0) === 1 ? " daily win" : " daily wins") + "</span></span>" +
               (l.status === "finished" ? "" : leagueMoveHtml(r.movement, paAnimate ? 1350 : delay)) + chip +
               leaguePointsHtml(r.points, "", paAnimate ? 500 : delay,
                 paAnimate ? (r.pointsBeforeYesterday || 0) : 0) + "</div>";
           }).join("") + "</div>" +
+          '<p class="league-status" style="margin:10px 2px 8px">Tied points are separated by daily wins, then nickname.</p>' +
           (l.status === "finished"
             ? '<p class="league-status">Final standings are frozen. Missed days scored 0.</p>'
             : l.status === "upcoming" ? ""
