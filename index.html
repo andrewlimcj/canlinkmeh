@@ -660,6 +660,12 @@
       .s47-home-item i.normal{background:var(--accent);} .s47-home-item i.flip{background:#e8710a;} .s47-home-item i.practice{background:#7c5cd6;} .s47-home-item i.tutorial{background:#d9940d;} .s47-home-item i.nothing{background:#b8ad97;}
       .s47-home-item span{display:block;font-size:12px;font-weight:700;color:#8a94a3;margin:1px 0 0 16px;}
       .s47-home-note{font-size:12.5px;line-height:1.5;color:var(--ink-soft);margin:8px 2px 0;}
+      .s47-nothing{margin-top:11px;border-top:1px solid #eee5cf;padding-top:10px;}
+      .s47-nothing-title{font-size:13px;font-weight:800;margin:0 0 7px;}
+      .s47-nothing-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:1.35;padding:3px 0;}
+      .s47-nothing-row span:first-child{color:var(--ink-soft);font-weight:700;}
+      .s47-nothing-row b{white-space:nowrap;}
+      .s47-nothing-note{font-size:12px;line-height:1.5;color:#8a94a3;margin:7px 0 0;}
       .s47-stage{background:#fff;border:1px solid #e7dfca;border-radius:14px;padding:12px 13px 11px;}
       .s47-stage-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;}
       .s47-stage-name{font-size:15px;font-weight:800;}
@@ -4430,6 +4436,40 @@
         if (event === "finish") { funnelJourney.stage = "finished"; funnelJourneySave(); }
         return funnelJourney.id;
       }
+      var funnelHomeEnteredAt = null;
+      function funnelFinishedTodayDetail() {
+        try {
+          var today = sgTodayKey();
+          var history = loadHistory();
+          for (var i = 0; i < history.length; i++) {
+            if (history[i].date === today && history[i].mode === "normal" && history[i].outcome === "finished") return "finished_today";
+          }
+          if (typeof DAILY !== "undefined" && DAILY && DAILY.date === today) {
+            var official = loadOfficial(DAILY);
+            if (official && official.outcome === "finished") return "finished_today";
+          }
+        } catch (e) {}
+        return "not_finished_today";
+      }
+      /* First Home stint only, once per journey: leaving Home for
+         another screen, hiding the tab, or pagehide. keepalive in
+         trackEvent lets pagehide/hidden exits land. */
+      function trackHomeExit(destination) {
+        try {
+          if (!funnelHomeEnteredAt) return;
+          funnelJourneyLoad();
+          if (!funnelJourney || funnelJourney.homeExitSent) return;
+          funnelJourney.homeExitSent = true;
+          funnelJourneySave();
+          var seconds = Math.max(0, Math.round((Date.now() - funnelHomeEnteredAt) / 100) / 10);
+          funnelHomeEnteredAt = null;
+          trackEvent("home_exit", "", seconds, destination || "hidden");
+        } catch (e) {}
+      }
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") trackHomeExit("hidden");
+      });
+      window.addEventListener("pagehide", function () { trackHomeExit("pagehide"); });
       function trackEvent(event, mode, value, detail) {
         try {
           var sessionId = funnelSessionFor(event);
@@ -4568,7 +4608,27 @@
             outcomes.forEach(function(o){
               html+='<div class="s47-home-item"><i class="'+o[0]+'" aria-hidden="true"></i>'+o[1]+'<span>'+funnelFmt(o[2])+' · '+wholePct(o[2],homeTotal)+'</span></div>';
             });
-            html+='</div></div>'
+            html+='</div>';
+            var sn=d.startedNothing||null;
+            if (sn && (ho.nothing||0)>0) {
+              var nothingRows=[
+                ["Already finished today",sn.alreadyFinished||0],
+                ["Checked rankings / league",sn.checkedRankingsLeague||0],
+                ["Dismissed SG League popup",sn.dismissedPopup||0],
+                ["New player, no start",sn.newPlayer||0],
+                ["Returning, left within 10s",sn.returningQuickExit||0],
+                ["Returning, stayed over 10s",sn.returningStayed||0],
+                ["Returning, no exit recorded",sn.noExitRecorded||0]
+              ];
+              html+='<div class="s47-nothing"><p class="s47-nothing-title">Started nothing breakdown · '+funnelFmt(ho.nothing||0)+'</p>';
+              nothingRows.forEach(function(r){
+                html+='<div class="s47-nothing-row"><span>'+r[0]+'</span><b>'+funnelFmt(r[1])+' · '+wholePct(r[1],ho.nothing||0)+'</b></div>';
+              });
+              html+='<p class="s47-nothing-note">Counted once in that order. Overall: '+funnelFmt(sn.newPlayers||0)+' new · '+funnelFmt(sn.returningPlayers||0)+' returning'
+                +(sn.exitRecorded?' · Home exit recorded for '+funnelFmt(sn.exitRecorded)+' ('+funnelFmt(sn.quickExits||0)+' within 10s'+(sn.medianHomeSeconds==null?'':', median '+funnelPerGame(sn.medianHomeSeconds)+'s')+')':' · no Home exits recorded yet')
+                +'. Popup, league-board and Home-exit tracking starts 11 Dec; earlier journeys are inferred from rankings, finishes, ranking views, league joins and first Home view, so some fall into no exit recorded.</p></div>';
+            }
+            html+='</div>'
               +'<p class="s47-home-note">Each journey counted once: Normal &gt; Flip &gt; Practice &gt; Tutorial &gt; Nothing.</p>';
             html+='<h3 class="s47-h">FUNNEL · NORMAL DAILY</h3><div class="s47-funnel">';
             var stages=[["1 · Normal start",start,"",null],["2 · First click",first,"mid",start],["3 · Second click",second,"mid",first],["4 · Normal finish",finish,"green",second]];
@@ -7117,9 +7177,13 @@
         // no logo and no back button in it.
         document.body.classList.toggle("playing", screen === "play");
         document.body.classList.toggle("funnel-mode", screen === "funnel");
-        if (screen !== "home" && typeof hideSgHomeJoinPrompt === "function") hideSgHomeJoinPrompt();
+        if (screen !== "home") {
+          if (typeof trackHomeExit === "function") trackHomeExit(screen);
+          if (typeof hideSgHomeJoinPrompt === "function") hideSgHomeJoinPrompt();
+        }
         if (screen === "home") {
-          trackEvent("home_view");
+          funnelHomeEnteredAt = Date.now();
+          trackEvent("home_view", "", null, funnelFinishedTodayDetail());
           refreshDailyBest(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles(); refreshLiveStats(); refreshFlipCard();
           if (typeof refreshLeagueHome === "function") refreshLeagueHome();
           if (typeof leagueMaybeRevealHomeCard === "function") leagueMaybeRevealHomeCard();
@@ -7509,6 +7573,11 @@
         if (el) el.hidden = true;
         document.body.classList.remove("modal-open");
       }
+      function dismissSgHomeJoinPrompt() {
+        var el = $("sgHomeJoinPrompt");
+        if (el && !el.hidden) trackEvent("sg_home_popup_dismissed");
+        hideSgHomeJoinPrompt();
+      }
       function sgHomeJoinEligible() {
         var home = $("homeScreen");
         return !!(home && !home.hidden);
@@ -7520,9 +7589,9 @@
         if (!sgHomeJoinWired) {
           sgHomeJoinWired = true;
           var dismiss = $("sgHomeJoinDismiss");
-          if (dismiss) dismiss.addEventListener("click", hideSgHomeJoinPrompt);
-          el.addEventListener("click", function (e) { if (e.target === el) hideSgHomeJoinPrompt(); });
-          el.addEventListener("keydown", function (e) { if (e.key === "Escape") hideSgHomeJoinPrompt(); });
+          if (dismiss) dismiss.addEventListener("click", dismissSgHomeJoinPrompt);
+          el.addEventListener("click", function (e) { if (e.target === el) dismissSgHomeJoinPrompt(); });
+          el.addEventListener("keydown", function (e) { if (e.key === "Escape") dismissSgHomeJoinPrompt(); });
           var cta = $("sgHomeJoinCta");
           if (cta) cta.addEventListener("click", hideSgHomeJoinPrompt);
         }
@@ -8714,7 +8783,7 @@
         leagueWinnerArmed = true;
         leagueShow(leagueLoadingHtml("Loading league"), leagueBoardBack ? leagueBoardBack.label : "Home", null, leagueBoardBack ? leagueBoardBack.href : "#home");
         leagueApi("/league/board?id=" + encodeURIComponent(id) + "&deviceId=" + encodeURIComponent(getDeviceId()))
-          .then(function (d) { leagueBoardData = d; leagueRenderBoard(); })
+          .then(function (d) { leagueBoardData = d; trackEvent("league_board_view"); leagueRenderBoard(); })
           .catch(function (err) {
             leagueShow('<h2 class="past-page-title">League</h2>' + leagueErrorHtml(err) +
               '<button class="btn block" type="button" id="leagueBoardRetry">Try again</button>',

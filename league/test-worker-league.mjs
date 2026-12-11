@@ -363,6 +363,36 @@ const cohort7 = r.data.retentionCohorts.find(c => c.date === cohortKey);
 const cohortToday = r.data.retentionCohorts[r.data.retentionCohorts.length - 1];
 check("funnel cohort retention D1/D3/D5/D7", r.status === 200 && r.data.retentionCohorts.length > 0 && r.data.retentionCohorts.every(c => c.newPlayers > 0) && cohort7.newPlayers === 2 && cohort7.d1Returned === 1 && cohort7.d1Percent === 50 && cohort7.d3Returned === 1 && cohort7.d3Percent === 50 && cohort7.d5Returned === 1 && cohort7.d5Percent === 50 && cohort7.d7Returned === 1 && cohort7.d7Percent === 50 && cohortToday.date === today && cohortToday.newPlayers === 2 && cohortToday.d1Due === false && cohortToday.d1Percent === null && cohortToday.d3Due === false && cohortToday.d3Percent === null && cohortToday.d5Due === false && cohortToday.d5Percent === null && cohortToday.d7Due === false && cohortToday.d7Percent === null, r);
 
+// Started-nothing breakdown on an isolated historical day: each
+// journey classified once by priority, with already-finished
+// inferred from a same-day ranking submitted before Home.
+const idleDevices = ["11111111111111111111111111111111","22222222222222222222222222222222","33333333333333333333333333333333","44444444444444444444444444444444","55555555555555555555555555555555","66666666666666666666666666666666","77777777777777777777777777777777","88888888888888888888888888888888"];
+const idleBaseTs = Date.parse(yesterdayKey + "T02:00:00Z");
+const insertEvent = (deviceId, sessionId, dateKey, event, mode = "", value = null, detail = null, ts = idleBaseTs) =>
+  db.prepare("INSERT INTO events (device_id,session_id,date,event,mode,value,detail,ts) VALUES (?,?,?,?,?,?,?,?)")
+    .run(deviceId, sessionId, dateKey, event, mode, value, detail, ts);
+idleDevices.forEach((deviceId, i) => {
+  if (i !== 3) insertEvent(deviceId, "idle-first-" + i, daysAgoKey(3), "home_view", "", null, null, idleBaseTs - 3 * 86400000);
+  insertEvent(deviceId, "idle-journey-" + i, yesterdayKey, "home_view");
+});
+db.prepare("INSERT INTO rankings (date,mode,player_id,clicks,hints,time_seconds,submitted_at) VALUES (?, 'normal', ?, 4, 0, 60, ?)")
+  .run(yesterdayKey, idleDevices[0], idleBaseTs - 1000);
+insertEvent(idleDevices[1], "idle-journey-1", yesterdayKey, "league_board_view");
+insertEvent(idleDevices[2], "idle-journey-2", yesterdayKey, "sg_home_popup_dismissed");
+insertEvent(idleDevices[2], "idle-journey-2", yesterdayKey, "home_exit", "", 2, "hidden");
+insertEvent(idleDevices[3], "idle-journey-3", yesterdayKey, "home_exit", "", 3, "hidden");
+insertEvent(idleDevices[4], "idle-journey-4", yesterdayKey, "home_exit", "", 5, "hidden");
+insertEvent(idleDevices[5], "idle-journey-5", yesterdayKey, "home_exit", "", 20, "graph");
+insertEvent(idleDevices[7], "idle-journey-7", yesterdayKey, "ranking_view", "normal");
+r = await call("GET", "/admin/funnel?deviceId=" + DEV_A + "&days=1&date=" + yesterdayKey);
+check("funnel started-nothing breakdown", r.status === 200 && r.data.startedNothing.total === 8 && r.data.startedNothing.alreadyFinished === 1 && r.data.startedNothing.checkedRankingsLeague === 2 && r.data.startedNothing.dismissedPopup === 1 && r.data.startedNothing.newPlayer === 1 && r.data.startedNothing.returningQuickExit === 1 && r.data.startedNothing.returningStayed === 1 && r.data.startedNothing.noExitRecorded === 1 && r.data.startedNothing.newPlayers === 1 && r.data.startedNothing.returningPlayers === 7 && r.data.startedNothing.exitRecorded === 4 && r.data.startedNothing.quickExits === 3 && r.data.startedNothing.medianHomeSeconds === 4, r);
+for (const [event, detail, value] of [["sg_home_popup_dismissed", null, null], ["league_board_view", null, null], ["home_exit", "play", 4.5], ["home_view", "finished_today", null]]) {
+  r = await call("POST", "/event", { body: { event, deviceId: DEV_A, sessionId: "idle-new-events", detail, value } });
+  check("event " + event, r.status === 200 && r.data.ok === true, r);
+}
+const storedDetails = db.prepare("SELECT event, detail, value FROM events WHERE session_id='idle-new-events' ORDER BY id").all();
+check("event new detail validation", storedDetails.length === 4 && storedDetails[2].detail === "play" && storedDetails[2].value === 4.5 && storedDetails[3].detail === "finished_today", storedDetails);
+
 // Rate limit: 10 plays/min/visitor in-memory. Fresh IP so earlier
 // plays do not count; the 11th within the minute is a 429.
 let lastStatus = 0;

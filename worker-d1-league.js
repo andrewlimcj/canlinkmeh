@@ -563,7 +563,7 @@ async function leagueRate(request,prefix,limit){
 
 
 // --- Funnel analytics ---------------------------------------------------
-const FUNNEL_EVENTS = new Set(["home_view","play_start","first_click","second_click","hint_used","restart","finish","league_join","share_click","tutorial_start","tutorial_finish","flip_unlock","flip_play","league_create","invite_share","ranking_view","emoji_change"]);
+const FUNNEL_EVENTS = new Set(["home_view","play_start","first_click","second_click","hint_used","restart","finish","league_join","share_click","tutorial_start","tutorial_finish","flip_unlock","flip_play","league_create","invite_share","ranking_view","emoji_change","sg_home_popup_dismissed","league_board_view","home_exit"]);
 const FUNNEL_MODES = new Set(["normal","flip","practice","tutorial","daily","past",""]);
 async function isAdminDevice(env, deviceId) {
   if (!isValidDeviceId(deviceId)) return false;
@@ -1232,7 +1232,10 @@ export default {
       const mode = typeof body.mode === "string" && FUNNEL_MODES.has(body.mode) ? body.mode : "";
       const sessionId = typeof body.sessionId === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(body.sessionId) ? body.sessionId : null;
       const value = typeof body.value === "number" && Number.isFinite(body.value) && body.value >= 0 && body.value <= 86400 ? body.value : null;
-      const detail = ["league_join","league_create","emoji_change"].includes(body.event) ? cleanEmoji(body.detail) || null : null;
+      let detail = null;
+      if (["league_join","league_create","emoji_change"].includes(body.event)) detail = cleanEmoji(body.detail) || null;
+      else if (body.event === "home_view" && ["finished_today","not_finished_today"].includes(body.detail)) detail = body.detail;
+      else if (body.event === "home_exit" && ["past","flipPast","graph","bts","historyShare","rank","exp","funnel","league","play","finish","pagehide","hidden"].includes(body.detail)) detail = body.detail;
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
       const rlKey = "event:" + (await sha256Hex(ip)).slice(0,16);
       if (rateLimitExceeded(rlKey, 300, 3600000)) return json({error:"Rate limited"},429);
@@ -1316,6 +1319,77 @@ export default {
           nothing:num(nf.outcome_nothing)
         };
         homeOutcomes.startedSomething=homeOutcomes.total-homeOutcomes.nothing;
+        // Started-nothing breakdown: the same Home journeys with no
+        // play start in any mode, classified once by priority:
+        // already finished today > checked rankings/league (incl.
+        // joining) > dismissed the SG League Home popup > new
+        // player > returning quick exit (<=10s) > returning stayed
+        // (>10s) > no exit recorded. Already-finished is inferred
+        // for historical journeys from a same-day normal ranking
+        // or an earlier same-day normal finish event, and from
+        // 11 Dec also from the finished_today flag on home_view.
+        // Popup/board/exit signals only exist from 11 Dec, so
+        // earlier journeys fall through to new/returning/unknown.
+        const {results:nothingRows}=await env.DB.prepare(
+          "WITH first_home AS (" +
+            "SELECT device_id, MIN(date) AS first_date FROM events WHERE event='home_view' GROUP BY device_id" +
+          "), journeys AS (" +
+            "SELECT COALESCE(e.session_id,'legacy:'||e.device_id||':'||e.date) AS journey, e.device_id AS device_id, " +
+            "MIN(CASE WHEN e.event='home_view' THEN e.date END) AS home_date, " +
+            "MIN(CASE WHEN e.event='home_view' THEN e.ts END) AS home_ts, " +
+            "MAX(e.event='home_view') AS has_home, " +
+            "MAX(e.event='play_start') AS has_any_start, " +
+            "COALESCE(MAX(e.event='home_view' AND e.detail='finished_today'),0) AS flag_finished, " +
+            "MAX(e.event IN ('ranking_view','league_board_view','league_join')) AS checked_league, " +
+            "MAX(e.event='sg_home_popup_dismissed') AS dismissed_popup, " +
+            "MIN(CASE WHEN e.event='home_exit' THEN e.value END) AS home_seconds " +
+            "FROM events e WHERE e.date>=? AND e.date<=? GROUP BY journey, e.device_id" +
+          "), idle AS (" +
+            "SELECT j.*, fh.first_date AS first_date, " +
+            "(j.flag_finished OR EXISTS (SELECT 1 FROM rankings r WHERE r.player_id=j.device_id AND r.date=j.home_date AND r.mode='normal' AND r.submitted_at<=j.home_ts) " +
+            "OR EXISTS (SELECT 1 FROM events f WHERE f.device_id=j.device_id AND f.date=j.home_date AND f.event='finish' AND f.mode='normal' AND f.ts<=j.home_ts)) AS already_finished " +
+            "FROM journeys j LEFT JOIN first_home fh ON fh.device_id=j.device_id " +
+            "WHERE j.has_home AND NOT j.has_any_start" +
+          ") SELECT COUNT(*) AS total, " +
+          "COALESCE(SUM(already_finished),0) AS already_finished, " +
+          "COALESCE(SUM(NOT already_finished AND checked_league),0) AS checked_rankings_league, " +
+          "COALESCE(SUM(NOT already_finished AND NOT checked_league AND dismissed_popup),0) AS dismissed_popup, " +
+          "COALESCE(SUM(NOT already_finished AND NOT checked_league AND NOT dismissed_popup AND first_date=home_date),0) AS new_player, " +
+          "COALESCE(SUM(NOT already_finished AND NOT checked_league AND NOT dismissed_popup AND first_date<home_date AND (home_seconds IS NOT NULL) AND home_seconds<=10),0) AS returning_quick_exit, " +
+          "COALESCE(SUM(NOT already_finished AND NOT checked_league AND NOT dismissed_popup AND first_date<home_date AND home_seconds>10),0) AS returning_stayed, " +
+          "COALESCE(SUM(NOT already_finished AND NOT checked_league AND NOT dismissed_popup AND first_date<home_date AND (home_seconds IS NULL)),0) AS no_exit_recorded, " +
+          "COALESCE(SUM(first_date=home_date),0) AS new_players, " +
+          "COALESCE(SUM(first_date<home_date),0) AS returning_players, " +
+          "COALESCE(SUM(home_seconds IS NOT NULL),0) AS exit_recorded, " +
+          "COALESCE(SUM(home_seconds IS NOT NULL AND home_seconds<=10),0) AS quick_exits " +
+          "FROM idle"
+        ).bind(start,end).all();
+        const nb=(nothingRows&&nothingRows[0])||{};
+        const {results:nothingDurationRows}=await env.DB.prepare(
+          "WITH journeys AS (" +
+            "SELECT COALESCE(session_id,'legacy:'||device_id||':'||date) AS journey, " +
+            "MAX(event='home_view') AS has_home, MAX(event='play_start') AS has_any_start, " +
+            "MIN(CASE WHEN event='home_exit' THEN value END) AS home_seconds " +
+            "FROM events WHERE date>=? AND date<=? GROUP BY journey" +
+          ") SELECT home_seconds FROM journeys WHERE has_home AND NOT has_any_start AND home_seconds IS NOT NULL ORDER BY home_seconds"
+        ).bind(start,end).all();
+        const nothingDurations=(nothingDurationRows||[]).map(r=>Number(r.home_seconds)).filter(Number.isFinite);
+        const medianHomeSeconds=nothingDurations.length?(nothingDurations.length%2?nothingDurations[(nothingDurations.length-1)/2]:(nothingDurations[nothingDurations.length/2-1]+nothingDurations[nothingDurations.length/2])/2):null;
+        const startedNothing={
+          total:num(nb.total),
+          alreadyFinished:num(nb.already_finished),
+          checkedRankingsLeague:num(nb.checked_rankings_league),
+          dismissedPopup:num(nb.dismissed_popup),
+          newPlayer:num(nb.new_player),
+          returningQuickExit:num(nb.returning_quick_exit),
+          returningStayed:num(nb.returning_stayed),
+          noExitRecorded:num(nb.no_exit_recorded),
+          newPlayers:num(nb.new_players),
+          returningPlayers:num(nb.returning_players),
+          exitRecorded:num(nb.exit_recorded),
+          quickExits:num(nb.quick_exits),
+          medianHomeSeconds
+        };
         // Daily trend: same linked Normal Daily definition, grouped
         // by the journey's home-view date.
         const trendStart=addDaysStr(today,-6);
@@ -1483,7 +1557,7 @@ export default {
             d7Percent:d7Due&&cohortNew?d7Returned/cohortNew*100:null
           });
         }
-        return json({start,end,days,today,events,normalFunnel,homeOutcomes,trend,medianFinishSeconds,uniquePlayers,topEmojis,perGame,newPlayerTutorial,hourlyPlays,retentionCohorts});
+        return json({start,end,days,today,events,normalFunnel,homeOutcomes,startedNothing,trend,medianFinishSeconds,uniquePlayers,topEmojis,perGame,newPlayerTutorial,hourlyPlays,retentionCohorts});
       } catch(e) { return json({error:"Funnel unavailable"},503); }
     }
 
