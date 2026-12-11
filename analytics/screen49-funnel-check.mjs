@@ -24,4 +24,7 @@ for (const s of ['canlinkmeh:tutorial-completed:v1','markTutorialCompleted()','i
   if (!html.includes(s)) fail('third view missing: ' + s);
 }
 if (count('markTutorialCompleted(); }') !== 1) fail('tutorial completion must be marked once, in winRace');
+// Replay link only in tutorial-done view; existing players get none.
+if (!html.includes('quiet.hidden = !tutorialDone')) fail('quiet tutorial must show only in tutorial-done view');
+if (html.includes('Replay the tutorial')) fail('existing-player replay link must be removed');
 console.log('Screen 49 funnel checks passed: one home_view site, render emits nothing, journey rules and event inventory preserved.');

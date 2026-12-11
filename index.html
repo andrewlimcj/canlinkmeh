@@ -2802,7 +2802,7 @@
           <div id="historyPager"></div>
           <p class="history-empty" id="historyEmpty">No games yet — your first win will live here. Play today's puzzle and get your streak going; only your first scored attempt each day counts.</p>
         </section>
-        <p class="quiet-tutorial-wrap" id="quietTutorialWrap" hidden><button type="button" class="quiet-tutorial-link" id="quietTutorialBtn">Replay the tutorial</button></p>
+        <p class="quiet-tutorial-wrap" id="quietTutorialWrap" hidden><button type="button" class="quiet-tutorial-link" id="quietTutorialBtn">Tutorial completed ✓ · Replay</button></p>
 
         <p class="home-footer">A fresh puzzle every day. Lowest clicks + hints wins — and every puzzle is checked to make sure a route exists.</p>
         <p class="home-footer support-footer">Free to play, ad-free, made in Singapore ❤️<br />if this made your day a little brighter, feel free to<br /><a class="support-link" href="https://ko-fi.com/canlinkmeh" target="_blank" rel="noopener noreferrer">buy me a kaya toast</a></p>
@@ -4226,20 +4226,16 @@
         if (intro) intro.hidden = existing;
         if (tutorial) tutorial.hidden = existing || tutorialDone;
         if (historyCard) historyCard.hidden = !existing;
-        if (quiet) {
-          quiet.hidden = !(existing || tutorialDone);
-          var quietBtn = $("quietTutorialBtn");
-          if (quietBtn) quietBtn.textContent = tutorialDone ? "Tutorial completed \u2713 \u00b7 Replay" : "Replay the tutorial";
-        }
+        if (quiet) quiet.hidden = !tutorialDone;
         /* Order per view by moving the existing nodes (ids and
            listeners untouched): new = intro, tutorial, daily;
            tutorial-done = status, daily, replay link, compact
            intro, league; existing = status, daily, league,
-           history, replay link. Everything stays above the
+           history (no tutorial replay link). Everything stays above the
            footer; hidden nodes ride along harmlessly. */
         var footer = homeScreen.querySelector(".home-footer");
         var order = existing
-          ? [status, dailyScene, leagueCard, historyCard, quiet, intro, tutorial]
+          ? [status, dailyScene, leagueCard, historyCard, intro, tutorial, quiet]
           : tutorialDone
             ? [status, dailyScene, quiet, intro, leagueCard, tutorial, historyCard]
             : [intro, status, tutorial, dailyScene, leagueCard, historyCard, quiet];

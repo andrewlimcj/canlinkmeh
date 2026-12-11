@@ -4,7 +4,7 @@ Player-facing highlights only. This file powers the What's new popup in the game
 
 ## 11 Dec 2026
 
-- **A calmer Home** — new players get a clearer tutorial-first start, tutorial finishers are pointed straight at today's puzzle, and returning players see today's status at a glance without the big intro.
+- **A calmer Home** — new players get a clearer tutorial-first start, tutorial finishers are pointed straight at today's puzzle, and returning players see today's status at a glance without the big intro or tutorial replay link.
 
 - **Singapore League invite** — if you are not in the Singapore League yet, Home now invites you to join.
 - **League tiebreakers are clearer** — Overall rows now show daily wins, which separate players tied on points.
