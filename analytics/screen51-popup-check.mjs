@@ -6,9 +6,10 @@ const count = (needle) => html.split(needle).length - 1;
 
 // Concise final copy, illustration labels, no puzzle pair in the popup.
 const popup = html.slice(html.indexOf('id="leaguePointsPrompt"'), html.indexOf('</section>', html.indexOf('id="leaguePointsPrompt"')));
-for (const s of ['Earn league points today', 'Play today to earn league points. Skip it and you get', 'Play now', 'Not today', 'POINTS', '0 PTS', 'league-points-trophy']) {
+for (const s of ['Earn league points today', 'Today&rsquo;s puzzle is waiting &mdash; play to earn your league points.', 'Play now', 'Not today', 'POINTS', 'league-points-trophy']) {
   if (!popup.includes(s)) fail('popup missing: ' + s);
 }
+if (/0 PTS|Skip it and you get|skipping today earns 0/.test(popup)) fail('popup must not show the old 0-points copy or illustration pill');
 if (/Science Centre Singapore|Under One Roof/.test(popup)) fail('popup must not show today\'s pair');
 
 // One coordinator decides between the two Home popups; points first.

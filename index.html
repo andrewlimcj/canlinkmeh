@@ -2047,7 +2047,6 @@
       .league-points-pills { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
       .league-points-pill { border-radius: 999px; padding: 4px 11px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
       .league-points-pill.points { background: var(--good-bg); border: 1.5px solid #a9dcbc; color: var(--good-dark); }
-      .league-points-pill.zero { background: #fff; border: 1.5px solid var(--btn-line); color: var(--ink-faint); }
       .league-points-actions { display: flex; flex-direction: column; gap: 10px; }
       .league-points-actions .btn { width: 100%; font-size: 15.5px; font-weight: 700; padding: 13px 16px; min-height: 50px; }
       @media (prefers-reduced-motion: reduce) { .league-points-modal { animation: none; } }
@@ -2904,14 +2903,14 @@
             </div>
             <div class="wn-body">
               <h3 class="wn-title" id="leaguePointsTitle">Earn league points today</h3>
-              <div class="wn-illus league-points-illus" role="img" aria-label="Linking the words earns league points and a trophy; skipping today earns 0 points">
+              <div class="wn-illus league-points-illus" role="img" aria-label="Linking the words earns league points and a trophy">
                 <div class="league-points-route" aria-hidden="true">
                   <span class="league-points-dot black"></span><span class="league-points-dot red"></span><span class="league-points-dot orange"></span><span class="league-points-dot yellow"></span><span class="league-points-dot green"></span>
                   <svg class="league-points-trophy" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8c0 7-4 12-10 12S14 21 14 14z" fill="#f2c94c" stroke="#c99700" stroke-width="2"/><path d="M14 10H8c0 7 3 11 8 12M34 10h6c0 7-3 11-8 12" fill="none" stroke="#c99700" stroke-width="2.5" stroke-linecap="round"/><path d="M24 26v6M16 40h16M19 32h10l2 8H17z" fill="#f2c94c" stroke="#c99700" stroke-width="2" stroke-linejoin="round"/></svg>
                 </div>
-                <div class="league-points-pills" aria-hidden="true"><span class="league-points-pill points">POINTS</span><span class="league-points-pill zero">0 PTS</span></div>
+                <div class="league-points-pills" aria-hidden="true"><span class="league-points-pill points">POINTS</span></div>
               </div>
-              <p class="wn-lede">Play today to earn league points. Skip it and you get <b>0</b>.</p>
+              <p class="wn-lede">Today&rsquo;s puzzle is waiting &mdash; play to earn your league points.</p>
               <div class="league-points-actions">
                 <button type="button" class="btn primary" id="leaguePointsPlay">Play now</button>
                 <button type="button" class="btn" id="leaguePointsNotToday">Not today</button>
