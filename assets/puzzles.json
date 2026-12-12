@@ -7,7 +7,6 @@
     },
     "date": "2026-11-30",
     "end": "Haw Par Villa",
-    "startBlurb": "The frothy pulled tea you order at the kopitiam.",
     "endBlurb": "The colourful theme park in Pasir Panjang full of statues and old Chinese stories.",
     "hintWhys": {
       "Public housing in Singapore": "Queenstown is one of Singapore's oldest HDB estates.",
@@ -22,7 +21,8 @@
       "Queenstown, Singapore",
       "Haw Par Villa"
     ],
-    "start": "Teh tarik"
+    "start": "Teh tarik",
+    "startBlurb": "The frothy pulled tea you order at the kopitiam."
   },
   {
     "canFinishIn": 3,
@@ -32,7 +32,6 @@
     },
     "date": "2026-12-01",
     "end": "Gardens by the Bay",
-    "startBlurb": "The fresh spring roll wrapped in a soft skin.",
     "endBlurb": "The waterfront garden with giant supertrees.",
     "hintWhys": {
       "Popiah": "Popiah is a Teochew spring roll — zoom out to the cuisine.",
@@ -45,7 +44,8 @@
       "Singapore",
       "Gardens by the Bay"
     ],
-    "start": "Popiah"
+    "start": "Popiah",
+    "startBlurb": "The fresh spring roll wrapped in a soft skin."
   },
   {
     "canFinishIn": 4,
@@ -55,13 +55,12 @@
     },
     "date": "2026-12-02",
     "end": "Hill Street, Singapore",
-    "startBlurb": "The spicy coconut noodle soup.",
     "endBlurb": "The major road in the Downtown Core, from Eu Tong Sen Street to Stamford Road.",
     "hintWhys": {
-      "Laksa": "Laksa is a Singapore dish — start wide with Singapore.",
-      "Singapore": "Fort Canning Hill is a historic hill right in the city centre.",
+      "Armenian Church, Singapore": "Hill Street runs right by the Armenian Church.",
       "Fort Canning Hill": "The Armenian Church sits near Fort Canning Hill — an old landmark on the way.",
-      "Armenian Church, Singapore": "Hill Street runs right by the Armenian Church."
+      "Laksa": "Laksa is a Singapore dish — start wide with Singapore.",
+      "Singapore": "Fort Canning Hill is a historic hill right in the city centre."
     },
     "route": [
       "Laksa",
@@ -70,7 +69,8 @@
       "Armenian Church, Singapore",
       "Hill Street, Singapore"
     ],
-    "start": "Laksa"
+    "start": "Laksa",
+    "startBlurb": "The spicy coconut noodle soup."
   },
   {
     "canFinishIn": 4,
@@ -80,12 +80,11 @@
     },
     "date": "2026-12-03",
     "end": "National Registration Identity Card",
-    "startBlurb": "The contagious disease that caused the pandemic — a virus that changed daily life around the world.",
     "endBlurb": "The identity card every Singapore citizen and permanent resident carries — proof of who you are.",
     "hintWhys": {
       "COVID-19": "COVID-19 testing is how the virus was tracked — look for the testing page.",
-      "COVID-19 testing": "The Singapore outbreak page follows from testing — look for the local pandemic page.",
       "COVID-19 pandemic in Singapore": "TraceTogether was the app behind the pandemic response — look for the contact-tracing app.",
+      "COVID-19 testing": "The Singapore outbreak page follows from testing — look for the local pandemic page.",
       "TraceTogether": "TraceTogether links to the national identity card for verification — look for it."
     },
     "route": [
@@ -95,7 +94,8 @@
       "TraceTogether",
       "National Registration Identity Card"
     ],
-    "start": "COVID-19"
+    "start": "COVID-19",
+    "startBlurb": "The contagious disease that caused the pandemic — a virus that changed daily life around the world."
   },
   {
     "canFinishIn": 4,
@@ -105,13 +105,12 @@
     },
     "date": "2026-12-04",
     "end": "NEWater",
-    "startBlurb": "The small neighbourhood provision shop where you buy daily essentials.",
     "endBlurb": "Singapore's recycled drinking water, cleaned and purified from treated wastewater.",
     "hintWhys": {
-      "Mama shop": "A mama shop is a Singapore institution — start wide with Singapore.",
-      "Singapore": "Singapore's water story is part of its economy — look for the economy page.",
+      "Desalination": "The recycled drinking water is made this way — look for the purified water.",
       "Economy of Singapore": "Desalination is part of the water economy — look for the desalination page.",
-      "Desalination": "The recycled drinking water is made this way — look for the purified water."
+      "Mama shop": "A mama shop is a Singapore institution — start wide with Singapore.",
+      "Singapore": "Singapore's water story is part of its economy — look for the economy page."
     },
     "route": [
       "Mama shop",
@@ -120,7 +119,8 @@
       "Desalination",
       "NEWater"
     ],
-    "start": "Mama shop"
+    "start": "Mama shop",
+    "startBlurb": "The small neighbourhood provision shop where you buy daily essentials."
   },
   {
     "canFinishIn": 4,
@@ -130,13 +130,12 @@
     },
     "date": "2026-12-05",
     "end": "Lor mee",
-    "startBlurb": "The futuristic garden of supertrees by the bay.",
     "endBlurb": "The braised pork noodle served in a thick, starchy gravy.",
     "hintWhys": {
-      "Gardens by the Bay": "Gardens by the Bay is one of Singapore's big attractions — start wide with Singapore, the hub page for everything local.",
-      "Singapore": "Singapore's history holds the next step — the 13 May incident is a key date in the story.",
       "13 May incident": "The 13 May incident is tied to the Malaysian Chinese community — that's the way in.",
-      "Malaysian Chinese": "Lor mee is a Malaysian Chinese favourite — look for the noodle dish among the food links."
+      "Gardens by the Bay": "Gardens by the Bay is one of Singapore's big attractions — start wide with Singapore, the hub page for everything local.",
+      "Malaysian Chinese": "Lor mee is a Malaysian Chinese favourite — look for the noodle dish among the food links.",
+      "Singapore": "Singapore's history holds the next step — the 13 May incident is a key date in the story."
     },
     "route": [
       "Gardens by the Bay",
@@ -145,7 +144,8 @@
       "Malaysian Chinese",
       "Lor mee"
     ],
-    "start": "Gardens by the Bay"
+    "start": "Gardens by the Bay",
+    "startBlurb": "The futuristic garden of supertrees by the bay."
   },
   {
     "canFinishIn": 4,
@@ -155,13 +155,12 @@
     },
     "date": "2026-12-06",
     "end": "Karung guni",
-    "startBlurb": "The fear of losing out that has you queuing before the doors open.",
     "endBlurb": "The rag-and-bone man who buys your old newspapers and unwanted things.",
     "hintWhys": {
+      "Homerun (film)": "The karung guni man features in Homerun — look for the rag-and-bone man.",
       "Kiasu": "Kiasu is a Singlish word Mediacorp helped make famous — start with the broadcaster.",
       "Mediacorp": "Raintree Pictures was Mediacorp's film arm — look for the film company.",
-      "Raintree Pictures": "Homerun was a Raintree Pictures film — look for the film.",
-      "Homerun (film)": "The karung guni man features in Homerun — look for the rag-and-bone man."
+      "Raintree Pictures": "Homerun was a Raintree Pictures film — look for the film."
     },
     "route": [
       "Kiasu",
@@ -170,23 +169,23 @@
       "Homerun (film)",
       "Karung guni"
     ],
-    "start": "Kiasu"
+    "start": "Kiasu",
+    "startBlurb": "The fear of losing out that has you queuing before the doors open."
   },
   {
     "canFinishIn": 4,
     "clues": {
-      "start": "The project helping ex-offenders rebuild their lives and find a second chance.",
-      "end": "The Singapore fashion label famous for its shoes and handbags."
+      "end": "The Singapore fashion label famous for its shoes and handbags.",
+      "start": "The project helping ex-offenders rebuild their lives and find a second chance."
     },
     "date": "2026-12-07",
     "end": "Charles & Keith",
-    "startBlurb": "The project helping ex-offenders rebuild their lives and find a second chance.",
     "endBlurb": "The Singapore fashion label famous for its shoes and handbags.",
     "hintWhys": {
-      "Yellow Ribbon Project": "Singapore Prison Service runs the Yellow Ribbon Project — look for the prison service.",
+      "Designer label": "Charles & Keith is a designer label — look for the brand.",
       "Singapore Prison Service": "The United States is linked from Singapore Prison Service — look for it.",
       "United States": "Designer label is linked from the United States — look for it.",
-      "Designer label": "Charles & Keith is a designer label — look for the brand."
+      "Yellow Ribbon Project": "Singapore Prison Service runs the Yellow Ribbon Project — look for the prison service."
     },
     "route": [
       "Yellow Ribbon Project",
@@ -195,7 +194,8 @@
       "Designer label",
       "Charles & Keith"
     ],
-    "start": "Yellow Ribbon Project"
+    "start": "Yellow Ribbon Project",
+    "startBlurb": "The project helping ex-offenders rebuild their lives and find a second chance."
   },
   {
     "canFinishIn": 5,
@@ -205,14 +205,13 @@
     },
     "date": "2026-12-08",
     "end": "Crystal Jade",
-    "startBlurb": "The former crocodile farm that was once a family attraction in Singapore.",
     "endBlurb": "The Singapore-based Chinese restaurant brand known for its Cantonese dishes and dim sum.",
     "hintWhys": {
-      "Singapore Crocodile Farm": "Its story reaches back to the war years — look for the broader history ground.",
-      "World War II": "The war reached this island directly — look for the local chapter of that story.",
-      "Fall of Singapore": "The fighting centred on the island's high ground and western approaches — head for that part of the island.",
       "Bukit Timah": "Nearby neighbourhoods are linked from here — a lively village centre is close by.",
-      "Holland Village, Singapore": "This neighbourhood is known for its dining and nightlife — look among the names gathered here."
+      "Fall of Singapore": "The fighting centred on the island's high ground and western approaches — head for that part of the island.",
+      "Holland Village, Singapore": "This neighbourhood is known for its dining and nightlife — look among the names gathered here.",
+      "Singapore Crocodile Farm": "Its story reaches back to the war years — look for the broader history ground.",
+      "World War II": "The war reached this island directly — look for the local chapter of that story."
     },
     "route": [
       "Singapore Crocodile Farm",
@@ -222,22 +221,22 @@
       "Holland Village, Singapore",
       "Crystal Jade"
     ],
-    "start": "Singapore Crocodile Farm"
+    "start": "Singapore Crocodile Farm",
+    "startBlurb": "The former crocodile farm that was once a family attraction in Singapore."
   },
   {
     "canFinishIn": 3,
     "clues": {
-      "start": "The large heartland town in the north named after a bridge.",
-      "end": "The museum in Kampong Glam celebrating Malay culture and heritage."
+      "end": "The museum in Kampong Glam celebrating Malay culture and heritage.",
+      "start": "The large heartland town in the north named after a bridge."
     },
     "date": "2026-12-09",
     "end": "Malay Heritage Centre",
-    "startBlurb": "The large heartland town in the north named after a bridge.",
     "endBlurb": "The museum in Kampong Glam celebrating Malay culture and heritage.",
     "hintWhys": {
       "Ang Mo Kio": "This town sits in a wider region of the island — zoom out to that ground.",
-      "North-East Region, Singapore": "Heritage bodies are linked from this region's ground — look for the board that runs museums.",
-      "National Heritage Board (Singapore)": "This board runs museums around the island — look among the cultural centres it oversees."
+      "National Heritage Board (Singapore)": "This board runs museums around the island — look among the cultural centres it oversees.",
+      "North-East Region, Singapore": "Heritage bodies are linked from this region's ground — look for the board that runs museums."
     },
     "route": [
       "Ang Mo Kio",
@@ -245,23 +244,23 @@
       "National Heritage Board (Singapore)",
       "Malay Heritage Centre"
     ],
-    "start": "Ang Mo Kio"
+    "start": "Ang Mo Kio",
+    "startBlurb": "The large heartland town in the north named after a bridge."
   },
   {
     "canFinishIn": 4,
     "clues": {
-      "start": "The Singapore snack chain famous for its curry puffs.",
-      "end": "The Hainanese coffee shop chain that began on Killiney Road."
+      "end": "The Hainanese coffee shop chain that began on Killiney Road.",
+      "start": "The Singapore snack chain famous for its curry puffs."
     },
     "date": "2026-12-10",
     "end": "Killiney Kopitiam",
-    "startBlurb": "The Singapore snack chain famous for its curry puffs.",
     "endBlurb": "The Hainanese coffee shop chain that began on Killiney Road.",
     "hintWhys": {
-      "Old Chang Kee": "Its snacks lead into wider food ground — look for another fried cake.",
-      "Turnip cake": "This dish belongs to a much bigger cuisine — zoom out to that.",
       "Chinese cuisine": "Breakfast spreads are part of this food world — look for the toast with coconut jam.",
-      "Kaya toast": "Coffee shops serving this are gathered here — look among the named chains."
+      "Kaya toast": "Coffee shops serving this are gathered here — look among the named chains.",
+      "Old Chang Kee": "Its snacks lead into wider food ground — look for another fried cake.",
+      "Turnip cake": "This dish belongs to a much bigger cuisine — zoom out to that."
     },
     "route": [
       "Old Chang Kee",
@@ -270,23 +269,23 @@
       "Kaya toast",
       "Killiney Kopitiam"
     ],
-    "start": "Old Chang Kee"
+    "start": "Old Chang Kee",
+    "startBlurb": "The Singapore snack chain famous for its curry puffs."
   },
   {
     "canFinishIn": 4,
     "clues": {
-      "start": "The hands-on science museum in Jurong East.",
-      "end": "The classic local sitcom about the Tan family in a Bishan HDB flat."
+      "end": "The classic local sitcom about the Tan family in a Bishan HDB flat.",
+      "start": "The hands-on science museum in Jurong East."
     },
     "date": "2026-12-11",
     "end": "Under One Roof (Singaporean TV series)",
-    "startBlurb": "The hands-on science museum in Jurong East.",
     "endBlurb": "The classic local sitcom about the Tan family in a Bishan HDB flat.",
     "hintWhys": {
-      "Science Centre Singapore": "Admission prices lead into money ground — look for the local currency.",
-      "Singapore dollar": "Notes and coins carry words in several tongues — zoom out to the island’s languages.",
       "Languages of Singapore": "Local television comedy grew from this multilingual ground — look for the contractor sitcom.",
-      "Phua Chu Kang Pte Ltd": "An earlier local family sitcom sits in this television world — look among the classic household comedies."
+      "Phua Chu Kang Pte Ltd": "An earlier local family sitcom sits in this television world — look among the classic household comedies.",
+      "Science Centre Singapore": "Admission prices lead into money ground — look for the local currency.",
+      "Singapore dollar": "Notes and coins carry words in several tongues — zoom out to the island’s languages."
     },
     "route": [
       "Science Centre Singapore",
@@ -295,23 +294,23 @@
       "Phua Chu Kang Pte Ltd",
       "Under One Roof (Singaporean TV series)"
     ],
-    "start": "Science Centre Singapore"
+    "start": "Science Centre Singapore",
+    "startBlurb": "The hands-on science museum in Jurong East."
   },
   {
     "canFinishIn": 4,
     "clues": {
-      "start": "The wavy pedestrian bridge linking Mount Faber and Telok Blangah Hill.",
-      "end": "The water theme park in Pasir Ris with slides and a wave pool."
+      "end": "The water theme park in Pasir Ris with slides and a wave pool.",
+      "start": "The wavy pedestrian bridge linking Mount Faber and Telok Blangah Hill."
     },
     "date": "2026-12-12",
     "end": "Wild Wild Wet",
-    "startBlurb": "The wavy pedestrian bridge linking Mount Faber and Telok Blangah Hill.",
     "endBlurb": "The water theme park in Pasir Ris with slides and a wave pool.",
     "hintWhys": {
       "Henderson Waves": "This bridge lands on a well-known hill — head for that high ground.",
+      "Marine Life Park": "Water attractions sit side by side here — look for the theme park.",
       "Mount Faber": "Visitors flock to this hill — zoom out to the visitor economy.",
-      "Tourism in Singapore": "Attractions are gathered on this ground — look for a big animal attraction.",
-      "Marine Life Park": "Water attractions sit side by side here — look for the theme park."
+      "Tourism in Singapore": "Attractions are gathered on this ground — look for a big animal attraction."
     },
     "route": [
       "Henderson Waves",
@@ -320,29 +319,32 @@
       "Marine Life Park",
       "Wild Wild Wet"
     ],
-    "start": "Henderson Waves"
+    "start": "Henderson Waves",
+    "startBlurb": "The wavy pedestrian bridge linking Mount Faber and Telok Blangah Hill."
   },
   {
-    "canFinishIn": 3,
+    "canFinishIn": 4,
     "clues": {
-      "start": "The east-side neighbourhood known for Peranakan heritage and laksa.",
-      "end": "The Singapore singer known for 'Home', the National Day song."
+      "end": "The Jack Neo comedy film about recruits going through National Service.",
+      "start": "The Singapore Airlines rewards programme where you collect miles for flights."
     },
     "date": "2026-12-13",
-    "end": "Kit Chan",
-    "startBlurb": "The east-side neighbourhood known for Peranakan heritage and laksa.",
-    "endBlurb": "The Singapore singer known for 'Home', the National Day song.",
+    "end": "Ah Boys to Men",
+    "endBlurb": "The Jack Neo comedy film about recruits going through National Service.",
     "hintWhys": {
-      "Katong": "This neighbourhood's heritage community leads onward — look for that community.",
-      "Peranakan Chinese": "A famous musician comes from this community — look for the singer-songwriter.",
-      "Dick Lee": "He wrote songs for other local singers — look among the names he worked with."
+      "Jack Neo": "His best-known recent films follow young recruits — look among his military comedies.",
+      "KrisFlyer": "Miles are spent and earned in money terms — look for the local currency ground.",
+      "Languages of Singapore": "Local film comedy grew from this multilingual ground — look for the filmmaker behind the heartland comedies.",
+      "Singapore dollar": "Notes and coins carry words in several tongues — zoom out to the island's languages."
     },
     "route": [
-      "Katong",
-      "Peranakan Chinese",
-      "Dick Lee",
-      "Kit Chan"
+      "KrisFlyer",
+      "Singapore dollar",
+      "Languages of Singapore",
+      "Jack Neo",
+      "Ah Boys to Men"
     ],
-    "start": "Katong"
+    "start": "KrisFlyer",
+    "startBlurb": "The Singapore Airlines rewards programme where you collect miles for flights."
   }
 ]
