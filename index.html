@@ -159,21 +159,39 @@
       .card-tag .icon { width: 17px; height: 17px; vertical-align: 0; }
       /* Daily art (12 Dec 2026): optional themed banner at the top
          of the daily card, one image per day by convention —
-         assets/daily-art-YYYY-MM-DD.js. Hidden until the image
-         actually loads, so days without art keep the plain card
-         with no gap. Decorative only; the words stay below it on
+         assets/daily-art-YYYY-MM-DD.js. Collapsed until the image
+         actually loads, then animated into place, so days
+         without art keep the plain card with no gap. Decorative only; the words stay below it on
          plain white. The Flip face mirrors the same art so the
          visual journey reverses with the words. */
+      /* Collapsed to zero height until the image loads, then the
+         banner eases open (grid-row + margin) while the image
+         fades/slides/settles in — the card content below glides
+         down instead of jumping. Days without art never expand,
+         so the plain card keeps no gap. */
       .daily-art {
-        display: none; margin: -20px -18px 16px;
+        display: grid; grid-template-rows: 0fr;
+        margin: 0 -18px 0;
         border-radius: 20px 20px 0 0; overflow: hidden; background: #f7f2e7;
+        transition: grid-template-rows .65s cubic-bezier(.22,.61,.36,1),
+                    margin .65s cubic-bezier(.22,.61,.36,1);
       }
-      .daily-art.is-loaded { display: block; }
+      .daily-art.is-loaded { grid-template-rows: 1fr; margin: -20px -18px 16px; }
+      .daily-art-inner { overflow: hidden; min-height: 0; }
       .daily-art img {
         display: block; width: 100%; height: auto; aspect-ratio: 3 / 1;
         object-fit: cover; object-position: center;
+        opacity: 0; transform: translateY(12px) scale(1.05);
+        transition: opacity .65s ease, transform .65s cubic-bezier(.22,.61,.36,1);
       }
-      .flip-back .daily-art img { transform: scaleX(-1); }
+      .daily-art.is-loaded img { opacity: 1; transform: none; }
+      .flip-back .daily-art img { transform: translateY(12px) scale(1.05) scaleX(-1); }
+      .flip-back .daily-art.is-loaded img { transform: scaleX(-1); }
+      @media (prefers-reduced-motion: reduce) {
+        .daily-art, .daily-art img { transition: none; }
+        .daily-art img { transform: none; }
+        .flip-back .daily-art img { transform: scaleX(-1); }
+      }
       /* Stacked start / finish layout on the home cards: START AT
          label, start word, FINISH AT label, finish word — each on
          its own line, the finish word plain bold green text with
@@ -2801,7 +2819,7 @@
 
         <div class="flip-scene" id="dailyFlipScene"><div class="flip-inner" id="dailyFlipInner">
         <div class="card flip-face flip-front" id="dailyCard">
-          <div class="daily-art" id="dailyArt" aria-hidden="true"><img id="dailyArtImg" alt="" width="1170" height="390" decoding="async" /></div>
+          <div class="daily-art" id="dailyArt" aria-hidden="true"><div class="daily-art-inner"><img id="dailyArtImg" alt="" width="1170" height="390" decoding="async" /></div></div>
           <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyDate"></span><button class="flip-btn" id="dailyFlipBtn" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</button></p>
           <p class="pair"><span class="pair-start-lab">Start at</span><span class="from" id="dailyStartWord">Teh tarik</span><span class="pair-finish-lab">Finish at</span><span class="to finish-word-card" id="dailyEndWord">Haw Par Villa</span></p>
           <p class="blurb" id="dailyBlurb">The frothy pulled tea you order at the kopitiam. The colourful theme park in Pasir Panjang full of statues and old Chinese stories. On the surface they have nothing in common — your mission is to prove otherwise, one link at a time. The target word always appears in&nbsp;<strong>bold green</strong>, so it's easy to spot.</p>
@@ -2811,7 +2829,7 @@
           <button class="btn block btn-past" id="pastPuzzlesBtn" type="button" hidden>Past puzzles <span class="past-count" id="pastCount" aria-hidden="true"></span><span class="past-chev" aria-hidden="true">&rsaquo;</span></button>
         </div>
         <div class="card flip-face flip-back" id="dailyFlipCard" aria-hidden="true">
-          <div class="daily-art" id="dailyFlipArt" aria-hidden="true"><img id="dailyFlipArtImg" alt="" width="1170" height="390" decoding="async" /></div>
+          <div class="daily-art" id="dailyFlipArt" aria-hidden="true"><div class="daily-art-inner"><img id="dailyFlipArtImg" alt="" width="1170" height="390" decoding="async" /></div></div>
           <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyFlipDate"></span><button class="flip-btn" id="dailyFlipBackBtn" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</button></p>
           <p class="pair"><span class="pair-start-lab">Start at</span><span class="from" id="dailyFlipStartWord"></span><span class="pair-finish-lab">Finish at</span><span class="to finish-word-card" id="dailyFlipEndWord"></span></p>
           <p class="blurb" id="dailyFlipBlurb"></p>
