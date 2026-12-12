@@ -2825,7 +2825,7 @@
 
         <div class="flip-scene" id="dailyFlipScene"><div class="flip-inner" id="dailyFlipInner">
         <div class="card flip-face flip-front" id="dailyCard">
-          <div class="daily-art" id="dailyArt" aria-hidden="true"><div class="daily-art-inner"><span class="daily-art-skel skel-block"></span><img id="dailyArtImg" alt="" width="1170" height="390" decoding="async" /></div></div>
+          <div class="daily-art is-loading" id="dailyArt" aria-hidden="true"><div class="daily-art-inner"><span class="daily-art-skel skel-block"></span><img id="dailyArtImg" alt="" width="1170" height="390" decoding="async" /></div></div>
           <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyDate"></span><button class="flip-btn" id="dailyFlipBtn" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</button></p>
           <p class="pair"><span class="pair-start-lab">Start at</span><span class="from" id="dailyStartWord">Teh tarik</span><span class="pair-finish-lab">Finish at</span><span class="to finish-word-card" id="dailyEndWord">Haw Par Villa</span></p>
           <p class="blurb" id="dailyBlurb">The frothy pulled tea you order at the kopitiam. The colourful theme park in Pasir Panjang full of statues and old Chinese stories. On the surface they have nothing in common — your mission is to prove otherwise, one link at a time. The target word always appears in&nbsp;<strong>bold green</strong>, so it's easy to spot.</p>
@@ -2835,7 +2835,7 @@
           <button class="btn block btn-past" id="pastPuzzlesBtn" type="button" hidden>Past puzzles <span class="past-count" id="pastCount" aria-hidden="true"></span><span class="past-chev" aria-hidden="true">&rsaquo;</span></button>
         </div>
         <div class="card flip-face flip-back" id="dailyFlipCard" aria-hidden="true">
-          <div class="daily-art" id="dailyFlipArt" aria-hidden="true"><div class="daily-art-inner"><span class="daily-art-skel skel-block"></span><img id="dailyFlipArtImg" alt="" width="1170" height="390" decoding="async" /></div></div>
+          <div class="daily-art is-loading" id="dailyFlipArt" aria-hidden="true"><div class="daily-art-inner"><span class="daily-art-skel skel-block"></span><img id="dailyFlipArtImg" alt="" width="1170" height="390" decoding="async" /></div></div>
           <p class="card-tag">Daily puzzle ·&nbsp;<span id="dailyFlipDate"></span><button class="flip-btn" id="dailyFlipBackBtn" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Flip</button></p>
           <p class="pair"><span class="pair-start-lab">Start at</span><span class="from" id="dailyFlipStartWord"></span><span class="pair-finish-lab">Finish at</span><span class="to finish-word-card" id="dailyFlipEndWord"></span></p>
           <p class="blurb" id="dailyFlipBlurb"></p>
@@ -3728,13 +3728,26 @@
          skip the hold entirely. */
       var DAILY_ART_SKEL_MIN_MS = 650;
       function revealDailyArt(wrap, entry) {
+        if (wrap.classList.contains("is-loaded")) return;
+        if (wrap.dataset.revealPending === entry.date) return;
+        wrap.dataset.revealPending = entry.date;
         var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        var wait = reduced ? 0 : Math.max(0, DAILY_ART_SKEL_MIN_MS - (Date.now() - dailyArtLoadingSince));
-        setTimeout(function () {
+        function apply() {
+          delete wrap.dataset.revealPending;
           if (!wrap.isConnected) return;
           wrap.classList.remove("is-loading");
           wrap.classList.add("is-loaded");
-        }, wait);
+        }
+        if (reduced) { apply(); return; }
+        /* Deterministic paint: skeleton is in the initial HTML,
+           and reveal waits out the minimum hold, then a double
+           requestAnimationFrame, so a cached art script/image
+           can never swap it away before it has been painted. */
+        (function check() {
+          var wait = Math.max(0, DAILY_ART_SKEL_MIN_MS - (Date.now() - dailyArtLoadingSince));
+          if (wait > 0) { setTimeout(check, wait); return; }
+          requestAnimationFrame(function () { requestAnimationFrame(apply); });
+        })();
       }
       function setDailyArtLoading(on) {
         ["dailyArt", "dailyFlipArt"].forEach(function (id) {
@@ -3753,8 +3766,10 @@
           var img = document.getElementById(ids[1]);
           if (!wrap || !img) return;
           if (img.dataset.artDate === entry.date && img.complete && img.naturalWidth > 0) {
-            wrap.classList.remove("is-loading");
-            wrap.classList.add("is-loaded");
+            /* Re-apply (e.g. puzzles.json resolving after the
+               embedded puzzle) must not bypass the skeleton
+               hold — reveal through the same gated path. */
+            revealDailyArt(wrap, entry);
             return;
           }
           wrap.classList.remove("is-loaded");
