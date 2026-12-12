@@ -4,6 +4,7 @@ Player-facing highlights only. This file powers the What's new popup in the game
 
 ## 12 Dec 2026
 
+- **Daily art** — today's puzzle card now carries a little themed illustration of the two words. Look out for a new one each day.
 - **League points reminder** — the Home reminder now keeps appearing on each visit until you finish today's puzzle, so you don't miss your league points.
 
 ## 11 Dec 2026

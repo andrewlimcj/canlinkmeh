@@ -57,6 +57,7 @@ Static single-page app. No build step and no framework.
     ├── dist-YYYY-MM-DD.json      # normal-mode distance map per date
     ├── dist-YYYY-MM-DD-flip.json # Flip-mode distance map per date
     ├── dist-tutorial.json        # tutorial distance map
+    ├── daily-art-YYYY-MM-DD.js   # optional themed daily-card banner (WebP data URI), one per day
     ├── did-you-know.json         # article facts, keyed by title (814 entries)
     └── sg-emoji.js               # 70 SG icons as WebP data URIs
 ```
@@ -308,6 +309,15 @@ www.canlinkmeh.fyi    CNAME  andrewlimcj.github.io
 ```
 
 The Worker is deployed separately from Pages. Changing one does not require redeploying the other. Preserve the `DB` D1 binding and secret bindings when deploying the Worker.
+
+## Daily art
+
+The daily card can carry a themed illustration banner across its top, one image per day. It is decoration only — the card layout, words and Play button never change, and days without art simply show the plain card.
+
+- **File convention:** `assets/daily-art-YYYY-MM-DD.js`, dated by the puzzle's own date, assigning a WebP data URI to `window.CANLINKMEH_DAILY_ART["YYYY-MM-DD"]` (text-only storage, like the SG emoji, because the push tooling cannot carry binary files). The game loads that file on demand and shows the banner only if the image loads; no code or manifest change is needed to add a day's art. The Flip face mirrors the same image so the visual journey reverses with the words.
+- **Format:** wide banner, 3:1 (1170×390 works well), WebP, ideally under ~60 KB. The card cover-crops to 3:1 centred, so keep the start subject left, finish subject right, centre calm, and important elements away from the edges. No text in the image — the words sit below it on plain white.
+- **Generating one (Gemini prompt):** "Create a wide, flat vector-style illustration banner for a Singapore daily word puzzle game called CanLinkMeh. Today's pair: START: [start word], FINISH: [finish word]. Show a visual journey from the start word on the left to the finish word on the right, connected by a subtle dotted path with small coloured dots in black, red, orange, yellow and green. [One specific direction line describing the two scenes.] Style: warm cream/beige background (#f7f2e7), clean flat illustration, soft shadows, rounded shapes, Singapore-inspired details, friendly polished mobile-game look, wide 3:1 banner for the top of a mobile card, centre and lower area calm and uncluttered. Avoid text, letters, numbers, logos, watermarks, photorealism, busy backgrounds, dark or neon colours, signage, and anything that reveals a route or solution between the two words."
+- **Workflow:** generate, resize/convert to 1170×390 WebP (quality ~80), base64-encode it into the dated `.js` file as above, push, and verify the live file. First art: 12 Dec 2026, Henderson Waves → Wild Wild Wet.
 
 ## Adding a new puzzle
 
