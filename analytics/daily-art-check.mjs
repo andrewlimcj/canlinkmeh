@@ -9,6 +9,14 @@ for (const id of ['dailyArt', 'dailyArtImg', 'dailyFlipArt', 'dailyFlipArtImg'])
 }
 if (count('class="daily-art"') !== 2) fail('daily art must appear on front and Flip faces');
 if (!html.includes('.flip-back .daily-art img { transform: scaleX(-1); }')) fail('Flip art must mirror');
+if (count('daily-art-skel skel-block') !== 2) fail('both faces must carry the shared league skeleton block');
+if (!html.includes('.skel-bar, .skel-dot, .skel-pill, .skel-block { background: linear-gradient(100deg, var(--surface-2) 35%, #fff8e8 50%, var(--surface-2) 65%); background-size: 220% 100%; animation: league-skel-shimmer 1.35s ease-in-out infinite; }')) fail('league skeleton shimmer style must stay exact');
+if (!html.includes('.daily-art.is-loading, .daily-art.is-loaded { grid-template-rows: 1fr; margin: -20px -18px 16px; }')) fail('daily art area must be reserved while loading');
+if (!html.includes('.daily-art.is-loading .daily-art-skel { opacity: 1; }')) fail('skeleton must show while loading');
+if (!html.includes('.daily-art.is-loaded .daily-art-skel { opacity: 0; }')) fail('skeleton must fade out once art loads');
+if (!html.includes('opacity: 0;\n        transition: opacity .45s ease;')) fail('daily art image must fade in');
+if (html.includes('translateY(12px) scale(1.05)')) fail('old slide/scale entrance must be gone');
+if (!html.includes('.daily-art, .daily-art img, .daily-art-skel { transition: none; }')) fail('daily art must respect reduced motion');
 if (!html.includes('aspect-ratio: 3 / 1')) fail('banner must keep 3:1 crop');
 if (!html.includes('object-fit: cover')) fail('banner must cover-crop');
 
@@ -16,7 +24,8 @@ if (!html.includes('object-fit: cover')) fail('banner must cover-crop');
 const fn = html.slice(html.indexOf('function paintDailyArt(entry)'), html.indexOf('/* Make an entry the live daily'));
 for (const s of ['"assets/daily-art-" + entry.date + ".js"', 'CANLINKMEH_DAILY_ART',
                  'script.onerror', 'img.onload', 'img.onerror',
-                 'classList.remove("is-loaded")', 'classList.add("is-loaded")']) {
+                 'classList.remove("is-loaded")', 'classList.add("is-loaded")',
+                 'setDailyArtLoading(true)', 'setDailyArtLoading(false)']) {
   if (!fn.includes(s)) fail('refreshDailyArt missing: ' + s);
 }
 if (fn.includes('trackEvent')) fail('daily art must not emit funnel events');
@@ -30,4 +39,4 @@ if (!m) fail('daily art data URI missing');
 const art = Buffer.from(m[1], 'base64');
 if (art.subarray(0, 4).toString() !== 'RIFF' || art.subarray(8, 12).toString() !== 'WEBP') fail('daily art is not WebP');
 if (art.length > 120 * 1024) fail('daily art too large: ' + art.length);
-console.log('Daily art checks passed: convention source, load-only display, mirrored Flip, funnel preserved, art ' + Math.round(art.length / 1024) + 'KB.');
+console.log('Daily art checks passed: convention source, load-only display, mirrored Flip, league-skeleton loading, reduced-motion safe, funnel preserved, art ' + Math.round(art.length / 1024) + 'KB.');
