@@ -181,18 +181,28 @@
       .daily-art.is-loading, .daily-art.is-loaded { grid-template-rows: 1fr; margin: -20px -18px 16px; }
       .daily-art-inner { position: relative; overflow: hidden; min-height: 0; }
       .daily-art-skel {
-        position: absolute; inset: 0; opacity: 0;
+        position: absolute; inset: 0; z-index: 2; opacity: 0;
+        /* Stronger contrast than the shared league gradient: on
+           the beige card the league tones (#f1ede0/#fff8e8) were
+           effectively invisible, so the banner looked blank and
+           the art seemed to appear pale with no skeleton. Same
+           shimmer animation/timing, visibly darker base. */
+        background: linear-gradient(100deg, #e3d9bf 35%, #fffdf2 50%, #e3d9bf 65%);
+        background-size: 220% 100%;
         transition: opacity .45s ease;
       }
       .daily-art.is-loading .daily-art-skel { opacity: 1; transition: none; }
       .daily-art.is-loaded .daily-art-skel { opacity: 0; }
       .daily-art img {
-        position: relative;
+        position: relative; z-index: 1;
         display: block; width: 100%; height: auto; aspect-ratio: 3 / 1;
         object-fit: cover; object-position: center;
         opacity: 0;
-        transition: opacity .45s ease;
+        transition: none;
       }
+      /* Art is fully opaque underneath; the opaque skeleton above
+         it fades out to reveal it, so there is no pale crossfade
+         and the art can never show through while loading. */
       .daily-art.is-loaded img { opacity: 1; }
       .flip-back .daily-art img { transform: scaleX(-1); }
       @media (prefers-reduced-motion: reduce) {
