@@ -12,7 +12,9 @@ if (!html.includes('.flip-back .daily-art img { transform: scaleX(-1); }')) fail
 if (count('daily-art-skel skel-block') !== 2) fail('both faces must carry the shared league skeleton block');
 if (!html.includes('.skel-bar, .skel-dot, .skel-pill, .skel-block { background: linear-gradient(100deg, var(--surface-2) 35%, #fff8e8 50%, var(--surface-2) 65%); background-size: 220% 100%; animation: league-skel-shimmer 1.35s ease-in-out infinite; }')) fail('league skeleton shimmer style must stay exact');
 if (!html.includes('.daily-art.is-loading, .daily-art.is-loaded { grid-template-rows: 1fr; margin: -20px -18px 16px; }')) fail('daily art area must be reserved while loading');
-if (!html.includes('.daily-art.is-loading .daily-art-skel { opacity: 1; }')) fail('skeleton must show while loading');
+if (!html.includes('.daily-art.is-loading .daily-art-skel { opacity: 1; transition: none; }')) fail('skeleton must show immediately while loading');
+if (!html.includes('DAILY_ART_SKEL_MIN_MS = 650')) fail('skeleton needs a brief minimum visible time');
+if (!html.includes('revealDailyArt(wrap, entry)')) fail('reveal must go through the min-visible hold');
 if (!html.includes('.daily-art.is-loaded .daily-art-skel { opacity: 0; }')) fail('skeleton must fade out once art loads');
 if (!html.includes('opacity: 0;\n        transition: opacity .45s ease;')) fail('daily art image must fade in');
 if (html.includes('translateY(12px) scale(1.05)')) fail('old slide/scale entrance must be gone');

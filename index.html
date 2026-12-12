@@ -175,8 +175,8 @@
         display: grid; grid-template-rows: 0fr;
         margin: 0 -18px 0;
         border-radius: 20px 20px 0 0; overflow: hidden; background: #f7f2e7;
-        transition: grid-template-rows .45s cubic-bezier(.22,.61,.36,1),
-                    margin .45s cubic-bezier(.22,.61,.36,1);
+        /* No expand transition: like the leagues skeleton, the
+           reserved area appears at full size immediately. */
       }
       .daily-art.is-loading, .daily-art.is-loaded { grid-template-rows: 1fr; margin: -20px -18px 16px; }
       .daily-art-inner { position: relative; overflow: hidden; min-height: 0; }
@@ -184,7 +184,7 @@
         position: absolute; inset: 0; opacity: 0;
         transition: opacity .45s ease;
       }
-      .daily-art.is-loading .daily-art-skel { opacity: 1; }
+      .daily-art.is-loading .daily-art-skel { opacity: 1; transition: none; }
       .daily-art.is-loaded .daily-art-skel { opacity: 0; }
       .daily-art img {
         position: relative;
@@ -3720,6 +3720,22 @@
          untouched. Decorative, so it carries no alt text and
          emits no funnel events. */
       var dailyArtRequestedDate = null;
+      var dailyArtLoadingSince = 0;
+      /* The art file is small and often cached, and its data-URI
+         image can finish before the browser ever paints the
+         skeleton — so hold the shimmer briefly (well under a
+         second) before fading the art in. Reduced-motion users
+         skip the hold entirely. */
+      var DAILY_ART_SKEL_MIN_MS = 650;
+      function revealDailyArt(wrap, entry) {
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var wait = reduced ? 0 : Math.max(0, DAILY_ART_SKEL_MIN_MS - (Date.now() - dailyArtLoadingSince));
+        setTimeout(function () {
+          if (!wrap.isConnected) return;
+          wrap.classList.remove("is-loading");
+          wrap.classList.add("is-loaded");
+        }, wait);
+      }
       function setDailyArtLoading(on) {
         ["dailyArt", "dailyFlipArt"].forEach(function (id) {
           var wrap = document.getElementById(id);
@@ -3729,6 +3745,7 @@
         });
       }
       function paintDailyArt(entry) {
+        if (!dailyArtLoadingSince) dailyArtLoadingSince = Date.now();
         var src = window.CANLINKMEH_DAILY_ART && window.CANLINKMEH_DAILY_ART[entry.date];
         if (!src) { setDailyArtLoading(false); return; }
         [["dailyArt", "dailyArtImg"], ["dailyFlipArt", "dailyFlipArtImg"]].forEach(function (ids) {
@@ -3744,20 +3761,18 @@
           wrap.classList.add("is-loading");
           img.dataset.artDate = entry.date;
           img.onload = function () {
-            if (img.dataset.artDate === entry.date && img.naturalWidth > 0) {
-              wrap.classList.remove("is-loading");
-              wrap.classList.add("is-loaded");
-            }
+            if (img.dataset.artDate === entry.date && img.naturalWidth > 0) revealDailyArt(wrap, entry);
           };
           img.onerror = function () {
             wrap.classList.remove("is-loading");
             wrap.classList.remove("is-loaded");
           };
           img.src = src;
-          if (img.complete && img.naturalWidth > 0) {
-            wrap.classList.remove("is-loading");
-            wrap.classList.add("is-loaded");
-          }
+          /* No synchronous-complete shortcut: a cached data URI
+             reports complete instantly, which used to skip the
+             skeleton before it was ever painted. onload (or the
+             already-loaded check above on re-apply) reveals it. */
+          if (img.complete && img.naturalWidth > 0) revealDailyArt(wrap, entry);
         });
       }
       function refreshDailyArt(entry) {
@@ -3767,6 +3782,7 @@
         }
         if (dailyArtRequestedDate === entry.date) return;
         dailyArtRequestedDate = entry.date;
+        dailyArtLoadingSince = Date.now();
         /* Reserve the banner area with the league skeleton shimmer
            while we check for the day's art file; a missing file
            collapses back to the plain card. */
