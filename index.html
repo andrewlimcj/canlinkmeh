@@ -3900,6 +3900,86 @@
         return puzzlesLoadPromise;
       }
 
+      /* ---------- Stale-page check ----------
+         A tab left open overnight, or restored from browser cache
+         after a puzzle swap, can hold an old embedded puzzle list
+         while rankings/leagues fetch live and look current. Fetch
+         the banked list bypassing cache and compare today's pair
+         with the embedded one. On a mismatch, reload once with a
+         cache-busting query (guarded in sessionStorage by the
+         fresh pair's signature, so it can never loop); if the
+         reloaded page still disagrees — CDN lag — apply the fresh
+         list in place instead. Reloading never touches
+         localStorage, so scores, streak and league state survive.
+         Never interrupts an active game: rechecked on Home. */
+      var staleCheckLastAt = 0;
+      var staleCheckPromise = null;
+      function puzzleSignature(entry) {
+        return entry ? entry.date + "|" + entry.start + "|" + entry.end : "";
+      }
+      function checkStalePuzzle(force) {
+        var now = Date.now();
+        if (staleCheckPromise) return staleCheckPromise;
+        if (!force && now - staleCheckLastAt < 60000) return Promise.resolve(false);
+        staleCheckLastAt = now;
+        staleCheckPromise = fetch("assets/puzzles.json?fresh=" + now, { cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("puzzles.json HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            var raw = Array.isArray(data) ? data : (data && Array.isArray(data.puzzles) ? data.puzzles : []);
+            var list = raw.filter(isValidPuzzleEntry);
+            var picked = selectPuzzleForToday(list, sgTodayKey());
+            if (!picked) return false;
+            var freshSig = puzzleSignature(picked);
+            if (freshSig === puzzleSignature(currentPuzzle)) {
+              try { window.sessionStorage.removeItem("canlinkmeh:stale-reload"); } catch (e) {}
+              return false;
+            }
+            /* Embedded list is newer than the fetched file (banking
+               propagation) — trust the page, don't downgrade. */
+            var embeddedMax = allPuzzles.length ? allPuzzles[allPuzzles.length - 1].date : currentPuzzle.date;
+            var freshMax = list.reduce(function (m, e) { return e.date > m ? e.date : m; }, "");
+            if (freshMax < embeddedMax) return false;
+            /* Don't yank a player out of an active game. */
+            var playEl = document.getElementById("playScreen");
+            if (playEl && !playEl.hidden && state.race && !state.finished) return false;
+            var attempted = null;
+            try { attempted = window.sessionStorage.getItem("canlinkmeh:stale-reload"); } catch (e) {}
+            if (attempted !== freshSig) {
+              try { window.sessionStorage.setItem("canlinkmeh:stale-reload", freshSig); } catch (e) {}
+              var url = new URL(window.location.href);
+              url.searchParams.set("fresh", String(now));
+              window.location.replace(url.toString());
+              return true;
+            }
+            /* Already reloaded once and still stale: correct the
+               puzzle in place from the fresh list, no loop. */
+            allPuzzles = list.slice().sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+            for (var bi = 0; bi < list.length; bi++) {
+              if (list[bi].date < puzzleBankStartKey) puzzleBankStartKey = list[bi].date;
+            }
+            applyPuzzle(picked);
+            if (typeof refreshHomeView === "function") refreshHomeView();
+            if (typeof refreshDailyBest === "function") refreshDailyBest();
+            if (typeof refreshHistory === "function") refreshHistory();
+            if (typeof renderPastPuzzles === "function") renderPastPuzzles();
+            if (typeof renderFlipPastPuzzles === "function") renderFlipPastPuzzles();
+            if (typeof prefetchStartArticles === "function") prefetchStartArticles();
+            return true;
+          })
+          .catch(function () { return false; })
+          .then(function (r) { staleCheckPromise = null; return r; });
+        return staleCheckPromise;
+      }
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") checkStalePuzzle(false);
+      });
+      window.addEventListener("pageshow", function (e) {
+        if (e.persisted) checkStalePuzzle(true);
+      });
+
       /* ---------- State ---------- */
       var state = {
         race: null, currentTitle: null, clicks: 0, path: [],
@@ -7579,6 +7659,7 @@
           if (typeof refreshLeagueHome === "function") refreshLeagueHome();
           if (typeof leagueMaybeRevealHomeCard === "function") leagueMaybeRevealHomeCard();
           if (typeof maybeShowHomeLeaguePopup === "function") maybeShowHomeLeaguePopup();
+          if (typeof checkStalePuzzle === "function") checkStalePuzzle(false);
         }
         playScreen.classList.remove("is-scrolled");
         window.scrollTo(0, 0);
@@ -11698,6 +11779,7 @@
           // Quiet background re-check of today's puzzle. It never
           // disables or delays Play and shows nothing on the page.
           validateDailyPath();
+          checkStalePuzzle(true);
         });
       }
 

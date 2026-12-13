@@ -298,6 +298,8 @@ Feedback: floating bubble, 1–5 stars, message, optional name; rate-limited and
 
 GitHub Pages deploys from `main`. Expect a lag of a few minutes after a push before the live site changes; verify by comparing live MD5 with staging rather than trusting a cached page. Never advise clearing site data for cache issues — scores and league state live in `localStorage`; close/reopen the tab instead.
 
+Stale-page guard (13 Dec 2026): on load, on returning to Home, on tab re-show and on bfcache restore, the game fetches `assets/puzzles.json` with a cache-busting query and `cache: "no-store"`, and compares today's pair with the embedded one. A mismatch (tab left open overnight or restored from cache after a swap) triggers one guarded reload with a `?fresh=` query — the attempt is recorded in `sessionStorage` by pair signature so it cannot loop — and if the reloaded page still disagrees, the fresh list is applied in place. It never interrupts an active game and never touches `localStorage`.
+
 Custom domain DNS (DNS only, no proxy):
 
 ```text
