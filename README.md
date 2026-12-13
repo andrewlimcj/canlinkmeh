@@ -196,6 +196,7 @@ Anonymous official daily finishes only, from 4 December 2026 (earlier days show 
 - Identity is a fixed device ID in `localStorage`; IP is used only for rate limiting / old-version fallback.
 - Today’s rank is live and refetched; past days are frozen.
 - Worker guard: `POST /rank` rejects clicks below that date/mode’s verified minimum (`RANK_MIN_CLICKS` in `worker-d1-league.js` — add each new puzzle’s normal + Flip minima when banking) and times under 2 seconds per click. No route proof, so a plausible at-minimum fake still passes.
+- Reset hack (7 Dec 2026): if today's server rank for a mode is confirmed absent on a successful rank fetch and a finished local attempt for today/mode is at least 5 minutes old, that mode's local official/best/gave-up records and history entry are cleared so the day can be replayed officially (normal and Flip independent; past days, device and league state untouched). This also covers a stale cached page played across a puzzle swap, where today's local attempt names the old pair — deleting the server rank then having the player close/reopen the tab resets them. No URL parameter is involved.
 - Ranking pill sits inside the green result box on the stats line; history rows have their own pills.
 
 ## Leagues

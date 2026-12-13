@@ -6037,9 +6037,13 @@
          mode's confirmed absence only ever touches its own records.
          Safeguards, all required:
          - today only (past days are never touched);
-         - the loaded puzzle really is today's, and the stored
-           attempt's start/target match it (no fallback-puzzle
-           mismatch at boot);
+         - the loaded puzzle really is today's (no fallback-
+           puzzle mismatch at boot). The stored attempt may name
+           a DIFFERENT pair: a tab left open across a puzzle swap
+           (13 Dec 2026: Katong -> Kit Chan played after the swap
+           to KrisFlyer -> Ah Boys to Men) records today against
+           the old pair, and that stale-pair attempt is exactly
+           what must clear once its server rank is deleted;
          - a finished local attempt exists for that mode;
          - the attempt is at least 5 minutes old, so KV list lag
            or an in-flight/retried rank submission right after a
@@ -6072,13 +6076,21 @@
             if (history[i].date === today && (history[i].mode === "flip" ? "flip" : "normal") === mode) { entry = history[i]; break; }
           }
           var officialFinished = !!(official && official.outcome === "finished");
-          var entryFinished = !!(entry && entry.outcome === "finished" && entry.start === race.start && entry.target === race.target);
+          /* A finished history entry for today/mode counts even
+             when its pair differs from today's loaded puzzle —
+             that mismatch means it was played on a stale cached
+             page from before a swap. Its own pair's records are
+             cleared below alongside the current pair's. */
+          var entryFinished = !!(entry && entry.outcome === "finished" && entry.start && entry.target);
           if (!officialFinished && !entryFinished) return false;
+          var entryRace = entryFinished ? { id: "daily", start: entry.start, target: entry.target } : null;
           /* Age from the official record first (best record for a
              legacy attempt), else the history entry's raw savedAt.
              No trustworthy timestamp = no reset. */
           var savedAt = storedRecordSavedAt(officialKeyForRace(race));
+          if (savedAt == null && entryRace) savedAt = storedRecordSavedAt(officialKeyForRace(entryRace));
           if (savedAt == null) savedAt = storedRecordSavedAt(bestKeyForRace(race));
+          if (savedAt == null && entryRace) savedAt = storedRecordSavedAt(bestKeyForRace(entryRace));
           if (savedAt == null && entryFinished) {
             try {
               var rawHist = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || "[]");
@@ -6096,6 +6108,7 @@
              into an official result, and history backfill would
              resurrect the entry, so all three must go. */
           var keys = [officialKeyForRace(race), bestKeyForRace(race), gaveUpKeyForRace(race)];
+          if (entryRace) keys = keys.concat([officialKeyForRace(entryRace), bestKeyForRace(entryRace), gaveUpKeyForRace(entryRace)]);
           for (var k = 0; k < keys.length; k++) {
             if (keys[k]) window.localStorage.removeItem(keys[k]);
           }
