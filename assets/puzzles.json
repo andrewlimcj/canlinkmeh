@@ -425,6 +425,31 @@
  {
   "canFinishIn": 4,
   "clues": {
+   "end": "The bubble-tea chain whose cups queue up in malls across Singapore.",
+   "start": "The colourful annual street parade of floats, dancers and dragon troupes."
+  },
+  "date": "2026-12-17",
+  "end": "Gong Cha",
+  "endBlurb": "The bubble-tea chain whose cups queue up in malls across Singapore.",
+  "hintWhys": {
+   "Chingay parade": "The parade travels beyond its home ground — look for an island city known for street art and food.",
+   "Crazy Rich Asians": "One of its local actresses was once a familiar television face — look for her.",
+   "Fiona Xie": "She has fronted a bubble-tea brand — look for that tea chain.",
+   "Penang": "A famous film set among wealthy families was partly shot in this region — look for that film."
+  },
+  "route": [
+   "Chingay parade",
+   "Penang",
+   "Crazy Rich Asians",
+   "Fiona Xie",
+   "Gong Cha"
+  ],
+  "start": "Chingay parade",
+  "startBlurb": "The colourful annual street parade of floats, dancers and dragon troupes."
+ },
+ {
+  "canFinishIn": 4,
+  "clues": {
    "end": "The queen of Channel 8, one of Singapore's best-known television actresses.",
    "start": "The heritage brand known for traditional Chinese medicine and herbal products."
   },
