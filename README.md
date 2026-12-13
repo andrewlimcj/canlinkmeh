@@ -37,7 +37,7 @@ Static single-page app. No build step and no framework.
 - Logo animation plays once per page load after an 800 ms calm hold, about 2.8 s total, skipped under `prefers-reduced-motion`. Settled wordmark: Can (dark) / Link (blue) / Meh (dark).
 - Favicon: inline SVG blue link icon.
 - Design: warm beige `#f7f2e7`, system fonts, stacked home cards, light-only, no dark mode. Keep the current clean look; polish only, no redesign.
-- Footer: MRTle-style “buy me a kaya toast” link to Ko-fi (https://ko-fi.com/canlinkmeh), live plays lines, “Our journey”, GitHub and LinkedIn icons.
+- Footer: MRTle-style “buy me a kaya toast” link to Ko-fi (https://ko-fi.com/canlinkmeh), live plays lines, “Our journey”, then Instagram (https://instagram.com/canlinkmeh), GitHub and LinkedIn icons.
 - The Wikipedia credit — “All the articles and links in the game come from Wikipedia.” — appears only in How to Play.
 - API-wait states use skeleton shimmer loading; async buttons show busy states; user-facing errors are capitalised with an error icon.
 
