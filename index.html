@@ -3911,18 +3911,41 @@
          reloaded page still disagrees — CDN lag — apply the fresh
          list in place instead. Reloading never touches
          localStorage, so scores, streak and league state survive.
-         Never interrupts an active game: rechecked on Home. */
+         Never interrupts an active game: rechecked on Home, and
+         checked again when Play is tapped (see playDailyRace). */
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
+      var staleCheckAbort = null;
       function puzzleSignature(entry) {
         return entry ? entry.date + "|" + entry.start + "|" + entry.end : "";
       }
-      function checkStalePuzzle(force) {
+      /* Resolves to a status string so the Play buttons can decide
+         whether starting is safe: "match" / "offline" /
+         "embedded-newer" may start the embedded puzzle, while
+         "reloading" / "applied" mean a mismatch was found and the
+         player must tap Play again on the corrected puzzle. */
+      function checkStalePuzzle(force, timeoutMs) {
         var now = Date.now();
-        if (staleCheckPromise) return staleCheckPromise;
-        if (!force && now - staleCheckLastAt < 60000) return Promise.resolve(false);
+        if (staleCheckPromise) {
+          if (!timeoutMs) return staleCheckPromise;
+          return Promise.race([
+            staleCheckPromise,
+            new Promise(function (resolve) {
+              setTimeout(function () {
+                if (staleCheckAbort) { try { staleCheckAbort.abort(); } catch (e) {} }
+                resolve("offline");
+              }, timeoutMs);
+            })
+          ]);
+        }
+        if (!force && now - staleCheckLastAt < 60000) return Promise.resolve("throttled");
         staleCheckLastAt = now;
-        staleCheckPromise = fetch("assets/puzzles.json?fresh=" + now, { cache: "no-store" })
+        var controller = null;
+        try { controller = window.AbortController ? new AbortController() : null; } catch (e) {}
+        staleCheckAbort = controller;
+        var fetchOpts = { cache: "no-store" };
+        if (controller) fetchOpts.signal = controller.signal;
+        staleCheckPromise = fetch("assets/puzzles.json?fresh=" + now, fetchOpts)
           .then(function (res) {
             if (!res.ok) throw new Error("puzzles.json HTTP " + res.status);
             return res.json();
@@ -3931,20 +3954,20 @@
             var raw = Array.isArray(data) ? data : (data && Array.isArray(data.puzzles) ? data.puzzles : []);
             var list = raw.filter(isValidPuzzleEntry);
             var picked = selectPuzzleForToday(list, sgTodayKey());
-            if (!picked) return false;
+            if (!picked) return "offline";
             var freshSig = puzzleSignature(picked);
             if (freshSig === puzzleSignature(currentPuzzle)) {
               try { window.sessionStorage.removeItem("canlinkmeh:stale-reload"); } catch (e) {}
-              return false;
+              return "match";
             }
             /* Embedded list is newer than the fetched file (banking
                propagation) — trust the page, don't downgrade. */
             var embeddedMax = allPuzzles.length ? allPuzzles[allPuzzles.length - 1].date : currentPuzzle.date;
             var freshMax = list.reduce(function (m, e) { return e.date > m ? e.date : m; }, "");
-            if (freshMax < embeddedMax) return false;
+            if (freshMax < embeddedMax) return "embedded-newer";
             /* Don't yank a player out of an active game. */
             var playEl = document.getElementById("playScreen");
-            if (playEl && !playEl.hidden && state.race && !state.finished) return false;
+            if (playEl && !playEl.hidden && state.race && !state.finished) return "active";
             var attempted = null;
             try { attempted = window.sessionStorage.getItem("canlinkmeh:stale-reload"); } catch (e) {}
             if (attempted !== freshSig) {
@@ -3952,7 +3975,7 @@
               var url = new URL(window.location.href);
               url.searchParams.set("fresh", String(now));
               window.location.replace(url.toString());
-              return true;
+              return "reloading";
             }
             /* Already reloaded once and still stale: correct the
                puzzle in place from the fresh list, no loop. */
@@ -3967,11 +3990,24 @@
             if (typeof renderPastPuzzles === "function") renderPastPuzzles();
             if (typeof renderFlipPastPuzzles === "function") renderFlipPastPuzzles();
             if (typeof prefetchStartArticles === "function") prefetchStartArticles();
-            return true;
+            return "applied";
           })
-          .catch(function () { return false; })
-          .then(function (r) { staleCheckPromise = null; return r; });
-        return staleCheckPromise;
+          .catch(function () { return "offline"; })
+          .then(function (r) {
+            if (staleCheckAbort === controller) staleCheckAbort = null;
+            staleCheckPromise = null;
+            return r;
+          });
+        if (!timeoutMs) return staleCheckPromise;
+        return Promise.race([
+          staleCheckPromise,
+          new Promise(function (resolve) {
+            setTimeout(function () {
+              if (controller) { try { controller.abort(); } catch (e) {} }
+              resolve("offline");
+            }, timeoutMs);
+          })
+        ]);
       }
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "visible") checkStalePuzzle(false);
@@ -4056,7 +4092,7 @@
           else bestWrap.hidden = true;
         }
         var play = $("playDailyFlip");
-        if (play) {
+        if (play && play.getAttribute("aria-busy") !== "true") {
           play.disabled = !unlocked;
           play.innerHTML = !unlocked
             ? '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Complete the normal puzzle first'
@@ -4570,7 +4606,7 @@
               gaveWrap.hidden = false;
             }
           }
-          if (playBtn) {
+          if (playBtn && playBtn.getAttribute("aria-busy") !== "true") {
             playBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4" /><path d="M3 4v5h5" /></svg>Practice — won\'t count';
           }
           return;
@@ -4595,7 +4631,7 @@
             gaveWrap.hidden = true;
           }
         }
-        if (playBtn) {
+        if (playBtn && playBtn.getAttribute("aria-busy") !== "true") {
           playBtn.innerHTML = '<svg class="icon fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>Play today\'s puzzle';
         }
       }
@@ -8080,8 +8116,7 @@
         hideLeaguePointsPrompt();
       }
       function playLeaguePointsPrompt() {
-        hideLeaguePointsPrompt();
-        playDailyRace();
+        playDailyRace($("leaguePointsPlay"), hideLeaguePointsPrompt);
       }
       function homeLeaguePopupEligible() {
         var home = $("homeScreen");
@@ -10472,11 +10507,100 @@
         return dailyValidation.promise;
       }
 
-      /* Entry point for today's race: start immediately, always. The
-         pair was validated before it went live; the background re-check
-         above is advisory and must never block or delay play. */
-      function playDailyRace() {
-        startRace(DAILY);
+      /* Entry point for today's race. Before starting, re-check
+         freshness once: a tab left open across a puzzle swap (or
+         midnight) must not consume today's attempt on the wrong
+         pair. On a mismatch the stale check reloads the page — or
+         applies the fresh puzzle in place if a reload was already
+         tried — and this tap deliberately does NOT start a game;
+         the player taps Play again on the corrected puzzle. A
+         match, an offline/failed check, or an embedded list newer
+         than the fetched file all start the embedded puzzle, so
+         play is never blocked by the check itself. Nothing is
+         recorded (no play count, funnel event or attempt) until
+         startRace actually runs. */
+      var dailyPlayCheckPending = false;
+      function dailyPlayButton(source, fallbackId) {
+        if (source && source.currentTarget && source.currentTarget.nodeType === 1) return source.currentTarget;
+        if (source && source.nodeType === 1) return source;
+        return fallbackId ? $(fallbackId) : null;
+      }
+      function setDailyPlayBusy(btn, busy) {
+        if (!btn) return;
+        if (busy) {
+          if (btn.dataset.dailyPlayLabel == null) btn.dataset.dailyPlayLabel = btn.innerHTML;
+          btn.disabled = true;
+          btn.setAttribute("aria-busy", "true");
+          btn.classList.add("btn-busy");
+          btn.textContent = "Checking today's puzzle\u2026";
+        } else {
+          btn.disabled = false;
+          btn.removeAttribute("aria-busy");
+          btn.classList.remove("btn-busy");
+          if (btn.dataset.dailyPlayLabel != null) {
+            btn.innerHTML = btn.dataset.dailyPlayLabel;
+            delete btn.dataset.dailyPlayLabel;
+          }
+        }
+      }
+      function startDailyAfterStaleCheck(mode, btn, onApplied) {
+        if (dailyPlayCheckPending) return;
+        dailyPlayCheckPending = true;
+        setDailyPlayBusy(btn, true);
+        checkStalePuzzle(true, 3000).then(function (status) {
+          dailyPlayCheckPending = false;
+          if (status === "reloading") {
+            /* Page is replacing itself with the fresh puzzle;
+               keep the button busy and start nothing. */
+            return;
+          }
+          setDailyPlayBusy(btn, false);
+          /* Labels may have changed with the corrected puzzle
+             (Play vs Practice, Flip locked vs unlocked). */
+          refreshDailyBest();
+          if (typeof refreshFlipCard === "function") refreshFlipCard();
+          if (status === "applied") {
+            /* Corrected in place: do not auto-start. The player
+               taps Play again, now seeing the right pair. */
+            if (typeof onApplied === "function") onApplied();
+            return;
+          }
+          if (status === "active") return;
+          if (mode === "flip") {
+            var normal = loadOfficial(DAILY);
+            if (flipAvailable() && normal && normal.outcome === "finished") {
+              startRace(dailyFlipRace());
+            }
+            return;
+          }
+          startRace(DAILY);
+        }).catch(function () {
+          /* checkStalePuzzle resolves "offline" on failure, so this
+             is only a last-resort guard: never block play. */
+          dailyPlayCheckPending = false;
+          setDailyPlayBusy(btn, false);
+          if (mode === "flip") {
+            var normal = loadOfficial(DAILY);
+            if (flipAvailable() && normal && normal.outcome === "finished") {
+              startRace(dailyFlipRace());
+            }
+            return;
+          }
+          startRace(DAILY);
+        });
+      }
+      function playDailyRace(source, onApplied) {
+        var btn = dailyPlayButton(source, "playDaily");
+        if (!onApplied && btn && (btn.id === "tutPlayDailyBtn" || btn.id === "leaguePlayToday")) {
+          /* Those buttons sit away from the daily card; after an
+             in-place correction, present the corrected card on
+             Home for the deliberate second tap. */
+          onApplied = function () { goHome(); };
+        }
+        startDailyAfterStaleCheck("normal", btn, onApplied);
+      }
+      function playDailyFlipRace(source) {
+        startDailyAfterStaleCheck("flip", dailyPlayButton(source, "playDailyFlip"), null);
       }
 
       function startRace(race) {
@@ -11799,7 +11923,7 @@
       $("playDaily").addEventListener("click", playDailyRace);
       if ($("dailyFlipBtn")) $("dailyFlipBtn").addEventListener("click", toggleDailyFlip);
       if ($("dailyFlipBackBtn")) $("dailyFlipBackBtn").addEventListener("click", toggleDailyFlip);
-      if ($("playDailyFlip")) $("playDailyFlip").addEventListener("click", function () { var n = loadOfficial(DAILY); if (flipAvailable() && n && n.outcome === "finished") startRace(dailyFlipRace()); });
+      if ($("playDailyFlip")) $("playDailyFlip").addEventListener("click", playDailyFlipRace);
       if ($("dailyFlipRankPill")) $("dailyFlipRankPill").addEventListener("click", function () { openRankBoard(sgTodayKey(), "flip"); });
       $("pastPuzzlesBtn").addEventListener("click", pastOpenViaHash);
       if ($("flipPastPuzzlesBtn")) $("flipPastPuzzlesBtn").addEventListener("click", flipPastOpenViaHash);
