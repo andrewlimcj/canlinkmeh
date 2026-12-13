@@ -346,5 +346,80 @@
     ],
     "start": "KrisFlyer",
     "startBlurb": "The Singapore Airlines rewards programme where you collect miles for flights."
+  },
+  {
+    "canFinishIn": 3,
+    "clues": {
+      "end": "The yellow-booted contractor from the beloved Singapore sitcom.",
+      "start": "The women in red headscarves who helped build Singapore as construction labourers."
+    },
+    "date": "2026-12-14",
+    "end": "Phua Chu Kang",
+    "endBlurb": "The yellow-booted contractor from the beloved Singapore sitcom.",
+    "hintWhys": {
+      "Fiona Xie": "She played in a beloved local comedy — look for that series.",
+      "History of Mediacorp": "Many local stars rose here — look for an actress from a famous comedy.",
+      "Samsui women": "Their story is told on screen too — look for the history of local television."
+    },
+    "route": [
+      "Samsui women",
+      "History of Mediacorp",
+      "Fiona Xie",
+      "Phua Chu Kang Pte Ltd"
+    ],
+    "start": "Samsui women",
+    "startBlurb": "The women in red headscarves who helped build Singapore as construction labourers."
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The iced chocolate malt drink piled high with powder at the kopitiam.",
+      "start": "The Singapore lager with the tiger on its label."
+    },
+    "date": "2026-12-15",
+    "end": "Milo dinosaur",
+    "endBlurb": "The iced chocolate malt drink piled high with powder at the kopitiam.",
+    "hintWhys": {
+      "Heineken Asia Pacific": "Brewing spans the Causeway — look for our northern neighbour.",
+      "Malaysia": "Food travels across the Causeway — look for local cuisine.",
+      "Singaporean cuisine": "Kopitiam drinks belong here — look for the chocolatey favourite.",
+      "Tiger Beer": "Its brewer operates across the region — look for the regional brewing arm."
+    },
+    "route": [
+      "Tiger Beer",
+      "Heineken Asia Pacific",
+      "Malaysia",
+      "Singaporean cuisine",
+      "Milo dinosaur"
+    ],
+    "start": "Tiger Beer",
+    "startBlurb": "The Singapore lager with the tiger on its label."
+  },
+  {
+    "canFinishIn": 5,
+    "clues": {
+      "end": "The lottery draw Singaporeans queue for when the jackpot snowballs.",
+      "start": "The heritage tree pictured on Singapore’s five-dollar note."
+    },
+    "date": "2026-12-16",
+    "end": "Toto",
+    "endBlurb": "The lottery draw Singaporeans queue for when the jackpot snowballs.",
+    "hintWhys": {
+      "Lee Hsien Loong": "State-linked companies sit under his government — look for the betting operator.",
+      "Singapore Botanic Gardens": "Music fills these grounds too — look for a local orchestra.",
+      "Singapore Chinese Orchestra": "Its patrons include national leaders — look for a former prime minister.",
+      "Singapore Pools": "Its best-known draw is the big one — look for that draw.",
+      "Tembusu": "A famous old specimen grows in a beloved garden — look for that garden."
+    },
+    "route": [
+      "Tembusu",
+      "Singapore Botanic Gardens",
+      "Singapore Chinese Orchestra",
+      "Lee Hsien Loong",
+      "Singapore Pools",
+      "Toto (lottery)"
+    ],
+    "start": "Tembusu",
+    "startBlurb": "The heritage tree pictured on Singapore’s five-dollar note."
   }
 ]
