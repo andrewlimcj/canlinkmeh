@@ -732,7 +732,7 @@
       /* Admin funnel (Screen 47) — matches mockup exactly. */
       body.funnel-mode .site-header{display:none;}
       body.funnel-mode .funnel-bubble{display:none !important;}
-      #funnelScreen{margin:-24px -18px -56px;}
+      #funnelScreen{margin:-24px -18px -56px;max-width:100vw;overflow-x:clip;}
       .s47-adminbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1c2430;color:#fff;padding:11px 16px;}
       .s47-adminbar b{font-size:13px;letter-spacing:.06em;}
       .s47-adminpill{display:inline-flex;align-items:center;gap:6px;background:#f0b90b;color:#1c2430;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:900;letter-spacing:.07em;white-space:nowrap;}
@@ -836,12 +836,14 @@
       .s47-hour-detail{margin:10px 0 0;padding:9px 11px;border:1px solid #ecd9a8;border-radius:10px;background:#fff8e6;font-size:13.5px;line-height:1.5;color:var(--ink-soft);}
       .s47-hour-detail b{color:var(--ink);}
       .s47-retention-note{font-size:12.5px;line-height:1.5;color:var(--ink-soft);margin:0 0 12px;}
-      .s47-retention{width:100%;border-collapse:collapse;font-size:13px;}
-      .s47-retention th{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#8a94a3;text-align:right;padding:0 6px 8px;}
+      .s47-retention{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;}
+      .s47-retention th:nth-child(1){width:21%;} .s47-retention th:nth-child(2){width:13%;}
+      .s47-retention th:nth-child(n+3){width:16.5%;}
+      .s47-retention th{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#8a94a3;text-align:right;padding:0 4px 8px;overflow-wrap:anywhere;}
       .s47-retention th:first-child{text-align:left;padding-left:2px;}
-      .s47-retention td{padding:7px 6px;border-top:1px solid #f0ead6;text-align:right;font-weight:700;white-space:nowrap;}
+      .s47-retention td{padding:7px 4px;border-top:1px solid #f0ead6;text-align:right;font-weight:700;white-space:normal;overflow-wrap:anywhere;vertical-align:top;}
       .s47-retention td:first-child{text-align:left;font-weight:800;padding-left:2px;}
-      .s47-retention td small{display:block;font-size:10.5px;font-weight:700;color:#8a94a3;}
+      .s47-retention td small{display:block;font-size:10px;line-height:1.35;font-weight:700;color:#8a94a3;overflow-wrap:anywhere;}
       .s47-retention td.is-due{border-radius:8px;}
       .s47-retention td.is-pending{color:#b9ac8a;font-weight:700;}
       .s47-trendrows{margin-top:10px;border-top:1px solid #f0ead6;}
