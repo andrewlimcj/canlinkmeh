@@ -13809,14 +13809,31 @@ function btsInit(btsData) {
           if (run !== state.runId) return; // a newer run has taken over
           if (!data || !data.dist || typeof data.dist !== "object") return;
           // TARGET GUARD: a dist file is only ever used when its
-          // target is exactly this race's target. A stale file —
-          // e.g. the 2 Dec 2026 file still aimed at the replaced
-          // Fort Canning Park puzzle while the live puzzle ends at
-          // Hill Street, Singapore — is ignored entirely: the race
-          // then behaves exactly as if no dist file existed (the
-          // generic scoring hint with no stored rationale, and the
-          // red-fallback dots), until a matching file ships.
-          if (normTitle(data.target || "") !== normTitle(race.target)) return;
+          // target is this race's target. The display finish may
+          // differ from the canonical article title the BFS was
+          // built from (14 Dec: "Phua Chu Kang" vs the article
+          // "Phua Chu Kang Pte Ltd"; 16 Dec: "Toto" vs "Toto
+          // (lottery)"), so the guard also accepts the race's
+          // targetTitle, the ideal route's final page, and a
+          // distance-0 entry for the display finish. A stale
+          // file — e.g. the 2 Dec 2026 file still aimed at the
+          // replaced Fort Canning Park puzzle while the live
+          // puzzle ends at Hill Street, Singapore — matches none
+          // of these and is ignored entirely: the race then
+          // behaves exactly as if no dist file existed (the
+          // generic scoring hint with no stored rationale, and
+          // the red-fallback dots), until a matching file ships.
+          var distTarget = normTitle(data.target || "");
+          var idealRoute = idealPathTitles();
+          var routeEnd = idealRoute.length ? idealRoute[idealRoute.length - 1] : "";
+          var displayEntry = null;
+          Object.keys(data.dist).forEach(function (title) {
+            if (normTitle(title) === normTitle(race.target)) displayEntry = data.dist[title];
+          });
+          if (distTarget !== normTitle(race.target) &&
+              distTarget !== normTitle(race.targetTitle || "") &&
+              distTarget !== normTitle(routeEnd) &&
+              !(Array.isArray(displayEntry) && displayEntry[0] === 0)) return;
           var map = buildRouteDistMap();
           Object.keys(data.dist).forEach(function (title) {
             var e = data.dist[title];

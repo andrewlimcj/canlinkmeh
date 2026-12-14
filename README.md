@@ -148,12 +148,12 @@ Format:
 
 Per page: `[distance, nextPage, rationale]`, layers 0–6.
 
-- **Dist-target guard:** a loaded map is used only if its `target` exactly matches the current target; otherwise it is ignored. A 404 falls back gracefully.
+- **Dist-target guard:** a loaded map is used only if its `target` matches the current target, its canonical `targetTitle`, the ideal route's final page, or the display finish has a distance-0 entry (display finishes can differ from the canonical article, e.g. Phua Chu Kang vs Phua Chu Kang Pte Ltd, Toto vs Toto (lottery)); otherwise it is ignored. A 404 falls back gracefully.
 - Hint picks the unvisited playable link with the smallest distance, preferring Singapore-related candidates within one extra click (distance 0 always wins). It never suggests a visited page.
 - Rationales are stored in the file (description + tailored directional bridge) and shown as-is. They must never name the target, next step, a route-leaking place, a distance, or a click count.
 - If no unvisited link is in the map, the hint says the player is far off track and suggests Restart.
 - Hints are free but counted. A hint never scrolls the page; only tapping “Show link” scrolls.
-- Distance-1 layers are exhaustive. Very large distance-2 pools may be trimmed to Singapore-prioritised entries to keep files manageable, so some true distance-2 pages can remain off-map.
+- Distance-1 layers are exhaustive (verified playable predecessors via backlinks; transcluded links the backlinks API misses are kept when already mapped). Deeper layers are Singapore-prioritised samples with per-layer quotas (roughly 450/350/250/125/75 for layers 2–6, successor-closed), so some true deeper pages can remain off-map. All banked maps were re-expanded to layers 0–6 on 14 Dec 2026.
 
 ### Dots
 
