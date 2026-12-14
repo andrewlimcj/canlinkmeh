@@ -209,11 +209,11 @@ const RANK_MAX_SUBMITS_PER_IP_PER_HOUR = 5;
 // Dates not listed here have no minimum-clicks guard, so ADD each new
 // puzzle's normal + Flip minima here when it is banked.
 const RANK_MIN_CLICKS = {
-  "2026-11-30": { normal: 4, flip: 4 },
+  "2026-11-30": { normal: 4, flip: 3 },
   "2026-12-01": { normal: 3, flip: 3 },
-  "2026-12-02": { normal: 4, flip: 3 },
+  "2026-12-02": { normal: 3, flip: 3 },
   "2026-12-03": { normal: 4, flip: 3 },
-  "2026-12-04": { normal: 4, flip: 4 },
+  "2026-12-04": { normal: 3, flip: 4 },
   "2026-12-05": { normal: 4, flip: 2 },
   "2026-12-06": { normal: 4, flip: 3 },
   "2026-12-07": { normal: 4, flip: 4 },
