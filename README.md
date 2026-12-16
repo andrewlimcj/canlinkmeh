@@ -336,3 +336,5 @@ The daily card can carry a themed illustration banner across its top, one image 
 ## Credit
 
 All articles and links in the game come from Wikipedia. This credit appears in the game only in How to Play.
+
+- **Namespace redirects / stale code (16 Dec 2026):** a main-namespace link can redirect into a non-article namespace (e.g. "List of Chinese people" → Category:Lists of Chinese people, a dead end reached after 30 hint-following clicks). Landing on a known non-article namespace now bounces back to the previous article and the tap does not count; article titles containing a colon (e.g. "Ah Boys to Men 3: Frogmen") are playable. The same evening a player on a pre-fix tab still could not finish on Toto (lottery) at 8:40pm — the pair-signature stale check cannot see code-only fixes, so `APP_VERSION` in index.html + `assets/app-version.json` must be bumped together on every must-pick-up fix; old tabs then reload once (never mid-game). Tabs opened before this check existed still need one manual close/reopen.

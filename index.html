@@ -3957,6 +3957,10 @@
          localStorage, so scores, streak and league state survive.
          Never interrupts an active game: rechecked on Home, and
          checked again when Play is tapped (see playDailyRace). */
+      /* Bump together with assets/app-version.json on every code
+         fix players must pick up. Old tabs compare and reload once
+         (never mid-game, never touching localStorage). */
+      var APP_VERSION = "2026-12-16-2";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -3989,12 +3993,33 @@
         staleCheckAbort = controller;
         var fetchOpts = { cache: "no-store" };
         if (controller) fetchOpts.signal = controller.signal;
-        staleCheckPromise = fetch("assets/puzzles.json?fresh=" + now, fetchOpts)
-          .then(function (res) {
-            if (!res.ok) throw new Error("puzzles.json HTTP " + res.status);
-            return res.json();
-          })
-          .then(function (data) {
+        staleCheckPromise = Promise.all([
+            fetch("assets/puzzles.json?fresh=" + now, fetchOpts).then(function (res) {
+              if (!res.ok) throw new Error("puzzles.json HTTP " + res.status);
+              return res.json();
+            }),
+            fetch("assets/app-version.json?fresh=" + now, fetchOpts).then(function (res) {
+              return res.ok ? res.json() : null;
+            }).catch(function () { return null; })
+          ])
+          .then(function (both) {
+            var data = both[0];
+            var freshVersion = both[1] && both[1].version;
+            if (freshVersion && freshVersion !== APP_VERSION) {
+              var playElV = document.getElementById("playScreen");
+              if (playElV && !playElV.hidden && state.race && !state.finished) return "active";
+              var attemptedV = null;
+              try { attemptedV = window.sessionStorage.getItem("canlinkmeh:stale-reload"); } catch (e) {}
+              if (attemptedV !== "version|" + freshVersion) {
+                try { window.sessionStorage.setItem("canlinkmeh:stale-reload", "version|" + freshVersion); } catch (e) {}
+                var urlV = new URL(window.location.href);
+                urlV.searchParams.set("fresh", String(now));
+                window.location.replace(urlV.toString());
+                return "reloading";
+              }
+              /* Already reloaded once for this version (CDN lag):
+                 fall through to the puzzle check, no loop. */
+            }
             var raw = Array.isArray(data) ? data : (data && Array.isArray(data.puzzles) ? data.puzzles : []);
             var list = raw.filter(isValidPuzzleEntry);
             var picked = selectPuzzleForToday(list, sgTodayKey());
@@ -7623,6 +7648,17 @@
       var SKIP_CONTAINERS = ".navbox, .infobox, .sidebar, .metadata, .hatnote, .ambox, .tmbox, .ombox, .cmbox, .fmbox, .imbox, .noprint, .mw-empty-elt, .succession-box, .vertical-navbox, figure, .thumb, .reflist, .references, .mw-references-wrap, .toc, #toc, .gallery";
       var SKIP_HEADINGS = /^(references|external links|notes|further reading|bibliography|sources|citations|gallery)$/i;
 
+      /* Wikipedia namespaces that are not articles. A main-namespace
+         redirect can still land in one of these (e.g. "List of
+         Chinese people" redirects to Category:Lists of Chinese
+         people) — such a tap must never strand the player on a
+         dead-end non-article. Article titles containing a colon
+         (e.g. "Ah Boys to Men 3: Frogmen") are NOT namespaces and
+         stay playable. */
+      var NON_ARTICLE_NS = /^(category|file|image|media|template|help|wikipedia|portal|draft|module|mediawiki|special|talk|user|book|timedtext|gadget|gadget definition|topic|education program|centralnotice|massmessage|abuse filter|phabricator):/i;
+      function isNonArticleTitle(t) {
+        return !!t && NON_ARTICLE_NS.test(String(t).trim());
+      }
       function wikiTitleFromHref(href) {
         if (!href) return null;
         var t = null;
@@ -7633,7 +7669,7 @@
         t = t.split("#")[0].split("?")[0];
         if (!t) return null;
         try { t = decodeURIComponent(t); } catch (e) { /* keep raw */ }
-        if (t.indexOf(":") !== -1) return null; // File:, Category:, Template:, Help: …
+        if (isNonArticleTitle(t.replace(/_/g, " "))) return null;
         return t.replace(/_/g, " ");
       }
 
@@ -10453,6 +10489,23 @@
           // The player restarted or gave up while this was loading:
           // the result belongs to a run that no longer exists.
           if (run !== state.runId) return;
+          if (countClick && isNonArticleTitle(parse.title) && state.currentTitle) {
+            /* Redirect into a non-article namespace (Category: etc):
+               that link never counted, so the tap doesn't either.
+               Put the previous article back and say why. */
+            var prevTitle = state.currentTitle;
+            state.loading = false;
+            state.loadFailed = false;
+            setTimerPausedNote(false);
+            setHintReady(true);
+            fetchArticle(prevTitle).then(function (prevParse) {
+              if (run !== state.runId) return;
+              renderArticle(prevParse, extractBody(prevParse.text));
+              renderStats(); renderPath(); startTimer();
+              showHintToast(ICON_BULB + "That link leads outside the articles, so it doesn't count as a click — you're still on <b>" + esc(prevTitle) + "</b>. Try another link.");
+            }).catch(function () { renderError(prevTitle, new Error("could not restore previous article")); });
+            return;
+          }
           state.loading = false;
           state.loadFailed = false;
           setTimerPausedNote(false);
