@@ -148,6 +148,7 @@ Format:
 
 Per page: `[distance, nextPage, rationale]`, layers 0–6.
 
+- **Canonical start/finish titles:** races carry `startTitle`/`targetTitle` from the verified route's endpoints, never resolved from the display words alone — a display word can be a disambiguation page, not a redirect (16 Dec 2026: "Toto" vs the article "Toto (lottery)"), which silently broke win detection and Flip's start page until fixed. Display words are for the card/banner only.
 - **Dist-target guard:** a loaded map is used only if its `target` matches the current target, its canonical `targetTitle`, the ideal route's final page, or the display finish has a distance-0 entry (display finishes can differ from the canonical article, e.g. Phua Chu Kang vs Phua Chu Kang Pte Ltd, Toto vs Toto (lottery)); otherwise it is ignored. A 404 falls back gracefully.
 - Hint picks the unvisited playable link with the smallest distance, preferring Singapore-related candidates within one extra click (distance 0 always wins). It never suggests a visited page.
 - Rationales are stored in the file (description + tailored directional bridge) and shown as-is. They must never name the target, next step, a route-leaking place, a distance, or a click count.

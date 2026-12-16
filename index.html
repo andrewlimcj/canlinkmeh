@@ -3860,7 +3860,15 @@
         if (!isValidPuzzleEntry(entry)) entry = EMBEDDED_FALLBACK_PUZZLE;
         currentPuzzle = entry;
         DAILY = {
-          id: "daily", start: entry.start, target: entry.end, targetTitle: entry.end,
+          id: "daily", start: entry.start, target: entry.end,
+          // Canonical article titles come from the verified route's
+          // endpoints, NOT the display words: a display word may be
+          // a disambiguation page rather than a redirect (16 Dec:
+          // "Toto" vs the article "Toto (lottery)"), so resolving
+          // the display word through redirects never reaches the
+          // finish article and win detection silently fails.
+          startTitle: entry.route[0], targetTitle: entry.route[entry.route.length - 1],
+          route: entry.route.slice(),
           par: entry.canFinishIn, date: entry.date,
           startBlurb: entry.startBlurb || "", endBlurb: entry.endBlurb || ""
         };
@@ -4090,7 +4098,8 @@
       function flipRaceForEntry(entry, id) {
         return {
           id: id, mode: "flip", date: entry.date,
-          start: entry.end, target: entry.start, targetTitle: entry.start,
+          start: entry.end, target: entry.start,
+          startTitle: entry.route[entry.route.length - 1], targetTitle: entry.route[0],
           par: null, route: [], hints: {}, hintWhys: {},
           startBlurb: entry.endBlurb || "", endBlurb: entry.startBlurb || ""
         };
@@ -7369,7 +7378,8 @@
         }
         startRace({
           id: "past", date: entry.date,
-          start: entry.start, target: entry.end, targetTitle: entry.end,
+          start: entry.start, target: entry.end,
+          startTitle: entry.route[0], targetTitle: entry.route[entry.route.length - 1],
           par: entry.canFinishIn, route: entry.route.slice(),
           hints: hints,
           hintWhys: (entry.hintWhys && typeof entry.hintWhys === "object") ? entry.hintWhys : {}
@@ -7537,7 +7547,7 @@
       }
       function prefetchStartArticles() {
         var run = function () {
-          prefetchArticle(DAILY.start);
+          prefetchArticle(DAILY.startTitle || DAILY.start);
           // TUTORIAL is defined later in the script; by the time
           // buildHome() runs it exists, but guard anyway.
           if (typeof TUTORIAL !== "undefined" && TUTORIAL) prefetchArticle(TUTORIAL.start);
@@ -10224,6 +10234,9 @@
         var n = normTitle(t);
         if (n === normTitle(state.race.targetTitle) ||
             n === normTitle(state.race.target)) return true;
+        var route = state.race.route;
+        if (Array.isArray(route) && route.length &&
+            n === normTitle(route[route.length - 1])) return true;
         var aliases = state.race.targetAliases || [];
         for (var ai = 0; ai < aliases.length; ai++) {
           if (n === normTitle(aliases[ai])) return true;
@@ -10742,7 +10755,7 @@
         show("play");
         state.loading = true;
         setTimerPausedNote(true);
-        renderLoading(race.start);
+        renderLoading(race.startTitle || race.start);
         // Resolve the target through redirects first (e.g. Chicken Rice → Hainanese chicken rice),
         // then load the start article. The timer starts only when that
         // article is on screen (see loadArticle), so a slow connection
@@ -10751,10 +10764,10 @@
           if (run !== state.runId) return; // a newer run has taken over
           state.race = Object.assign({}, race, {
             targetTitle: resolved.title,
-            targetAliases: resolved.aliases
+            targetAliases: (resolved.aliases || []).concat([race.targetTitle, race.target])
           });
           state.loading = false;
-          loadArticle(race.start, false);
+          loadArticle(race.startTitle || race.start, false);
         });
       }
 
@@ -13797,7 +13810,10 @@ function btsInit(btsData) {
         for (var i = 0; i < ideal.length - 1; i++) {
           map[normTitle(ideal[i])] = [ideal.length - 1 - i, ideal[i + 1]];
         }
-        if (state.race) map[normTitle(state.race.target)] = [0, null];
+        if (state.race) {
+          map[normTitle(state.race.target)] = [0, null];
+          if (state.race.targetTitle) map[normTitle(state.race.targetTitle)] = [0, null];
+        }
         return map;
       }
       function loadDistancesForRace(race, run) {
@@ -13857,16 +13873,17 @@ function btsInit(btsData) {
           state.hintDistMap = map;
           state.distFileLoaded = true;
           if (isFlipRace(race) && state.race) {
-            var startEntry = data.dist[race.start];
+            var startEntry = data.dist[race.startTitle || race.start];
             if (startEntry && typeof startEntry[0] === "number") state.race.par = startEntry[0];
             // Derive ideal route from next pointers for hint fallback.
-            var route = [race.start], seenRoute = {}, cur = race.start;
+            var route = [race.startTitle || race.start], seenRoute = {}, cur = race.startTitle || race.start;
             seenRoute[normTitle(cur)] = 1;
             while (data.dist[cur] && typeof data.dist[cur][1] === "string" && !seenRoute[normTitle(data.dist[cur][1])]) {
               cur = data.dist[cur][1]; route.push(cur); seenRoute[normTitle(cur)] = 1;
-              if (normTitle(cur) === normTitle(race.target)) break;
+              if (normTitle(cur) === normTitle(race.targetTitle || race.target)) break;
             }
-            if (route.length > 1 && normTitle(route[route.length - 1]) === normTitle(race.target)) {
+            if (route.length > 1 && (normTitle(route[route.length - 1]) === normTitle(race.targetTitle || race.target) ||
+                normTitle(route[route.length - 1]) === normTitle(race.target))) {
               state.race.route = route;
               state.race.hints = {};
               for (var ri = 0; ri < route.length - 1; ri++) state.race.hints[route[ri]] = route[ri + 1];
