@@ -2623,6 +2623,13 @@
       .league-tabs { display: flex; gap: 8px; margin: 0 0 14px; }
       .league-tabs button { flex: 1; border-radius: 999px; border: 1.5px solid var(--btn-line); background: var(--surface); color: var(--ink-soft); font-weight: 800; padding: 9px 12px; }
       .league-tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .league-tab-lock { width: 14px; height: 14px; vertical-align: -2px; margin-left: 5px; }
+      .league-today-locked { text-align: center; padding: 30px 22px 26px; }
+      .league-today-locked-icon { width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; }
+      .league-today-locked-icon svg { width: 26px; height: 26px; }
+      .league-today-locked h3 { margin: 0 0 8px; font-size: 19px; font-weight: 800; line-height: 1.3; }
+      .league-today-locked p { margin: 0 auto; max-width: 34ch; color: var(--ink-soft); font-size: 14.5px; line-height: 1.55; }
+      .league-today-locked p + p { margin-top: 8px; }
       .league-emoji-icon { width: 22px; height: 22px; object-fit: contain; vertical-align: -5px; margin-left: 2px; }
       .league-emoji-picker { margin: 0 0 18px; }
       .league-emoji-picker > .fb-field-label { margin-bottom: 12px; }
@@ -3960,7 +3967,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-18-1";
+      var APP_VERSION = "2026-12-19-1";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -9514,9 +9521,20 @@
         }
         var showTabs = l.status !== "finished";
         if (!showTabs) leagueBoardTab = "overall";
+        /* Today's scores stay locked until this player's official
+           normal-daily attempt is done, so nobody can see the
+           target score before playing. A ranked entry for me also
+           unlocks (covers a cleared local record); Flip or a past
+           practice run does not. */
+        var todayEntriesForLock = (d.today && d.today.entries) || [];
+        var todayLocked = l.status === "active" && !loadOfficial(DAILY) &&
+          !todayEntriesForLock.some(function (r) { return r.isMe; });
+        var todayLockSvg = '<svg class="league-tab-lock" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
         if (showTabs) html += '<div class="league-tabs" role="group" aria-label="League board">' +
           '<button type="button" data-league-tab="overall" aria-pressed="' + (leagueBoardTab === "overall") + '">Overall</button>' +
-          '<button type="button" data-league-tab="today" aria-pressed="' + (leagueBoardTab === "today") + '">Today</button></div>';
+          '<button type="button" data-league-tab="today" aria-pressed="' + (leagueBoardTab === "today") + '"' +
+          (todayLocked ? ' aria-label="Today, scores locked until you complete today&rsquo;s daily puzzle"' : "") +
+          '>Today' + (todayLocked ? todayLockSvg : "") + '</button></div>';
         if (leagueBoardTab === "overall") {
           var overallRows = d.overall || [];
           /* Points-added animation (screen 19): Overall excludes
@@ -9559,6 +9577,17 @@
             html += '<p class="league-board-note" role="note">' +
               '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>' +
               '<span>No scores yet — the league has not started.</span></p>';
+          } else if (todayLocked) {
+            html += '<div class="rank-list-card league-today-locked cc-item" data-cc role="note" aria-label="Today&rsquo;s scores are locked">' +
+              '<div class="league-today-locked-icon" aria-hidden="true">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>' +
+              '<h3>Today&rsquo;s scores are locked</h3>' +
+              '<p>Finish today&rsquo;s daily puzzle to reveal today&rsquo;s ranks, clicks and points.</p>' +
+              '<p>' + (entries.length
+                ? entries.length + (entries.length === 1 ? " member has" : " members have") +
+                  " finished so far — their scores stay hidden until you finish too."
+                : "No one has finished yet. Be the first — the board unlocks once you complete today&rsquo;s puzzle.") +
+              "</p></div>";
           } else if (!entries.length && !notPlayed.length) {
             html += '<p class="league-status">No one has played today&rsquo;s normal puzzle yet.</p>';
           } else {
@@ -9587,7 +9616,7 @@
                 }).join("")
               : "") + "</div>";
           }
-          if (d.today && d.today.provisional && l.status === "active") {
+          if (d.today && d.today.provisional && l.status === "active" && !todayLocked) {
             html += '<p class="league-board-note" role="note">' +
               '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>' +
               '<span>Today is provisional — points freeze at midnight.</span></p>';
