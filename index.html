@@ -3866,7 +3866,8 @@
       // (today only); Flip bonus popup ran 20 Dec and extends to
       // 21 Dec for players who missed it (Andrew, 21 Dec).
       // Sequence today: route compare first, then Flip bonus,
-      // then join league for non-members. No stacking.
+      // then join league for non-members or play-for-points for
+      // league members who have not finished Normal. No stacking.
       var RC_WN_KEY = "canlinkmeh:route-compare-wn-2026-12-21:v1";
       var RC_WN_DATE = "2026-12-21"; // route compare popup: today only
       // Flip seen key keeps its original name so players who saw
@@ -3980,10 +3981,24 @@
         try { return localStorage.getItem(RC_WN_SHOWN_DAY_KEY) === sgTodayKey(); } catch (e) { return false; }
       }
       function rcWhatsNewDay() {
-        // Launch day: route compare popup first, then Flip bonus,
-        // then join popup sequentially for non-members; no
-        // play-league points popup today.
+        // Launch day sequence: route compare popup first, then
+        // Flip bonus, then join popup for non-members or the
+        // play-for-points popup for unfinished league members
+        // (Andrew, 21 Dec: points popup appears after the other
+        // two popups stop, not suppressed all day).
         return sgTodayKey() === RC_WN_DATE;
+      }
+      function wnAllSeen() {
+        // Both What's New popups dismissed/seen. On launch day
+        // join/points wait for this — not merely "not due", so
+        // brand-new players (popups gated until first finish)
+        // also get What's New before join/points.
+        if (sgTodayKey() !== RC_WN_DATE) return true;
+        try {
+          var rcSeen = ROUTE_COMPARE_DISABLED || localStorage.getItem(RC_WN_KEY) === "1";
+          var fbSeen = FLIP_BONUS_DISABLED || localStorage.getItem(FB_WN_KEY) === "1";
+          return rcSeen && fbSeen;
+        } catch (e) { return false; }
       }
       function wnShowOverlay(id, noteId, btnId, preview) {
         var overlay = $(id);
@@ -4412,7 +4427,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-21-3";
+      var APP_VERSION = "2026-12-21-4";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -8967,10 +8982,10 @@
       function maybeShowHomeLeaguePopup(afterWhatsNew) {
         var sgEl = $("sgHomeJoinPrompt"), pointsEl = $("leaguePointsPrompt");
         if (!sgEl || !pointsEl || !sgEl.hidden || !pointsEl.hidden) return;
-        // What's New first today (20 Dec), then join popup
-        // sequentially for non-members after Got it. Members get
-        // no play-league points popup today. No simultaneous
-        // stacking; normal behaviour resumes tomorrow.
+        // What's New first today, then sequentially join popup
+        // for non-members or play-for-points for unfinished
+        // league members, once both What's New popups have been
+        // dismissed/seen. No simultaneous stacking.
         var wnEl = $("rcWhatsNew"), rcWnEl = $("rcCompareWhatsNew");
         if ((wnEl && !wnEl.hidden) || (rcWnEl && !rcWnEl.hidden)) return;
         var wnLaunchDay = (typeof rcWhatsNewDay === "function" && rcWhatsNewDay());
@@ -8979,6 +8994,7 @@
           if (typeof rcMaybeWhatsNew === "function") rcMaybeWhatsNew();
           return;
         }
+        if (wnLaunchDay && typeof wnAllSeen === "function" && !wnAllSeen()) return;
         if (!homeLeaguePopupEligible()) return;
         wireHomeLeaguePopups();
         var token = ++homeLeaguePopupToken;
@@ -8998,13 +9014,14 @@
           if ((wnEl2 && !wnEl2.hidden) || (rcWnEl2 && !rcWnEl2.hidden)) return;
           if (wnLaunchDay && typeof rcWhatsNewDue === "function" &&
               (rcWhatsNewDue() || (typeof fbWhatsNewDue === "function" && fbWhatsNewDue()))) return;
+          if (wnLaunchDay && typeof wnAllSeen === "function" && !wnAllSeen()) return;
           var mine = results[0], sg = results[1];
           if (!mine) return; // membership unconfirmed — stay quiet
           var today = sgTodayKey();
           var activeLeagues = (mine.leagues || []).filter(function (l) { return l.status === "active"; });
           var official = (typeof DAILY !== "undefined" && DAILY && DAILY.date === today) ? loadOfficial(DAILY) : null;
           var finishedToday = funnelFinishedTodayDetail() === "finished_today";
-          if (!wnLaunchDay && activeLeagues.length && DAILY.date === today && !official && !finishedToday) {
+          if ((!wnLaunchDay || wnAllSeen()) && activeLeagues.length && DAILY.date === today && !official && !finishedToday) {
             showLeaguePointsPrompt();
             return;
           }

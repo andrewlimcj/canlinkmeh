@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // What's New popup tests: route compare (21 Dec only) then
-// Flip bonus (20 Dec, extended to 21 Dec), then join league.
+// Flip bonus (20 Dec, extended to 21 Dec), then join league
+// for non-members or play-for-points for unfinished members.
 // Run: node league/test-whats-new.mjs
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -43,7 +44,8 @@ check("flip popup dates 20+21 Dec", html.includes('var FB_WN_DATES = ["2026-12-2
 check("flip seen key unchanged (no repeat)", html.includes('var FB_WN_KEY = "canlinkmeh:route-compare-wn:v1"'));
 check("join+points popup priority guard incl async recheck", html.includes("never stack join/points on it"));
 check("league popup priority guard", html.includes("rcWhatsNewDue() ||") && html.includes("wnLaunchDay"));
-check("sequential WN then join, no points today", html.includes("then Flip bonus") && html.includes("maybeShowHomeLeaguePopup(true)") && html.includes("!wnLaunchDay && activeLeagues.length"));
+check("sequential WN then join/points, points not suppressed all day", html.includes("then Flip bonus") && html.includes("maybeShowHomeLeaguePopup(true)") && html.includes("(!wnLaunchDay || wnAllSeen()) && activeLeagues.length") && !html.includes("!wnLaunchDay && activeLeagues.length"));
+check("join/points gated on wnAllSeen incl async recheck", (html.match(/!wnAllSeen\(\)/g) || []).length >= 2);
 
 // Behaviour: extract and eval the due/shown functions with stubs.
 function extract(name) {
@@ -74,7 +76,7 @@ function makeEnv({ date, seenRc = false, seenFb = false, history = [{ outcome: "
     loadHistory: () => history,
   };
   vm.createContext(ctx);
-  vm.runInContext(extract("wnHasFinished") + "\n" + extract("rcWhatsNewDue") + "\n" + extract("fbWhatsNewDue") + "\n" + extract("rcWhatsNewShownToday") + "\n" + extract("rcWhatsNewDay"), ctx);
+  vm.runInContext(extract("wnHasFinished") + "\n" + extract("rcWhatsNewDue") + "\n" + extract("fbWhatsNewDue") + "\n" + extract("rcWhatsNewShownToday") + "\n" + extract("rcWhatsNewDay") + "\n" + extract("wnAllSeen"), ctx);
   return ctx;
 }
 // Route compare popup: 21 Dec only, once, finished players.
@@ -96,5 +98,12 @@ check("sequence: both due -> route first", (() => { const e = makeEnv({ date: "2
 check("sequence: route seen -> flip next", (() => { const e = makeEnv({ date: "2026-12-21", seenRc: true }); return !e.rcWhatsNewDue() && e.fbWhatsNewDue(); })());
 check("sequence: both seen -> join may follow", (() => { const e = makeEnv({ date: "2026-12-21", seenRc: true, seenFb: true }); return !e.rcWhatsNewDue() && !e.fbWhatsNewDue(); })());
 check("launch day false 22 Dec (league popups resume)", makeEnv({ date: "2026-12-22" }).rcWhatsNewDay() === false);
+// Play-for-points / join gate: only after both What's New seen.
+check("points gate: neither seen -> wait", makeEnv({ date: "2026-12-21" }).wnAllSeen() === false);
+check("points gate: route seen, flip unseen -> wait", makeEnv({ date: "2026-12-21", seenRc: true }).wnAllSeen() === false);
+check("points gate: flip seen yesterday, route unseen -> wait", makeEnv({ date: "2026-12-21", seenFb: true }).wnAllSeen() === false);
+check("points gate: both seen -> member points / non-member join may show", makeEnv({ date: "2026-12-21", seenRc: true, seenFb: true }).wnAllSeen() === true);
+check("points gate: brand-new unseen waits (WN after first finish first)", makeEnv({ date: "2026-12-21", history: [] }).wnAllSeen() === false);
+check("points gate: 22 Dec normal behaviour", makeEnv({ date: "2026-12-22" }).wnAllSeen() === true);
 check("shown-today flag", makeEnv({ date: "2026-12-21", shownDay: "2026-12-21" }).rcWhatsNewShownToday() === true);
 console.log(`\n${passed} passed`);
