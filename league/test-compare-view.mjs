@@ -47,8 +47,12 @@ out = fns.rcOverviewHtml(
   hops(["National Library Board", "New towns of Singapore", "Singapore", "Satay bee hoon"]),
   hops(["National Library Board", "Malay language", "Indonesia", "Satay bee hoon"]), "subzones");
 check("no-shared split after start", out.includes("Split after National Library Board"));
-check("no-shared met at finish", out.includes("Met again at Satay bee hoon") &&
-  out.includes("only meet at the start and finish"));
+check("no-shared met at finish, no verdict text", out.includes("Met again at Satay bee hoon") &&
+  !out.includes("only meet at the start and finish") && !html.includes("rc-verdict") &&
+  !html.includes("did it in fewer clicks"));
+check("smaller compare fonts", html.includes(".rc2-title { font-size: 24px; }") &&
+  html.includes(".rc2-node-name { font-size: 16px;") &&
+  html.includes("min-height: 44px; color: var(--accent); font-size: 14.5px;"));
 
 const same = hops(["A", "B", "C"]);
 out = fns.rcOverviewHtml(same, same, "mate");

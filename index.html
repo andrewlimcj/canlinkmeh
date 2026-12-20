@@ -2228,53 +2228,54 @@
       }
       @media (prefers-reduced-motion: reduce) { .wn-rc-modal { animation: none; } }
       /* Compare view exactly as Andrew's mockup screenshots 21 Dec */
+      .rc2-title { font-size: 24px; }
       .rc2-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 22px 2px 12px; }
-      .rc2-head h3 { margin: 0; font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
-      .rc2-head span { font-size: 14px; color: var(--ink-faint); white-space: nowrap; }
+      .rc2-head h3 { margin: 0; font-family: var(--mono); font-size: 13.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+      .rc2-head span { font-size: 12.5px; color: var(--ink-faint); white-space: nowrap; }
       .rc2-panel { background: #fffdf6; border: 1px solid #e8dfc8; border-radius: 20px; padding: 22px 16px 24px; margin: 0 0 6px; }
       .rc2-center { display: flex; flex-direction: column; align-items: center; }
-      .rc2-pill { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; box-sizing: border-box; background: #fff; border: 1.5px solid #cfe3d2; border-radius: 999px; padding: 10px 20px 10px 16px; font-size: 17px; font-weight: 700; line-height: 1.25; color: var(--ink); text-align: left; overflow-wrap: anywhere; animation: rc-pop .45s cubic-bezier(.34,1.45,.64,1) both; animation-delay: calc(var(--rc-i,0) * 110ms); }
+      .rc2-pill { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; box-sizing: border-box; background: #fff; border: 1.5px solid #cfe3d2; border-radius: 999px; padding: 9px 18px 9px 15px; font-size: 15px; font-weight: 700; line-height: 1.25; color: var(--ink); text-align: left; overflow-wrap: anywhere; animation: rc-pop .45s cubic-bezier(.34,1.45,.64,1) both; animation-delay: calc(var(--rc-i,0) * 110ms); }
       .rc2-dot { flex: none; width: 20px; height: 20px; border-radius: 50%; }
       .rc2-conn { width: 2px; height: 24px; background: #ddd2b8; transform-origin: top; animation: rc2-grow .5s ease both; animation-delay: calc(var(--rc-i,0) * 110ms); }
       @keyframes rc2-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-      .rc2-label { margin: 16px 0 14px; text-align: center; font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); overflow-wrap: anywhere; }
+      .rc2-label { margin: 15px 0 13px; text-align: center; font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); overflow-wrap: anywhere; }
       .rc2-boxes { display: flex; gap: 14px; align-items: stretch; }
       .rc2-box { flex: 1; min-width: 0; border-radius: 18px; padding: 16px 12px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: rc-rise .5s ease both; animation-delay: calc(var(--rc-i,0) * 110ms); }
       .rc2-box.you { background: #e8f1fd; border: 1.5px solid #b9d2f5; }
       .rc2-box.mate { background: #fdf0e2; border: 1.5px solid #f3d3ae; }
-      .rc2-box-label { font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-align: center; overflow-wrap: anywhere; }
+      .rc2-box-label { font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-align: center; overflow-wrap: anywhere; }
       .rc2-box.you .rc2-box-label { color: var(--accent); }
       .rc2-box.mate .rc2-box-label { color: var(--orange-ink); }
-      .rc2-box .rc2-pill { width: 100%; justify-content: flex-start; border-color: #e3d9c2; padding: 12px 14px; font-size: 16px; }
+      .rc2-box .rc2-pill { width: 100%; justify-content: flex-start; border-color: #e3d9c2; padding: 11px 13px; font-size: 14px; }
       .rc2-box .rc2-pill span:last-child { flex: 1; text-align: center; }
-      .rc2-empty { margin: auto 0; font-size: 14px; color: var(--ink-faint); text-align: center; }
-      .rc2-note { margin: 16px 4px 0; text-align: center; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+      .rc2-empty { margin: auto 0; font-size: 12.5px; color: var(--ink-faint); text-align: center; }
+      .rc2-note { margin: 15px 4px 0; text-align: center; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); }
       .rc2-card { background: #fff; border: 1.5px solid #b9d2f5; border-radius: 20px; padding: 20px 18px 8px; margin: 0 0 16px; animation: rc-rise .5s ease both; }
       .rc2-card.mate { border-color: #f0c9a8; }
-      .rc2-card-head { font-family: var(--mono); font-size: 13.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .rc2-card-head { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
       .rc2-card.mate .rc2-card-head { color: var(--orange-ink); }
       .rc2-card-head .league-emoji-icon { width: 20px; height: 20px; }
-      .rc2-card-stats { margin: 5px 0 18px; font-size: 15px; color: var(--ink-soft); }
+      .rc2-card-stats { margin: 5px 0 16px; font-size: 13.5px; color: var(--ink-soft); }
       .rc2-trail { list-style: none; margin: 0; padding: 0; position: relative; }
       .rc2-trail::before { content: ""; position: absolute; left: 11px; top: 12px; bottom: 26px; width: 2px; background: #e7ddc4; }
       .rc2-node { position: relative; padding: 0 0 6px 38px; animation: rc-rise .45s ease both; animation-delay: calc(var(--rc-i,0) * 70ms); }
       .rc2-node .rc2-dot { position: absolute; left: 0; top: 2px; width: 24px; height: 24px; z-index: 1; }
-      .rc2-node-name { font-size: 18px; font-weight: 700; line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
-      .rc2-tag { display: inline-block; vertical-align: 2px; margin-left: 8px; padding: 2px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+      .rc2-node-name { font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
+      .rc2-tag { display: inline-block; vertical-align: 2px; margin-left: 7px; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
       .rc2-tag.same { background: var(--good-bg); border: 1px solid #a9dcbc; color: var(--good-dark); }
       .rc2-tag.only { background: #fdf0e2; border: 1px solid #f3d3ae; color: var(--orange-ink); }
       .rc2-why { margin: 4px 0 14px 38px; }
-      .rc2-why summary { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--accent); font-size: 16.5px; font-weight: 700; cursor: pointer; list-style: none; }
+      .rc2-why summary { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--accent); font-size: 14.5px; font-weight: 700; cursor: pointer; list-style: none; }
       .rc2-why summary::-webkit-details-marker { display: none; }
       .rc2-why summary svg { flex: none; }
-      .rc2-why .rc2-chev { margin-left: auto; color: var(--ink-faint); font-size: 12px; transition: transform .25s ease; }
+      .rc2-why .rc2-chev { margin-left: auto; color: var(--ink-faint); font-size: 11px; transition: transform .25s ease; }
       .rc2-why[open ] .rc2-chev { transform: rotate(180deg); }
       .rc2-why-card { background: #fbf3dd; border-radius: 18px; padding: 18px; margin: 2px 0 6px; animation: rc-rise .35s ease both; }
-      .rc2-why-title { font-size: 17px; font-weight: 800; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
-      .rc2-badge { display: inline-block; margin-top: 8px; padding: 3px 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-      .rc2-quote { background: #fff; border: 1px solid #e8dfc8; border-radius: 16px; padding: 16px 18px; margin-top: 14px; font-size: 16.5px; line-height: 1.55; color: var(--ink); overflow-wrap: anywhere; }
+      .rc2-why-title { font-size: 15px; font-weight: 800; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+      .rc2-badge { display: inline-block; margin-top: 8px; padding: 3px 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+      .rc2-quote { background: #fff; border: 1px solid #e8dfc8; border-radius: 16px; padding: 14px 16px; margin-top: 12px; font-size: 14.5px; line-height: 1.55; color: var(--ink); overflow-wrap: anywhere; }
       .rc2-quote mark { background: #fdeec0; color: var(--ink); padding: 0 2px; border-radius: 3px; }
-      .rc2-source { margin: 14px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); }
+      .rc2-source { margin: 12px 0 0; font-size: 13px; line-height: 1.55; color: var(--ink-soft); }
       .rc2-source a { color: var(--accent); font-weight: 700; }
       @media (prefers-reduced-motion: reduce) {
         .rc2-pill, .rc2-conn, .rc2-box, .rc2-card, .rc2-node, .rc2-why-card { animation: none; }
@@ -2811,7 +2812,6 @@
       .league-today-line2 { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 18px; white-space: nowrap; }
       .league-today-sep { color: var(--ink-faint); font-size: 12px; }
       .league-today-line2 .league-compare-link { padding-left: 0; }
-      .rc-verdict { background: var(--accent-soft); border: 1px solid #c9daf5; border-radius: 14px; padding: 12px 14px; font-size: 14.5px; line-height: 1.55; margin: 0 0 14px; }
       .rc-vs { display: flex; gap: 10px; margin: 0 0 14px; }
       .rc-vs-card { flex: 1; min-width: 0; background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 16px; padding: 14px; }
       .rc-vs-card.you { border-color: var(--accent); }
@@ -4506,7 +4506,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-21-9";
+      var APP_VERSION = "2026-12-21-10";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -10439,9 +10439,6 @@
           html += rc2Pill(you[you.length - suf + m], you.length - suf + m, you.length, i++);
         }
         html += "</div>";
-        if (suf === 1) {
-          html += '<p class="rc2-note">Your routes only meet at the start and finish — no shared hop in between.</p>';
-        }
         return html + "</div>";
       }
       function leagueRenderCompare(entry) {
@@ -10454,23 +10451,6 @@
         if (!youHops || !themHops.length) return;
         var scrollY = window.scrollY || 0;
         var youTitles = rcPathTitles(youHops), themTitles = rcPathTitles(themHops);
-        var sharedMid = youTitles.slice(1, -1).filter(function (t) {
-          return themTitles.some(function (o) { return normTitle(o) === normTitle(t); });
-        });
-        var verdict;
-        if (youTitles.join("|") === themTitles.join("|")) {
-          verdict = "You took exactly the same route";
-        } else if (me.clicks === entry.clicks) {
-          verdict = "Same clicks — " + ((me.timeSeconds || 0) <= (entry.timeSeconds || 0)
-            ? "you were faster" : esc(entry.nickname) + " was faster");
-        } else if ((me.clicks || 0) < entry.clicks) {
-          verdict = "You did it in fewer clicks";
-        } else {
-          verdict = esc(entry.nickname) + " did it in fewer clicks";
-        }
-        verdict += sharedMid.length
-          ? ". Your routes meet at " + esc(sharedMid[0]) + "."
-          : ". Your routes only meet at the start and finish.";
         var meRank = entries.findIndex(function (r) { return r.isMe; }) + 1;
         var themRank = entries.indexOf(entry) + 1;
         function statsLine(r, rank) {
@@ -10479,8 +10459,7 @@
             fmtTime((r.timeSeconds || 0) * 1000) : "") +
             (rank ? " &middot; #" + rank + " today" : "");
         }
-        var html = '<h2 class="past-page-title" style="margin-top:0">You vs ' + esc(entry.nickname) + "</h2>" +
-          '<p class="rc-verdict">' + verdict + "</p>" +
+        var html = '<h2 class="past-page-title rc2-title" style="margin-top:0">You vs ' + esc(entry.nickname) + "</h2>" +
           rcOverviewHtml(youHops, themHops, entry.nickname) +
           '<div class="rc2-head"><h3>Full trails</h3><span>Tap a connection to see why</span></div>' +
           rcTrailCardHtml({
