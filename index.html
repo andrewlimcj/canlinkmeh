@@ -2745,6 +2745,10 @@
       .rc-vs-stats { margin-top: 4px; font-size: 13px; color: var(--ink-soft); }
       .rc-overview { background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 16px; padding: 16px; margin: 0 0 16px; }
       .rc-overview h3, .rc-trail h3 { margin: 0 0 12px; font-size: 16px; font-weight: 800; }
+      .rc-sec { margin: 0 0 10px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-soft); }
+      .rc-sec-gap { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--divider); }
+      .rc-meet-note { margin: 10px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+      .rc-full-head { margin: 4px 2px 12px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-soft); }
       .rc-node { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
       .rc-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
       .rc-dot.finish { background: var(--good); }
@@ -4427,7 +4431,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-21-5";
+      var APP_VERSION = "2026-12-21-6";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -10265,7 +10269,9 @@
         titles.forEach(function (t, i) {
           var isStart = i === 0, isFinish = i === titles.length - 1;
           var marker = "";
-          if (!isStart && !isFinish) {
+          if (isFinish) {
+            marker = '<span class="rc-marker same">Same</span>';
+          } else if (!isStart) {
             var shared = otherTitles.some(function (o) { return normTitle(o) === normTitle(t); });
             marker = shared
               ? '<span class="rc-marker same">Same</span>'
@@ -10279,10 +10285,7 @@
         });
         return html + "</div>";
       }
-      function rcOverviewHtml(youHops, themHops, nick) {
-        var you = rcPathTitles(youHops), them = rcPathTitles(themHops);
-        if (you.length + them.length > 14) return "";
-        // Shared anchors in order: start, shared intermediates, finish.
+      function rcAnchors(you, them) {
         var anchors = [{ you: 0, them: 0 }];
         var lastThem = 0;
         for (var i = 1; i < you.length - 1; i++) {
@@ -10292,26 +10295,71 @@
             }
           }
         }
-        if (anchors.length < 2) return ""; // no shared intermediate
         anchors.push({ you: you.length - 1, them: them.length - 1 });
-        var html = '<div class="rc-overview"><h3>How your routes split and rejoin</h3>';
-        anchors.forEach(function (a, ai) {
-          var isFinish = ai === anchors.length - 1;
-          html += '<div class="rc-node"><span class="rc-dot' + (isFinish ? " finish" : ai ? " shared" : "") +
-            '"></span><span>' + esc(you[a.you]) + "</span></div>";
-          if (isFinish) return;
-          var next = anchors[ai + 1];
-          var youSteps = you.slice(a.you + 1, next.you);
-          var themSteps = them.slice(a.them + 1, next.them);
-          if (!youSteps.length && !themSteps.length) return;
-          html += '<div class="rc-lanes">' +
-            '<div class="rc-lane you"><div class="rc-lane-label">You</div>' +
-            (youSteps.length ? youSteps.map(function (t) { return '<div class="rc-lane-step">' + esc(t) + "</div>"; }).join("") : '<div class="rc-lane-step">Direct</div>') +
-            "</div>" +
-            '<div class="rc-lane them"><div class="rc-lane-label">' + esc(nick) + "</div>" +
-            (themSteps.length ? themSteps.map(function (t) { return '<div class="rc-lane-step">' + esc(t) + "</div>"; }).join("") : '<div class="rc-lane-step">Direct</div>') +
-            "</div></div>";
-        });
+        return anchors;
+      }
+      function rcLanesHtml(youSteps, themSteps, nick) {
+        function lane(cls, label, steps) {
+          return '<div class="rc-lane ' + cls + '"><div class="rc-lane-label">' + esc(label) + "</div>" +
+            (steps.length ? steps.map(function (t) { return '<div class="rc-lane-step">' + esc(t) + "</div>"; }).join("")
+              : '<div class="rc-lane-step">Direct</div>') + "</div>";
+        }
+        return '<div class="rc-lanes">' + lane("you", "You", youSteps) + lane("them", nick, themSteps) + "</div>";
+      }
+      function rcNodeHtml(title, kind) {
+        return '<div class="rc-node"><span class="rc-dot' + (kind ? " " + kind : "") +
+          '"></span><span>' + esc(title) + "</span></div>";
+      }
+      /* Merge view, as mocked: Where you split / Where you met /
+         Full trails. Always rendered — including routes that only
+         meet at the start and finish, and identical routes. */
+      function rcOverviewHtml(youHops, themHops, nick) {
+        var you = rcPathTitles(youHops), them = rcPathTitles(themHops);
+        var anchors = rcAnchors(you, them);
+        var identical = you.length === them.length &&
+          you.every(function (t, i) { return normTitle(t) === normTitle(them[i]); });
+        var html = '<div class="rc-overview">';
+        // Where you split: first segment whose steps differ.
+        html += '<p class="rc-sec">Where you split</p>';
+        if (identical) {
+          html += rcNodeHtml(you[0], "") +
+            '<p class="rc-meet-note">You never split — you took exactly the same route, hop for hop.</p>';
+        } else {
+          var splitDone = false;
+          for (var ai = 0; ai < anchors.length - 1 && !splitDone; ai++) {
+            var a = anchors[ai], next = anchors[ai + 1];
+            var ys = you.slice(a.you + 1, next.you), ts = them.slice(a.them + 1, next.them);
+            var sameSeg = ys.length === ts.length &&
+              ys.every(function (t, i) { return normTitle(t) === normTitle(ts[i]); });
+            if (!sameSeg) {
+              html += rcNodeHtml(you[a.you], ai ? "shared" : "") + rcLanesHtml(ys, ts, nick);
+              splitDone = true;
+            }
+          }
+          if (!splitDone) { // same steps, different lengths only
+            html += rcNodeHtml(you[0], "") + rcLanesHtml(you.slice(1, -1), them.slice(1, -1), nick);
+          }
+        }
+        // Where you met: shared intermediates, or honestly only
+        // the start and finish.
+        html += '<p class="rc-sec rc-sec-gap">Where you met</p>';
+        var shared = anchors.slice(1, -1);
+        if (identical) {
+          html += rcNodeHtml(you[you.length - 1], "finish") +
+            '<p class="rc-meet-note">You were together the whole way to the finish.</p>';
+        } else if (shared.length) {
+          shared.forEach(function (a, i) {
+            var prev = anchors[i]; // anchor before this shared hop
+            html += rcLanesHtml(you.slice(prev.you + 1, a.you), them.slice(prev.them + 1, a.them), nick) +
+              rcNodeHtml(you[a.you], "shared") +
+              '<p class="rc-meet-note">Shared hop — both routes pass through ' + esc(you[a.you]) + ".</p>";
+          });
+          html += '<p class="rc-meet-note">Then on to ' + esc(you[you.length - 1]) + ".</p>";
+        } else {
+          html += rcLanesHtml(you.slice(1, -1), them.slice(1, -1), nick) +
+            rcNodeHtml(you[you.length - 1], "finish") +
+            '<p class="rc-meet-note">Your routes only meet at the start and finish — no shared hop in between.</p>';
+        }
         return html + "</div>";
       }
       function leagueRenderCompare(entry) {
@@ -10351,6 +10399,7 @@
           "</div>" +
           '<p class="rc-verdict">' + verdict + "</p>" +
           rcOverviewHtml(youHops, themHops, entry.nickname) +
+          '<p class="rc-full-head">Full trails</p>' +
           rcTrailHtml("Your route", youHops, themTitles, { cls: "only-you", label: "Only you" }) +
           rcTrailHtml(entry.nickname + "'s route", themHops, youTitles, { cls: "only-them", label: "Only " + entry.nickname });
         leagueShow(html, leagueBoardBack ? leagueBoardBack.label : "Home", null,
