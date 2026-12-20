@@ -27,7 +27,7 @@ check("no route compare in popup illustration", !html.includes("wn-fb-compare"))
 check("steps Normal/Flip/badge", html.includes("Play the Normal daily") && html.includes("Finish Flip to earn the badge"));
 check("hints allowed, practice excluded", html.includes("Hints are allowed. Practice and past-puzzle Flip runs"));
 check("no route compare section in popup", !html.includes("wn-rc-section") && !html.includes("Also new: route compare"));
-check("route sharing opt-out remains in settings copy", html.includes("Share my route and link snippets with my leagues"));
+check("no route sharing opt-out UI (always on)", !html.includes("Share my route and link snippets with my leagues"));
 check("no Flip bonus card on experimental page", !html.includes('id="fbExpCard"') && !html.includes('id="fbExpToggle"'));
 check("one Got it CTA", (html.match(/id="rcWhatsNewBtn"/g) || []).length === 1);
 check("reduced motion disables badge/modal animation", html.includes("@media (prefers-reduced-motion: reduce) { .wn-fb-modal, .wn-fb-badge { animation: none; } }"));
