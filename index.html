@@ -2674,6 +2674,9 @@
       .exp-card-head { display: flex; align-items: flex-start; gap: 14px; }
       .exp-card-head h3 { flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 800; line-height: 1.3; }
       .exp-card p { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+      .exp-illo { flex: none; width: 64px; height: 46px; border-radius: 12px; background: #f7f2e7; border: 1px solid var(--btn-line); display: grid; place-items: center; overflow: hidden; }
+      .exp-illo svg { width: 58px; height: 40px; display: block; }
+      @media (max-width: 380px) { .exp-illo { width: 52px; height: 40px; } .exp-illo svg { width: 47px; height: 34px; } }
       .league-today-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
       .league-compare-link { display: inline-flex; align-items: center; min-height: 44px; margin: -13px 0 -13px auto; padding: 0 0 0 16px; background: none; border: 0; color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
       .league-compare-blank { display: block; height: 18px; }
@@ -3415,6 +3418,7 @@
         <div id="expList">
           <div class="exp-card" id="rcExpCard">
             <div class="exp-card-head">
+              <span class="exp-illo" aria-hidden="true"><svg viewBox="0 0 58 40" fill="none" aria-hidden="true"><path d="M8 20 C18 20 20 8 29 8 C38 8 40 20 50 20" stroke="#1e63c8" stroke-width="2.4" stroke-linecap="round"/><path d="M8 20 C18 20 20 32 29 32 C38 32 40 20 50 20" stroke="#e8710a" stroke-width="2.4" stroke-linecap="round"/><circle cx="8" cy="20" r="4" fill="#1c2430"/><circle cx="29" cy="8" r="3.4" fill="#1e63c8"/><circle cx="29" cy="32" r="3.4" fill="#e8710a"/><circle cx="50" cy="20" r="4.4" fill="#1a9e4b"/></svg></span>
               <h3 id="rcExpTitle">Route compare (experimental)</h3>
               <label class="league-switch"><input type="checkbox" id="rcExpToggle" aria-label="Route compare (experimental)"><span class="track"></span></label>
             </div>
@@ -3422,6 +3426,7 @@
           </div>
           <div class="exp-card" id="fbExpCard">
             <div class="exp-card-head">
+              <span class="exp-illo" aria-hidden="true"><svg viewBox="0 0 58 40" fill="none" aria-hidden="true"><rect x="4" y="7" width="19" height="11" rx="3.5" fill="#fff" stroke="#1e63c8" stroke-width="1.8"/><rect x="35" y="22" width="19" height="11" rx="3.5" fill="#fff" stroke="#1a9e4b" stroke-width="1.8"/><path d="M25 10 C34 4 44 7 46 18" stroke="#e8710a" stroke-width="2.3" stroke-linecap="round"/><path d="M42.5 14.5 L46.2 18.6 L50 15" stroke="#e8710a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 30 C24 36 14 33 12 22" stroke="#1e63c8" stroke-width="2.3" stroke-linecap="round"/><path d="M15.5 25.5 L11.8 21.4 L8 25" stroke="#1e63c8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="9" r="8" fill="#e8710a"/><text x="49" y="12.6" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="inherit">+1</text></svg></span>
               <h3 id="fbExpTitle">Flip bonus points (experimental)</h3>
               <label class="league-switch"><input type="checkbox" id="fbExpToggle" aria-label="Flip bonus points (experimental)"><span class="track"></span></label>
             </div>
@@ -4211,7 +4216,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-3";
+      var APP_VERSION = "2026-12-20-4";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
