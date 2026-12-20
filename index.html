@@ -2680,7 +2680,8 @@
       .league-today-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
       .league-compare-link { display: inline-flex; align-items: center; min-height: 44px; margin: -13px 0 -13px auto; padding: 0 0 0 16px; background: none; border: 0; color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
       .league-compare-blank { display: block; height: 18px; }
-      .league-flip-badge { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #fdf0e2; border: 1px solid #e5b27a; color: #9a5a12; font-size: 11px; font-weight: 800; white-space: nowrap; vertical-align: 1px; }
+      .league-flip-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: #1a9e4b; color: #fff; font-size: 11px; font-weight: 800; line-height: 1.35; white-space: nowrap; vertical-align: 2px; }
+      .league-points-line { display: inline-flex; align-items: center; justify-content: flex-end; gap: 7px; white-space: nowrap; }
       .league-flip-line { font-size: 12px; line-height: 16px; font-weight: 700; color: #1a7f43; white-space: nowrap; }
       .league-flip-blank { display: block; height: 18px; }
       .league-today-line2 { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 18px; white-space: nowrap; }
@@ -4220,7 +4221,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-6";
+      var APP_VERSION = "2026-12-20-7";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -10104,15 +10105,14 @@
               var right = leaguePointsHtml(r.points, "+", delay);
               if (rcFeatureOn() || fbFeatureOn() || (r.flipBonus || 0) > 0) {
                 var canCompare = rcFeatureOn() && !r.isMe && r.hasRoute && r.route && rcOwnRoute && rcOwnRoute.length;
-                var flipLine = (r.flipBonus || 0) > 0
-                  ? '<span class="league-flip-line">Flip +1' + (r.flipBonusPreview ? " preview" : "") + "</span>" : "";
+                var flipBadge = (r.flipBonus || 0) > 0
+                  ? '<span class="league-flip-badge" aria-label="Flip bonus plus 1' + (r.flipBonusPreview ? ", preview" : "") + '">Flip +1' + (r.flipBonusPreview ? " preview" : "") + "</span>" : "";
                 var compareLink = canCompare
                   ? '<button type="button" class="league-compare-link" data-rc-compare="' + idx + '" aria-label="Compare route with ' + esc(r.nickname) + '">Compare &rsaquo;</button>' : "";
-                var line2 = (flipLine && compareLink)
-                  ? flipLine + '<span class="league-today-sep" aria-hidden="true">&middot;</span>' + compareLink
-                  : (flipLine || compareLink ||
-                     ((rcFeatureOn() || fbFeatureOn()) ? '<span class="league-flip-blank" aria-hidden="true"></span>' : ""));
-                right = '<span class="league-today-right">' + right +
+                var line2 = compareLink ||
+                  (rcFeatureOn() ? '<span class="league-flip-blank" aria-hidden="true"></span>' : "");
+                right = '<span class="league-today-right">' +
+                  '<span class="league-points-line">' + right + flipBadge + "</span>" +
                   (line2 ? '<span class="league-today-line2">' + line2 + "</span>" : "") +
                   "</span>";
               }
