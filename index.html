@@ -3883,7 +3883,7 @@
         toggle.setAttribute("aria-label", $("fbExpTitle").textContent);
         var previewBtn = $("fbWhatsNewPreview");
         if (previewBtn) {
-          previewBtn.hidden = promoted || !(typeof expWhitelisted !== "undefined" && expWhitelisted);
+          previewBtn.hidden = !(typeof expWhitelisted !== "undefined" && expWhitelisted);
           if (!previewBtn.dataset.wired) {
             previewBtn.dataset.wired = "1";
             previewBtn.addEventListener("click", function () { rcShowWhatsNew(true); });
@@ -4347,7 +4347,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-12";
+      var APP_VERSION = "2026-12-20-13";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
