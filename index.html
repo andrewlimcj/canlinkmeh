@@ -2677,6 +2677,8 @@
       .league-today-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
       .league-compare-link { display: inline-flex; align-items: center; min-height: 44px; margin: -13px 0 -13px auto; padding: 0 0 0 16px; background: none; border: 0; color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
       .league-compare-blank { display: block; height: 18px; }
+      .league-flip-badge { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #fdf0e2; border: 1px solid #e5b27a; color: #9a5a12; font-size: 11px; font-weight: 800; white-space: nowrap; vertical-align: 1px; }
+      .league-flip-line { font-size: 12px; font-weight: 700; color: #9a5a12; white-space: nowrap; }
       .rc-verdict { background: var(--accent-soft); border: 1px solid #c9daf5; border-radius: 14px; padding: 12px 14px; font-size: 14.5px; line-height: 1.55; margin: 0 0 14px; }
       .rc-vs { display: flex; gap: 10px; margin: 0 0 14px; }
       .rc-vs-card { flex: 1; min-width: 0; background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 16px; padding: 14px; }
@@ -3418,6 +3420,13 @@
             </div>
             <p id="rcExpCopy">Compare your route with league members on today&rsquo;s board. Turning this on shares your finished route and the short Wikipedia snippets that link each step, with your leagues only. It launches for everyone on 21 Dec.</p>
           </div>
+          <div class="exp-card" id="fbExpCard">
+            <div class="exp-card-head">
+              <h3 id="fbExpTitle">Flip bonus points (experimental)</h3>
+              <label class="league-switch"><input type="checkbox" id="fbExpToggle" aria-label="Flip bonus points (experimental)"><span class="track"></span></label>
+            </div>
+            <p id="fbExpCopy">Preview: finishing today&rsquo;s Flip shows a Flip badge and a would-be +1 league point on the Today board. Today is a shadow preview only — it does not count. From 21 Dec, finishing Flip earns a real +1 bonus league point for everyone.</p>
+          </div>
           <div class="exp-more">
             <b>More experiments will appear here.</b>
             <p>New ideas will be added to this page as they are ready to try.</p>
@@ -3630,6 +3639,7 @@
           <h2 class="wn-title" id="rcWhatsNewTitle">Route compare is here</h2>
           <p class="wn-lede">After you finish the daily puzzle, open your league&rsquo;s <b>Today</b> board and tap <b>Compare &rsaquo;</b> to see how another member got there — every step, and why each pair of articles is linked.</p>
           <p class="wn-lede">Your finished route and short link snippets are now <b>shared with your leagues by default</b>, only after you finish, and only from today onward. Prefer not to? Tap the flask icon at the top of Home and turn off <b>&ldquo;Share my route and link snippets with my leagues&rdquo;</b> in Settings — your shared routes are deleted.</p>
+          <p class="wn-lede">Also new: <b>finishing Flip earns +1 bonus league point</b> from today onward. It shows on your league Today board and freezes into Overall at midnight.</p>
           <button type="button" class="btn primary block" id="rcWhatsNewBtn">Got it</button>
         </div>
       </div>
@@ -3749,6 +3759,50 @@
       }
       function rcFeatureOn() {
         return !ROUTE_COMPARE_DISABLED && (rcPromoted() || rcExpOn());
+      }
+      /* Flip bonus points (experimental 20 Dec 2026, promoted
+         21 Dec): finishing the official Flip earns +1 bonus
+         league point. Today is a shadow preview for whitelisted
+         experimental viewers only and never counts; from 21 Dec
+         it counts for all league members, provisional on Today
+         and frozen into Overall at midnight. Emergency disable:
+         FLIP_BONUS_DISABLED here and in the Worker. */
+      var FLIP_BONUS_PROMOTE_DATE = "2026-12-21";
+      var FLIP_BONUS_DISABLED = false;
+      var FB_EXP_KEY = "canlinkmeh:flip-bonus-exp:v1";
+      function fbPromoted() {
+        return !FLIP_BONUS_DISABLED && sgTodayKey() >= FLIP_BONUS_PROMOTE_DATE;
+      }
+      function fbExpOn() {
+        try { return localStorage.getItem(FB_EXP_KEY) === "1"; } catch (e) { return false; }
+      }
+      function fbFeatureOn() {
+        return !FLIP_BONUS_DISABLED && (fbPromoted() || fbExpOn());
+      }
+      function fbFlipSentence() {
+        return fbPromoted()
+          ? "Finishing Flip earns +1 bonus league point."
+          : "Flip doesn\u2019t count.";
+      }
+      function fbRenderExpCard() {
+        var toggle = $("fbExpToggle");
+        if (!toggle) return;
+        var promoted = fbPromoted();
+        $("fbExpTitle").textContent = promoted
+          ? "Flip bonus points" : "Flip bonus points (experimental)";
+        $("fbExpCopy").textContent = promoted
+          ? "Flip bonus points have launched: finishing today\u2019s Flip earns +1 bonus league point, shown on your league Today board and frozen into Overall at midnight."
+          : "Preview: finishing today\u2019s Flip shows a Flip badge and a would-be +1 league point on the Today board. Today is a shadow preview only \u2014 it does not count. From 21 Dec, finishing Flip earns a real +1 bonus league point for everyone.";
+        toggle.checked = promoted ? true : fbExpOn();
+        toggle.disabled = promoted;
+        toggle.setAttribute("aria-label", $("fbExpTitle").textContent);
+        if (!toggle.dataset.wired) {
+          toggle.dataset.wired = "1";
+          toggle.addEventListener("change", function () {
+            try { localStorage.setItem(FB_EXP_KEY, toggle.checked ? "1" : "0"); } catch (e) { /* ignore */ }
+            refreshFlipCard();
+          });
+        }
       }
       function rcSetShare(on, routeHops) {
         try { localStorage.setItem(RC_SHARE_KEY, on ? "1" : "0"); } catch (e) { /* ignore */ }
@@ -4157,7 +4211,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-2";
+      var APP_VERSION = "2026-12-20-3";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -4350,7 +4404,9 @@
         var bl = $("dailyFlipBlurb");
         if (bl) {
           var lead = ((entry.endBlurb || "") + " " + (entry.startBlurb || "")).trim();
-          bl.innerHTML = (lead ? esc(lead) + " " : "") + "Same two words, reversed — Wikipedia links are not symmetric, so this is a different puzzle. The target word always appears in&nbsp;<strong>bold green</strong>, so it's easy to spot.";
+          bl.innerHTML = (lead ? esc(lead) + " " : "") + "Same two words, reversed — Wikipedia links are not symmetric, so this is a different puzzle. The target word always appears in&nbsp;<strong>bold green</strong>, so it's easy to spot." +
+            (fbPromoted() ? " <strong>Finish Flip to earn +1 league point.</strong>"
+              : fbExpOn() ? " <strong>Experimental preview: finishing Flip would earn +1 league point from 21 Dec.</strong>" : "");
         }
         var race = dailyFlipRace();
         var official = loadOfficial(race);
@@ -8345,7 +8401,7 @@
           var allowed = ok || rcPromoted();
           $("expNotAvailable").hidden = !!allowed;
           $("expList").hidden = !allowed;
-          if (allowed) rcRenderExpCard();
+          if (allowed) { rcRenderExpCard(); fbRenderExpCard(); }
         });
       }
       function openExp() {
@@ -8841,12 +8897,12 @@
             '<p class="league-meta"><b>30-day round</b> · ' + esc(leagueDayLabel(sg)) +
             " · Ends " + esc(leagueFmtDate(sg.endsOn)) +
             (typeof sg.memberCount === "number" ? " · " + sg.memberCount + " players" : "") + "</p>" +
-            '<p class="blurb" style="margin-bottom:12px">The public monthly league — everyone in, one big table, same normal daily puzzle and same points. Flip doesn&rsquo;t count. The round always ends, and a winner is declared.</p>' +
+            '<p class="blurb" style="margin-bottom:12px">The public monthly league — everyone in, one big table, same normal daily puzzle and same points. ' + fbFlipSentence() + ' The round always ends, and a winner is declared.</p>' +
             '<a class="btn primary sg block" id="leagueSgJoinBtn" href="#singapore-league">' + SG_FLAG_SVG + "Join Singapore league</a></div>" + html;
         }
         if (!home.length && !(leagueSg && !leagueSg.joined)) {
           html = '<p class="league-status">No leagues yet. Create one for your friends, or join the Singapore League. ' +
-            "Leagues count the <b>normal daily only</b> — Flip doesn&rsquo;t count.</p>" + html;
+            "Leagues count the <b>normal daily only</b> — " + fbFlipSentence() + "</p>" + html;
         }
         body.innerHTML = html;
         leagueWireBoardButtons(body);
@@ -9107,7 +9163,7 @@
           var finished = leagues.length - active;
           var html = '<h2 class="past-page-title">Your leagues</h2>' +
             '<p class="past-page-sub">' + active + " active" + (finished ? " · " + finished + " finished" : "") +
-            '. Same score in every league. Leagues count the <b>normal daily only</b> — Flip doesn&rsquo;t count.</p>';
+            '. Same score in every league. Leagues count the <b>normal daily only</b> — ' + fbFlipSentence() + '</p>';
           if (!leagues.length) html += '<p class="league-status">You are not in any leagues yet.</p>';
           html += leagues.map(function (l, i) {
             return '<div class="card league-list-card" style="animation-delay:' + (i * 70) + 'ms">' + leagueEntryHtml(l) + "</div>";
@@ -9131,7 +9187,7 @@
         var duration = 14;
         var starts = leagueAddDays(sgTodayKey(), 1);
         var html = '<h2 class="past-page-title">Create a league</h2>' +
-          '<p class="past-page-sub">Play the <b>same normal daily puzzle</b> as everyone else — your score each day is ranked against your league, and points add up. <b>Leagues are normal daily only — Flip doesn&rsquo;t count.</b></p>' +
+          '<p class="past-page-sub">Play the <b>same normal daily puzzle</b> as everyone else — your score each day is ranked against your league, and points add up. <b>Leagues are normal daily only — ' + fbFlipSentence() + '</b></p>' +
           '<div class="card">' +
           '<label class="fb-field-label" for="leagueNameInput">League name</label>' +
           '<input class="fb-input" id="leagueNameInput" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Kopitiam Crew" />' +
@@ -9278,7 +9334,7 @@
             esc(leagueFmtDate(league.startsOn)) + " – " + esc(leagueFmtDate(league.endsOn)) +
             ". You&rsquo;re the first member — " + (league.status === "upcoming" || league.startsOn > sgTodayKey() ? "scoring starts " + esc(leagueFmtDate(league.startsOn)) + "; today&rsquo;s puzzle won&rsquo;t count." : "today is your first scoring day; already played? That score counts.")) +
           '<div class="league-share-card league-joined-card"><b>' + esc(leagueInviteUrl(code)) + "</b>" +
-          "<span>Late joiners are welcome any time; they start on 0 points. Normal daily only — Flip doesn&rsquo;t count.</span></div>" +
+          "<span>Late joiners are welcome any time; they start on 0 points. Normal daily only — " + fbFlipSentence() + "</span></div>" +
           leagueShareButtonsHtml() +
           '<div class="card league-joined-card league-board-card"><p class="card-tag">Members</p><div class="rank-row you">' +
           '<span class="rank-pos">—</span><span class="league-row-main"><span class="league-row-name">' + leagueNameHtml(nick, league.myEmoji || leagueSavedEmoji()) +
@@ -9297,11 +9353,11 @@
           (isSg ? "the <b>Singapore League</b>" : "<b>" + esc(league.name) + "</b>") +
           " as <b>" + leagueNameHtml(nick, league.myEmoji || leagueSavedEmoji()) + "</b>. You start on <b>0 points</b> — " + ((league.status === "upcoming" || league.startsOn > sgTodayKey()) ? "scoring starts <b>" + esc(leagueFmtDate(league.startsOn)) + "</b>; today&rsquo;s puzzle won&rsquo;t count." : "today is your first scoring day; already played? That score counts.") + "";
         var bullets = isSg
-          ? "<li><b>Play today&rsquo;s normal daily puzzle as usual</b> — your clicks, hints and time are your score for the day, here and in every other league you&rsquo;re in. Flip doesn&rsquo;t count.</li>" +
+          ? "<li><b>Play today&rsquo;s normal daily puzzle as usual</b> — your clicks, hints and time are your score for the day, here and in every other league you&rsquo;re in. " + fbFlipSentence() + "</li>" +
             "<li>At <b>midnight SGT</b> the day&rsquo;s points freeze. The round ends <b>" + esc(leagueFmtDate(league.endsOn)) +
             "</b>: the table freezes and a <b>winner is declared</b>, then a new 30-day round starts the next day.</li>" +
             "<li>The Singapore League is pinned on <b>Home</b>, alongside your friends league ending soonest.</li>"
-          : "<li><b>Play today&rsquo;s normal daily puzzle as usual</b> — your clicks, hints and time are your score for the day. Flip doesn&rsquo;t count.</li>" +
+          : "<li><b>Play today&rsquo;s normal daily puzzle as usual</b> — your clicks, hints and time are your score for the day. " + fbFlipSentence() + "</li>" +
             "<li>At <b>midnight SGT</b> the day&rsquo;s league points freeze: 1st of the players who played gets the most points, last gets 1, and anyone who didn&rsquo;t play gets 0.</li>" +
             "<li>Check the <b>league board on Home</b> any time to see the overall table and today&rsquo;s live ranking.</li>";
         if (league.status === "upcoming" || league.startsOn > sgTodayKey()) bullets = bullets.replace("Play today&rsquo;s normal daily puzzle as usual", "From " + esc(leagueFmtDate(league.startsOn)) + ", play the normal daily puzzle as usual");
@@ -9365,7 +9421,7 @@
           var showLanding = function () {
             var html = '<h1><span class="hl-bold">You&rsquo;ve been invited to a league</span><br />' +
               '<span class="thin">Same daily puzzle — now with bragging rights.</span></h1>' +
-              '<p class="lede">Play <b>today&rsquo;s normal daily</b> as usual — <b>Flip doesn&rsquo;t count</b> — and your score is ranked against the league each day. Points add up.</p>' +
+              '<p class="lede">Play <b>today&rsquo;s normal daily</b> as usual — <b>' + fbFlipSentence() + '</b> — and your score is ranked against the league each day. Points add up.</p>' +
               '<div class="card"><p class="card-tag">League invite</p><div class="league-card-head"><span class="league-name">' + esc(l.name) + "</span>" +
               leagueDaysPill(l) + '</div><p class="league-meta">' + leagueMetaLine(l) + "</p>" +
               '<p class="blurb">' + ((l.status === "upcoming" || l.startsOn > sgTodayKey()) ? "Starts <b>" + esc(leagueFmtDate(l.startsOn)) + "</b> — today&rsquo;s puzzle won&rsquo;t count. You start on <b>0 points</b>." : "Late joiners start on <b>0 points</b> — today is your first scoring day; already played? That score counts.") + '</p>' +
@@ -9423,7 +9479,7 @@
           }
           var meta = l ? leagueMetaLine(l) : "30-day round";
           var html = '<h2 class="past-page-title">Join Singapore league</h2>' +
-            '<p class="past-page-sub">The public monthly league — no invite link needed. Same <b>normal daily puzzle</b>, same points — <b>Flip doesn&rsquo;t count</b>. The round always ends, and a winner is declared.</p>' +
+            '<p class="past-page-sub">The public monthly league — no invite link needed. Same <b>normal daily puzzle</b>, same points — <b>' + fbFlipSentence() + '</b>. The round always ends, and a winner is declared.</p>' +
             '<div class="card"><p class="card-tag">Singapore League · This round</p><div class="league-card-head"><span class="league-name">30-day round</span>' +
             '<span class="league-days-left">Public</span></div>' +
             '<p class="league-meta">' + meta + "</p>" +
@@ -9732,7 +9788,8 @@
         leagueWinnerArmed = true;
         leagueShow(leagueLoadingHtml("Loading league"), leagueBoardBack ? leagueBoardBack.label : "Home", null, leagueBoardBack ? leagueBoardBack.href : "#home");
         var boardUrl = "/league/board?id=" + encodeURIComponent(id) + "&deviceId=" + encodeURIComponent(getDeviceId()) +
-          (rcFeatureOn() ? "&routeCompare=1" + (!rcPromoted() && rcExpOn() ? "&routeCompareExperimental=1" : "") : "");
+          (rcFeatureOn() ? "&routeCompare=1" + (!rcPromoted() && rcExpOn() ? "&routeCompareExperimental=1" : "") : "") +
+          (!fbPromoted() && fbExpOn() ? "&flipBonusExperimental=1" : "");
         leagueApi(boardUrl)
           .then(function (d) {
             var official = loadOfficial(DAILY);
@@ -9910,7 +9967,7 @@
         var html = '<div class="league-card-head"><h2 class="past-page-title" style="flex:1;min-width:0;margin-top:0">' +
           (l.kind === "singapore" ? SG_FLAG_SVG + " " : "") + esc(l.name) + "</h2>" + leagueDaysPill(l) + "</div>" +
           '<p class="past-page-sub">' + leagueMetaLine(l) +
-          ". Normal daily only — Flip doesn&rsquo;t count.</p>";
+          ". Normal daily only — " + fbFlipSentence() + "</p>";
         var meRow = (d.overall || []).filter(function (r) { return r.isMe; })[0];
         if (l.status === "finished" && l.winner) {
           html += '<div class="rank-card rank-card-first rank-card-static league-board-summary' +
@@ -9998,7 +10055,8 @@
               '<span class="league-row-main"><span class="league-row-name">' + leagueNameHtml(r.nickname, r.emoji) +
               (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
               '<span class="league-row-sub">' + r.daysPlayed + (r.daysPlayed === 1 ? " day" : " days") +
-              " played · " + (r.wins || 0) + ((r.wins || 0) === 1 ? " daily win" : " daily wins") + "</span></span>" +
+              " played · " + (r.wins || 0) + ((r.wins || 0) === 1 ? " daily win" : " daily wins") +
+              ((r.flipBonus || 0) > 0 ? " · Flip bonus +" + r.flipBonus : "") + "</span></span>" +
               (l.status === "finished" ? "" : leagueMoveHtml(r.movement, paAnimate ? 1350 : delay)) + chip +
               leaguePointsHtml(r.points, "", paAnimate ? 500 : delay,
                 paAnimate ? (r.pointsBeforeYesterday || 0) : 0) + "</div>";
@@ -10035,18 +10093,23 @@
             html += '<div class="rank-list-card">' + entries.map(function (r, idx, arr) {
               var delay = animate ? leagueRowDelay(idx, arr.length) : null;
               var right = leaguePointsHtml(r.points, "+", delay);
-              if (rcFeatureOn()) {
-                var canCompare = !r.isMe && r.hasRoute && r.route && rcOwnRoute && rcOwnRoute.length;
+              if (rcFeatureOn() || (r.flipBonus || 0) > 0) {
+                var canCompare = rcFeatureOn() && !r.isMe && r.hasRoute && r.route && rcOwnRoute && rcOwnRoute.length;
                 right = '<span class="league-today-right">' + right +
-                  (canCompare
-                    ? '<button type="button" class="league-compare-link" data-rc-compare="' + idx + '" aria-label="Compare route with ' + esc(r.nickname) + '">Compare &rsaquo;</button>'
-                    : '<span class="league-compare-blank" aria-hidden="true"></span>') +
+                  ((r.flipBonus || 0) > 0
+                    ? '<span class="league-flip-line">Flip +1' + (r.flipBonusPreview ? " preview" : "") + "</span>" : "") +
+                  (rcFeatureOn()
+                    ? (canCompare
+                      ? '<button type="button" class="league-compare-link" data-rc-compare="' + idx + '" aria-label="Compare route with ' + esc(r.nickname) + '">Compare &rsaquo;</button>'
+                      : '<span class="league-compare-blank" aria-hidden="true"></span>')
+                    : "") +
                   "</span>";
               }
               return '<div class="rank-row cc-item' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '" data-cc' + (r.isMe ? " data-cc-you" : "") + '>' +
                 '<span class="rank-pos">#' + r.rank + '</span>' +
                 '<span class="league-row-main"><span class="league-row-name">' + leagueNameHtml(r.nickname, r.emoji) +
-                (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
+                (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") +
+                ((r.flipBonus || 0) > 0 ? '<span class="league-flip-badge" aria-label="Finished Flip">Flip \u2713</span>' : "") + "</span>" +
                 '<span class="league-row-sub">' + r.clicks + " clicks · " + r.hints +
                 (r.hints === 1 ? " hint" : " hints") + " · " + fmtTime((r.timeSeconds || 0) * 1000) + "</span></span>" +
                 right + "</div>";
@@ -11842,6 +11905,13 @@
           bestEl.hidden = false;
           bestEl.className = "badge-box badge-blue";
           bestEl.innerHTML = '<b>Fewest clicks</b>This run:&nbsp;<strong>' + esc(bestText(thisResult, r.par)) + '</strong> &nbsp;·&nbsp; Best: <strong>' + esc(bestText(prevBest, r.par)) + '</strong>';
+        }
+        if (!practice && !tutorial && r.id === "daily" && isFlipRace(r) && fbFeatureOn()) {
+          bestEl.hidden = false;
+          bestEl.className = "badge-box badge-blue";
+          bestEl.innerHTML = fbPromoted()
+            ? "<b>Flip bonus earned</b>Finishing Flip earned you <strong>+1 bonus league point</strong>. It shows on your league Today board and freezes into Overall at midnight."
+            : "<b>Flip bonus preview</b>From 21 Dec, finishing Flip earns <strong>+1 bonus league point</strong>. Today is a shadow preview only \u2014 this run does not count toward league points yet.";
         }
         setFinishMode(tutorial);
         // On a practice finish the card is the OFFICIAL result,

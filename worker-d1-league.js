@@ -332,6 +332,14 @@ function rankProblem(body, mode) {
 // stop being stored or returned; scores and boards keep working.
 const ROUTE_COMPARE_PROMOTE_DATE = "2026-12-21";
 const ROUTE_COMPARE_DISABLED = false;
+// Flip bonus points: same promotion date. Emergency disable: set
+// FLIP_BONUS_DISABLED true here and in index.html, bump version,
+// push/deploy — bonus stops counting/showing; scores keep working.
+const FLIP_BONUS_PROMOTE_DATE = "2026-12-21";
+const FLIP_BONUS_DISABLED = false;
+function flipBonusPromoted(dateStr) {
+  return !FLIP_BONUS_DISABLED && (dateStr || todayStr()) >= FLIP_BONUS_PROMOTE_DATE;
+}
 const ROUTE_MAX_HOPS = 20;
 const ROUTE_MAX_TITLE = 160;
 const ROUTE_MAX_SNIPPET = 240;
@@ -535,8 +543,12 @@ async function getTotals(env) {
 // --- Leagues ------------------------------------------------------------
 // Auth model: deviceId is the bearer-equivalent identity (same trust
 // model as rankings; no accounts). Invite codes are 80-bit random.
-// Normal daily only: points derive solely from rankings mode='normal';
-// Flip never counts. Durations 7/14/30 only. Friends leagues and
+// Normal daily rank points derive from rankings mode='normal'.
+// Flip bonus (experimental 20 Dec 2026, promoted 21 Dec): finishing
+// the official Flip earns +1 bonus league point from 21 Dec onward,
+// provisional on Today and frozen into Overall the next day. Before
+// promotion it is a shadow preview only for whitelisted experimental
+// viewers and never counts. Durations 7/14/30 only. Friends leagues and
 // rematches start tomorrow SGT. Singapore League is a public rolling
 // 30-day round anchored 2026-12-09, created lazily by the Worker.
 const LEAGUE_DURATIONS = [7, 14, 30];
@@ -594,8 +606,8 @@ async function ensureSingaporeLeague(env,today){
 // standings freeze through yesterday — today is provisional and only
 // shows on the Today tab. Missing a day = 0 (no row). Scores before a
 // member's joined_on never count (late joiners start on 0).
-function standingsFromDaily(members,daily,throughDate,today){
-  const byId=new Map((members||[]).map(m=>[m.player_id,{playerId:m.player_id,nickname:m.nickname,emoji:m.emoji||null,joinedOn:m.joined_on,points:0,wins:0,podiums:0,daysPlayed:0}]));
+function standingsFromDaily(members,daily,throughDate,today,flipBonusByDate){
+  const byId=new Map((members||[]).map(m=>[m.player_id,{playerId:m.player_id,nickname:m.nickname,emoji:m.emoji||null,joinedOn:m.joined_on,points:0,flipBonus:0,wins:0,podiums:0,daysPlayed:0}]));
   for(const date of Object.keys(daily).sort()){
     if(date>throughDate)continue;
     for(const d of daily[date]){
@@ -603,6 +615,16 @@ function standingsFromDaily(members,daily,throughDate,today){
       m.points+=d.points;m.daysPlayed+=1;
       if(date<today&&d.rank===1)m.wins+=1;
       if(date<today&&d.rank<=3)m.podiums+=1;
+    }
+  }
+  // Flip bonus: +1 per league day from promotion date, only for
+  // days on/after the member joined. Points include the bonus;
+  // tiebreak unchanged (points, then daily wins, then nickname).
+  for(const date of Object.keys(flipBonusByDate||{}).sort()){
+    if(date>throughDate||!flipBonusPromoted(date))continue;
+    for(const playerId of flipBonusByDate[date]){
+      const m=byId.get(playerId);if(!m||date<m.joinedOn)continue;
+      m.points+=1;m.flipBonus+=1;
     }
   }
   const standings=[...byId.values()].sort((a,b)=>b.points-a.points||b.wins-a.wins||a.nickname.localeCompare(b.nickname));
@@ -646,8 +668,16 @@ async function leagueStandings(env,league,throughDate,today){
       if(found){found.rank=s.daily_rank;found.points=s.points;}
     }
   }
-  const standings=standingsFromDaily(members||[],daily,lastDate,today);
-  return {standings,daily,members:members||[]};
+  const flipBonusByDate={}; // date -> [playerId] official Flip finishers
+  if(!FLIP_BONUS_DISABLED&&lastDate>=league.starts_on&&lastDate>=FLIP_BONUS_PROMOTE_DATE){
+    const {results:flips}=await env.DB.prepare(
+      "SELECT r.date,r.player_id FROM rankings r JOIN league_members m ON m.league_id=? AND m.player_id=r.player_id "+
+      "WHERE r.mode='flip' AND r.date>=? AND r.date<=? AND r.date>=m.joined_on"
+    ).bind(league.id,league.starts_on>FLIP_BONUS_PROMOTE_DATE?league.starts_on:FLIP_BONUS_PROMOTE_DATE,lastDate).all();
+    for(const f of flips||[])(flipBonusByDate[f.date]??=[]).push(f.player_id);
+  }
+  const standings=standingsFromDaily(members||[],daily,lastDate,today,flipBonusByDate);
+  return {standings,daily,members:members||[],flipBonusByDate};
 }
 async function leagueSummary(env,league,deviceId,today){
   // Home/summary follow Overall: frozen through yesterday.
@@ -1918,15 +1948,15 @@ export default {
           const current = await leagueStandings(env, league, today, today);
           const yesterday = addDays(today, -1);
           const frozenThrough = leagueFrozenThrough(league, today);
-          const frozen = standingsFromDaily(current.members, current.daily, frozenThrough, today);
+          const frozen = standingsFromDaily(current.members, current.daily, frozenThrough, today, current.flipBonusByDate);
           const hasCompletedDay = leagueStatus(league, today) === "active" && yesterday >= league.starts_on;
           const before = hasCompletedDay
-            ? standingsFromDaily(current.members, current.daily, addDays(yesterday, -1), today) : null;
+            ? standingsFromDaily(current.members, current.daily, addDays(yesterday, -1), today, current.flipBonusByDate) : null;
           const beforeById = new Map(before ? before.map(s => [s.playerId, s]) : []);
           const overall = frozen.map(s => {
             const b = beforeById.get(s.playerId);
             return {
-              rank: s.rank, nickname: s.nickname, emoji: s.emoji, points: s.points, wins: s.wins, podiums: s.podiums,
+              rank: s.rank, nickname: s.nickname, emoji: s.emoji, points: s.points, flipBonus: s.flipBonus||0, wins: s.wins, podiums: s.podiums,
               daysPlayed: s.daysPlayed, isMe: s.playerId === deviceId,
               pointsBeforeYesterday: b ? b.points : s.points,
               yesterdayPoints: b ? s.points - b.points : 0,
@@ -1965,10 +1995,36 @@ export default {
               }
             } catch (e) { routeByPlayer = new Map(); }
           }
+          /* Flip bonus on Today: from promotion date the +1 is
+             real and included in points (normalPoints keeps the
+             breakdown). Before promotion it is a shadow preview
+             only when the viewer opted into the experiment AND is
+             whitelisted — points stay unchanged and other viewers
+             see the plain board. Locked viewers never reach here. */
+          let flipToday = new Set((current.flipBonusByDate || {})[today] || []);
+          let flipPreview = false;
+          if (!FLIP_BONUS_DISABLED && !flipBonusPromoted(today) &&
+              url.searchParams.get("flipBonusExperimental") === "1") {
+            const wl = await env.DB.prepare(
+              "SELECT player_id FROM experiments_whitelist WHERE player_id=?"
+            ).bind(deviceId).first().catch(() => null);
+            if (wl) {
+              flipPreview = true;
+              const { results: flipRows } = await env.DB.prepare(
+                "SELECT r.player_id FROM rankings r JOIN league_members m ON m.league_id=? AND m.player_id=r.player_id " +
+                "WHERE r.mode='flip' AND r.date=? AND r.date>=m.joined_on"
+              ).bind(league.id, today).all();
+              flipToday = new Set((flipRows || []).map(r => r.player_id));
+            }
+          }
           const todayRows = todayDaily.map(d => {
             const m = current.standings.find(s => s.playerId === d.playerId);
-            const row = { rank: d.rank, nickname: m ? m.nickname : "", emoji: m ? m.emoji : null, points: d.points,
+            const fb = (!FLIP_BONUS_DISABLED && flipToday.has(d.playerId) &&
+              (flipBonusPromoted(today) || flipPreview)) ? 1 : 0;
+            const row = { rank: d.rank, nickname: m ? m.nickname : "", emoji: m ? m.emoji : null,
+              points: flipPreview ? d.points : d.points + fb, normalPoints: d.points, flipBonus: fb,
               clicks: d.clicks, hints: d.hints, timeSeconds: d.timeSeconds, isMe: d.playerId === deviceId };
+            if (flipPreview && fb) row.flipBonusPreview = true;
             if (wantRoutes) {
               const route = routeByPlayer.get(d.playerId) || null;
               row.hasRoute = !!route;
