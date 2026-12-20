@@ -2175,15 +2175,11 @@
       .wn-fb-points { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 15px; font-weight: 800; }
       .wn-fb-badge { animation: wn-fb-badge-pop .55s cubic-bezier(.22,.8,.32,1) both .35s; }
       @keyframes wn-fb-badge-pop { 0% { opacity: 0; transform: scale(.6) rotate(-4deg); } 65% { opacity: 1; transform: scale(1.12) rotate(2deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
-      .wn-fb-compare { display: block; margin-top: 3px; color: var(--accent); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
       .wn-fb-steps { display: flex; flex-direction: column; gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; counter-reset: wn-fb-step; }
       .wn-fb-steps li { display: flex; gap: 11px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
       .wn-fb-steps li::before { counter-increment: wn-fb-step; content: counter(wn-fb-step); flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--orange-ink); color: #fff; font-size: 12.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
       .wn-fb-steps b { color: var(--ink); }
       .wn-fb-note { font-size: 13px; line-height: 1.5; color: var(--ink-faint); margin: -4px 0 16px; }
-      .wn-rc-section { border-top: 1px solid var(--divider); padding-top: 16px; margin: 0 0 16px; }
-      .wn-rc-title { font-size: 18px; font-weight: 800; line-height: 1.25; margin: 0 0 6px; }
-      .wn-rc-section .wn-lede { margin-bottom: 0; }
       .exp-preview-btn { margin-top: 12px; }
       @media (max-width: 480px) { .wn-fb-row { gap: 7px; padding: 10px 9px; } .wn-fb-pos { width: 26px; } .wn-fb-name { font-size: 13.5px; } .wn-fb-points { font-size: 14px; } }
       @media (prefers-reduced-motion: reduce) { .wn-fb-modal, .wn-fb-badge { animation: none; } }
@@ -3468,18 +3464,10 @@
             </div>
             <p id="rcExpCopy">Compare your route with league members on today&rsquo;s board. Turning this on shares your finished route and the short Wikipedia snippets that link each step, with your leagues only. It launches for everyone on 21 Dec.</p>
           </div>
-          <div class="exp-card" id="fbExpCard">
-            <div class="exp-card-head">
-              <span class="exp-illo" aria-hidden="true"><svg viewBox="0 0 58 40" fill="none" aria-hidden="true"><rect x="4" y="7" width="19" height="11" rx="3.5" fill="#fff" stroke="#1e63c8" stroke-width="1.8"/><rect x="35" y="22" width="19" height="11" rx="3.5" fill="#fff" stroke="#1a9e4b" stroke-width="1.8"/><path d="M25 10 C34 4 44 7 46 18" stroke="#e8710a" stroke-width="2.3" stroke-linecap="round"/><path d="M42.5 14.5 L46.2 18.6 L50 15" stroke="#e8710a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 30 C24 36 14 33 12 22" stroke="#1e63c8" stroke-width="2.3" stroke-linecap="round"/><path d="M15.5 25.5 L11.8 21.4 L8 25" stroke="#1e63c8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="9" r="8" fill="#e8710a"/><text x="49" y="12.6" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="inherit">+1</text></svg></span>
-              <h3 id="fbExpTitle">Flip bonus points (experimental)</h3>
-              <label class="league-switch"><input type="checkbox" id="fbExpToggle" aria-label="Flip bonus points (experimental)"><span class="track"></span></label>
-            </div>
-            <p id="fbExpCopy">Flip bonus is live: finishing today&rsquo;s Flip earns +1 bonus league point, shown on your league Today board and frozen into Overall at midnight.</p>
-            <button type="button" class="btn secondary exp-preview-btn" id="fbWhatsNewPreview" hidden>Preview What&rsquo;s New popup</button>
-          </div>
           <div class="exp-more">
             <b>More experiments will appear here.</b>
             <p>New ideas will be added to this page as they are ready to try.</p>
+            <button type="button" class="btn secondary exp-preview-btn" id="fbWhatsNewPreview" hidden>Preview What&rsquo;s New popup</button>
           </div>
         </div>
       </section>
@@ -3690,7 +3678,7 @@
           <p class="wn-fb-preview" id="rcWhatsNewPreviewNote" hidden>Preview — this popup is showing today only.</p>
           <h2 class="wn-title" id="rcWhatsNewTitle">Flip now earns a <span class="orange">bonus point</span></h2>
           <p class="wn-lede"><b>Starting today</b>, finish today&rsquo;s Flip and earn <b>+1 bonus league point</b>. The Normal daily still decides your rank — Flip is your chance to gain an extra point.</p>
-          <div class="wn-fb-board" role="img" aria-label="Example league Today board row showing plus 4 points with an orange plus 1 Flip bonus badge, 5 points in total, and a Compare link below">
+          <div class="wn-fb-board" role="img" aria-label="Example league Today board row showing plus 4 points with an orange plus 1 Flip bonus badge, 5 points in total">
             <p class="wn-fb-board-label" aria-hidden="true">League · Today</p>
             <div class="wn-fb-row" aria-hidden="true">
               <span class="wn-fb-pos">#1</span>
@@ -3700,7 +3688,6 @@
               </span>
               <span class="wn-fb-right">
                 <span class="wn-fb-points">+4 pts <span class="league-flip-badge wn-fb-badge">+1 Flip bonus</span></span>
-                <span class="wn-fb-compare">Compare &rsaquo;</span>
               </span>
             </div>
           </div>
@@ -3710,10 +3697,6 @@
             <li><span><b>Finish Flip to earn the badge.</b> The +1 shows on your league Today board and freezes into Overall at midnight.</span></li>
           </ol>
           <p class="wn-fb-note">Hints are allowed. Practice and past-puzzle Flip runs don&rsquo;t earn the bonus. Already finished Flip today? Your bonus counts too.</p>
-          <div class="wn-rc-section">
-            <h3 class="wn-rc-title">Also new: route compare</h3>
-            <p class="wn-lede">From tomorrow, after you finish, tap <b>Compare &rsaquo;</b> on your league&rsquo;s Today board to see how another member got there, step by step. Your finished route and short link snippets will be <b>shared with your leagues by default</b>, only after you finish and only from 21 Dec onward. Prefer not to? Tap the flask icon at the top of Home and turn off <b>&ldquo;Share my route and link snippets with my leagues&rdquo;</b> in Settings — your shared routes are deleted.</p>
-          </div>
           <button type="button" class="btn primary block" id="rcWhatsNewBtn">Got it</button>
         </div>
       </div>
@@ -3869,32 +3852,14 @@
           : "Normal daily + Flip bonus from today.";
       }
       function fbRenderExpCard() {
-        var toggle = $("fbExpToggle");
-        if (!toggle) return;
-        var promoted = fbPromoted();
-        $("fbExpTitle").textContent = promoted
-          ? "Flip bonus points" : "Flip bonus points (experimental)";
-        $("fbExpCopy").textContent = promoted
-          ? "Flip bonus points have launched: finishing today\u2019s Flip earns +1 bonus league point, shown on your league Today board and frozen into Overall at midnight."
-          : "Flip bonus is live: finishing today\u2019s Flip earns +1 bonus league point, shown on your league Today board and frozen into Overall at midnight.";
-        toggle.checked = promoted ? true : fbExpOn();
-        toggle.disabled = promoted;
-        if (toggle.parentElement) toggle.parentElement.hidden = promoted;
-        toggle.setAttribute("aria-label", $("fbExpTitle").textContent);
+        // Flip bonus has launched and left Experimental; this only
+        // wires Andrew's What's New preview button (whitelisted).
         var previewBtn = $("fbWhatsNewPreview");
-        if (previewBtn) {
-          previewBtn.hidden = !(typeof expWhitelisted !== "undefined" && expWhitelisted);
-          if (!previewBtn.dataset.wired) {
-            previewBtn.dataset.wired = "1";
-            previewBtn.addEventListener("click", function () { rcShowWhatsNew(true); });
-          }
-        }
-        if (!toggle.dataset.wired) {
-          toggle.dataset.wired = "1";
-          toggle.addEventListener("change", function () {
-            try { localStorage.setItem(FB_EXP_KEY, toggle.checked ? "1" : "0"); } catch (e) { /* ignore */ }
-            refreshFlipCard();
-          });
+        if (!previewBtn) return;
+        previewBtn.hidden = !(typeof expWhitelisted !== "undefined" && expWhitelisted);
+        if (!previewBtn.dataset.wired) {
+          previewBtn.dataset.wired = "1";
+          previewBtn.addEventListener("click", function () { rcShowWhatsNew(true); });
         }
       }
       function rcSetShare(on, routeHops) {
@@ -4347,7 +4312,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-13";
+      var APP_VERSION = "2026-12-20-14";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
