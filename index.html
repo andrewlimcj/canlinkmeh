@@ -2205,6 +2205,27 @@
       .wn-rc-tag.only-you { background: var(--accent-soft); color: var(--accent-ink); }
       .wn-rc-tag.only-mate { background: #fff0e0; color: var(--orange-ink); }
       .wn-rc-tag.same { background: var(--good-bg); color: var(--good-dark); }
+      /* Compare view: same merge panel as popup, animated */
+      .rc-merge { margin: 0 0 16px; }
+      .rc-merge .wn-rc-pill.start { max-width: 38%; overflow-wrap: anywhere; }
+      .rc-merge .wn-rc-met { max-width: 34%; overflow-wrap: anywhere; }
+      .rc-merge .wn-rc-flow svg path { stroke-dasharray: 90; stroke-dashoffset: 90; animation: rc-draw .7s ease forwards; }
+      .rc-merge .wn-rc-flow svg path:nth-child(2) { animation-delay: .12s; }
+      .rc-merge .rc-met-flow svg path { animation-delay: .55s; }
+      .rc-merge .rc-met-flow svg path:nth-child(2) { animation-delay: .67s; }
+      @keyframes rc-draw { to { stroke-dashoffset: 0; } }
+      .rc-merge .wn-rc-pill { animation: rc-pop .45s cubic-bezier(.34,1.45,.64,1) both; animation-delay: calc(var(--rc-i, 0) * 110ms); }
+      @keyframes rc-pop { 0% { opacity: 0; transform: scale(.82); } 100% { opacity: 1; transform: scale(1); } }
+      .rc-merge .wn-rc-met { animation: rc-pop .45s cubic-bezier(.34,1.45,.64,1) both; animation-delay: .95s; }
+      .rc-merge .wn-rc-met-dot { animation: rc-pulse 1.6s ease-in-out 1.4s 2; }
+      @keyframes rc-pulse { 0%,100% { box-shadow: 0 0 0 1.5px var(--divider); } 50% { box-shadow: 0 0 0 7px rgba(242,201,76,.35); } }
+      .rc-merge .wn-rc-trail li, .rc-merge .wn-rc-trail-head { animation: rc-rise .45s ease both; animation-delay: calc(1.05s + var(--rc-i, 0) * 70ms); }
+      @keyframes rc-rise { 0% { opacity: 0; transform: translateY(7px); } 100% { opacity: 1; transform: translateY(0); } }
+      .rc-merge .rc-why { flex-basis: 100%; margin: 0 0 2px; }
+      @media (prefers-reduced-motion: reduce) {
+        .rc-merge .wn-rc-flow svg path, .rc-merge .wn-rc-pill, .rc-merge .wn-rc-met,
+        .rc-merge .wn-rc-met-dot, .rc-merge .wn-rc-trail li, .rc-merge .wn-rc-trail-head { animation: none; stroke-dashoffset: 0; }
+      }
       @media (prefers-reduced-motion: reduce) { .wn-rc-modal { animation: none; } }
       @media (max-width: 480px) { .wn-fb-row { gap: 7px; padding: 10px 9px; } .wn-fb-pos { width: 26px; } .wn-fb-name { font-size: 13.5px; } .wn-fb-points { font-size: 14px; } }
       @media (prefers-reduced-motion: reduce) { .wn-fb-modal, .wn-fb-badge { animation: none; } }
@@ -4431,7 +4452,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-21-7";
+      var APP_VERSION = "2026-12-21-8";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -10263,104 +10284,75 @@
           '<p class="rc-snippet">' + inner +
           '<span class="rc-source">Source: ' + esc(hop.from) + " &middot; Wikipedia</span></p></details>";
       }
-      function rcTrailHtml(title, hops, otherTitles, markerFor) {
+      function rcTrailHtml(title, hops, otherTitles, markerFor, baseIdx) {
         var titles = rcPathTitles(hops);
-        var html = '<div class="rc-trail"><h3>' + esc(title) + "</h3>";
-        titles.forEach(function (t, i) {
-          var isStart = i === 0, isFinish = i === titles.length - 1;
-          var marker = "";
-          if (isFinish) {
-            marker = '<span class="rc-marker same">Same</span>';
-          } else if (!isStart) {
-            var shared = otherTitles.some(function (o) { return normTitle(o) === normTitle(t); });
-            marker = shared
-              ? '<span class="rc-marker same">Same</span>'
-              : '<span class="rc-marker ' + markerFor.cls + '">' + esc(markerFor.label) + "</span>";
-          }
-          html += '<div class="rc-step"><div class="rc-rail"><span class="rc-dot' +
-            (isFinish ? " finish" : "") + '"></span>' +
-            (isFinish ? "" : '<span class="rc-rail-line"></span>') + "</div>" +
-            '<div class="rc-step-main"><div class="rc-step-title">' + esc(t) + marker + "</div>" +
-            (isStart ? "" : rcWhyHtml(hops[i - 1])) + "</div></div>";
+        var html = '<p class="wn-rc-trail-head" style="--rc-i:' + baseIdx +
+          '"><span class="wn-rc-dot ' + (markerFor.cls === "only-you" ? "you" : "mate") +
+          '"></span>' + esc(title) + "</p>" + '<ul class="wn-rc-trail">';
+        titles.slice(1).forEach(function (t, i) {
+          var shared = otherTitles.some(function (o) { return normTitle(o) === normTitle(t); });
+          var marker = shared
+            ? '<span class="wn-rc-tag same">Same</span>'
+            : '<span class="wn-rc-tag ' + markerFor.cls + '">' + esc(markerFor.label) + "</span>";
+          html += '<li style="--rc-i:' + (baseIdx + 1 + i) + '">' + esc(t) + " " + marker +
+            rcWhyHtml(hops[i]) + "</li>";
         });
-        return html + "</div>";
+        return html + "</ul>";
       }
-      function rcAnchors(you, them) {
-        var anchors = [{ you: 0, them: 0 }];
-        var lastThem = 0;
-        for (var i = 1; i < you.length - 1; i++) {
-          for (var j = lastThem + 1; j < them.length - 1; j++) {
-            if (normTitle(you[i]) === normTitle(them[j])) {
-              anchors.push({ you: i, them: j }); lastThem = j; break;
-            }
-          }
-        }
-        anchors.push({ you: you.length - 1, them: them.length - 1 });
-        return anchors;
+      function rcCurvesSvg(converge) {
+        return '<svg width="52" height="84" viewBox="0 0 52 84" fill="none" aria-hidden="true">' +
+          (converge
+            ? '<path d="M2 18 C 24 18, 28 42, 50 42" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"/>' +
+              '<path d="M2 66 C 24 66, 28 42, 50 42" stroke="var(--orange-ink)" stroke-width="3.5" stroke-linecap="round"/>'
+            : '<path d="M2 42 C 24 42, 28 18, 50 18" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"/>' +
+              '<path d="M2 42 C 24 42, 28 66, 50 66" stroke="var(--orange-ink)" stroke-width="3.5" stroke-linecap="round"/>') +
+          "</svg>";
       }
-      function rcLanesHtml(youSteps, themSteps, nick) {
-        function lane(cls, label, steps) {
-          return '<div class="rc-lane ' + cls + '"><div class="rc-lane-label">' + esc(label) + "</div>" +
-            (steps.length ? steps.map(function (t) { return '<div class="rc-lane-step">' + esc(t) + "</div>"; }).join("")
-              : '<div class="rc-lane-step">Direct</div>') + "</div>";
-        }
-        return '<div class="rc-lanes">' + lane("you", "You", youSteps) + lane("them", nick, themSteps) + "</div>";
-      }
-      function rcNodeHtml(title, kind) {
-        return '<div class="rc-node"><span class="rc-dot' + (kind ? " " + kind : "") +
-          '"></span><span>' + esc(title) + "</span></div>";
-      }
-      /* Merge view, as mocked: Where you split / Where you met /
-         Full trails. Always rendered — including routes that only
-         meet at the start and finish, and identical routes. */
+      /* Merge view exactly as the popup mockup: pill nodes, curved
+         blue/orange lanes, Where you split (start + first divergent
+         hop only), Where you met (last convergence only), then
+         Full trails. No full-route duplication across sections. */
       function rcOverviewHtml(youHops, themHops, nick) {
         var you = rcPathTitles(youHops), them = rcPathTitles(themHops);
-        var anchors = rcAnchors(you, them);
         var identical = you.length === them.length &&
           you.every(function (t, i) { return normTitle(t) === normTitle(them[i]); });
-        var html = '<div class="rc-overview">';
-        // Where you split: first segment whose steps differ.
-        html += '<p class="rc-sec">Where you split</p>';
-        if (identical) {
-          html += rcNodeHtml(you[0], "") +
-            '<p class="rc-meet-note">You never split — you took exactly the same route, hop for hop.</p>';
-        } else {
-          var splitDone = false;
-          for (var ai = 0; ai < anchors.length - 1 && !splitDone; ai++) {
-            var a = anchors[ai], next = anchors[ai + 1];
-            var ys = you.slice(a.you + 1, next.you), ts = them.slice(a.them + 1, next.them);
-            var sameSeg = ys.length === ts.length &&
-              ys.every(function (t, i) { return normTitle(t) === normTitle(ts[i]); });
-            if (!sameSeg) {
-              html += rcNodeHtml(you[a.you], ai ? "shared" : "") + rcLanesHtml(ys, ts, nick);
-              splitDone = true;
-            }
-          }
-          if (!splitDone) { // same steps, different lengths only
-            html += rcNodeHtml(you[0], "") + rcLanesHtml(you.slice(1, -1), them.slice(1, -1), nick);
-          }
+        // First index where routes diverge (or first hop if identical).
+        var splitIdx = 1;
+        if (!identical) {
+          splitIdx = 1;
+          while (splitIdx < Math.min(you.length, them.length) &&
+                 normTitle(you[splitIdx]) === normTitle(them[splitIdx])) splitIdx++;
+          if (splitIdx >= you.length) splitIdx = you.length - 1;
+          if (splitIdx >= them.length) splitIdx = them.length - 1;
         }
-        // Where you met: shared intermediates, or honestly only
-        // the start and finish.
-        html += '<p class="rc-sec rc-sec-gap">Where you met</p>';
-        var shared = anchors.slice(1, -1);
-        if (identical) {
-          html += rcNodeHtml(you[you.length - 1], "finish") +
-            '<p class="rc-meet-note">You were together the whole way to the finish.</p>';
-        } else if (shared.length) {
-          shared.forEach(function (a, i) {
-            var prev = anchors[i]; // anchor before this shared hop
-            html += rcLanesHtml(you.slice(prev.you + 1, a.you), them.slice(prev.them + 1, a.them), nick) +
-              rcNodeHtml(you[a.you], "shared") +
-              '<p class="rc-meet-note">Shared hop — both routes pass through ' + esc(you[a.you]) + ".</p>";
-          });
-          html += '<p class="rc-meet-note">Then on to ' + esc(you[you.length - 1]) + ".</p>";
-        } else {
-          html += rcLanesHtml(you.slice(1, -1), them.slice(1, -1), nick) +
-            rcNodeHtml(you[you.length - 1], "finish") +
-            '<p class="rc-meet-note">Your routes only meet at the start and finish — no shared hop in between.</p>';
+        var splitFrom = you[Math.max(0, splitIdx - 1)];
+        var youFirst = you[Math.min(splitIdx, you.length - 1)];
+        var themFirst = them[Math.min(splitIdx, them.length - 1)];
+        // Meeting point: last shared intermediate, else the finish.
+        var meetTitle = you[you.length - 1], meetYouIdx = you.length - 1, meetThemIdx = them.length - 1, sharedHop = false;
+        for (var i = you.length - 2; i >= 1; i--) {
+          var j = them.findIndex(function (t, k) { return k >= 1 && k < them.length - 1 && normTitle(t) === normTitle(you[i]); });
+          if (j !== -1) { meetTitle = you[i]; meetYouIdx = i; meetThemIdx = j; sharedHop = true; break; }
         }
-        return html + "</div>";
+        var youLast = you[Math.max(0, meetYouIdx - 1)], themLast = them[Math.max(0, meetThemIdx - 1)];
+        var html = '<div class="wn-rc-panel rc-merge">';
+        html += '<p class="wn-rc-sec">Where you split</p>' +
+          '<div class="wn-rc-flow"><span class="wn-rc-pill start" style="--rc-i:0">' + esc(splitFrom) + "</span>" +
+          rcCurvesSvg(false) +
+          '<span class="wn-rc-branches">' +
+          '<span class="wn-rc-pill you" style="--rc-i:1">' + esc(youFirst) + "</span>" +
+          '<span class="wn-rc-pill mate" style="--rc-i:2">' + esc(themFirst) + "</span></span></div>";
+        html += '<p class="wn-rc-sec">Where you met</p>' +
+          '<div class="wn-rc-flow rc-met-flow"><span class="wn-rc-branches">' +
+          '<span class="wn-rc-pill you" style="--rc-i:3">' + esc(youLast) + "</span>" +
+          '<span class="wn-rc-pill mate" style="--rc-i:4">' + esc(themLast) + "</span></span>" +
+          rcCurvesSvg(true) +
+          '<span class="wn-rc-met"><span class="wn-rc-met-dot"></span>' + esc(meetTitle) + "</span></div>";
+        if (!sharedHop && !identical) {
+          html += '<p class="rc-meet-note">Your routes only meet at the start and finish — no shared hop in between.</p>';
+        }
+        html += '<p class="wn-rc-sec">Full trails</p>';
+        return html;
       }
       function leagueRenderCompare(entry) {
         var d = leagueBoardData;
@@ -10398,9 +10390,9 @@
           "</div>" +
           '<p class="rc-verdict">' + verdict + "</p>" +
           rcOverviewHtml(youHops, themHops, entry.nickname) +
-          '<p class="rc-full-head">Full trails</p>' +
-          rcTrailHtml("Your route", youHops, themTitles, { cls: "only-you", label: "Only you" }) +
-          rcTrailHtml(entry.nickname + "'s route", themHops, youTitles, { cls: "only-them", label: "Only " + entry.nickname });
+          rcTrailHtml("Your route", youHops, themTitles, { cls: "only-you", label: "Only you" }, 0) +
+          rcTrailHtml(entry.nickname, themHops, youTitles, { cls: "only-mate", label: "Only " + entry.nickname }, youHops.length + 1) +
+          "</div>";
         // Single back affordance: the page back link reads
         // "‹ Today's board" and returns to the Today tab — no
         // separate Home link or back pill on compare.
