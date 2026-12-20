@@ -2680,8 +2680,8 @@
       .league-today-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
       .league-compare-link { display: inline-flex; align-items: center; min-height: 44px; margin: -13px 0 -13px auto; padding: 0 0 0 16px; background: none; border: 0; color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
       .league-compare-blank { display: block; height: 18px; }
-      .league-flip-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--dot-orange); color: #fff; font-size: 11px; font-weight: 800; line-height: 1.35; white-space: nowrap; vertical-align: 2px; }
-      .league-points-line { display: inline-flex; align-items: center; justify-content: flex-end; gap: 7px; white-space: nowrap; }
+      .league-flip-badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; background: var(--dot-orange); color: #fff; font-size: 10.5px; font-weight: 800; line-height: 1.35; white-space: nowrap; vertical-align: 2px; }
+      .league-points-line { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; white-space: nowrap; }
       .league-flip-line { font-size: 12px; line-height: 16px; font-weight: 700; color: #1a7f43; white-space: nowrap; }
       .league-flip-blank { display: block; height: 18px; }
       .league-today-line2 { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 18px; white-space: nowrap; }
@@ -2725,8 +2725,19 @@
       .rc-source { display: block; margin-top: 7px; font-size: 12px; color: var(--ink-faint); }
       .rc-seealso { display: inline-block; margin-bottom: 6px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
       .league-row-main { flex: 1; min-width: 0; }
-      .league-row-name { display: block; font-size: 14.5px; font-weight: 700; overflow-wrap: break-word; }
-      .league-row-sub { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 1px; }
+      .league-row-name { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+      .league-row-nick { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .league-row-name .league-emoji-icon { flex: none; width: 20px; height: 20px; margin-left: 0; }
+      .league-row-name .rank-you-tag { flex: none; padding: 2px 6px; font-size: 9.5px; letter-spacing: .04em; }
+      .league-row-sub { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      @media (max-width: 480px) {
+        #leagueBody .rank-row { gap: 7px; padding: 10px 8px; }
+        #leagueBody .rank-pos { width: 30px; }
+        .league-row-name { gap: 4px; font-size: 13.5px; }
+        .league-row-name .league-emoji-icon { width: 18px; height: 18px; }
+        .league-flip-badge { padding: 2px 6px; font-size: 10px; }
+        .league-points { font-size: 14.5px; }
+      }
       .league-move { flex: none; font-size: 13px; font-weight: 800; white-space: nowrap; }
       .league-move.up { color: var(--good-dark); }
       .league-move.down { color: var(--danger); }
@@ -4228,7 +4239,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-8";
+      var APP_VERSION = "2026-12-20-9";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -9049,7 +9060,7 @@
         var src = (window.SG_EMOJI_DATA && window.SG_EMOJI_DATA[emoji]) || ("assets/sg-emoji/" + emoji + ".png");
         return '<img class="league-emoji-icon" src="' + src + '" alt="" loading="lazy" />';
       }
-      function leagueNameHtml(nickname, emoji) { return esc(nickname) + leagueEmojiHtml(emoji); }
+      function leagueNameHtml(nickname, emoji) { return '<span class="league-row-nick" title="' + esc(nickname) + '">' + esc(nickname) + "</span>" + leagueEmojiHtml(emoji); }
       function leagueEmojiLabel(id) {
         var special = { "mrt": "MRT", "hdb": "HDB", "ez": "EZ", "artscience": "ArtScience", "erp": "ERP", "cdc": "CDC", "saf": "SAF" };
         return id.split("-").map(function (w) {
