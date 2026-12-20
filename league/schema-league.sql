@@ -43,3 +43,27 @@ CREATE TABLE IF NOT EXISTS league_daily_points (
   points INTEGER NOT NULL,
   PRIMARY KEY (league_id, date, player_id)
 );
+-- League route compare (experimental 20 Dec 2026, promoted 21 Dec 2026).
+-- One shared Normal route per player per day; route_json holds hops with
+-- capped plain-text snippets (~2 KB). Opt-out deletes rows and records
+-- sharing=0. today_unlocks records an official give-up so the
+-- server-side Today lock can unlock without a ranked entry.
+CREATE TABLE IF NOT EXISTS shared_routes (
+  date TEXT NOT NULL,
+  mode TEXT NOT NULL CHECK (mode IN ('normal')),
+  player_id TEXT NOT NULL,
+  route_json TEXT NOT NULL,
+  submitted_at INTEGER NOT NULL,
+  PRIMARY KEY (date, mode, player_id)
+);
+CREATE TABLE IF NOT EXISTS route_share_prefs (
+  player_id TEXT PRIMARY KEY,
+  sharing INTEGER NOT NULL CHECK (sharing IN (0, 1)),
+  updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS today_unlocks (
+  date TEXT NOT NULL,
+  player_id TEXT NOT NULL,
+  unlocked_at INTEGER NOT NULL,
+  PRIMARY KEY (date, player_id)
+);

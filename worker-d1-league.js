@@ -322,6 +322,105 @@ function rankProblem(body, mode) {
   return null;
 }
 
+
+// --- League route compare (experimental 20 Dec 2026, promoted 21 Dec) ---
+// Before ROUTE_COMPARE_PROMOTE_DATE only whitelisted players who opted in
+// on the Experimental settings page may share a route. From that date
+// (Asia/Singapore) sharing is on by default for league members, with a
+// remembered opt-out. Emergency disable: set ROUTE_COMPARE_DISABLED to
+// true (and the matching frontend constant) and redeploy/push — routes
+// stop being stored or returned; scores and boards keep working.
+const ROUTE_COMPARE_PROMOTE_DATE = "2026-12-21";
+const ROUTE_COMPARE_DISABLED = false;
+const ROUTE_MAX_HOPS = 20;
+const ROUTE_MAX_TITLE = 160;
+const ROUTE_MAX_SNIPPET = 240;
+const ROUTE_MAX_SECTION = 120;
+const ROUTE_LINK_TYPES = new Set(["body", "list", "table", "see_also"]);
+function routeComparePromoted(dateStr) {
+  return !ROUTE_COMPARE_DISABLED && (dateStr || todayStr()) >= ROUTE_COMPARE_PROMOTE_DATE;
+}
+function cleanRouteText(v, max) {
+  if (typeof v !== "string") return null;
+  const t = v.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  if (!t || t.length > max) return null;
+  return t;
+}
+// Validate + normalise a shared route. Returns {route} or {error}.
+// Route shape: {v:1, hops:[{from,to,display?,type,section?,snippet,anchor?}]}
+function validateSharedRoute(raw, clicks) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { error: "Route is required" };
+  const hops = raw.hops;
+  if (!Array.isArray(hops) || !hops.length || hops.length > ROUTE_MAX_HOPS) {
+    return { error: "Route must have 1-20 hops" };
+  }
+  if (Number.isInteger(clicks) && hops.length !== clicks) {
+    return { error: "Route hops must match clicks" };
+  }
+  const out = [];
+  for (const h of hops) {
+    if (!h || typeof h !== "object") return { error: "Route hop is invalid" };
+    const from = cleanRouteText(h.from, ROUTE_MAX_TITLE);
+    const to = cleanRouteText(h.to, ROUTE_MAX_TITLE);
+    if (!from || !to) return { error: "Route titles are invalid" };
+    const type = ROUTE_LINK_TYPES.has(h.type) ? h.type : "body";
+    let snippet = typeof h.snippet === "string"
+      ? h.snippet.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() : "";
+    if (snippet.length > ROUTE_MAX_SNIPPET) return { error: "Route snippet is too long" };
+    const hop = { from, to, type, snippet };
+    const display = cleanRouteText(h.display, ROUTE_MAX_TITLE);
+    if (display && display !== to) hop.display = display;
+    const section = cleanRouteText(h.section, ROUTE_MAX_SECTION);
+    if (section) hop.section = section;
+    const anchor = cleanRouteText(h.anchor, ROUTE_MAX_TITLE);
+    if (anchor) hop.anchor = anchor;
+    out.push(hop);
+  }
+  for (let i = 1; i < out.length; i++) {
+    if (out[i].from !== out[i - 1].to) return { error: "Route hops do not join up" };
+  }
+  return { route: { v: 1, hops: out } };
+}
+async function routeSharingAllowed(env, deviceId, experimentalOptIn, dateStr) {
+  if (ROUTE_COMPARE_DISABLED) return false;
+  const pref = await env.DB.prepare(
+    "SELECT sharing FROM route_share_prefs WHERE player_id=?"
+  ).bind(deviceId).first().catch(() => null);
+  if (pref && Number(pref.sharing) === 0) return false;
+  if (routeComparePromoted(dateStr)) return true;
+  if (!experimentalOptIn) return false;
+  const row = await env.DB.prepare(
+    "SELECT player_id FROM experiments_whitelist WHERE player_id=?"
+  ).bind(deviceId).first().catch(() => null);
+  return !!row;
+}
+// Store a route if allowed and valid. Never throws: a bad route must
+// not lose the player's score. Returns true when stored.
+async function maybeStoreSharedRoute(env, deviceId, date, clicks, rawRoute, experimentalOptIn) {
+  try {
+    if (!rawRoute) return false;
+    if (date !== todayStr()) return false;
+    if (!(await routeSharingAllowed(env, deviceId, experimentalOptIn, date))) return false;
+    const v = validateSharedRoute(rawRoute, clicks);
+    if (v.error) return false;
+    await env.DB.prepare(
+      "INSERT INTO shared_routes (date, mode, player_id, route_json, submitted_at) VALUES (?, 'normal', ?, ?, ?) " +
+      "ON CONFLICT(date, mode, player_id) DO UPDATE SET route_json=excluded.route_json, submitted_at=excluded.submitted_at"
+    ).bind(date, deviceId, JSON.stringify(v.route), Date.now()).run();
+    return true;
+  } catch (e) { return false; }
+}
+async function viewerUnlockedToday(env, deviceId, today) {
+  const ranked = await env.DB.prepare(
+    "SELECT player_id FROM rankings WHERE date=? AND mode='normal' AND player_id=?"
+  ).bind(today, deviceId).first().catch(() => null);
+  if (ranked) return true;
+  const gaveUp = await env.DB.prepare(
+    "SELECT player_id FROM today_unlocks WHERE date=? AND player_id=?"
+  ).bind(today, deviceId).first().catch(() => null);
+  return !!gaveUp;
+}
+
 // Rank order: combined score (clicks + hints, lowest wins), then
 // fewest clicks, then fastest time, then earliest submission.
 // player_id is only a final deterministic tiebreaker for entries that
@@ -902,12 +1001,15 @@ export default {
         const isDuplicate = !inserted.meta || inserted.meta.changes === 0;
         if (!isDuplicate) rateLimitRecord(rlKey, 3600000);
 
+        const routeStored = mode === "normal"
+          ? await maybeStoreSharedRoute(env, deviceId, date, body.clicks, body.route, body.routeCompareExperimental === true)
+          : false;
         const [rank, total, top] = await Promise.all([
           getRankOfDevice(env, date, mode, deviceId),
           getRankTotal(env, date, mode),
           getRankTop(env, date, mode),
         ]);
-        const result = { ok: true, date, mode, rank, total, top };
+        const result = { ok: true, date, mode, rank, total, top, routeStored };
         if (isDuplicate) {
           // Same shape as the KV version: duplicate flag present only
           // on a duplicate, ahead of date in key order.
@@ -919,6 +1021,7 @@ export default {
             rank,
             total,
             top,
+            routeStored,
           });
         }
         return json(result);
@@ -1749,6 +1852,51 @@ export default {
           const homeLeagues = sgHome.concat(friendsHome);
           return json({ leagues: summaries, homeLeagues });
         }
+        // POST /league/today-unlock {deviceId} — records an official
+        // give-up for today so the server-side Today lock can unlock
+        // for this player (a ranked entry unlocks by itself). Same
+        // trust model as rankings: deviceId is the identity.
+        if (request.method === "POST" && url.pathname === "/league/today-unlock") {
+          const body = await request.json().catch(() => null);
+          if (!body || !isValidDeviceId(body.deviceId)) {
+            return json({ error: "A valid deviceId is required" }, 400);
+          }
+          await env.DB.prepare(
+            "INSERT OR IGNORE INTO today_unlocks (date, player_id, unlocked_at) VALUES (?, ?, ?)"
+          ).bind(today, body.deviceId.trim(), Date.now()).run();
+          return json({ ok: true, date: today });
+        }
+        // POST /league/route-share-pref {deviceId, sharing, route?, date?,
+        // routeCompareExperimental?} — remembered share preference.
+        // sharing:false deletes every shared route for the player and
+        // blocks future sharing until turned back on. sharing:true
+        // with a route stores today's route (finish-screen toggle
+        // turned on after the score was submitted).
+        if (request.method === "POST" && url.pathname === "/league/route-share-pref") {
+          const body = await request.json().catch(() => null);
+          if (!body || !isValidDeviceId(body.deviceId) || typeof body.sharing !== "boolean") {
+            return json({ error: "deviceId and sharing are required" }, 400);
+          }
+          const deviceId = body.deviceId.trim();
+          await env.DB.prepare(
+            "INSERT INTO route_share_prefs (player_id, sharing, updated_at) VALUES (?, ?, ?) " +
+            "ON CONFLICT(player_id) DO UPDATE SET sharing=excluded.sharing, updated_at=excluded.updated_at"
+          ).bind(deviceId, body.sharing ? 1 : 0, Date.now()).run();
+          if (!body.sharing) {
+            await env.DB.prepare("DELETE FROM shared_routes WHERE player_id=?").bind(deviceId).run();
+            return json({ ok: true, sharing: false, routeStored: false });
+          }
+          let routeStored = false;
+          if (body.route) {
+            const entry = await getRankEntry(env, today, "normal", deviceId);
+            if (entry) {
+              routeStored = await maybeStoreSharedRoute(
+                env, deviceId, today, entry.clicks, body.route,
+                body.routeCompareExperimental === true);
+            }
+          }
+          return json({ ok: true, sharing: true, routeStored });
+        }
         // GET /league/board?id=&deviceId= — members only. Overall is
         // frozen through yesterday (today excluded); Today tab is
         // provisional. Overall rows carry pointsBeforeYesterday /
@@ -1788,17 +1936,52 @@ export default {
                 : b.rank - s.rank,
             };
           });
-          const todayRows = (current.daily[today] || []).map(d => {
-            const m = current.standings.find(s => s.playerId === d.playerId);
-            return { rank: d.rank, nickname: m ? m.nickname : "", emoji: m ? m.emoji : null, points: d.points,
-              clicks: d.clicks, hints: d.hints, timeSeconds: d.timeSeconds, isMe: d.playerId === deviceId };
-          });
-          const playedIds = new Set(todayRows.map((_, i) => (current.daily[today] || [])[i].playerId));
-          const notPlayed = frozen.filter(s => !playedIds.has(s.playerId)).map(s => ({nickname:s.nickname,emoji:s.emoji}));
+          const todayDaily = current.daily[today] || [];
+          /* Server-side Today lock: until the viewer has a ranked
+             Normal entry today or a recorded official give-up, the
+             API withholds today's scores, routes and snippets and
+             returns only the finished count. Overall (frozen through
+             yesterday) is unchanged. */
+          const status = leagueStatus(league, today);
+          const unlocked = status !== "active" || await viewerUnlockedToday(env, deviceId, today);
           const summary = await leagueSummary(env, league, deviceId, today);
+          if (!unlocked) {
+            return json({ league: summary, overall, overallThrough: frozenThrough,
+              yesterdayPointsDate: hasCompletedDay ? yesterday : null,
+              today: { date: today, provisional: today <= league.ends_on, locked: true,
+                finishedCount: todayDaily.length, entries: [], notPlayed: [] } });
+          }
+          const wantRoutes = !ROUTE_COMPARE_DISABLED &&
+            url.searchParams.get("routeCompare") === "1" &&
+            (routeComparePromoted(today) || url.searchParams.get("routeCompareExperimental") === "1");
+          let routeByPlayer = new Map();
+          if (wantRoutes && todayDaily.length) {
+            try {
+              const { results: routeRows } = await env.DB.prepare(
+                "SELECT player_id, route_json FROM shared_routes WHERE date=? AND mode='normal'"
+              ).bind(today).all();
+              for (const rr of routeRows || []) {
+                try { routeByPlayer.set(rr.player_id, JSON.parse(rr.route_json)); } catch (e) { /* skip bad row */ }
+              }
+            } catch (e) { routeByPlayer = new Map(); }
+          }
+          const todayRows = todayDaily.map(d => {
+            const m = current.standings.find(s => s.playerId === d.playerId);
+            const row = { rank: d.rank, nickname: m ? m.nickname : "", emoji: m ? m.emoji : null, points: d.points,
+              clicks: d.clicks, hints: d.hints, timeSeconds: d.timeSeconds, isMe: d.playerId === deviceId };
+            if (wantRoutes) {
+              const route = routeByPlayer.get(d.playerId) || null;
+              row.hasRoute = !!route;
+              if (route) row.route = route;
+            }
+            return row;
+          });
+          const playedIds = new Set(todayDaily.map(d => d.playerId));
+          const notPlayed = frozen.filter(s => !playedIds.has(s.playerId)).map(s => ({nickname:s.nickname,emoji:s.emoji}));
           return json({ league: summary, overall, overallThrough: frozenThrough,
             yesterdayPointsDate: hasCompletedDay ? yesterday : null,
-            today: { date: today, provisional: today <= league.ends_on, entries: todayRows, notPlayed } });
+            today: { date: today, provisional: today <= league.ends_on, locked: false,
+              finishedCount: todayRows.length, entries: todayRows, notPlayed } });
         }
         // POST /league/emoji {deviceId,id,emoji} — members only,
         // per-league emoji change; nickname stays locked and a

@@ -2666,6 +2666,55 @@
       .league-emoji-modal .league-error { margin-bottom: 16px; }
       @media (max-width: 480px) { .league-emoji-overlay { padding: 12px; } .league-emoji-modal { padding: 18px 16px; max-height: calc(100dvh - 24px); } }
       @media (prefers-reduced-motion: reduce) { .league-emoji-modal { animation: none; } }
+      /* Route compare (experimental 20 Dec 2026, promoted 21 Dec) */
+      .exp-card { background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 16px; padding: 16px; margin: 0 0 14px; }
+      .exp-card-head { display: flex; align-items: flex-start; gap: 14px; }
+      .exp-card-head h3 { flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 800; line-height: 1.3; }
+      .exp-card p { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+      .league-today-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+      .league-compare-link { display: inline-flex; align-items: center; min-height: 44px; margin: -13px 0 -13px auto; padding: 0 0 0 16px; background: none; border: 0; color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+      .league-compare-blank { display: block; height: 18px; }
+      .rc-share-row { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 16px; padding: 14px 16px; margin: 14px 0 0; text-align: left; }
+      .rc-share-row .rc-share-main { flex: 1; min-width: 0; }
+      .rc-share-row b { display: block; font-size: 15px; line-height: 1.35; }
+      .rc-share-row span { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+      .rc-verdict { background: var(--accent-soft); border: 1px solid #c9daf5; border-radius: 14px; padding: 12px 14px; font-size: 14.5px; line-height: 1.55; margin: 0 0 14px; }
+      .rc-vs { display: flex; gap: 10px; margin: 0 0 14px; }
+      .rc-vs-card { flex: 1; min-width: 0; background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 16px; padding: 14px; }
+      .rc-vs-card.you { border-color: var(--accent); }
+      .rc-vs-card.them { border-color: #e5b27a; }
+      .rc-vs-name { font-size: 15px; font-weight: 800; overflow-wrap: break-word; }
+      .rc-vs-stats { margin-top: 4px; font-size: 13px; color: var(--ink-soft); }
+      .rc-overview { background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 16px; padding: 16px; margin: 0 0 16px; }
+      .rc-overview h3, .rc-trail h3 { margin: 0 0 12px; font-size: 16px; font-weight: 800; }
+      .rc-node { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
+      .rc-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
+      .rc-dot.finish { background: var(--good); }
+      .rc-dot.shared { background: var(--accent); }
+      .rc-lanes { display: flex; gap: 10px; margin: 10px 0 10px 5px; }
+      .rc-lane { flex: 1; min-width: 0; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; }
+      .rc-lane.them { border-left-color: var(--dot-orange); }
+      .rc-lane-label { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+      .rc-lane.you .rc-lane-label { color: var(--accent-ink); }
+      .rc-lane.them .rc-lane-label { color: var(--orange-ink); }
+      .rc-lane-step { font-size: 14px; font-weight: 600; line-height: 1.35; padding: 3px 0; overflow-wrap: anywhere; }
+      .rc-trail { background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 16px; padding: 16px; margin: 0 0 14px; }
+      .rc-step { display: flex; gap: 10px; }
+      .rc-rail { flex: none; display: flex; flex-direction: column; align-items: center; }
+      .rc-rail .rc-dot { margin-top: 4px; }
+      .rc-rail-line { flex: 1; width: 2px; min-height: 18px; background: var(--divider); margin: 3px 0; }
+      .rc-step-main { flex: 1; min-width: 0; padding-bottom: 14px; }
+      .rc-step-title { font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+      .rc-marker { display: inline-block; vertical-align: 1px; margin-left: 7px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--accent-soft); color: var(--accent-ink); }
+      .rc-marker.only-you { background: var(--accent-soft); color: var(--accent-ink); }
+      .rc-marker.only-them { background: #fff3e6; color: var(--orange-ink); }
+      .rc-marker.same { background: var(--good-bg); color: var(--good-dark); }
+      .rc-why { margin-top: 5px; }
+      .rc-why summary { color: var(--accent); font-size: 13.5px; font-weight: 600; cursor: pointer; padding: 6px 0; }
+      .rc-snippet { margin: 2px 0 0; padding: 10px 12px; background: #fbf8ef; border: 1px solid var(--divider); border-radius: 12px; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+      .rc-snippet mark { background: #ffe9a8; color: var(--ink); padding: 0 2px; border-radius: 3px; }
+      .rc-source { display: block; margin-top: 7px; font-size: 12px; color: var(--ink-faint); }
+      .rc-seealso { display: inline-block; margin-bottom: 6px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
       .league-row-main { flex: 1; min-width: 0; }
       .league-row-name { display: block; font-size: 14.5px; font-weight: 700; overflow-wrap: break-word; }
       .league-row-sub { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 1px; }
@@ -3363,6 +3412,13 @@
           <p class="hint-box">Experimental features aren&rsquo;t available on this device yet — they&rsquo;re being tried out with a small group first.</p>
         </div>
         <div id="expList">
+          <div class="exp-card" id="rcExpCard">
+            <div class="exp-card-head">
+              <h3 id="rcExpTitle">Route compare (experimental)</h3>
+              <label class="league-switch"><input type="checkbox" id="rcExpToggle" aria-label="Route compare (experimental)"><span class="track"></span></label>
+            </div>
+            <p id="rcExpCopy">Compare your route with league members on today&rsquo;s board. Turning this on shares your finished route and the short Wikipedia snippets that link each step, with your leagues only. It launches for everyone on 21 Dec.</p>
+          </div>
           <div class="exp-more">
             <b>More experiments will appear here.</b>
             <p>New ideas will be added to this page as they are ready to try.</p>
@@ -3436,6 +3492,10 @@
           <p class="route-total" id="finishRouteTotal" hidden></p>
         </div>
 
+        <div class="rc-share-row" id="rcShareRow" hidden>
+          <div class="rc-share-main"><b>Share my route and link snippets with my leagues</b><span>League members who finish today can compare routes with you. Turn this off any time — your shared routes are deleted.</span></div>
+          <label class="league-switch"><input type="checkbox" id="rcShareToggle" aria-label="Share my route and link snippets with my leagues"><span class="track"></span></label>
+        </div>
         <div class="badge-box badge-outline-blue" id="shareCardLabel" hidden><b>Your official result today</b><span class="sub">The card below shows your official result for today — not the practice run you just played. Practice won't change it.</span></div>
         <div class="share-card" id="shareCard"></div>
         <p class="dot-legend" id="dotLegend">Dot colours show how close each step was to the finish — <span class="dot-word"><span class="legend-dot dot-red" aria-hidden="true"></span>red</span> is far away, <span class="dot-word"><span class="legend-dot dot-orange" aria-hidden="true"></span>orange</span> is getting closer, <span class="dot-word"><span class="legend-dot dot-yellow" aria-hidden="true"></span>yellow</span> is very close, <span class="dot-word"><span class="legend-dot dot-green" aria-hidden="true"></span>green</span> is the finish.</p>
@@ -3569,6 +3629,16 @@
       </div>
     </div>
 
+    <div class="wn-overlay" id="rcWhatsNew" hidden>
+      <div class="wn-modal" role="dialog" aria-modal="true" aria-labelledby="rcWhatsNewTitle">
+        <div class="wn-body">
+          <h2 class="wn-title" id="rcWhatsNewTitle">Route compare is here</h2>
+          <p class="wn-lede">After you finish the daily puzzle, open your league&rsquo;s <b>Today</b> board and tap <b>Compare &rsaquo;</b> to see how another member got there — every step, and why each pair of articles is linked.</p>
+          <p class="wn-lede">Your finished route and short link snippets are now <b>shared with your leagues by default</b>, only after you finish, and only from today onward. Prefer not to? Turn off <b>&ldquo;Share my route and link snippets with my leagues&rdquo;</b> on the finish screen — your shared routes are deleted.</p>
+          <button type="button" class="btn primary block" id="rcWhatsNewBtn">Got it</button>
+        </div>
+      </div>
+    </div>
     <!-- ============ WHAT'S NEW (modal, opened from the header changelog button) ============ -->
     <div class="howto-overlay" id="changelogOverlay" hidden>
       <div class="howto-modal" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
@@ -3651,6 +3721,108 @@
         } catch (e) { /* fall through to the local date */ }
         var now = new Date();
         return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+      }
+      /* ---------- League route compare ----------
+         Experimental on 20 Dec 2026 (whitelisted Experimental page,
+         default off, explicit opt-in); promoted automatically at
+         midnight SGT on 21 Dec 2026 via the date gate below — no
+         manual deploy. After promotion sharing is on by default for
+         league members, with a remembered opt-out on the finish
+         screen (and on the Experimental page for whitelisted
+         devices, where the toggle becomes the share preference).
+         Emergency disable: set ROUTE_COMPARE_DISABLED true here and
+         in the Worker, bump the version and push/deploy. */
+      var ROUTE_COMPARE_PROMOTE_DATE = "2026-12-21";
+      var ROUTE_COMPARE_DISABLED = false;
+      var RC_EXP_KEY = "canlinkmeh:route-compare-exp:v1";
+      var RC_SHARE_KEY = "canlinkmeh:route-share:v1";
+      var RC_WN_KEY = "canlinkmeh:route-compare-wn:v1";
+      function rcPromoted() {
+        return !ROUTE_COMPARE_DISABLED && sgTodayKey() >= ROUTE_COMPARE_PROMOTE_DATE;
+      }
+      function rcExpOn() {
+        try { return localStorage.getItem(RC_EXP_KEY) === "1"; } catch (e) { return false; }
+      }
+      function rcShareOn() {
+        try {
+          var v = localStorage.getItem(RC_SHARE_KEY);
+          if (v === "0") return false;
+          if (v === "1") return true;
+        } catch (e) { /* default below */ }
+        return true; // default on (experimental opt-in / promoted)
+      }
+      function rcFeatureOn() {
+        return !ROUTE_COMPARE_DISABLED && (rcPromoted() || rcExpOn());
+      }
+      function rcSetShare(on, routeHops) {
+        try { localStorage.setItem(RC_SHARE_KEY, on ? "1" : "0"); } catch (e) { /* ignore */ }
+        var body = { deviceId: getDeviceId(), sharing: !!on, routeCompareExperimental: !rcPromoted() && rcExpOn() };
+        if (on && routeHops && routeHops.length) body.route = { v: 1, hops: routeHops };
+        return fetch(WORKER_URL + "/league/route-share-pref", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      }
+      function rcMaybeWhatsNew() {
+        if (!rcPromoted()) return;
+        try { if (localStorage.getItem(RC_WN_KEY) === "1") return; } catch (e) { return; }
+        var overlay = $("rcWhatsNew");
+        if (!overlay || !overlay.hidden) return;
+        if (homeScreen.hidden) return;
+        overlay.hidden = false;
+        var btn = $("rcWhatsNewBtn");
+        if (btn) btn.focus();
+      }
+      function rcWireWhatsNew() {
+        var btn = $("rcWhatsNewBtn");
+        if (!btn || btn.dataset.wired) return;
+        btn.dataset.wired = "1";
+        btn.addEventListener("click", function () {
+          try { localStorage.setItem(RC_WN_KEY, "1"); } catch (e) { /* ignore */ }
+          $("rcWhatsNew").hidden = true;
+        });
+      }
+      function rcRenderExpCard() {
+        var toggle = $("rcExpToggle");
+        if (!toggle) return;
+        var promoted = rcPromoted();
+        $("rcExpTitle").textContent = promoted
+          ? "Share my route and link snippets with my leagues"
+          : "Route compare (experimental)";
+        $("rcExpCopy").textContent = promoted
+          ? "Route compare has launched. This is your share preference: on shares your finished route and link snippets with your leagues; off deletes your shared routes and stops future sharing."
+          : "Compare your route with league members on today's board. Turning this on shares your finished route and the short Wikipedia snippets that link each step, with your leagues only. It launches for everyone on 21 Dec.";
+        toggle.checked = promoted ? rcShareOn() : rcExpOn();
+        toggle.setAttribute("aria-label", $("rcExpTitle").textContent);
+        if (!toggle.dataset.wired) {
+          toggle.dataset.wired = "1";
+          toggle.addEventListener("change", function () {
+            if (rcPromoted()) { rcSetShare(toggle.checked, null); return; }
+            try { localStorage.setItem(RC_EXP_KEY, toggle.checked ? "1" : "0"); } catch (e) { /* ignore */ }
+            if (!toggle.checked) rcSetShare(false, null);
+            else { try { localStorage.removeItem(RC_SHARE_KEY); } catch (e) { /* ignore */ } }
+          });
+        }
+      }
+      /* Finish-screen share toggle: official Normal daily win only,
+         and only while the feature is on for this player. */
+      function rcRenderFinishToggle() {
+        var row = $("rcShareRow");
+        if (!row) return;
+        var r = state.race;
+        var showRow = rcFeatureOn() && r && r.id === "daily" && !isFlipRace(r) &&
+          !state.isPractice && lastFinishKind === "win";
+        row.hidden = !showRow;
+        if (!showRow) return;
+        var toggle = $("rcShareToggle");
+        toggle.checked = rcShareOn();
+        if (!toggle.dataset.wired) {
+          toggle.dataset.wired = "1";
+          toggle.addEventListener("change", function () {
+            var hops = (state.routeHops || []).slice(0, 20);
+            rcSetShare(toggle.checked, toggle.checked ? hops : null);
+          });
+        }
       }
       /* The currently selected daily puzzle entry + the race built
          from it. Starts as the embedded fallback so the home card is
@@ -3967,7 +4139,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-19-1";
+      var APP_VERSION = "2026-12-20-1";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -4101,7 +4273,8 @@
         accumulatedMs: 0, activeSince: null,
         isPractice: false, practiceOfficial: null,
         hintDistMap: null, distFileLoaded: false,
-        didYouKnow: null, didYouKnowPromise: null
+        didYouKnow: null, didYouKnowPromise: null,
+        routeHops: [], pendingHop: null, currentContexts: {}
       };
 
       var $ = function (id) { return document.getElementById(id); };
@@ -6420,9 +6593,15 @@
           }).catch(function () { return null; });
         }
         var timeSeconds = Math.max(0, Math.round((timeMs || 0) / 1000));
+        var rankBody = { date: date, mode: mode, deviceId: getDeviceId(), clicks: clicks, hints: hints, timeSeconds: timeSeconds };
+        if (mode === "normal" && rcFeatureOn() && rcShareOn() &&
+            state.routeHops && state.routeHops.length === clicks) {
+          rankBody.route = { v: 1, hops: state.routeHops.slice(0, 20) };
+          rankBody.routeCompareExperimental = !rcPromoted() && rcExpOn();
+        }
         return fetch(WORKER_URL + "/rank", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ date: date, mode: mode, deviceId: getDeviceId(), clicks: clicks, hints: hints, timeSeconds: timeSeconds })
+          body: JSON.stringify(rankBody)
         }).then(function (res) {
           if (!res || !res.ok) throw new Error("rank HTTP " + (res && res.status));
           return res.json();
@@ -7686,8 +7865,73 @@
           var a = anchors[i];
           if (a.classList.contains("new")) continue; // red link — no article
           var t = wikiTitleFromHref(a.getAttribute("href") || "");
-          if (t) out.push(t);
+          if (t) out.push({ title: t, anchor: a });
         }
+      }
+      /* Plain-text context for route compare, captured at extraction
+         time (first occurrence wins, matching the chip shown). */
+      function rcCleanText(node) {
+        if (!node) return "";
+        var clone = node.cloneNode(true);
+        var junk = clone.querySelectorAll("style, script, sup, .noprint, .mw-editsection");
+        for (var j = 0; j < junk.length; j++) junk[j].remove();
+        return clone.textContent.replace(/\s+/g, " ").trim();
+      }
+      function rcCapSnippet(text, anchorText) {
+        text = (text || "").replace(/\s+/g, " ").trim();
+        if (text.length <= 240) return text;
+        var idx = anchorText ? text.toLowerCase().indexOf(anchorText.toLowerCase()) : -1;
+        if (idx === -1) return text.slice(0, 237).trim() + "…";
+        var start = Math.max(0, idx - 100);
+        var end = Math.min(text.length, start + 237);
+        start = Math.max(0, end - 237);
+        return (start > 0 ? "…" : "") + text.slice(start, end).trim() + (end < text.length ? "…" : "");
+      }
+      function rcSentenceAround(text, anchorText) {
+        if (!text) return "";
+        var parts = text.split(/(?<=[.!?])\s+/);
+        if (anchorText) {
+          var needle = anchorText.toLowerCase();
+          for (var i = 0; i < parts.length; i++) {
+            if (parts[i].toLowerCase().indexOf(needle) !== -1) return rcCapSnippet(parts[i], anchorText);
+          }
+        }
+        return rcCapSnippet(text, anchorText);
+      }
+      function rcContextFor(anchorEl, section, containerTag) {
+        var anchorText = anchorEl ? anchorEl.textContent.replace(/\s+/g, " ").trim() : "";
+        var isSeeAlso = /^see also$/i.test(section || "");
+        var type = "body", snippet = "";
+        var tr = anchorEl && anchorEl.closest ? anchorEl.closest("tr") : null;
+        var li = anchorEl && anchorEl.closest ? anchorEl.closest("li") : null;
+        if (isSeeAlso) {
+          type = "see_also";
+          snippet = li ? rcCleanText(li) : "";
+          // Bare listing: no annotation, so no snippet — the compare
+          // view uses listed-under treatment, never an invented line.
+          if (snippet && anchorText && snippet.toLowerCase() === anchorText.toLowerCase()) snippet = "";
+          snippet = rcCapSnippet(snippet, anchorText);
+        } else if (tr && containerTag === "TABLE") {
+          type = "table";
+          var cells = tr.querySelectorAll("th, td");
+          var bits = [];
+          for (var c = 0; c < cells.length; c++) {
+            var cellText = rcCleanText(cells[c]);
+            if (cellText) bits.push(cellText);
+          }
+          snippet = rcCapSnippet(bits.join(" · "), anchorText);
+        } else if (li && (containerTag === "UL" || containerTag === "OL")) {
+          type = "list";
+          var liClone = li.cloneNode(true);
+          var nested = liClone.querySelectorAll("ul, ol");
+          for (var n = 0; n < nested.length; n++) nested[n].remove();
+          snippet = rcCapSnippet(rcCleanText(liClone), anchorText);
+        } else {
+          type = "body";
+          var para = anchorEl && anchorEl.closest ? anchorEl.closest("p") : null;
+          snippet = rcSentenceAround(para ? rcCleanText(para) : "", anchorText);
+        }
+        return { type: type, section: section || "", snippet: snippet, anchor: anchorText };
       }
 
       function extractBody(html) {
@@ -7695,14 +7939,16 @@
         var root = doc.querySelector(".mw-parser-output") || doc.body;
         var nodes = root.querySelectorAll("h2, h3, p, table, ul, ol");
         var groups = [];           // [{section, titles:[...]}]
+        var contexts = {};         // normTitle -> route-compare context
         var groupBySection = {};
         var globalSeen = {};       // dedupe by target article across ALL sections
         var excerptParts = [];
         var section = "Introduction";
         var skipping = false;
 
-        function addLink(title) {
+        function addLink(title, ctx) {
           var k = normTitle(title);
+          if (ctx && !contexts[k]) contexts[k] = ctx;
           // The same link can occur in two sections — show it only
           // once (first section wins), so the chip list never
           // contains duplicates by target article.
@@ -7738,24 +7984,24 @@
             if (text && excerptParts.length < 2) excerptParts.push(text);
             var pLinks = [];
             collectLinksFromNode(node, pLinks);
-            pLinks.forEach(addLink);
+            pLinks.forEach(function (l) { addLink(l.title, rcContextFor(l.anchor, section, "P")); });
           } else if (tag === "TABLE") {
             if (node.parentElement && node.parentElement.closest("table")) continue; // nested table
             var tLinks = [];
             collectLinksFromNode(node, tLinks);
-            tLinks.forEach(addLink);
+            tLinks.forEach(function (l) { addLink(l.title, rcContextFor(l.anchor, section, "TABLE")); });
           } else if (tag === "UL" || tag === "OL") {
             if (node.closest("table")) continue; // the table itself already covers links inside it
             if (node.parentElement && node.parentElement.closest("ul, ol")) continue; // nested list — the outer list already covers it
             var lLinks = [];
             collectLinksFromNode(node, lLinks);
-            lLinks.forEach(addLink);
+            lLinks.forEach(function (l) { addLink(l.title, rcContextFor(l.anchor, section, tag)); });
           }
         }
 
         var excerpt = excerptParts.join(" ").replace(/\s+/g, " ").trim();
         if (excerpt.length > 460) excerpt = excerpt.slice(0, 460).trim() + "…";
-        return { groups: groups, excerpt: excerpt };
+        return { groups: groups, excerpt: excerpt, contexts: contexts };
       }
 
       /* ---------- Screens ---------- */
@@ -7813,6 +8059,8 @@
       function goHome() {
         history.replaceState(null, "", location.pathname + location.search);
         show("home");
+        rcWireWhatsNew();
+        setTimeout(rcMaybeWhatsNew, 600);
       }
 
       /* ---------- Fair (active-time) timer ----------
@@ -8068,6 +8316,7 @@
         checkExpWhitelisted().then(function (ok) {
           $("expNotAvailable").hidden = !!ok;
           $("expList").hidden = !ok;
+          if (ok) rcRenderExpCard();
         });
       }
       function openExp() {
@@ -9452,7 +9701,18 @@
         leagueCascadeArmed = true;
         leagueWinnerArmed = true;
         leagueShow(leagueLoadingHtml("Loading league"), leagueBoardBack ? leagueBoardBack.label : "Home", null, leagueBoardBack ? leagueBoardBack.href : "#home");
-        leagueApi("/league/board?id=" + encodeURIComponent(id) + "&deviceId=" + encodeURIComponent(getDeviceId()))
+        var boardUrl = "/league/board?id=" + encodeURIComponent(id) + "&deviceId=" + encodeURIComponent(getDeviceId()) +
+          (rcFeatureOn() ? "&routeCompare=1" + (!rcPromoted() && rcExpOn() ? "&routeCompareExperimental=1" : "") : "");
+        leagueApi(boardUrl)
+          .then(function (d) {
+            var official = loadOfficial(DAILY);
+            if (d.today && d.today.locked && official && official.outcome === "gaveup") {
+              return leagueApi("/league/today-unlock", { method: "POST", body: { deviceId: getDeviceId() } })
+                .then(function () { return leagueApi(boardUrl); })
+                .catch(function () { return d; });
+            }
+            return d;
+          })
           .then(function (d) { leagueBoardData = d; trackEvent("league_board_view"); leagueRenderBoard(); })
           .catch(function (err) {
             leagueShow('<h2 class="past-page-title">League</h2>' + leagueErrorHtml(err) +
@@ -9460,6 +9720,152 @@
               leagueBoardBack ? leagueBoardBack.label : "Home", null, leagueBoardBack ? leagueBoardBack.href : "#home");
             $("leagueBoardRetry").addEventListener("click", function () { leagueSetBusy(this, true, "Retrying…"); leagueOpenBoard(id); });
           });
+      }
+      /* ---------- League route compare view ---------- */
+      function rcOwnRouteHops(entries) {
+        var me = (entries || []).filter(function (r) { return r.isMe; })[0];
+        if (me && me.route && me.route.hops && me.route.hops.length) return me.route.hops;
+        var official = loadOfficial(DAILY);
+        if (official && official.outcome === "finished" && official.routeHops && official.routeHops.length) {
+          return official.routeHops;
+        }
+        return null;
+      }
+      function rcPathTitles(hops) {
+        if (!hops || !hops.length) return [];
+        return [hops[0].from].concat(hops.map(function (h) { return h.to; }));
+      }
+      function rcHighlightSnippet(snippet, hop) {
+        var text = esc(snippet || "");
+        var needles = [hop.anchor, hop.display, hop.to].filter(Boolean);
+        for (var i = 0; i < needles.length; i++) {
+          var needle = esc(needles[i]);
+          var idx = text.toLowerCase().indexOf(needle.toLowerCase());
+          if (idx !== -1) {
+            return text.slice(0, idx) + "<mark>" + text.slice(idx, idx + needle.length) + "</mark>" + text.slice(idx + needle.length);
+          }
+        }
+        return text;
+      }
+      function rcWhyHtml(hop) {
+        var inner;
+        if (hop.type === "see_also" && !hop.snippet) {
+          inner = '<span class="rc-seealso">SEE ALSO</span><br>Listed under &lsquo;See also&rsquo; on ' +
+            esc(hop.from) + ": &bull; <mark>" + esc(hop.display || hop.to) + "</mark>" +
+            "<br>Wikipedia lists it as a related topic, without a sentence explaining the connection.";
+        } else if (hop.snippet) {
+          inner = (hop.type === "see_also" ? '<span class="rc-seealso">SEE ALSO</span><br>' : "") +
+            "&ldquo;" + rcHighlightSnippet(hop.snippet, hop) + "&rdquo;";
+        } else {
+          inner = "Linked from " + esc(hop.from) + (hop.section ? " (" + esc(hop.section) + ")" : "") + ".";
+        }
+        return '<details class="rc-why"><summary>Why are these linked?</summary>' +
+          '<p class="rc-snippet">' + inner +
+          '<span class="rc-source">Source: ' + esc(hop.from) + " &middot; Wikipedia</span></p></details>";
+      }
+      function rcTrailHtml(title, hops, otherTitles, markerFor) {
+        var titles = rcPathTitles(hops);
+        var html = '<div class="rc-trail"><h3>' + esc(title) + "</h3>";
+        titles.forEach(function (t, i) {
+          var isStart = i === 0, isFinish = i === titles.length - 1;
+          var marker = "";
+          if (!isStart && !isFinish) {
+            var shared = otherTitles.some(function (o) { return normTitle(o) === normTitle(t); });
+            marker = shared
+              ? '<span class="rc-marker same">Same</span>'
+              : '<span class="rc-marker ' + markerFor.cls + '">' + esc(markerFor.label) + "</span>";
+          }
+          html += '<div class="rc-step"><div class="rc-rail"><span class="rc-dot' +
+            (isFinish ? " finish" : "") + '"></span>' +
+            (isFinish ? "" : '<span class="rc-rail-line"></span>') + "</div>" +
+            '<div class="rc-step-main"><div class="rc-step-title">' + esc(t) + marker + "</div>" +
+            (isStart ? "" : rcWhyHtml(hops[i - 1])) + "</div></div>";
+        });
+        return html + "</div>";
+      }
+      function rcOverviewHtml(youHops, themHops, nick) {
+        var you = rcPathTitles(youHops), them = rcPathTitles(themHops);
+        if (you.length + them.length > 14) return "";
+        // Shared anchors in order: start, shared intermediates, finish.
+        var anchors = [{ you: 0, them: 0 }];
+        var lastThem = 0;
+        for (var i = 1; i < you.length - 1; i++) {
+          for (var j = lastThem + 1; j < them.length - 1; j++) {
+            if (normTitle(you[i]) === normTitle(them[j])) {
+              anchors.push({ you: i, them: j }); lastThem = j; break;
+            }
+          }
+        }
+        if (anchors.length < 2) return ""; // no shared intermediate
+        anchors.push({ you: you.length - 1, them: them.length - 1 });
+        var html = '<div class="rc-overview"><h3>How your routes split and rejoin</h3>';
+        anchors.forEach(function (a, ai) {
+          var isFinish = ai === anchors.length - 1;
+          html += '<div class="rc-node"><span class="rc-dot' + (isFinish ? " finish" : ai ? " shared" : "") +
+            '"></span><span>' + esc(you[a.you]) + "</span></div>";
+          if (isFinish) return;
+          var next = anchors[ai + 1];
+          var youSteps = you.slice(a.you + 1, next.you);
+          var themSteps = them.slice(a.them + 1, next.them);
+          if (!youSteps.length && !themSteps.length) return;
+          html += '<div class="rc-lanes">' +
+            '<div class="rc-lane you"><div class="rc-lane-label">You</div>' +
+            (youSteps.length ? youSteps.map(function (t) { return '<div class="rc-lane-step">' + esc(t) + "</div>"; }).join("") : '<div class="rc-lane-step">Direct</div>') +
+            "</div>" +
+            '<div class="rc-lane them"><div class="rc-lane-label">' + esc(nick) + "</div>" +
+            (themSteps.length ? themSteps.map(function (t) { return '<div class="rc-lane-step">' + esc(t) + "</div>"; }).join("") : '<div class="rc-lane-step">Direct</div>') +
+            "</div></div>";
+        });
+        return html + "</div>";
+      }
+      function leagueRenderCompare(entry) {
+        var d = leagueBoardData;
+        if (!d || !entry || !entry.route) return;
+        var entries = (d.today && d.today.entries) || [];
+        var me = entries.filter(function (r) { return r.isMe; })[0] || {};
+        var youHops = rcOwnRouteHops(entries);
+        var themHops = entry.route.hops || [];
+        if (!youHops || !themHops.length) return;
+        var scrollY = window.scrollY || 0;
+        var youTitles = rcPathTitles(youHops), themTitles = rcPathTitles(themHops);
+        var sharedMid = youTitles.slice(1, -1).filter(function (t) {
+          return themTitles.some(function (o) { return normTitle(o) === normTitle(t); });
+        });
+        var verdict;
+        if (youTitles.join("|") === themTitles.join("|")) {
+          verdict = "You took exactly the same route";
+        } else if (me.clicks === entry.clicks) {
+          verdict = "Same clicks — " + ((me.timeSeconds || 0) <= (entry.timeSeconds || 0)
+            ? "you were faster" : esc(entry.nickname) + " was faster");
+        } else if ((me.clicks || 0) < entry.clicks) {
+          verdict = "You did it in fewer clicks";
+        } else {
+          verdict = esc(entry.nickname) + " did it in fewer clicks";
+        }
+        verdict += sharedMid.length
+          ? ". Your routes meet at " + esc(sharedMid[0]) + "."
+          : ". Your routes only meet at the start and finish.";
+        var html = '<button type="button" class="btn" id="rcBackBtn" style="margin:0 0 14px">&lsaquo; Back to Today board</button>' +
+          '<h2 class="past-page-title" style="margin-top:0">You vs ' + esc(entry.nickname) + "</h2>" +
+          '<div class="rc-vs">' +
+          '<div class="rc-vs-card you"><div class="rc-vs-name">You</div><div class="rc-vs-stats">' +
+            (me.clicks != null ? me.clicks + " clicks &middot; " + (me.hints || 0) + ((me.hints || 0) === 1 ? " hint" : " hints") + " &middot; " + fmtTime((me.timeSeconds || 0) * 1000) : "") + "</div></div>" +
+          '<div class="rc-vs-card them"><div class="rc-vs-name">' + leagueNameHtml(entry.nickname, entry.emoji) + '</div><div class="rc-vs-stats">' +
+            entry.clicks + " clicks &middot; " + entry.hints + (entry.hints === 1 ? " hint" : " hints") + " &middot; " + fmtTime((entry.timeSeconds || 0) * 1000) + "</div></div>" +
+          "</div>" +
+          '<p class="rc-verdict">' + verdict + "</p>" +
+          rcOverviewHtml(youHops, themHops, entry.nickname) +
+          rcTrailHtml("Your route", youHops, themTitles, { cls: "only-you", label: "Only you" }) +
+          rcTrailHtml(entry.nickname + "'s route", themHops, youTitles, { cls: "only-them", label: "Only " + entry.nickname });
+        leagueShow(html, leagueBoardBack ? leagueBoardBack.label : "Home", null,
+          leagueBoardBack ? leagueBoardBack.href : "#home");
+        window.scrollTo(0, 0);
+        $("rcBackBtn").addEventListener("click", function () {
+          leagueBoardTab = "today";
+          leagueCascadeArmed = false;
+          leagueRenderBoard();
+          window.scrollTo(0, scrollY);
+        });
       }
       function leagueRenderBoard() {
         var d = leagueBoardData;
@@ -9527,8 +9933,9 @@
            unlocks (covers a cleared local record); Flip or a past
            practice run does not. */
         var todayEntriesForLock = (d.today && d.today.entries) || [];
-        var todayLocked = l.status === "active" && !loadOfficial(DAILY) &&
-          !todayEntriesForLock.some(function (r) { return r.isMe; });
+        var todayLocked = l.status === "active" &&
+          (!!(d.today && d.today.locked) ||
+            (!loadOfficial(DAILY) && !todayEntriesForLock.some(function (r) { return r.isMe; })));
         var todayLockSvg = '<svg class="league-tab-lock" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
         if (showTabs) html += '<div class="league-tabs" role="group" aria-label="League board">' +
           '<button type="button" data-league-tab="overall" aria-pressed="' + (leagueBoardTab === "overall") + '">Overall</button>' +
@@ -9583,23 +9990,33 @@
               '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>' +
               '<h3>Today&rsquo;s scores are locked</h3>' +
               '<p>Finish today&rsquo;s daily puzzle to reveal today&rsquo;s ranks, clicks and points.</p>' +
-              '<p>' + (entries.length
-                ? entries.length + (entries.length === 1 ? " member has" : " members have") +
+              '<p>' + (((d.today && d.today.finishedCount) || entries.length)
+                ? ((d.today && d.today.finishedCount) || entries.length) + (((d.today && d.today.finishedCount) || entries.length) === 1 ? " member has" : " members have") +
                   " finished so far — their scores stay hidden until you finish too."
                 : "No one has finished yet. Be the first — the board unlocks once you complete today&rsquo;s puzzle.") +
               "</p></div>";
           } else if (!entries.length && !notPlayed.length) {
             html += '<p class="league-status">No one has played today&rsquo;s normal puzzle yet.</p>';
           } else {
+            var rcOwnRoute = rcOwnRouteHops(entries);
             html += '<div class="rank-list-card">' + entries.map(function (r, idx, arr) {
               var delay = animate ? leagueRowDelay(idx, arr.length) : null;
+              var right = leaguePointsHtml(r.points, "+", delay);
+              if (rcFeatureOn()) {
+                var canCompare = !r.isMe && r.hasRoute && r.route && rcOwnRoute && rcOwnRoute.length;
+                right = '<span class="league-today-right">' + right +
+                  (canCompare
+                    ? '<button type="button" class="league-compare-link" data-rc-compare="' + idx + '" aria-label="Compare route with ' + esc(r.nickname) + '">Compare &rsaquo;</button>'
+                    : '<span class="league-compare-blank" aria-hidden="true"></span>') +
+                  "</span>";
+              }
               return '<div class="rank-row cc-item' + (r.isMe ? " you" : "") + (r.rank === 1 ? " top" : "") + '" data-cc' + (r.isMe ? " data-cc-you" : "") + '>' +
                 '<span class="rank-pos">#' + r.rank + '</span>' +
                 '<span class="league-row-main"><span class="league-row-name">' + leagueNameHtml(r.nickname, r.emoji) +
                 (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
                 '<span class="league-row-sub">' + r.clicks + " clicks · " + r.hints +
                 (r.hints === 1 ? " hint" : " hints") + " · " + fmtTime((r.timeSeconds || 0) * 1000) + "</span></span>" +
-                leaguePointsHtml(r.points, "+", delay) + "</div>";
+                right + "</div>";
             }).join("") +
             (notPlayed.length
               ? '<div class="league-not-played-divider cc-item" data-cc><span>Not played yet today</span></div>' +
@@ -9658,6 +10075,13 @@
             leagueBoardTab = tab;
             leagueCascadeArmed = true;
             leagueRenderBoard();
+          });
+        }
+        var rcBtns = $("leagueBody").querySelectorAll("[data-rc-compare]");
+        for (var rcI = 0; rcI < rcBtns.length; rcI++) {
+          rcBtns[rcI].addEventListener("click", function () {
+            var entry = ((leagueBoardData.today || {}).entries || [])[Number(this.getAttribute("data-rc-compare"))];
+            if (entry) leagueRenderCompare(entry);
           });
         }
         if (inviteCode && l.kind === "friends" && l.status !== "finished") leagueWireShare(inviteCode, l.name);
@@ -10401,6 +10825,7 @@
 
       function renderArticle(parse, body) {
         var current = parse.title;
+        state.currentContexts = body.contexts || {};
         var uniqueLinks = {};
         var targetOnPage = false;
         body.groups.forEach(function (g) {
@@ -10523,6 +10948,7 @@
                that link never counted, so the tap doesn't either.
                Put the previous article back and say why. */
             var prevTitle = state.currentTitle;
+            state.pendingHop = null;
             state.loading = false;
             state.loadFailed = false;
             setTimerPausedNote(false);
@@ -10543,6 +10969,21 @@
             state.clicks += 1;
             if (state.clicks === 1) trackEvent("first_click", raceMode(state.race));
             if (state.clicks === 2) trackEvent("second_click", raceMode(state.race));
+            var pending = state.pendingHop;
+            state.pendingHop = null;
+            if (state.routeHops.length < 20) {
+              var ctx = (pending && pending.ctx) || {};
+              var hop = {
+                from: (pending && pending.from) || state.path[state.path.length - 1] || "",
+                to: parse.title,
+                type: ctx.type || "body",
+                snippet: ctx.snippet || ""
+              };
+              if (pending && pending.clickedTitle && pending.clickedTitle !== parse.title) hop.display = pending.clickedTitle;
+              if (ctx.section) hop.section = ctx.section;
+              if (ctx.anchor) hop.anchor = ctx.anchor;
+              state.routeHops.push(hop);
+            }
             state.path.push(parse.title);
           } else if (state.clicks === 0) {
             // First page of the run: record it under its real title.
@@ -10771,6 +11212,9 @@
         state.race = race;
         state.clicks = 0;
         state.path = [];
+        state.routeHops = [];
+        state.pendingHop = null;
+        state.currentContexts = {};
         state.hintsUsed = 0;
         state.lastHintTitle = null;
         // BFS hint distances start unloaded for every run; the
@@ -11253,7 +11697,7 @@
           isNewBest = isBetterThan(thisResult, prevBest);
           if (isNewBest) saveBest(r, thisResult);
           // This first finish is the day's official scored attempt.
-          saveOfficial(r, { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, path: state.path.slice() });
+          saveOfficial(r, { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, path: state.path.slice(), routeHops: state.routeHops.slice(0, 20) });
           recordHistory(r, { outcome: "finished", clicks: thisResult.clicks, timeMs: thisResult.timeMs, hints: thisResult.hints, path: state.path.slice() });
           // Ranked finish (daily only, finished only): submit the
           // official score once — never for practice / tutorial /
@@ -11359,6 +11803,7 @@
             "Play today's puzzle · canlinkmeh.fyi"
           : (practice ? officialShareText() : shareText()));
         renderFinishSteps();
+        rcRenderFinishToggle();
         $("copiedNote").textContent = "";
         hideIgPreview();
         paintFinishRank();
@@ -11421,6 +11866,12 @@
         // "Not played": never saves and never locks the day.
         // Tutorial: never saves.
         if (!tutorial && !loadFailed && !practice) {
+          if (r.id === "daily" && !isFlipRace(r)) {
+            fetch(WORKER_URL + "/league/today-unlock", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ deviceId: getDeviceId() })
+            }).catch(function () { /* board refetch retries */ });
+          }
           saveGaveUp(r);
           saveOfficial(r, { outcome: "gaveup", clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed, path: state.path.slice() });
           recordHistory(r, { outcome: "gaveup", clicks: state.clicks, timeMs: state.elapsedMs, hints: state.hintsUsed, path: state.path.slice() });
@@ -11463,6 +11914,7 @@
         if (snGiveUp) snGiveUp.hidden = true;
         setShareCard(r.id === "past" ? "" : (practice ? officialShareText() : giveUpCardText(loadFailed)));
         renderFinishSteps();
+        $("rcShareRow").hidden = true;
         $("copiedNote").textContent = "";
         hideIgPreview();
         show("finish");
@@ -13626,6 +14078,10 @@ function btsInit(btsData) {
         // suggested next step, and off it, it says so and points to
         // Hint / Restart — but it never blocks a tap.
         disarmButtons();
+        state.pendingHop = {
+          from: state.currentTitle, clickedTitle: title,
+          ctx: (state.currentContexts || {})[normTitle(title)] || null
+        };
         loadArticle(title, true);
       });
 
@@ -14711,6 +15167,8 @@ function btsInit(btsData) {
       else if (location.hash === "#past-puzzles") { renderPastPuzzles(); show("past"); }
       else if (location.hash === "#past-flip-puzzles") showFlipPastRoute();
       else show("home");
+      rcWireWhatsNew();
+      setTimeout(rcMaybeWhatsNew, 900);
     </script>
   </body>
 </html>
