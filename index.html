@@ -3800,7 +3800,7 @@
       var RC_EXP_KEY = "canlinkmeh:route-compare-exp:v1";
       var RC_SHARE_KEY = "canlinkmeh:route-share:v1";
       var RC_WN_KEY = "canlinkmeh:route-compare-wn:v1";
-      var RC_WN_DATE = "2026-12-20"; // today only, per Andrew: announces 21 Dec launch
+      var RC_WN_DATE = "2026-12-20"; // today only, per Andrew: Flip bonus launches today
       var RC_WN_SHOWN_DAY_KEY = "canlinkmeh:whats-new-2026-12-20-shown-day:v1";
       var rcWhatsNewPreviewing = false;
       function rcPromoted() {
@@ -3888,6 +3888,12 @@
       }
       function rcWhatsNewShownToday() {
         try { return localStorage.getItem(RC_WN_SHOWN_DAY_KEY) === sgTodayKey(); } catch (e) { return false; }
+      }
+      function rcWhatsNewDay() {
+        // Launch day itself, regardless of whether What's New is
+        // due/shown for this device. League popups are suppressed
+        // all day, including brand-new players who don't see WN.
+        return sgTodayKey() === RC_WN_DATE;
       }
       function rcShowWhatsNew(preview) {
         var overlay = $("rcWhatsNew");
@@ -4312,7 +4318,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-15";
+      var APP_VERSION = "2026-12-20-16";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -8704,11 +8710,13 @@
         // league popup straight after What's New is dismissed.
         var wnEl = $("rcWhatsNew");
         if (wnEl && !wnEl.hidden) return;
-        if (typeof rcWhatsNewShownToday === "function" && rcWhatsNewShownToday()) return;
-        if (typeof rcWhatsNewDue === "function" && rcWhatsNewDue()) {
+        if (typeof rcWhatsNewDay === "function" && rcWhatsNewDay()) {
+          // Launch day: no join/points popup for anyone today,
+          // even brand-new players suppressed from What's New.
           if (typeof rcMaybeWhatsNew === "function") rcMaybeWhatsNew();
           return;
         }
+        if (typeof rcWhatsNewShownToday === "function" && rcWhatsNewShownToday()) return;
         if (!homeLeaguePopupEligible()) return;
         wireHomeLeaguePopups();
         var token = ++homeLeaguePopupToken;
@@ -8726,8 +8734,8 @@
           // membership was loading — never stack join/points on it.
           var wnEl2 = $("rcWhatsNew");
           if (wnEl2 && !wnEl2.hidden) return;
+          if (typeof rcWhatsNewDay === "function" && rcWhatsNewDay()) return;
           if (typeof rcWhatsNewShownToday === "function" && rcWhatsNewShownToday()) return;
-          if (typeof rcWhatsNewDue === "function" && rcWhatsNewDue()) return;
           var mine = results[0], sg = results[1];
           if (!mine) return; // membership unconfirmed — stay quiet
           var today = sgTodayKey();
