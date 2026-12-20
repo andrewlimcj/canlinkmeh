@@ -2680,7 +2680,7 @@
       .league-today-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
       .league-compare-link { display: inline-flex; align-items: center; min-height: 44px; margin: -13px 0 -13px auto; padding: 0 0 0 16px; background: none; border: 0; color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
       .league-compare-blank { display: block; height: 18px; }
-      .league-flip-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: #1a9e4b; color: #fff; font-size: 11px; font-weight: 800; line-height: 1.35; white-space: nowrap; vertical-align: 2px; }
+      .league-flip-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--dot-orange); color: #fff; font-size: 11px; font-weight: 800; line-height: 1.35; white-space: nowrap; vertical-align: 2px; }
       .league-points-line { display: inline-flex; align-items: center; justify-content: flex-end; gap: 7px; white-space: nowrap; }
       .league-flip-line { font-size: 12px; line-height: 16px; font-weight: 700; color: #1a7f43; white-space: nowrap; }
       .league-flip-blank { display: block; height: 18px; }
@@ -3790,9 +3790,16 @@
         return !FLIP_BONUS_DISABLED && (fbPromoted() || fbExpOn());
       }
       function fbFlipSentence() {
-        return fbPromoted()
-          ? "Finishing Flip earns +1 bonus league point."
-          : "Flip doesn\u2019t count.";
+        if (fbPromoted()) return "Finishing Flip earns +1 bonus league point.";
+        return fbExpOn()
+          ? "Flip bonus is previewing today and counts from 21 Dec."
+          : "Flip bonus starts 21 Dec.";
+      }
+      function fbLeagueMetaLine() {
+        if (fbPromoted()) return "Normal daily + Flip bonus.";
+        return fbExpOn()
+          ? "Normal daily only today \u2014 Flip bonus preview, real from 21 Dec."
+          : "Normal daily only \u2014 Flip bonus starts 21 Dec.";
       }
       function fbRenderExpCard() {
         var toggle = $("fbExpToggle");
@@ -4221,7 +4228,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-7";
+      var APP_VERSION = "2026-12-20-8";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -9006,7 +9013,7 @@
       }
       function leagueRulesHtml() {
         return '<div class="card"><p class="card-tag">How points work</p><ul class="league-rules">' +
-          "<li><b>Normal daily only</b> — Flip, practice and past-puzzle replays never count.</li>" +
+          "<li><b>" + (fbPromoted() ? "Normal daily + Flip bonus" : "Normal daily only") + "</b> — " + fbFlipSentence() + " Practice and past-puzzle replays never count.</li>" +
           "<li>Each day, league members are ranked by <b>clicks + hints</b> — lowest wins. Ties go to fewest clicks, then fastest time.</li>" +
           "<li>Points each day: <b>1st gets N, 2nd N−1, down to 1</b> for last (N = members who played that day). Missing a day scores 0.</li>" +
           "<li>Late joiners start on <b>0 points</b>. Every league ends and a winner is declared.</li>" +
@@ -9977,7 +9984,7 @@
         var html = '<div class="league-card-head"><h2 class="past-page-title" style="flex:1;min-width:0;margin-top:0">' +
           (l.kind === "singapore" ? SG_FLAG_SVG + " " : "") + esc(l.name) + "</h2>" + leagueDaysPill(l) + "</div>" +
           '<p class="past-page-sub">' + leagueMetaLine(l) +
-          ". Normal daily only — " + fbFlipSentence() + "</p>";
+          ". " + fbLeagueMetaLine() + "</p>";
         var meRow = (d.overall || []).filter(function (r) { return r.isMe; })[0];
         if (l.status === "finished" && l.winner) {
           html += '<div class="rank-card rank-card-first rank-card-static league-board-summary' +
@@ -10106,7 +10113,7 @@
               if (rcFeatureOn() || fbFeatureOn() || (r.flipBonus || 0) > 0) {
                 var canCompare = rcFeatureOn() && !r.isMe && r.hasRoute && r.route && rcOwnRoute && rcOwnRoute.length;
                 var flipBadge = (r.flipBonus || 0) > 0
-                  ? '<span class="league-flip-badge" aria-label="Flip bonus plus 1' + (r.flipBonusPreview ? ", preview" : "") + '">Flip +1' + (r.flipBonusPreview ? " preview" : "") + "</span>" : "";
+                  ? '<span class="league-flip-badge" aria-label="+1 Flip bonus' + (r.flipBonusPreview ? ", preview only today" : "") + '"' + (r.flipBonusPreview ? ' title="Preview only today \u2014 counts from 21 Dec"' : "") + ">+1 Flip bonus</span>" : "";
                 var compareLink = canCompare
                   ? '<button type="button" class="league-compare-link" data-rc-compare="' + idx + '" aria-label="Compare route with ' + esc(r.nickname) + '">Compare &rsaquo;</button>' : "";
                 var line2 = compareLink ||
