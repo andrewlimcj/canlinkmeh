@@ -4431,7 +4431,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-21-6";
+      var APP_VERSION = "2026-12-21-7";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -10389,8 +10389,7 @@
         verdict += sharedMid.length
           ? ". Your routes meet at " + esc(sharedMid[0]) + "."
           : ". Your routes only meet at the start and finish.";
-        var html = '<button type="button" class="btn" id="rcBackBtn" style="margin:0 0 14px">&lsaquo; Back to Today board</button>' +
-          '<h2 class="past-page-title" style="margin-top:0">You vs ' + esc(entry.nickname) + "</h2>" +
+        var html = '<h2 class="past-page-title" style="margin-top:0">You vs ' + esc(entry.nickname) + "</h2>" +
           '<div class="rc-vs">' +
           '<div class="rc-vs-card you"><div class="rc-vs-name">You</div><div class="rc-vs-stats">' +
             (me.clicks != null ? me.clicks + " clicks &middot; " + (me.hints || 0) + ((me.hints || 0) === 1 ? " hint" : " hints") + " &middot; " + fmtTime((me.timeSeconds || 0) * 1000) : "") + "</div></div>" +
@@ -10402,15 +10401,18 @@
           '<p class="rc-full-head">Full trails</p>' +
           rcTrailHtml("Your route", youHops, themTitles, { cls: "only-you", label: "Only you" }) +
           rcTrailHtml(entry.nickname + "'s route", themHops, youTitles, { cls: "only-them", label: "Only " + entry.nickname });
-        leagueShow(html, leagueBoardBack ? leagueBoardBack.label : "Home", null,
-          leagueBoardBack ? leagueBoardBack.href : "#home");
+        // Single back affordance: the page back link reads
+        // "‹ Today's board" and returns to the Today tab — no
+        // separate Home link or back pill on compare.
+        leagueShow(html, "Today's board", null, "#league/" + encodeURIComponent(d.league.id));
         window.scrollTo(0, 0);
-        $("rcBackBtn").addEventListener("click", function () {
+        $("leagueBackBtn").onclick = function (e) {
+          e.preventDefault();
           leagueBoardTab = "today";
           leagueCascadeArmed = false;
           leagueRenderBoard();
           window.scrollTo(0, scrollY);
-        });
+        };
       }
       function leagueRenderBoard() {
         var d = leagueBoardData;
