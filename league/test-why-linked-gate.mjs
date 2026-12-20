@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Finish-screen "Why are these linked?" gate tests.
-// Connectors release together with route compare: experimental
-// preview 20 Dec 2026 (whitelisted + toggle on), everyone from
-// promotion 21 Dec. Run: node league/test-why-linked-gate.mjs
+// Connectors release together with route compare: hidden before
+// promotion 21 Dec 2026 (experimental toggle removed at launch),
+// everyone from promotion. Run: node league/test-why-linked-gate.mjs
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,7 +42,6 @@ function makeEnv({ date, whitelisted = false, expOn = false, shareOn = true, pat
     sgTodayKey: () => date,
     ROUTE_COMPARE_PROMOTE_DATE: "2026-12-21",
     ROUTE_COMPARE_DISABLED: false,
-    RC_EXP_KEY: "canlinkmeh:route-compare-exp:v1",
     RC_SHARE_KEY: "canlinkmeh:route-share:v1",
     expWhitelisted: whitelisted,
     localStorage: { getItem: (k) => (k in store ? store[k] : null) },
@@ -59,7 +58,7 @@ function makeEnv({ date, whitelisted = false, expOn = false, shareOn = true, pat
   };
   vm.createContext(ctx);
   vm.runInContext(
-    extract("rcPromoted") + "\n" + extract("rcExpOn") + "\n" +
+    extract("rcPromoted") + "\n" +
     extract("rcShareOn") + "\n" + extract("rcWhyVisible") + "\n" +
     extract("renderFinishSteps"), ctx);
   ctx.renderFinishSteps();
@@ -93,11 +92,11 @@ check("20 Dec toggle-on non-whitelisted: no connectors", !r.html.includes("Why a
 r = makeEnv({ date: "2026-12-20", expOn: false, whitelisted: true, path: flipPath, hops: flipHops });
 check("20 Dec whitelisted toggle-off Flip: no connectors", !r.html.includes("Why are these linked?"));
 
-// Experimental preview: whitelisted + toggle on.
+// No experimental preview any more: whitelisted + old toggle key still hidden pre-promotion.
 r = makeEnv({ date: "2026-12-20", expOn: true, whitelisted: true, path: normalPath, hops: normalHops });
-check("20 Dec experimental Normal: connectors shown", (r.html.match(/Why are these linked\?/g) || []).length === 2);
+check("20 Dec whitelisted old-toggle Normal: no connectors", !r.html.includes("Why are these linked?"));
 r = makeEnv({ date: "2026-12-20", expOn: true, whitelisted: true, path: flipPath, hops: flipHops });
-check("20 Dec experimental Flip: connectors shown", (r.html.match(/Why are these linked\?/g) || []).length === 3);
+check("20 Dec whitelisted old-toggle Flip: no connectors", !r.html.includes("Why are these linked?"));
 
 // Promotion 21 Dec: everyone, no toggle/whitelist needed.
 r = makeEnv({ date: "2026-12-21", path: normalPath, hops: normalHops });
@@ -108,5 +107,11 @@ check("21 Dec promoted Flip: connectors for everyone", (r.html.match(/Why are th
 // Share opt-out after promotion: own-route connectors remain.
 r = makeEnv({ date: "2026-12-21", shareOn: false, path: normalPath, hops: normalHops });
 check("21 Dec share opt-out: own connectors remain", r.html.includes("Why are these linked?"));
+
+// Settings page: experimental toggle gone, share opt-out remains.
+check("no experimental route compare toggle", !html.includes("Route compare (experimental)") && !html.includes('id="rcExpToggle"'));
+check("settings share opt-out present", html.includes('id="rcShareToggle"') && html.includes("Share my route and link snippets with my leagues"));
+check("settings title", html.includes('<h2 class="exp-title">Settings</h2>'));
+check("whitelist preview button remains", html.includes('id="fbWhatsNewPreview"'));
 
 console.log(`\n${passed} passed`);

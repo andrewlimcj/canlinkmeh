@@ -3449,22 +3449,17 @@
         <div class="back-bar">
           <a class="back-link" id="expBackBtn" href="#home"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> Home</a>
         </div>
-        <h2 class="exp-title">Experimental features</h2>
-        <p class="exp-sub">New ideas we're testing. Try one, play a puzzle, see what you think — and turn it off any time.</p>
-        <div class="exp-intro-card"><b>All off by default.</b> Nothing here changes your scores, your rank or your streak. Your choices are <b>saved on this device only</b>.</div>
-        <div id="expNotAvailable" hidden>
-          <p class="hint-box">Experimental features aren&rsquo;t available on this device yet — they&rsquo;re being tried out with a small group first.</p>
-        </div>
+        <h2 class="exp-title">Settings</h2>
+        <p class="exp-sub">Your preferences for CanLinkMeh, saved on this device.</p>
         <div id="expList">
-          <div class="exp-card" id="rcExpCard">
+          <div class="exp-card" id="rcShareCard">
             <div class="exp-card-head">
-              <span class="exp-illo" aria-hidden="true"><svg viewBox="0 0 58 40" fill="none" aria-hidden="true"><path d="M8 20 C18 20 20 8 29 8 C38 8 40 20 50 20" stroke="#1e63c8" stroke-width="2.4" stroke-linecap="round"/><path d="M8 20 C18 20 20 32 29 32 C38 32 40 20 50 20" stroke="#e8710a" stroke-width="2.4" stroke-linecap="round"/><circle cx="8" cy="20" r="4" fill="#1c2430"/><circle cx="29" cy="8" r="3.4" fill="#1e63c8"/><circle cx="29" cy="32" r="3.4" fill="#e8710a"/><circle cx="50" cy="20" r="4.4" fill="#1a9e4b"/></svg></span>
-              <h3 id="rcExpTitle">Route compare (experimental)</h3>
-              <label class="league-switch"><input type="checkbox" id="rcExpToggle" aria-label="Route compare (experimental)"><span class="track"></span></label>
+              <h3 id="rcShareTitle">Share my route and link snippets with my leagues</h3>
+              <label class="league-switch"><input type="checkbox" id="rcShareToggle" aria-label="Share my route and link snippets with my leagues"><span class="track"></span></label>
             </div>
-            <p id="rcExpCopy">Compare your route with league members on today&rsquo;s board. Turning this on shares your finished route and the short Wikipedia snippets that link each step, with your leagues only. It launches for everyone on 21 Dec.</p>
+            <p id="rcShareCopy">Route compare has launched. This is your share preference: on shares your finished route and link snippets with your leagues; off deletes your shared routes and stops future sharing.</p>
           </div>
-          <div class="exp-more">
+          <div class="exp-more" id="expMore" hidden>
             <b>More experiments will appear here.</b>
             <p>New ideas will be added to this page as they are ready to try.</p>
             <button type="button" class="btn secondary exp-preview-btn" id="fbWhatsNewPreview" hidden>Preview What&rsquo;s New popup</button>
@@ -3797,7 +3792,6 @@
          in the Worker, bump the version and push/deploy. */
       var ROUTE_COMPARE_PROMOTE_DATE = "2026-12-21";
       var ROUTE_COMPARE_DISABLED = false;
-      var RC_EXP_KEY = "canlinkmeh:route-compare-exp:v1";
       var RC_SHARE_KEY = "canlinkmeh:route-share:v1";
       var RC_WN_KEY = "canlinkmeh:route-compare-wn:v1";
       var RC_WN_DATE = "2026-12-20"; // today only, per Andrew: Flip bonus launches today
@@ -3805,9 +3799,6 @@
       var rcWhatsNewPreviewing = false;
       function rcPromoted() {
         return !ROUTE_COMPARE_DISABLED && sgTodayKey() >= ROUTE_COMPARE_PROMOTE_DATE;
-      }
-      function rcExpOn() {
-        try { return localStorage.getItem(RC_EXP_KEY) === "1"; } catch (e) { return false; }
       }
       function rcShareOn() {
         try {
@@ -3818,7 +3809,7 @@
         return true; // default on (experimental opt-in / promoted)
       }
       function rcFeatureOn() {
-        return !ROUTE_COMPARE_DISABLED && (rcPromoted() || rcExpOn());
+        return rcPromoted();
       }
       /* Finish-screen "Why are these linked?" connectors release
          together with route compare (Andrew, 20 Dec): today they
@@ -3827,9 +3818,7 @@
          them. The share opt-out does not hide your own route's
          connectors — it only stops league sharing. */
       function rcWhyVisible() {
-        return !ROUTE_COMPARE_DISABLED &&
-          (rcPromoted() ||
-           ((typeof expWhitelisted !== "undefined" && expWhitelisted) && rcExpOn()));
+        return rcPromoted();
       }
       /* Flip bonus points (experimental 20 Dec 2026, promoted
          21 Dec): finishing the official Flip earns +1 bonus
@@ -3867,7 +3856,10 @@
         // wires Andrew's What's New preview button (whitelisted).
         var previewBtn = $("fbWhatsNewPreview");
         if (!previewBtn) return;
-        previewBtn.hidden = !(typeof expWhitelisted !== "undefined" && expWhitelisted);
+        var wl = (typeof expWhitelisted !== "undefined" && expWhitelisted);
+        previewBtn.hidden = !wl;
+        var more = $("expMore");
+        if (more) more.hidden = !wl;
         if (!previewBtn.dataset.wired) {
           previewBtn.dataset.wired = "1";
           previewBtn.addEventListener("click", function () { rcShowWhatsNew(true); });
@@ -3875,7 +3867,7 @@
       }
       function rcSetShare(on, routeHops) {
         try { localStorage.setItem(RC_SHARE_KEY, on ? "1" : "0"); } catch (e) { /* ignore */ }
-        var body = { deviceId: getDeviceId(), sharing: !!on, routeCompareExperimental: !rcPromoted() && rcExpOn() };
+        var body = { deviceId: getDeviceId(), sharing: !!on };
         if (on && routeHops && routeHops.length) body.route = { v: 1, hops: routeHops };
         return fetch(WORKER_URL + "/league/route-share-pref", {
           method: "POST", headers: { "Content-Type": "application/json" },
@@ -3985,30 +3977,14 @@
           window.localStorage.setItem(key, JSON.stringify(data));
         } catch (e) { /* best effort */ }
       }
-      function rcRenderExpCard() {
-        var toggle = $("rcExpToggle");
+      function rcRenderShareCard() {
+        var toggle = $("rcShareToggle");
         if (!toggle) return;
-        var promoted = rcPromoted();
-        $("rcExpTitle").textContent = promoted
-          ? "Share my route and link snippets with my leagues"
-          : "Route compare (experimental)";
-        $("rcExpCopy").textContent = promoted
-          ? "Route compare has launched. This is your share preference: on shares your finished route and link snippets with your leagues; off deletes your shared routes and stops future sharing."
-          : "Compare your route with league members on today's board. Turning this on shares your finished route and the short Wikipedia snippets that link each step, with your leagues only. It launches for everyone on 21 Dec.";
-        toggle.checked = promoted ? rcShareOn() : rcExpOn();
-        toggle.setAttribute("aria-label", $("rcExpTitle").textContent);
+        toggle.checked = rcShareOn();
         if (!toggle.dataset.wired) {
           toggle.dataset.wired = "1";
           toggle.addEventListener("change", function () {
-            if (rcPromoted()) { rcSetShare(toggle.checked, toggle.checked ? rcLocalTodayHops() : null); return; }
-            try { localStorage.setItem(RC_EXP_KEY, toggle.checked ? "1" : "0"); } catch (e) { /* ignore */ }
-            if (!toggle.checked) rcSetShare(false, null);
-            else {
-              try { localStorage.removeItem(RC_SHARE_KEY); } catch (e) { /* ignore */ }
-              // Opting in after finishing still shares today's route.
-              var hops = rcLocalTodayHops();
-              if (hops) rcSetShare(true, hops);
-            }
+            rcSetShare(toggle.checked, toggle.checked ? rcLocalTodayHops() : null);
           });
         }
       }
@@ -4327,7 +4303,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-19";
+      var APP_VERSION = "2026-12-21-1";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -6691,7 +6667,6 @@
               if (mode === "normal" && official && Array.isArray(official.routeHops) &&
                   official.routeHops.length === src.clicks && rcFeatureOn() && rcShareOn()) {
                 pendingBody.route = { v: 1, hops: official.routeHops.slice(0, 20) };
-                pendingBody.routeCompareExperimental = !rcPromoted() && rcExpOn();
               }
               if (!pendingRankFor(dateKey, mode)) savePendingRank(pendingBody, "rank absent, never confirmed");
               /* Force: a just-created legacy pending record would
@@ -6905,7 +6880,6 @@
         if (!pendingBody && mode === "normal" && rcFeatureOn() && rcShareOn() &&
             state.routeHops && state.routeHops.length === clicks) {
           rankBody.route = { v: 1, hops: state.routeHops.slice(0, 20) };
-          rankBody.routeCompareExperimental = !rcPromoted() && rcExpOn();
         }
         /* Persist BEFORE sending: a rejected, failed or
            interrupted submission is retried from Home/reconnect
@@ -8683,15 +8657,9 @@
          the contents can never flash in for the wrong device); the
          check reveals the right one when it resolves. */
       function showExp() {
-        $("expNotAvailable").hidden = true;
-        $("expList").hidden = true;
         show("exp");
-        checkExpWhitelisted().then(function (ok) {
-          var allowed = ok || rcPromoted();
-          $("expNotAvailable").hidden = !!allowed;
-          $("expList").hidden = !allowed;
-          if (allowed) { rcRenderExpCard(); fbRenderExpCard(); }
-        });
+        rcRenderShareCard();
+        checkExpWhitelisted().then(function () { fbRenderExpCard(); });
       }
       function openExp() {
         if (location.hash !== "#experiments") location.hash = "#experiments";
@@ -10093,7 +10061,7 @@
         leagueWinnerArmed = true;
         leagueShow(leagueLoadingHtml("Loading league"), leagueBoardBack ? leagueBoardBack.label : "Home", null, leagueBoardBack ? leagueBoardBack.href : "#home");
         var boardUrl = "/league/board?id=" + encodeURIComponent(id) + "&deviceId=" + encodeURIComponent(getDeviceId()) +
-          (rcFeatureOn() ? "&routeCompare=1" + (!rcPromoted() && rcExpOn() ? "&routeCompareExperimental=1" : "") : "") +
+          (rcFeatureOn() ? "&routeCompare=1" : "") +
           (!fbPromoted() && fbExpOn() ? "&flipBonusExperimental=1" : "");
         leagueApi(boardUrl)
           .then(function (d) {
