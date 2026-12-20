@@ -35,8 +35,8 @@ check("mobile board CSS", html.includes("@media (max-width: 480px) { .wn-fb-row"
 check("preview button in settings", html.includes('id="fbWhatsNewPreview"'));
 check("date gate today only 2026-12-20", html.includes('var RC_WN_DATE = "2026-12-20"'));
 check("join+points popup priority guard incl async recheck", html.includes("never stack join/points on it"));
-check("league popup priority guard", html.includes("rcWhatsNewShownToday()) return") && html.includes("rcWhatsNewDay()) {"));
-check("launch-day league suppression for brand-new too", html.includes("no join/points popup for anyone today") && html.includes("rcWhatsNewDay()) return"));
+check("league popup priority guard", html.includes("rcWhatsNewDue()) {") && html.includes("wnLaunchDay"));
+check("sequential WN then join, no points today", html.includes("then join popup") && html.includes("maybeShowHomeLeaguePopup(true)") && html.includes("!wnLaunchDay && activeLeagues.length"));
 
 // Behaviour: extract and eval the due/shown functions with stubs.
 function extract(name) {
@@ -71,11 +71,11 @@ check("due today 20 Dec for existing finisher", makeEnv({ date: "2026-12-20" }).
 check("not due tomorrow 21 Dec if missed", makeEnv({ date: "2026-12-21" }).rcWhatsNewDue() === false);
 check("not due before 20 Dec", makeEnv({ date: "2026-12-19" }).rcWhatsNewDue() === false);
 check("once-only: seen suppresses", makeEnv({ date: "2026-12-20", seen: true }).rcWhatsNewDue() === false);
-check("brand-new no finish suppressed", makeEnv({ date: "2026-12-20", history: [] }).rcWhatsNewDue() === false);
-check("gave-up only suppressed", makeEnv({ date: "2026-12-20", history: [{ outcome: "gaveup" }] }).rcWhatsNewDue() === false);
-check("shown-today flag true today (league popup suppressed)", makeEnv({ date: "2026-12-20", shownDay: "2026-12-20" }).rcWhatsNewShownToday() === true);
+check("brand-new sees WN first today", makeEnv({ date: "2026-12-20", history: [] }).rcWhatsNewDue() === true);
+check("gave-up only sees WN today", makeEnv({ date: "2026-12-20", history: [{ outcome: "gaveup" }] }).rcWhatsNewDue() === true);
+check("shown-today flag true today (join may follow, points suppressed)", makeEnv({ date: "2026-12-20", shownDay: "2026-12-20" }).rcWhatsNewShownToday() === true);
 check("shown flag does not suppress tomorrow league popup", makeEnv({ date: "2026-12-21", shownDay: "2026-12-20" }).rcWhatsNewShownToday() === false);
 
-check("launch day true for brand-new (join suppressed, WN not shown)", (() => { const e = makeEnv({ date: "2026-12-20", history: [] }); return e.rcWhatsNewDue() === false && e.rcWhatsNewDay() === true; })());
+check("launch day true for brand-new (WN first, join after)", (() => { const e = makeEnv({ date: "2026-12-20", history: [] }); return e.rcWhatsNewDue() === true && e.rcWhatsNewDay() === true; })());
 check("launch day false tomorrow (league popups resume)", makeEnv({ date: "2026-12-21", history: [] }).rcWhatsNewDay() === false);
 console.log(`\n${passed} passed`);
