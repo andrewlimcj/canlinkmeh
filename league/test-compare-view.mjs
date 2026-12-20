@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Compare merge-view rendering: Where you split / Where you met / Full trails.
+// Compare view exactly as Andrew's mockup screenshots 21 Dec 2026:
+// WHERE YOU SPLIT, WHERE YOU MET overview panel + FULL TRAILS cards.
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,41 +11,61 @@ function check(name, cond) {
   if (!cond) { console.error("FAIL:", name); process.exit(1); }
   passed++; console.log("ok -", name);
 }
-check("sections present in code", ["Where you split", "Where you met", "Full trails"].every(s => html.includes(s)));
-check("old overview title gone", !html.includes("How your routes split and rejoin"));
-check("mockup pill/curve markup", html.includes("wn-rc-pill start") && html.includes("rcCurvesSvg") && html.includes("wn-rc-met-dot"));
-check("animations + reduced motion", html.includes("rc-draw") && html.includes("rc-pulse") && html.includes("prefers-reduced-motion: reduce) {\n        .rc-merge"));
-check("single back link Today's board", html.includes('leagueShow(html, "Today\'s board"') && !html.includes("Back to Today board"));
+check("mockup headings", html.includes("Where you split, where you met") &&
+  html.includes("<span>Overview</span>") && html.includes("<h3>Full trails</h3>") &&
+  html.includes("Tap a connection to see why"));
+check("mockup labels", html.includes("Split after ") && html.includes("Met again at "));
+check("single back link Today's board", html.includes('leagueShow(html, "Today\'s board"') &&
+  !html.includes("Back to Today board"));
+check("animations + reduced motion", html.includes("rc2-grow") &&
+  html.includes(".rc2-pill, .rc2-conn"));
 
-// Extract pure helpers + merge renderer and exercise them.
 const grab = (start, end) => html.slice(html.indexOf(start), html.indexOf(end, html.indexOf(start)));
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const normTitle = s => String(s).trim().toLowerCase();
 const rcPathTitles = hops => [hops[0].from].concat(hops.map(h => h.to));
-const code = grab("      function rcCurvesSvg(", "      function leagueRenderCompare(");
-const rcOverviewHtml = new Function("esc", "normTitle", "rcPathTitles", code + "; return rcOverviewHtml;")(esc, normTitle, rcPathTitles);
-const hops = titles => titles.slice(1).map((to, i) => ({ from: titles[i], to }));
+const rcHighlightSnippet = (snip, hop) => esc(snip).replace(hop.to, "<mark>" + hop.to + "</mark>");
+const leagueEmojiHtml = () => "";
+const code = grab("      function rcDotColor(", "      function leagueRenderCompare(");
+const fns = new Function("esc", "normTitle", "rcPathTitles", "rcHighlightSnippet", "leagueEmojiHtml",
+  code + "; return { rcOverviewHtml, rcTrailCardHtml, rc2WhyHtml, rcDotColor };")(
+  esc, normTitle, rcPathTitles, rcHighlightSnippet, leagueEmojiHtml);
+const hops = titles => titles.slice(1).map((to, i) => ({ from: titles[i], to, type: "body", snippet: "Link to " + to }));
 
-// Screenshot case: no shared intermediate.
-let out = rcOverviewHtml(
-  hops(["National Library Board", "New towns of Singapore", "Singapore", "Outline of Singapore", "Singaporean cuisine", "Satay bee hoon"]),
-  hops(["National Library Board", "Libraries in Singapore", "Food courts", "Hawker centre", "Satay bee hoon"]),
-  "subzones");
-const splitPart = out.slice(0, out.indexOf("Where you met"));
-check("no-shared split first hop only", splitPart.includes("New towns of Singapore") && splitPart.includes("Libraries in Singapore") && !splitPart.includes("Outline of Singapore") && !splitPart.includes("Hawker centre") && !out.includes("Outline of Singapore"));
-check("no-shared met honest", out.includes("Where you met") && out.includes("only meet at the start and finish") && out.includes("Satay bee hoon"));
+let out = fns.rcOverviewHtml(
+  hops(["Chingay parade", "Penang", "Crazy Rich Asians", "Fiona Xie", "Gong Cha"]),
+  hops(["Chingay parade", "Penang", "Michelle Yeoh", "Fiona Xie", "Gong Cha"]), "Matty");
+check("mockup shared prefix pills", out.includes("Chingay parade") && out.includes("Penang"));
+check("mockup split after Penang", out.includes("Split after Penang"));
+check("mockup tinted boxes", out.includes('rc2-box you') && out.includes('rc2-box mate') &&
+  out.includes("Crazy Rich Asians") && out.includes("Michelle Yeoh") && out.includes(">Matty<"));
+check("mockup met again at Fiona Xie", out.includes("Met again at Fiona Xie") && out.includes("Gong Cha"));
+check("dot colours mockup", fns.rcDotColor(0, 5) === "#1c2430" && fns.rcDotColor(1, 5) === "#e03131" &&
+  fns.rcDotColor(2, 5) === "#e8710a" && fns.rcDotColor(3, 5) === "#f2c94c" && fns.rcDotColor(4, 5) === "#1a9e4b");
 
-// Shared intermediate.
-out = rcOverviewHtml(
-  hops(["PayNow", "Monetary Authority of Singapore", "Singapore", "Expressways of Singapore", "Pan Island Expressway"]),
-  hops(["PayNow", "Singapore dollar", "Singapore", "Expressways of Singapore", "Pan Island Expressway"]),
-  "mate");
-check("shared split lanes", out.includes("Monetary Authority of Singapore") && out.includes("Singapore dollar"));
-check("shared met node", out.includes("wn-rc-met") && out.includes(">Singapore</span>"));
+out = fns.rcOverviewHtml(
+  hops(["National Library Board", "New towns of Singapore", "Singapore", "Satay bee hoon"]),
+  hops(["National Library Board", "Malay language", "Indonesia", "Satay bee hoon"]), "subzones");
+check("no-shared split after start", out.includes("Split after National Library Board"));
+check("no-shared met at finish", out.includes("Met again at Satay bee hoon") &&
+  out.includes("only meet at the start and finish"));
 
-// Identical routes.
 const same = hops(["A", "B", "C"]);
-out = rcOverviewHtml(same, same, "mate");
-check("identical split/met pills", out.includes("Where you split") && out.includes("Where you met"));
+out = fns.rcOverviewHtml(same, same, "mate");
+check("identical honest, no boxes", out.includes("exactly the same route") && !out.includes("rc2-boxes"));
+
+out = fns.rcTrailCardHtml({
+  mate: false, hops: hops(["Chingay parade", "Penang", "Crazy Rich Asians"]),
+  otherTitles: ["Chingay parade", "Penang", "Michelle Yeoh"], onlyLabel: "Only you", baseIdx: 0,
+  head: "You &middot; Teh C Siew Dai", stats: "4 clicks &middot; 0 hints &middot; 0:16 &middot; #1 today"
+});
+check("trail card header/stats", out.includes("Teh C Siew Dai") && out.includes("#1 today"));
+check("trail markers", out.includes('rc2-tag same">Same') && out.includes('rc2-tag only">Only you'));
+check("why card mockup", out.includes("Why are these linked?") && out.includes("Article link") &&
+  out.includes("Penang &rarr; Crazy Rich Asians") && out.includes("<mark>Crazy Rich Asians</mark>") &&
+  out.includes("Source: Penang") && out.includes("Wikipedia &#8599;"));
+out = fns.rc2WhyHtml({ from: "Singapore Airlines", to: "Transport in Singapore", type: "see_also" });
+check("see also badge honest", out.includes("See also") && out.includes("Listed under") &&
+  out.includes("without a sentence explaining"));
 
 console.log(`compare-view ${passed}/${passed} pass`);
