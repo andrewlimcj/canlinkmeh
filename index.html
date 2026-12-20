@@ -3820,6 +3820,17 @@
       function rcFeatureOn() {
         return !ROUTE_COMPARE_DISABLED && (rcPromoted() || rcExpOn());
       }
+      /* Finish-screen "Why are these linked?" connectors release
+         together with route compare (Andrew, 20 Dec): today they
+         are an experimental preview for whitelisted devices with
+         the toggle on; from promotion (21 Dec) everyone sees
+         them. The share opt-out does not hide your own route's
+         connectors — it only stops league sharing. */
+      function rcWhyVisible() {
+        return !ROUTE_COMPARE_DISABLED &&
+          (rcPromoted() ||
+           ((typeof expWhitelisted !== "undefined" && expWhitelisted) && rcExpOn()));
+      }
       /* Flip bonus points (experimental 20 Dec 2026, promoted
          21 Dec): finishing the official Flip earns +1 bonus
          league point. Today is a shadow preview for whitelisted
@@ -4316,7 +4327,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-17";
+      var APP_VERSION = "2026-12-20-18";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -8515,7 +8526,7 @@
       }
       function expInit() {
         mountExpFlask();
-        checkExpWhitelisted().then(function () { mountExpFlask(); refreshFlipCard(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles(); if (typeof refreshLeagueHome === "function") refreshLeagueHome(); });
+        checkExpWhitelisted().then(function () { mountExpFlask(); refreshFlipCard(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles(); if (typeof refreshLeagueHome === "function") refreshLeagueHome(); if (typeof renderFinishSteps === "function" && !$("finishScreen").hidden) renderFinishSteps(); });
       }
       /* ================= Leagues (experimental) =================
          Friends leagues + the public Singapore League. Normal daily
@@ -10890,13 +10901,18 @@
           title.textContent = lastFinishKind === "giveup" ? "Your steps so far" : (isPastPracticeRoute ? "Your practice route" : "Your route");
         }
         var idx = clickDotIndices(state.path, Math.max(0, state.path.length - 1), lastFinishKind !== "giveup");
-        // "Why are these linked?" connectors: captured hop contexts
-        // from this run, falling back to the stored official attempt
-        // when its path matches what is on screen (reopened finish /
-        // Home recap). Titles-only older routes get no connector —
-        // never an invented snippet.
-        var hops = (state.routeHops && state.routeHops.length) ? state.routeHops : null;
-        if ((!hops || hops.length < state.path.length - 1) && state.race && state.race.id === "daily") {
+        // "Why are these linked?" connectors release together with
+        // route compare: experimental preview today (whitelisted +
+        // toggle on), everyone from promotion on 21 Dec. Before
+        // that the finish route is titles/dots only — snippets are
+        // still captured and stored, just not shown. When visible:
+        // captured hop contexts from this run, falling back to the
+        // stored official attempt when its path matches what is on
+        // screen (reopened finish / Home recap). Titles-only older
+        // routes get no connector — never an invented snippet.
+        var showWhy = rcWhyVisible();
+        var hops = (showWhy && state.routeHops && state.routeHops.length) ? state.routeHops : null;
+        if (showWhy && (!hops || hops.length < state.path.length - 1) && state.race && state.race.id === "daily") {
           try {
             var official = loadOfficial(state.race);
             if (official && official.routeHops && official.path &&
@@ -10906,7 +10922,7 @@
             }
           } catch (e) { /* titles only */ }
         }
-        if ((!hops || hops.length < state.path.length - 1) &&
+        if (showWhy && (!hops || hops.length < state.path.length - 1) &&
             typeof leagueBoardData !== "undefined" && leagueBoardData &&
             leagueBoardData.today && leagueBoardData.today.entries) {
           var mine = leagueBoardData.today.entries.filter(function (r) { return r.isMe; })[0];
