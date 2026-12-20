@@ -4312,7 +4312,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-14";
+      var APP_VERSION = "2026-12-20-15";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -8697,7 +8697,8 @@
       function maybeShowHomeLeaguePopup() {
         var sgEl = $("sgHomeJoinPrompt"), pointsEl = $("leaguePointsPrompt");
         if (!sgEl || !pointsEl || !sgEl.hidden || !pointsEl.hidden) return;
-        // What's New (today, 20 Dec) outranks the play-league-today popup:
+        // What's New (today, 20 Dec) outranks BOTH Home league
+        // popups (join Singapore League + play-league-today):
         // if it is due, showing, or was shown earlier today, the
         // league popup waits until tomorrow. No stacking, and no
         // league popup straight after What's New is dismissed.
@@ -8721,6 +8722,12 @@
         Promise.all([mineP, sgP]).then(function (results) {
           if (token !== homeLeaguePopupToken) return;
           if (!homeLeaguePopupEligible()) return;
+          // Re-check priority: What's New may have appeared while
+          // membership was loading — never stack join/points on it.
+          var wnEl2 = $("rcWhatsNew");
+          if (wnEl2 && !wnEl2.hidden) return;
+          if (typeof rcWhatsNewShownToday === "function" && rcWhatsNewShownToday()) return;
+          if (typeof rcWhatsNewDue === "function" && rcWhatsNewDue()) return;
           var mine = results[0], sg = results[1];
           if (!mine) return; // membership unconfirmed — stay quiet
           var today = sgTodayKey();

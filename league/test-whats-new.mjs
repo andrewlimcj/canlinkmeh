@@ -34,6 +34,7 @@ check("reduced motion disables badge/modal animation", html.includes("@media (pr
 check("mobile board CSS", html.includes("@media (max-width: 480px) { .wn-fb-row"));
 check("preview button in settings", html.includes('id="fbWhatsNewPreview"'));
 check("date gate today only 2026-12-20", html.includes('var RC_WN_DATE = "2026-12-20"'));
+check("join+points popup priority guard incl async recheck", html.includes("never stack join/points on it"));
 check("league popup priority guard", html.includes("rcWhatsNewShownToday()) return") && html.includes("rcWhatsNewDue()) {"));
 
 // Behaviour: extract and eval the due/shown functions with stubs.
