@@ -4327,7 +4327,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-18";
+      var APP_VERSION = "2026-12-20-19";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -5042,7 +5042,9 @@
         if (official) {
           if (official.outcome === "finished") {
             if (wrap && textEl) {
-              textEl.textContent = bestText(official);
+              textEl.textContent = bestText(official) +
+                ((typeof pendingRankFor === "function" && pendingRankFor(sgTodayKey(), "normal"))
+                  ? " · Score saved — sending…" : "");
               wrap.hidden = false;
             }
             if (gaveWrap) gaveWrap.hidden = true;
@@ -6466,6 +6468,92 @@
       function saveRankCache() {
         try { window.localStorage.setItem(RANK_CACHE_KEY, JSON.stringify(rankCache)); } catch (e) { /* cache lives in memory only */ }
       }
+      /* Pending official rank submissions + confirmed ranks
+         (Daniel/subzones, 20 Dec 2026): a rejected/failed POST
+         used to vanish silently, then the reset hack below
+         erased the local attempt because the server rank was
+         absent. Now every official submission is persisted
+         BEFORE it is sent and only cleared when the server
+         confirms the rank; retries are idempotent (Worker
+         INSERT OR IGNORE returns the existing entry). A rank
+         is "confirmed" only once the server has returned it —
+         that distinction is what lets the reset hack tell an
+         admin deletion (confirmed, then absent: reset for
+         replay) from a never-landed score (absent, never
+         confirmed: resubmit, never erase). */
+      var PENDING_RANK_KEY = "canlinkmeh:pending-rank:v1";
+      var RANK_CONFIRMED_KEY = "canlinkmeh:rank-confirmed:v1";
+      var pendingRankInFlight = {};
+      function loadRankStore(key) {
+        try {
+          var parsed = JSON.parse(window.localStorage.getItem(key) || "{}");
+          return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+        } catch (e) { return {}; }
+      }
+      function saveRankStore(key, store) {
+        try { window.localStorage.setItem(key, JSON.stringify(store)); } catch (e) { /* storage unavailable */ }
+      }
+      function pendingRankFor(date, mode) {
+        return loadRankStore(PENDING_RANK_KEY)[rankCacheKey(date, mode)] || null;
+      }
+      function savePendingRank(body, error) {
+        if (!body || !body.date) return;
+        var store = loadRankStore(PENDING_RANK_KEY);
+        var k = rankCacheKey(body.date, body.mode);
+        var prev = store[k] || {};
+        store[k] = {
+          body: body,
+          savedAt: prev.savedAt || Date.now(),
+          lastAttemptAt: Date.now(),
+          attempts: (prev.attempts || 0) + 1,
+          lastError: error ? String(error).slice(0, 200) : (prev.lastError || null)
+        };
+        saveRankStore(PENDING_RANK_KEY, store);
+      }
+      function clearPendingRank(date, mode) {
+        var store = loadRankStore(PENDING_RANK_KEY);
+        if (store[rankCacheKey(date, mode)]) {
+          delete store[rankCacheKey(date, mode)];
+          saveRankStore(PENDING_RANK_KEY, store);
+        }
+      }
+      function rankWasConfirmed(date, mode) {
+        var k = rankCacheKey(date, mode);
+        return !!(rankCache[k] || loadRankStore(RANK_CONFIRMED_KEY)[k]);
+      }
+      function markRankConfirmed(date, mode, snap) {
+        var store = loadRankStore(RANK_CONFIRMED_KEY);
+        store[rankCacheKey(date, mode)] = {
+          rank: snap && snap.rank, total: snap && snap.total,
+          confirmedAt: Date.now()
+        };
+        saveRankStore(RANK_CONFIRMED_KEY, store);
+        clearPendingRank(date, mode);
+      }
+      function clearRankConfirmed(date, mode) {
+        var store = loadRankStore(RANK_CONFIRMED_KEY);
+        if (store[rankCacheKey(date, mode)]) {
+          delete store[rankCacheKey(date, mode)];
+          saveRankStore(RANK_CONFIRMED_KEY, store);
+        }
+      }
+      /* Retry every pending submission for today (past boards are
+         closed; those records stay for the message, never resent).
+         Called on Home and on reconnect. Throttled per record so
+         repeated Home visits cannot hammer the Worker. */
+      function retryPendingRankSubmissions(force) {
+        var store = loadRankStore(PENDING_RANK_KEY);
+        var today = sgTodayKey();
+        Object.keys(store).forEach(function (k) {
+          var rec = store[k];
+          if (!rec || !rec.body || rec.body.date !== today) return;
+          if (pendingRankInFlight[k]) return;
+          if (!force && rec.lastAttemptAt && Date.now() - rec.lastAttemptAt < 60000) return;
+          var b = rec.body;
+          submitRankForOfficial(b.date, b.clicks, b.hints, (b.timeSeconds || 0) * 1000, b.mode, b);
+        });
+      }
+      window.addEventListener("online", function () { retryPendingRankSubmissions(true); });
       var ICON_TROPHY = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>';
       /* One call for a whole set of dates — the history page on
          show. Returns {date: {rank, total} | null} for every
@@ -6543,7 +6631,7 @@
           return (data && typeof data.savedAt === "number") ? data.savedAt : null;
         } catch (e) { return null; }
       }
-      function maybeResetTodayAttemptIfRankAbsent(dateKey, mode) {
+      function maybeResetTodayAttemptIfRankAbsent(dateKey, mode, wasConfirmed) {
         mode = rankModeNorm(mode);
         try {
           var today = sgTodayKey();
@@ -6586,6 +6674,32 @@
             } catch (e) { /* no timestamp — no reset below */ }
           }
           if (savedAt == null || Date.now() - savedAt < RANK_ABSENT_RESET_MIN_AGE_MS) return false;
+          /* Never-confirmed score (Daniel, 20 Dec 2026): the
+             submission was rejected or never landed, so absence
+             proves nothing about an admin deletion. Keep the
+             local attempt and resubmit it instead of erasing.
+             Only a rank the server once confirmed and now omits
+             (admin deletion) may reset the day for replay. */
+          if (!wasConfirmed && !rankWasConfirmed(dateKey, mode)) {
+            var src = officialFinished ? official : entry;
+            if (src && typeof src.clicks === "number") {
+              var pendingBody = {
+                date: dateKey, mode: mode, deviceId: getDeviceId(),
+                clicks: src.clicks, hints: src.hints || 0,
+                timeSeconds: Math.max(0, Math.round((src.timeMs || 0) / 1000))
+              };
+              if (mode === "normal" && official && Array.isArray(official.routeHops) &&
+                  official.routeHops.length === src.clicks && rcFeatureOn() && rcShareOn()) {
+                pendingBody.route = { v: 1, hops: official.routeHops.slice(0, 20) };
+                pendingBody.routeCompareExperimental = !rcPromoted() && rcExpOn();
+              }
+              if (!pendingRankFor(dateKey, mode)) savePendingRank(pendingBody, "rank absent, never confirmed");
+              /* Force: a just-created legacy pending record would
+                 otherwise throttle its own first resubmit. */
+              retryPendingRankSubmissions(true);
+            }
+            return false;
+          }
           /* Clear official + best + gave-up for this race/mode:
              loadOfficial() migrates a legacy best/gave-up back
              into an official result, and history backfill would
@@ -6595,6 +6709,8 @@
           for (var k = 0; k < keys.length; k++) {
             if (keys[k]) window.localStorage.removeItem(keys[k]);
           }
+          clearRankConfirmed(dateKey, mode);
+          clearPendingRank(dateKey, mode);
           if (entry) {
             var kept = [];
             for (var j = 0; j < history.length; j++) {
@@ -6633,7 +6749,9 @@
             if (res && res[need[j]]) {
               rankCache[cKey] = res[need[j]];
               delete rankAbsent[cKey];
+              markRankConfirmed(need[j], mode, res[need[j]]);
             } else if (res && Object.prototype.hasOwnProperty.call(res, need[j])) {
+              var wasConfirmed = rankWasConfirmed(need[j], mode);
               /* Confirmed absent: clear every stale copy so no
                  pill, finish card or board snapshot can resurrect
                  the deleted record. */
@@ -6643,7 +6761,7 @@
               if (todayBoardCaches[mode] && todayBoardCaches[mode].date === need[j]) todayBoardCaches[mode] = null;
               if (typeof submitBoardCache !== "undefined" && submitBoardCache && submitBoardCache.date === need[j] && rankModeNorm(submitBoardCache.mode) === mode) submitBoardCache = null;
               if (typeof localBoardSnapshot !== "undefined" && localBoardSnapshot && localBoardSnapshot.date === need[j] && rankModeNorm(localBoardSnapshot.mode) === mode) localBoardSnapshot = null;
-              if (maybeResetTodayAttemptIfRankAbsent(need[j], mode)) resetTodayAttempt = true;
+              if (maybeResetTodayAttemptIfRankAbsent(need[j], mode, wasConfirmed)) resetTodayAttempt = true;
             }
           }
           saveRankCache();
@@ -6777,30 +6895,55 @@
          Worker merges a just-written entry into its own reply
          when the KV list lags, so the POST rank is already
          correct immediately.) */
-      function submitRankForOfficial(date, clicks, hints, timeMs, mode) {
+      function submitRankForOfficial(date, clicks, hints, timeMs, mode, pendingBody) {
         mode = rankModeNorm(mode);
         if (!date || date < RANK_LAUNCH_DATE) return Promise.resolve(null);
-        if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) return Promise.resolve(null);
-        if (mode === "flip" && flipRankSupported !== true) {
-          // Verify Worker echoes mode before POSTing, so an
-          // undeployed Worker can never receive a Flip score
-          // on the normal board.
-          return fetchRankBoardJson(date, "flip").then(function () {
-            return submitRankForOfficial(date, clicks, hints, timeMs, "flip");
-          }).catch(function () { return null; });
-        }
         var timeSeconds = Math.max(0, Math.round((timeMs || 0) / 1000));
-        var rankBody = { date: date, mode: mode, deviceId: getDeviceId(), clicks: clicks, hints: hints, timeSeconds: timeSeconds };
-        if (mode === "normal" && rcFeatureOn() && rcShareOn() &&
+        var rankBody = pendingBody ? JSON.parse(JSON.stringify(pendingBody)) :
+          { date: date, mode: mode, deviceId: getDeviceId(), clicks: clicks, hints: hints, timeSeconds: timeSeconds };
+        rankBody.date = date; rankBody.mode = mode; rankBody.deviceId = getDeviceId();
+        if (!pendingBody && mode === "normal" && rcFeatureOn() && rcShareOn() &&
             state.routeHops && state.routeHops.length === clicks) {
           rankBody.route = { v: 1, hops: state.routeHops.slice(0, 20) };
           rankBody.routeCompareExperimental = !rcPromoted() && rcExpOn();
         }
-        return fetch(WORKER_URL + "/rank", {
+        /* Persist BEFORE sending: a rejected, failed or
+           interrupted submission is retried from Home/reconnect
+           instead of vanishing (Daniel, 20 Dec 2026). Cleared
+           only when the server confirms the rank. */
+        savePendingRank(rankBody, null);
+        var flightKey = rankCacheKey(date, mode);
+        if (pendingRankInFlight[flightKey]) return pendingRankInFlight[flightKey];
+        if (!WORKER_URL || WORKER_URL.indexOf("REPLACE") !== -1) {
+          paintFinishRank();
+          return Promise.resolve(null);
+        }
+        if (mode === "flip" && flipRankSupported !== true) {
+          // Verify Worker echoes mode before POSTing, so an
+          // undeployed Worker can never receive a Flip score
+          // on the normal board.
+          var verifyPromise = fetchRankBoardJson(date, "flip").then(function () {
+            delete pendingRankInFlight[flightKey];
+            return submitRankForOfficial(date, clicks, hints, timeMs, "flip", rankBody);
+          }).catch(function (err) {
+            delete pendingRankInFlight[flightKey];
+            savePendingRank(rankBody, err && err.message);
+            paintFinishRank();
+            return null;
+          });
+          pendingRankInFlight[flightKey] = verifyPromise;
+          return verifyPromise;
+        }
+        var postPromise = fetch(WORKER_URL + "/rank", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify(rankBody)
         }).then(function (res) {
-          if (!res || !res.ok) throw new Error("rank HTTP " + (res && res.status));
+          if (!res || !res.ok) {
+            return (res ? res.json().catch(function () { return null; }) : Promise.resolve(null))
+              .then(function (data) {
+                throw new Error((data && data.error) || ("rank HTTP " + (res && res.status)));
+              });
+          }
           return res.json();
         }).then(function (data) {
           var snap = parseRankResponse(data);
@@ -6812,6 +6955,7 @@
             rankCache[rankCacheKey(date, mode)] = { rank: snap.rank, total: snap.total };
             delete rankAbsent[rankCacheKey(date, mode)];
             saveRankCache();
+            markRankConfirmed(date, mode, snap);
             onFinishRankServer(date, snap, mode);
             paintRankPills();
             refreshDailyShareCard();
@@ -6825,9 +6969,18 @@
              appears as soon as the entry surfaces, and nothing is
              submitted twice. */
           return retryGetRankAfterSubmit(date, 0, mode);
-        }).catch(function () {
+        }).catch(function (err) {
+          /* Never silent: keep the pending record for retry and
+             paint the saved-score message on the finish card. */
+          savePendingRank(rankBody, err && err.message);
+          paintFinishRank();
           return null;
+        }).then(function (snap) {
+          delete pendingRankInFlight[flightKey];
+          return snap;
         });
+        pendingRankInFlight[flightKey] = postPromise;
+        return postPromise;
       }
       /* Re-GET one day's board after a submit whose reply had no
          rank yet. Up to 3 GETs, ~15s total. Resolves to the snap
@@ -6845,6 +6998,7 @@
             rankCache[rankCacheKey(date, mode)] = { rank: snap.rank, total: snap.total };
             delete rankAbsent[rankCacheKey(date, mode)];
             saveRankCache();
+            markRankConfirmed(date, mode, snap);
             onFinishRankServer(date, snap, mode);
             paintRankPills();
             refreshDailyShareCard();
@@ -6991,6 +7145,7 @@
               snap.timeSeconds = Math.max(0, Math.round((entry.timeMs || 0) / 1000));
               rankCache[rankCacheKey(dateKey, mode)] = { rank: snap.rank, total: snap.total };
               saveRankCache();
+              markRankConfirmed(dateKey, mode, snap);
               paintRankBoard(snap, entry, dateKey === sgTodayKey());
               return;
             }
@@ -7252,6 +7407,23 @@
         var mode = rankModeForRace(r);
         var cacheKey = rankCacheKey(dateKey, mode);
         var rk = rankCache[cacheKey] || rankOptimistic[cacheKey];
+        /* Pending submission (rejected/failed POST): surface it
+           plainly instead of hiding the card — the score is
+           saved on this device and retries automatically. */
+        if (!rankCache[cacheKey] && pendingRankFor(dateKey, mode) &&
+            finishRankReveal.pendingDate !== cacheKey) {
+          resetFinishRankReveal();
+          card.classList.remove("rank-card-first");
+          card.classList.toggle("flip-rank-card", mode === "flip");
+          var pBig = $("finishRankBig"), pLive = $("finishRankLive");
+          if (pBig) pBig.textContent = "Score saved on this device";
+          if (pLive) { pLive.hidden = false; pLive.textContent = "We couldn’t send it yet — we’ll retry automatically. Your result still counts."; }
+          card.setAttribute("aria-label", "Score saved on this device. We could not send it yet; it will retry automatically.");
+          finishRankDate = dateKey;
+          finishRankMode = mode;
+          card.hidden = false;
+          return;
+        }
         if (!rk) { card.hidden = true; if (!rankAbsent[cacheKey] && (mode !== "flip" || flipRankSupported !== false)) ensureRanksForDates([dateKey], mode); return; }
         /* The reveal owns the card while it is pending or
            playing: the server rank has not landed yet (the card
@@ -8237,6 +8409,7 @@
           trackEvent("home_view", "", null, funnelFinishedTodayDetail());
           refreshHomeView();
           refreshDailyBest(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles(); refreshLiveStats(); refreshFlipCard();
+          if (typeof retryPendingRankSubmissions === "function") retryPendingRankSubmissions(false);
           if (typeof refreshLeagueHome === "function") refreshLeagueHome();
           if (typeof leagueMaybeRevealHomeCard === "function") leagueMaybeRevealHomeCard();
           if (typeof maybeShowHomeLeaguePopup === "function") maybeShowHomeLeaguePopup();

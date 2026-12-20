@@ -200,8 +200,14 @@ function rateLimitRecord(key, windowMs) {
 const RANK_LAUNCH_DATE = "2026-12-04";
 const RANK_MAX_CLICKS = 20;
 const RANK_MAX_TIME_SECONDS = 86400; // 24h — anything longer is nonsense
-const RANK_MIN_TIME_1_CLICK_SECONDS = 5; // a 1-click solve faster than this is impossible
-const RANK_MIN_SECONDS_PER_CLICK = 2; // faster than this per click is not a real run
+// The timer starts at the first click and only counts active
+// article time, so a known-route replay can legitimately average
+// under 2s/click (Daniel, 20 Dec 2026: 4 clicks in 7s after
+// restarts was rejected, then erased locally). 1s/click still
+// stops scripted instant submissions; the minimum-clicks guard
+// above remains the main anti-cheat.
+const RANK_MIN_TIME_1_CLICK_SECONDS = 1;
+const RANK_MIN_SECONDS_PER_CLICK = 1;
 const RANK_MAX_SUBMITS_PER_IP_PER_HOUR = 5;
 // Minimum possible clicks per banked puzzle, normal and Flip, from the
 // verified shortest routes. Submissions below the minimum are rejected
