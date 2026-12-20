@@ -4427,7 +4427,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-21-4";
+      var APP_VERSION = "2026-12-21-5";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -10462,7 +10462,7 @@
               (r.isMe ? ' <span class="rank-you-tag">YOU</span>' : "") + "</span>" +
               '<span class="league-row-sub">' + r.daysPlayed + (r.daysPlayed === 1 ? " day" : " days") +
               " played · " + (r.wins || 0) + ((r.wins || 0) === 1 ? " daily win" : " daily wins") +
-              ((r.flipBonus || 0) > 0 ? " · Flip bonus +" + r.flipBonus : "") + "</span></span>" +
+              "</span></span>" +
               (l.status === "finished" ? "" : leagueMoveHtml(r.movement, paAnimate ? 1350 : delay)) + chip +
               leaguePointsHtml(r.points, "", paAnimate ? 500 : delay,
                 paAnimate ? (r.pointsBeforeYesterday || 0) : 0) + "</div>";
