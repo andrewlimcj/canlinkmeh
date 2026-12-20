@@ -103,7 +103,7 @@ const rank = (call, id, clicks, mode) => call("POST", "/rank",
   await rank(call, A, 4, "flip");
   let r = await call("GET", `/league/board?id=${sgId}&deviceId=${A}`);
   const rowA = r.data.today.entries.find(e => e.isMe), rowB = r.data.today.entries.find(e => e.nickname === "Bravo");
-  check("promoted today points include +1", rowA.points === 3 && rowA.normalPoints === 2 && rowA.flipBonus === 1 && !rowA.flipBonusPreview, rowA);
+  check("promoted today display Normal-only, totalPoints includes +1", rowA.points === 2 && rowA.normalPoints === 2 && rowA.flipBonus === 1 && rowA.totalPoints === 3 && !rowA.flipBonusPreview, rowA);
   check("promoted no-flip member no bonus", rowB.points === 1 && rowB.flipBonus === 0, rowB);
   const ovA = r.data.overall.find(o => o.isMe), ovD = r.data.overall.find(o => o.nickname === "Delta");
   check("overall frozen yesterday excludes pre-promotion flip", ovA.points === 2 && ovA.flipBonus === 0, ovA);

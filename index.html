@@ -3690,7 +3690,7 @@
           <p class="wn-fb-preview" id="rcWhatsNewPreviewNote" hidden>Preview — this popup is showing today only.</p>
           <h2 class="wn-title" id="rcWhatsNewTitle">Flip now earns a <span class="orange">bonus point</span></h2>
           <p class="wn-lede"><b>Starting today</b>, finish today&rsquo;s Flip and earn <b>+1 bonus league point</b>. The Normal daily still decides your rank — Flip is your chance to gain an extra point.</p>
-          <div class="wn-fb-board" role="img" aria-label="Example league Today board row showing plus 5 points with an orange plus 1 Flip bonus badge, and a Compare link below">
+          <div class="wn-fb-board" role="img" aria-label="Example league Today board row showing plus 4 points with an orange plus 1 Flip bonus badge, 5 points in total, and a Compare link below">
             <p class="wn-fb-board-label" aria-hidden="true">League · Today</p>
             <div class="wn-fb-row" aria-hidden="true">
               <span class="wn-fb-pos">#1</span>
@@ -3699,7 +3699,7 @@
                 <span class="wn-fb-sub">4 clicks · 0 hints · 0:25</span>
               </span>
               <span class="wn-fb-right">
-                <span class="wn-fb-points">+5 pts <span class="league-flip-badge wn-fb-badge">+1 Flip bonus</span></span>
+                <span class="wn-fb-points">+4 pts <span class="league-flip-badge wn-fb-badge">+1 Flip bonus</span></span>
                 <span class="wn-fb-compare">Compare &rsaquo;</span>
               </span>
             </div>
@@ -4347,7 +4347,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-11";
+      var APP_VERSION = "2026-12-20-12";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -10249,7 +10249,9 @@
                 var line2 = compareLink ||
                   (rcFeatureOn() ? '<span class="league-flip-blank" aria-hidden="true"></span>' : "");
                 right = '<span class="league-today-right">' +
-                  '<span class="league-points-line">' + right + flipBadge + "</span>" +
+                  '<span class="league-points-line"' + ((r.flipBonus || 0) > 0 && !r.flipBonusPreview
+                    ? ' role="img" aria-label="+' + r.points + ' points plus 1 Flip bonus, ' + (r.totalPoints != null ? r.totalPoints : r.points + r.flipBonus) + ' points in total today" title="+' + r.points + ' Normal points + 1 Flip bonus = ' + (r.totalPoints != null ? r.totalPoints : r.points + r.flipBonus) + ' today"'
+                    : "") + '>' + right + flipBadge + "</span>" +
                   (line2 ? '<span class="league-today-line2">' + line2 + "</span>" : "") +
                   "</span>";
               }

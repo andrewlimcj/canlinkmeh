@@ -1996,8 +1996,10 @@ export default {
             } catch (e) { routeByPlayer = new Map(); }
           }
           /* Flip bonus on Today: from promotion date the +1 is
-             real and included in points (normalPoints keeps the
-             breakdown). Before promotion it is a shadow preview
+             real, but the displayed Today points stay Normal-only
+             (Andrew: show +4 with the badge beside it; totalPoints
+             carries the sum for aria, Overall includes the bonus).
+             Before promotion it is a shadow preview
              only when the viewer opted into the experiment AND is
              whitelisted — points stay unchanged and other viewers
              see the plain board. Locked viewers never reach here. */
@@ -2022,7 +2024,7 @@ export default {
             const fb = (!FLIP_BONUS_DISABLED && flipToday.has(d.playerId) &&
               (flipBonusPromoted(today) || flipPreview)) ? 1 : 0;
             const row = { rank: d.rank, nickname: m ? m.nickname : "", emoji: m ? m.emoji : null,
-              points: flipPreview ? d.points : d.points + fb, normalPoints: d.points, flipBonus: fb,
+              points: d.points, normalPoints: d.points, flipBonus: fb, totalPoints: flipPreview ? d.points : d.points + fb,
               clicks: d.clicks, hints: d.hints, timeSeconds: d.timeSeconds, isMe: d.playerId === deviceId };
             if (flipPreview && fb) row.flipBonusPreview = true;
             if (wantRoutes) {
