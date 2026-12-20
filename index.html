@@ -2159,6 +2159,34 @@
       .wn-mini-word.finish { font-size: 17.5px; font-weight: 800; color: var(--good-dark); margin: 0; }
       @keyframes wn-cardflip { 0%, 30% { transform: rotateY(0deg); } 47%, 80% { transform: rotateY(180deg); } 97%, 100% { transform: rotateY(360deg); } }
       .btn.wn-flip-gotit { background: var(--orange-ink); }
+      /* What's New 21 Dec: Flip bonus hero + route compare */
+      .wn-fb-modal { animation: lm-wn-pop .35s cubic-bezier(.22,.8,.32,1) both; }
+      .wn-fb-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--orange-ink); background: #fff3e6; border: 1px solid #f0c9a8; border-radius: 999px; padding: 5px 11px; margin: 0 0 12px; }
+      .wn-fb-preview { font-size: 12.5px; font-weight: 700; color: var(--orange-ink); background: #fff3e6; border: 1px dashed #e8b98a; border-radius: 10px; padding: 8px 10px; margin: 0 0 12px; }
+      .wn-fb-board { background: #f7f2e7; border: 1px solid var(--divider); border-radius: 16px; padding: 12px; margin: 0 0 14px; }
+      .wn-fb-board-label { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); margin: 0 2px 8px; }
+      .wn-fb-row { display: flex; align-items: center; gap: 9px; background: var(--accent-soft); border: 1.5px solid #c9dcf5; border-radius: 14px; padding: 11px 12px; }
+      .wn-fb-pos { flex: none; width: 30px; font-weight: 800; color: var(--accent-ink); }
+      .wn-fb-main { flex: 1; min-width: 0; }
+      .wn-fb-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 14.5px; font-weight: 800; white-space: nowrap; }
+      .wn-fb-nick { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      .wn-fb-sub { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .wn-fb-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+      .wn-fb-points { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 15px; font-weight: 800; }
+      .wn-fb-badge { animation: wn-fb-badge-pop .55s cubic-bezier(.22,.8,.32,1) both .35s; }
+      @keyframes wn-fb-badge-pop { 0% { opacity: 0; transform: scale(.6) rotate(-4deg); } 65% { opacity: 1; transform: scale(1.12) rotate(2deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+      .wn-fb-compare { display: block; margin-top: 3px; color: var(--accent); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+      .wn-fb-steps { display: flex; flex-direction: column; gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; counter-reset: wn-fb-step; }
+      .wn-fb-steps li { display: flex; gap: 11px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+      .wn-fb-steps li::before { counter-increment: wn-fb-step; content: counter(wn-fb-step); flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--orange-ink); color: #fff; font-size: 12.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+      .wn-fb-steps b { color: var(--ink); }
+      .wn-fb-note { font-size: 13px; line-height: 1.5; color: var(--ink-faint); margin: -4px 0 16px; }
+      .wn-rc-section { border-top: 1px solid var(--divider); padding-top: 16px; margin: 0 0 16px; }
+      .wn-rc-title { font-size: 18px; font-weight: 800; line-height: 1.25; margin: 0 0 6px; }
+      .wn-rc-section .wn-lede { margin-bottom: 0; }
+      .exp-preview-btn { margin-top: 12px; }
+      @media (max-width: 480px) { .wn-fb-row { gap: 7px; padding: 10px 9px; } .wn-fb-pos { width: 26px; } .wn-fb-name { font-size: 13.5px; } .wn-fb-points { font-size: 14px; } }
+      @media (prefers-reduced-motion: reduce) { .wn-fb-modal, .wn-fb-badge { animation: none; } }
       /* Leagues What's New popup (mockup Screen 15) */
       .wn-lg-modal { position: relative; padding: 22px 20px 20px; animation: lm-wn-pop .55s cubic-bezier(.22,.8,.32,1) both; }
       @keyframes lm-wn-pop { 0% { opacity: 0; transform: translateY(18px) scale(.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
@@ -3447,6 +3475,7 @@
               <label class="league-switch"><input type="checkbox" id="fbExpToggle" aria-label="Flip bonus points (experimental)"><span class="track"></span></label>
             </div>
             <p id="fbExpCopy">Preview: finishing today&rsquo;s Flip shows a Flip badge and a would-be +1 league point on the Today board. Today is a shadow preview only — it does not count. From 21 Dec, finishing Flip earns a real +1 bonus league point for everyone.</p>
+            <button type="button" class="btn secondary exp-preview-btn" id="fbWhatsNewPreview" hidden>Preview What&rsquo;s New popup</button>
           </div>
           <div class="exp-more">
             <b>More experiments will appear here.</b>
@@ -3655,12 +3684,36 @@
     </div>
 
     <div class="wn-overlay" id="rcWhatsNew" hidden>
-      <div class="wn-modal" role="dialog" aria-modal="true" aria-labelledby="rcWhatsNewTitle">
+      <div class="wn-modal wn-fb-modal" role="dialog" aria-modal="true" aria-labelledby="rcWhatsNewTitle">
         <div class="wn-body">
-          <h2 class="wn-title" id="rcWhatsNewTitle">Route compare is here</h2>
-          <p class="wn-lede">After you finish the daily puzzle, open your league&rsquo;s <b>Today</b> board and tap <b>Compare &rsaquo;</b> to see how another member got there — every step, and why each pair of articles is linked.</p>
-          <p class="wn-lede">Your finished route and short link snippets are now <b>shared with your leagues by default</b>, only after you finish, and only from today onward. Prefer not to? Tap the flask icon at the top of Home and turn off <b>&ldquo;Share my route and link snippets with my leagues&rdquo;</b> in Settings — your shared routes are deleted.</p>
-          <p class="wn-lede">Also new: <b>finishing Flip earns +1 bonus league point</b> from today onward. It shows on your league Today board and freezes into Overall at midnight.</p>
+          <span class="wn-fb-eyebrow">What&rsquo;s new</span>
+          <p class="wn-fb-preview" id="rcWhatsNewPreviewNote" hidden>Preview — this popup is showing today only, 20 Dec.</p>
+          <h2 class="wn-title" id="rcWhatsNewTitle">Flip will earn a <span class="orange">bonus point</span></h2>
+          <p class="wn-lede">From <b>tomorrow, 21 Dec</b>, finish Flip and earn <b>+1 bonus league point</b>. The Normal daily still decides your rank — Flip is your chance to gain an extra point.</p>
+          <div class="wn-fb-board" role="img" aria-label="Example league Today board row showing plus 5 points with an orange plus 1 Flip bonus badge, and a Compare link below">
+            <p class="wn-fb-board-label" aria-hidden="true">League · Today</p>
+            <div class="wn-fb-row" aria-hidden="true">
+              <span class="wn-fb-pos">#1</span>
+              <span class="wn-fb-main">
+                <span class="wn-fb-name"><span class="wn-fb-nick">Teh C Siew Dai</span><span class="rank-you-tag">YOU</span></span>
+                <span class="wn-fb-sub">4 clicks · 0 hints · 0:25</span>
+              </span>
+              <span class="wn-fb-right">
+                <span class="wn-fb-points">+5 pts <span class="league-flip-badge wn-fb-badge">+1 Flip bonus</span></span>
+                <span class="wn-fb-compare">Compare &rsaquo;</span>
+              </span>
+            </div>
+          </div>
+          <ol class="wn-fb-steps">
+            <li><span><b>Play the Normal daily.</b> Your rank and league points work as before.</span></li>
+            <li><span><b>From tomorrow, Flip unlocks as usual.</b> Play the same two words in reverse, finish &rarr; start.</span></li>
+            <li><span><b>Finish Flip to earn the badge.</b> From 21 Dec the +1 shows on your league Today board and freezes into Overall at midnight.</span></li>
+          </ol>
+          <p class="wn-fb-note">Hints are allowed. Practice and past-puzzle Flip runs don&rsquo;t earn the bonus. Today&rsquo;s Flip is a preview only and doesn&rsquo;t count yet.</p>
+          <div class="wn-rc-section">
+            <h3 class="wn-rc-title">Also new: route compare</h3>
+            <p class="wn-lede">From tomorrow, after you finish, tap <b>Compare &rsaquo;</b> on your league&rsquo;s Today board to see how another member got there, step by step. Your finished route and short link snippets will be <b>shared with your leagues by default</b>, only after you finish and only from 21 Dec onward. Prefer not to? Tap the flask icon at the top of Home and turn off <b>&ldquo;Share my route and link snippets with my leagues&rdquo;</b> in Settings — your shared routes are deleted.</p>
+          </div>
           <button type="button" class="btn primary block" id="rcWhatsNewBtn">Got it</button>
         </div>
       </div>
@@ -3764,6 +3817,9 @@
       var RC_EXP_KEY = "canlinkmeh:route-compare-exp:v1";
       var RC_SHARE_KEY = "canlinkmeh:route-share:v1";
       var RC_WN_KEY = "canlinkmeh:route-compare-wn:v1";
+      var RC_WN_DATE = "2026-12-20"; // today only, per Andrew: announces 21 Dec launch
+      var RC_WN_SHOWN_DAY_KEY = "canlinkmeh:whats-new-2026-12-20-shown-day:v1";
+      var rcWhatsNewPreviewing = false;
       function rcPromoted() {
         return !ROUTE_COMPARE_DISABLED && sgTodayKey() >= ROUTE_COMPARE_PROMOTE_DATE;
       }
@@ -3824,6 +3880,14 @@
         toggle.checked = promoted ? true : fbExpOn();
         toggle.disabled = promoted;
         toggle.setAttribute("aria-label", $("fbExpTitle").textContent);
+        var previewBtn = $("fbWhatsNewPreview");
+        if (previewBtn) {
+          previewBtn.hidden = promoted || !(typeof expWhitelisted !== "undefined" && expWhitelisted);
+          if (!previewBtn.dataset.wired) {
+            previewBtn.dataset.wired = "1";
+            previewBtn.addEventListener("click", function () { rcShowWhatsNew(true); });
+          }
+        }
         if (!toggle.dataset.wired) {
           toggle.dataset.wired = "1";
           toggle.addEventListener("change", function () {
@@ -3841,23 +3905,66 @@
           body: JSON.stringify(body)
         }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
       }
-      function rcMaybeWhatsNew() {
-        if (!rcPromoted()) return;
-        try { if (localStorage.getItem(RC_WN_KEY) === "1") return; } catch (e) { return; }
+      function rcWhatsNewDue() {
+        // Today only (20 Dec 2026), announcing the 21 Dec launch:
+        // missed today means no popup tomorrow; changelog +
+        // Settings copy remain.
+        if (sgTodayKey() !== RC_WN_DATE) return false;
+        if (ROUTE_COMPARE_DISABLED || FLIP_BONUS_DISABLED) return false;
+        try { if (localStorage.getItem(RC_WN_KEY) === "1") return false; } catch (e) { return false; }
+        // Brand-new players: no automatic popup before a first
+        // finish (UX audit). Existing players have finished history.
+        try {
+          var hist = (typeof loadHistory === "function") ? loadHistory() : [];
+          if (!hist.some(function (e) { return e && e.outcome === "finished"; })) return false;
+        } catch (e) { return false; }
+        return true;
+      }
+      function rcWhatsNewShownToday() {
+        try { return localStorage.getItem(RC_WN_SHOWN_DAY_KEY) === sgTodayKey(); } catch (e) { return false; }
+      }
+      function rcShowWhatsNew(preview) {
         var overlay = $("rcWhatsNew");
-        if (!overlay || !overlay.hidden) return;
-        if (homeScreen.hidden) return;
+        if (!overlay || !overlay.hidden) return false;
+        rcWhatsNewPreviewing = !!preview;
+        var note = $("rcWhatsNewPreviewNote");
+        if (note) note.hidden = !preview;
+        if (!preview) {
+          // Priority over the league-points Home popup: record the
+          // day so that popup is suppressed for the rest of today,
+          // even after this is dismissed. It resumes tomorrow.
+          try { localStorage.setItem(RC_WN_SHOWN_DAY_KEY, sgTodayKey()); } catch (e) { /* ignore */ }
+          hideHomeLeaguePopups();
+        }
         overlay.hidden = false;
+        document.body.classList.add("modal-open");
         var btn = $("rcWhatsNewBtn");
-        if (btn) btn.focus();
+        if (btn) { try { btn.focus(); } catch (e) {} }
+        return true;
+      }
+      function rcMaybeWhatsNew() {
+        if (!rcWhatsNewDue()) return;
+        if (homeScreen.hidden) return;
+        // Never stack on another popup; What's New has priority,
+        // so the league popup check also defers to it (below).
+        var others = ["leaguePointsPrompt", "sgHomeJoinPrompt", "changelogOverlay", "howtoOverlay"];
+        for (var i = 0; i < others.length; i++) {
+          var el = $(others[i]);
+          if (el && !el.hidden) return;
+        }
+        rcShowWhatsNew(false);
       }
       function rcWireWhatsNew() {
         var btn = $("rcWhatsNewBtn");
         if (!btn || btn.dataset.wired) return;
         btn.dataset.wired = "1";
         btn.addEventListener("click", function () {
-          try { localStorage.setItem(RC_WN_KEY, "1"); } catch (e) { /* ignore */ }
+          if (!rcWhatsNewPreviewing) {
+            try { localStorage.setItem(RC_WN_KEY, "1"); } catch (e) { /* ignore */ }
+          }
+          rcWhatsNewPreviewing = false;
           $("rcWhatsNew").hidden = true;
+          document.body.classList.remove("modal-open");
         });
       }
       /* Today's captured hops on this device: the live run first,
@@ -4239,7 +4346,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-9";
+      var APP_VERSION = "2026-12-20-10";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -8624,6 +8731,17 @@
       function maybeShowHomeLeaguePopup() {
         var sgEl = $("sgHomeJoinPrompt"), pointsEl = $("leaguePointsPrompt");
         if (!sgEl || !pointsEl || !sgEl.hidden || !pointsEl.hidden) return;
+        // What's New (today, 20 Dec) outranks the play-league-today popup:
+        // if it is due, showing, or was shown earlier today, the
+        // league popup waits until tomorrow. No stacking, and no
+        // league popup straight after What's New is dismissed.
+        var wnEl = $("rcWhatsNew");
+        if (wnEl && !wnEl.hidden) return;
+        if (typeof rcWhatsNewShownToday === "function" && rcWhatsNewShownToday()) return;
+        if (typeof rcWhatsNewDue === "function" && rcWhatsNewDue()) {
+          if (typeof rcMaybeWhatsNew === "function") rcMaybeWhatsNew();
+          return;
+        }
         if (!homeLeaguePopupEligible()) return;
         wireHomeLeaguePopups();
         var token = ++homeLeaguePopupToken;

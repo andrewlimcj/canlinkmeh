@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+// What's New Flip bonus popup tests (20 Dec 2026, today only).
+// Run: node league/test-whats-new.mjs
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+const here = dirname(fileURLToPath(import.meta.url));
+const html = readFileSync(join(here, "..", "index.html"), "utf8");
+let passed = 0;
+function check(name, cond, extra) {
+  if (!cond) { console.error("FAIL:", name, extra ?? ""); process.exit(1); }
+  passed++; console.log("ok -", name);
+}
+// Syntax: compile every inline script block.
+for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
+  new vm.Script(m[1]);
+}
+check("inline scripts parse", true);
+
+// Copy / illustration
+check("eyebrow What's new", html.includes("What&rsquo;s new"));
+check("title Flip will earn a bonus point", html.includes("Flip will earn a"));
+check("announces tomorrow 21 Dec", html.includes("From <b>tomorrow, 21 Dec</b>"));
+check("mini board badge +1 Flip bonus", html.includes("league-flip-badge wn-fb-badge\">+1 Flip bonus"));
+check("Compare right-aligned in illustration", html.includes("wn-fb-compare\">Compare &rsaquo;"));
+check("steps Normal/Flip/badge", html.includes("Play the Normal daily") && html.includes("Finish Flip to earn the badge"));
+check("hints allowed, practice excluded", html.includes("Hints are allowed. Practice and past-puzzle Flip runs"));
+check("route sharing consent + opt-out clear", html.includes("shared with your leagues by default") && html.includes("Share my route and link snippets with my leagues") && html.includes("your shared routes are deleted"));
+check("sharing from 21 Dec honest", html.includes("only from 21 Dec onward"));
+check("one Got it CTA", (html.match(/id="rcWhatsNewBtn"/g) || []).length === 1);
+check("reduced motion disables badge/modal animation", html.includes("@media (prefers-reduced-motion: reduce) { .wn-fb-modal, .wn-fb-badge { animation: none; } }"));
+check("mobile board CSS", html.includes("@media (max-width: 480px) { .wn-fb-row"));
+check("preview button in settings", html.includes('id="fbWhatsNewPreview"'));
+check("date gate today only 2026-12-20", html.includes('var RC_WN_DATE = "2026-12-20"'));
+check("league popup priority guard", html.includes("rcWhatsNewShownToday()) return") && html.includes("rcWhatsNewDue()) {"));
+
+// Behaviour: extract and eval the due/shown functions with stubs.
+function extract(name) {
+  const start = html.indexOf("function " + name + "(");
+  if (start < 0) throw new Error("missing " + name);
+  let depth = 0;
+  for (let i = html.indexOf("{", start); i < html.length; i++) {
+    if (html[i] === "{") depth++;
+    if (html[i] === "}" && --depth === 0) return html.slice(start, i + 1);
+  }
+  throw new Error("unbalanced " + name);
+}
+function makeEnv({ date, seen = false, history = [{ outcome: "finished" }], shownDay = null }) {
+  const store = {};
+  if (seen) store["canlinkmeh:route-compare-wn:v1"] = "1";
+  if (shownDay) store["canlinkmeh:whats-new-2026-12-20-shown-day:v1"] = shownDay;
+  const ctx = {
+    sgTodayKey: () => date,
+    RC_WN_DATE: "2026-12-20",
+    RC_WN_KEY: "canlinkmeh:route-compare-wn:v1",
+    RC_WN_SHOWN_DAY_KEY: "canlinkmeh:whats-new-2026-12-20-shown-day:v1",
+    ROUTE_COMPARE_DISABLED: false,
+    FLIP_BONUS_DISABLED: false,
+    localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } },
+    loadHistory: () => history,
+  };
+  vm.createContext(ctx);
+  vm.runInContext(extract("rcWhatsNewDue") + "\n" + extract("rcWhatsNewShownToday"), ctx);
+  return ctx;
+}
+check("due today 20 Dec for existing finisher", makeEnv({ date: "2026-12-20" }).rcWhatsNewDue() === true);
+check("not due tomorrow 21 Dec if missed", makeEnv({ date: "2026-12-21" }).rcWhatsNewDue() === false);
+check("not due before 20 Dec", makeEnv({ date: "2026-12-19" }).rcWhatsNewDue() === false);
+check("once-only: seen suppresses", makeEnv({ date: "2026-12-20", seen: true }).rcWhatsNewDue() === false);
+check("brand-new no finish suppressed", makeEnv({ date: "2026-12-20", history: [] }).rcWhatsNewDue() === false);
+check("gave-up only suppressed", makeEnv({ date: "2026-12-20", history: [{ outcome: "gaveup" }] }).rcWhatsNewDue() === false);
+check("shown-today flag true today (league popup suppressed)", makeEnv({ date: "2026-12-20", shownDay: "2026-12-20" }).rcWhatsNewShownToday() === true);
+check("shown flag does not suppress tomorrow league popup", makeEnv({ date: "2026-12-21", shownDay: "2026-12-20" }).rcWhatsNewShownToday() === false);
+console.log(`\n${passed} passed`);
