@@ -4,8 +4,11 @@ Player-facing highlights only. This file powers the What's new popup in the game
 
 ## 21 Dec 2026
 
-- **Flip bonus point** — finishing Flip now earns +1 bonus league point. It shows on your league Today board and freezes into Overall at midnight.
 - **Route compare** — after finishing, tap Compare › on your league's Today board to see how another member got there, step by step, with the Wikipedia snippet that links each pair. Your finished route and link snippets are shared with your leagues by default from today; turn it off any time in Settings (flask icon at the top of Home) and your shared routes are deleted. Your finish screen also explains why each pair in your route is linked.
+
+## 20 Dec 2026
+
+- **Flip bonus point** — finishing Flip now earns +1 bonus league point, starting today. It shows on your league Today board and freezes into Overall at midnight. Already finished Flip today? Your bonus counts too.
 
 ## 12 Dec 2026
 

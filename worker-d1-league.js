@@ -335,7 +335,7 @@ const ROUTE_COMPARE_DISABLED = false;
 // Flip bonus points: same promotion date. Emergency disable: set
 // FLIP_BONUS_DISABLED true here and in index.html, bump version,
 // push/deploy — bonus stops counting/showing; scores keep working.
-const FLIP_BONUS_PROMOTE_DATE = "2026-12-21";
+const FLIP_BONUS_PROMOTE_DATE = "2026-12-20";
 const FLIP_BONUS_DISABLED = false;
 function flipBonusPromoted(dateStr) {
   return !FLIP_BONUS_DISABLED && (dateStr || todayStr()) >= FLIP_BONUS_PROMOTE_DATE;

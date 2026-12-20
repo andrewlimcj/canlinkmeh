@@ -20,8 +20,8 @@ check("inline scripts parse", true);
 
 // Copy / illustration
 check("eyebrow What's new", html.includes("What&rsquo;s new"));
-check("title Flip will earn a bonus point", html.includes("Flip will earn a"));
-check("announces tomorrow 21 Dec", html.includes("From <b>tomorrow, 21 Dec</b>"));
+check("title Flip now earns a bonus point", html.includes("Flip now earns a"));
+check("starts today", html.includes("<b>Starting today</b>"));
 check("mini board badge +1 Flip bonus", html.includes("league-flip-badge wn-fb-badge\">+1 Flip bonus"));
 check("Compare right-aligned in illustration", html.includes("wn-fb-compare\">Compare &rsaquo;"));
 check("steps Normal/Flip/badge", html.includes("Play the Normal daily") && html.includes("Finish Flip to earn the badge"));

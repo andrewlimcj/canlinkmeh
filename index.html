@@ -3474,7 +3474,7 @@
               <h3 id="fbExpTitle">Flip bonus points (experimental)</h3>
               <label class="league-switch"><input type="checkbox" id="fbExpToggle" aria-label="Flip bonus points (experimental)"><span class="track"></span></label>
             </div>
-            <p id="fbExpCopy">Preview: finishing today&rsquo;s Flip shows a Flip badge and a would-be +1 league point on the Today board. Today is a shadow preview only — it does not count. From 21 Dec, finishing Flip earns a real +1 bonus league point for everyone.</p>
+            <p id="fbExpCopy">Flip bonus is live: finishing today&rsquo;s Flip earns +1 bonus league point, shown on your league Today board and frozen into Overall at midnight.</p>
             <button type="button" class="btn secondary exp-preview-btn" id="fbWhatsNewPreview" hidden>Preview What&rsquo;s New popup</button>
           </div>
           <div class="exp-more">
@@ -3687,9 +3687,9 @@
       <div class="wn-modal wn-fb-modal" role="dialog" aria-modal="true" aria-labelledby="rcWhatsNewTitle">
         <div class="wn-body">
           <span class="wn-fb-eyebrow">What&rsquo;s new</span>
-          <p class="wn-fb-preview" id="rcWhatsNewPreviewNote" hidden>Preview — this popup is showing today only, 20 Dec.</p>
-          <h2 class="wn-title" id="rcWhatsNewTitle">Flip will earn a <span class="orange">bonus point</span></h2>
-          <p class="wn-lede">From <b>tomorrow, 21 Dec</b>, finish Flip and earn <b>+1 bonus league point</b>. The Normal daily still decides your rank — Flip is your chance to gain an extra point.</p>
+          <p class="wn-fb-preview" id="rcWhatsNewPreviewNote" hidden>Preview — this popup is showing today only.</p>
+          <h2 class="wn-title" id="rcWhatsNewTitle">Flip now earns a <span class="orange">bonus point</span></h2>
+          <p class="wn-lede"><b>Starting today</b>, finish today&rsquo;s Flip and earn <b>+1 bonus league point</b>. The Normal daily still decides your rank — Flip is your chance to gain an extra point.</p>
           <div class="wn-fb-board" role="img" aria-label="Example league Today board row showing plus 5 points with an orange plus 1 Flip bonus badge, and a Compare link below">
             <p class="wn-fb-board-label" aria-hidden="true">League · Today</p>
             <div class="wn-fb-row" aria-hidden="true">
@@ -3706,10 +3706,10 @@
           </div>
           <ol class="wn-fb-steps">
             <li><span><b>Play the Normal daily.</b> Your rank and league points work as before.</span></li>
-            <li><span><b>From tomorrow, Flip unlocks as usual.</b> Play the same two words in reverse, finish &rarr; start.</span></li>
-            <li><span><b>Finish Flip to earn the badge.</b> From 21 Dec the +1 shows on your league Today board and freezes into Overall at midnight.</span></li>
+            <li><span><b>Flip unlocks as usual.</b> Play the same two words in reverse, finish &rarr; start.</span></li>
+            <li><span><b>Finish Flip to earn the badge.</b> The +1 shows on your league Today board and freezes into Overall at midnight.</span></li>
           </ol>
-          <p class="wn-fb-note">Hints are allowed. Practice and past-puzzle Flip runs don&rsquo;t earn the bonus. Today&rsquo;s Flip is a preview only and doesn&rsquo;t count yet.</p>
+          <p class="wn-fb-note">Hints are allowed. Practice and past-puzzle Flip runs don&rsquo;t earn the bonus. Already finished Flip today? Your bonus counts too.</p>
           <div class="wn-rc-section">
             <h3 class="wn-rc-title">Also new: route compare</h3>
             <p class="wn-lede">From tomorrow, after you finish, tap <b>Compare &rsaquo;</b> on your league&rsquo;s Today board to see how another member got there, step by step. Your finished route and short link snippets will be <b>shared with your leagues by default</b>, only after you finish and only from 21 Dec onward. Prefer not to? Tap the flask icon at the top of Home and turn off <b>&ldquo;Share my route and link snippets with my leagues&rdquo;</b> in Settings — your shared routes are deleted.</p>
@@ -3844,7 +3844,7 @@
          it counts for all league members, provisional on Today
          and frozen into Overall at midnight. Emergency disable:
          FLIP_BONUS_DISABLED here and in the Worker. */
-      var FLIP_BONUS_PROMOTE_DATE = "2026-12-21";
+      var FLIP_BONUS_PROMOTE_DATE = "2026-12-20";
       var FLIP_BONUS_DISABLED = false;
       var FB_EXP_KEY = "canlinkmeh:flip-bonus-exp:v1";
       function fbPromoted() {
@@ -3859,14 +3859,14 @@
       function fbFlipSentence() {
         if (fbPromoted()) return "Finishing Flip earns +1 bonus league point.";
         return fbExpOn()
-          ? "Flip bonus is previewing today and counts from 21 Dec."
-          : "Flip bonus starts 21 Dec.";
+          ? "Flip bonus is live today."
+          : "Flip bonus starts today.";
       }
       function fbLeagueMetaLine() {
         if (fbPromoted()) return "Normal daily + Flip bonus.";
         return fbExpOn()
-          ? "Normal daily only today \u2014 Flip bonus preview, real from 21 Dec."
-          : "Normal daily only \u2014 Flip bonus starts 21 Dec.";
+          ? "Normal daily + Flip bonus."
+          : "Normal daily + Flip bonus from today.";
       }
       function fbRenderExpCard() {
         var toggle = $("fbExpToggle");
@@ -3876,9 +3876,10 @@
           ? "Flip bonus points" : "Flip bonus points (experimental)";
         $("fbExpCopy").textContent = promoted
           ? "Flip bonus points have launched: finishing today\u2019s Flip earns +1 bonus league point, shown on your league Today board and frozen into Overall at midnight."
-          : "Preview: finishing today\u2019s Flip shows a Flip badge and a would-be +1 league point on the Today board. Today is a shadow preview only \u2014 it does not count. From 21 Dec, finishing Flip earns a real +1 bonus league point for everyone.";
+          : "Flip bonus is live: finishing today\u2019s Flip earns +1 bonus league point, shown on your league Today board and frozen into Overall at midnight.";
         toggle.checked = promoted ? true : fbExpOn();
         toggle.disabled = promoted;
+        if (toggle.parentElement) toggle.parentElement.hidden = promoted;
         toggle.setAttribute("aria-label", $("fbExpTitle").textContent);
         var previewBtn = $("fbWhatsNewPreview");
         if (previewBtn) {
@@ -4346,7 +4347,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-10";
+      var APP_VERSION = "2026-12-20-11";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;

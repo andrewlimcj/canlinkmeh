@@ -34,7 +34,7 @@ async function makeWorker(flipPromoteDate) {
   });
   const mockDB = { prepare: (sql) => stmt(sql), async batch(ss) { const out = []; for (const s of ss) out.push(await s.all()); return out; } };
   let code = readFileSync(join(here, "..", "worker-d1-league.js"), "utf8");
-  code = code.replace('const FLIP_BONUS_PROMOTE_DATE = "2026-12-21";',
+  code = code.replace('const FLIP_BONUS_PROMOTE_DATE = "2026-12-20";',
     `const FLIP_BONUS_PROMOTE_DATE = "${flipPromoteDate}";`);
   const tmp = mkdtempSync(join(tmpdir(), "clm-fb-"));
   const path = join(tmp, "worker.mjs"); writeFileSync(path, code);
