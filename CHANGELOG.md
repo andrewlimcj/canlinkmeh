@@ -4,7 +4,7 @@ Player-facing highlights only. This file powers the What's new popup in the game
 
 ## 21 Dec 2026
 
-- **Route compare** — after finishing, tap Compare › on your league's Today board to see how another member got there, step by step, with the Wikipedia snippet that links each pair. Your finished route and link snippets are shared with your leagues by default from today; turn it off on the finish screen any time and your shared routes are deleted.
+- **Route compare** — after finishing, tap Compare › on your league's Today board to see how another member got there, step by step, with the Wikipedia snippet that links each pair. Your finished route and link snippets are shared with your leagues by default from today; turn it off any time in Settings (flask icon at the top of Home) and your shared routes are deleted. Your finish screen also explains why each pair in your route is linked.
 
 ## 12 Dec 2026
 

@@ -1975,6 +1975,9 @@
       .vt li:last-child { padding-bottom: 4px; }
       .vt li:last-child::before { display: none; }
       .vt .vdot { width: 14px; height: 14px; border-radius: 50%; flex: none; margin-top: 3px; position: relative; z-index: 1; }
+      .vt .vt-main { flex: 1; min-width: 0; }
+      .vt .rc-why { margin-top: 2px; font-weight: 400; }
+      .vt .rc-why summary { padding: 8px 0 4px; }
       .route-total { font-size: 13.5px; color: var(--ink-soft); border-top: 1px solid var(--divider); padding-top: 10px; margin: 2px 0 4px; }
       /* On-page share card — cream, dashed border, mono, centred. */
       .share-card {
@@ -2674,10 +2677,6 @@
       .league-today-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
       .league-compare-link { display: inline-flex; align-items: center; min-height: 44px; margin: -13px 0 -13px auto; padding: 0 0 0 16px; background: none; border: 0; color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
       .league-compare-blank { display: block; height: 18px; }
-      .rc-share-row { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 16px; padding: 14px 16px; margin: 14px 0 0; text-align: left; }
-      .rc-share-row .rc-share-main { flex: 1; min-width: 0; }
-      .rc-share-row b { display: block; font-size: 15px; line-height: 1.35; }
-      .rc-share-row span { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
       .rc-verdict { background: var(--accent-soft); border: 1px solid #c9daf5; border-radius: 14px; padding: 12px 14px; font-size: 14.5px; line-height: 1.55; margin: 0 0 14px; }
       .rc-vs { display: flex; gap: 10px; margin: 0 0 14px; }
       .rc-vs-card { flex: 1; min-width: 0; background: var(--surface); border: 1.5px solid var(--btn-line); border-radius: 16px; padding: 14px; }
@@ -3492,10 +3491,6 @@
           <p class="route-total" id="finishRouteTotal" hidden></p>
         </div>
 
-        <div class="rc-share-row" id="rcShareRow" hidden>
-          <div class="rc-share-main"><b>Share my route and link snippets with my leagues</b><span>League members who finish today can compare routes with you. Turn this off any time — your shared routes are deleted.</span></div>
-          <label class="league-switch"><input type="checkbox" id="rcShareToggle" aria-label="Share my route and link snippets with my leagues"><span class="track"></span></label>
-        </div>
         <div class="badge-box badge-outline-blue" id="shareCardLabel" hidden><b>Your official result today</b><span class="sub">The card below shows your official result for today — not the practice run you just played. Practice won't change it.</span></div>
         <div class="share-card" id="shareCard"></div>
         <p class="dot-legend" id="dotLegend">Dot colours show how close each step was to the finish — <span class="dot-word"><span class="legend-dot dot-red" aria-hidden="true"></span>red</span> is far away, <span class="dot-word"><span class="legend-dot dot-orange" aria-hidden="true"></span>orange</span> is getting closer, <span class="dot-word"><span class="legend-dot dot-yellow" aria-hidden="true"></span>yellow</span> is very close, <span class="dot-word"><span class="legend-dot dot-green" aria-hidden="true"></span>green</span> is the finish.</p>
@@ -3634,7 +3629,7 @@
         <div class="wn-body">
           <h2 class="wn-title" id="rcWhatsNewTitle">Route compare is here</h2>
           <p class="wn-lede">After you finish the daily puzzle, open your league&rsquo;s <b>Today</b> board and tap <b>Compare &rsaquo;</b> to see how another member got there — every step, and why each pair of articles is linked.</p>
-          <p class="wn-lede">Your finished route and short link snippets are now <b>shared with your leagues by default</b>, only after you finish, and only from today onward. Prefer not to? Turn off <b>&ldquo;Share my route and link snippets with my leagues&rdquo;</b> on the finish screen — your shared routes are deleted.</p>
+          <p class="wn-lede">Your finished route and short link snippets are now <b>shared with your leagues by default</b>, only after you finish, and only from today onward. Prefer not to? Tap the flask icon at the top of Home and turn off <b>&ldquo;Share my route and link snippets with my leagues&rdquo;</b> in Settings — your shared routes are deleted.</p>
           <button type="button" class="btn primary block" id="rcWhatsNewBtn">Got it</button>
         </div>
       </div>
@@ -3727,9 +3722,10 @@
          default off, explicit opt-in); promoted automatically at
          midnight SGT on 21 Dec 2026 via the date gate below — no
          manual deploy. After promotion sharing is on by default for
-         league members, with a remembered opt-out on the finish
-         screen (and on the Experimental page for whitelisted
-         devices, where the toggle becomes the share preference).
+         league members, with a remembered opt-out in Settings
+         (the flask page, open to everyone after promotion, where
+         the toggle becomes the share preference). Sharing is
+         default — there is no share toggle on the finish screen.
          Emergency disable: set ROUTE_COMPARE_DISABLED true here and
          in the Worker, bump the version and push/deploy. */
       var ROUTE_COMPARE_PROMOTE_DATE = "2026-12-21";
@@ -3782,6 +3778,43 @@
           $("rcWhatsNew").hidden = true;
         });
       }
+      /* Today's captured hops on this device: the live run first,
+         then the stored official attempt (routeHops persist with
+         it — see saveOfficial/loadOfficial). Used when sharing is
+         switched on in Settings after finishing, so today's route
+         can still be shared without replaying. */
+      function rcLocalTodayHops() {
+        if (state && state.race && state.race.id === "daily" && !isFlipRace(state.race) &&
+            state.routeHops && state.routeHops.length && state.clicks === state.routeHops.length) {
+          return state.routeHops.slice(0, 20);
+        }
+        try {
+          var official = loadOfficial(DAILY);
+          if (official && official.outcome === "finished" && official.routeHops &&
+              official.routeHops.length && official.routeHops.length === official.clicks) {
+            return official.routeHops.slice(0, 20);
+          }
+        } catch (e) { /* no stored hops */ }
+        return null;
+      }
+      /* Backfill stored official hops from the server copy of my
+         own shared route (e.g. a run finished before hops were
+         persisted locally), so the finish recap can show snippets
+         after reopening. */
+      function rcBackfillOfficialHops(hops) {
+        if (!hops || !hops.length) return;
+        try {
+          var official = loadOfficial(DAILY);
+          if (!official || official.outcome !== "finished" || official.routeHops) return;
+          if (hops.length !== official.clicks) return;
+          var key = officialKeyForRace(DAILY);
+          var raw = key && window.localStorage.getItem(key);
+          if (!raw) return;
+          var data = JSON.parse(raw);
+          data.routeHops = hops.slice(0, 20);
+          window.localStorage.setItem(key, JSON.stringify(data));
+        } catch (e) { /* best effort */ }
+      }
       function rcRenderExpCard() {
         var toggle = $("rcExpToggle");
         if (!toggle) return;
@@ -3797,30 +3830,15 @@
         if (!toggle.dataset.wired) {
           toggle.dataset.wired = "1";
           toggle.addEventListener("change", function () {
-            if (rcPromoted()) { rcSetShare(toggle.checked, null); return; }
+            if (rcPromoted()) { rcSetShare(toggle.checked, toggle.checked ? rcLocalTodayHops() : null); return; }
             try { localStorage.setItem(RC_EXP_KEY, toggle.checked ? "1" : "0"); } catch (e) { /* ignore */ }
             if (!toggle.checked) rcSetShare(false, null);
-            else { try { localStorage.removeItem(RC_SHARE_KEY); } catch (e) { /* ignore */ } }
-          });
-        }
-      }
-      /* Finish-screen share toggle: official Normal daily win only,
-         and only while the feature is on for this player. */
-      function rcRenderFinishToggle() {
-        var row = $("rcShareRow");
-        if (!row) return;
-        var r = state.race;
-        var showRow = rcFeatureOn() && r && r.id === "daily" && !isFlipRace(r) &&
-          !state.isPractice && lastFinishKind === "win";
-        row.hidden = !showRow;
-        if (!showRow) return;
-        var toggle = $("rcShareToggle");
-        toggle.checked = rcShareOn();
-        if (!toggle.dataset.wired) {
-          toggle.dataset.wired = "1";
-          toggle.addEventListener("change", function () {
-            var hops = (state.routeHops || []).slice(0, 20);
-            rcSetShare(toggle.checked, toggle.checked ? hops : null);
+            else {
+              try { localStorage.removeItem(RC_SHARE_KEY); } catch (e) { /* ignore */ }
+              // Opting in after finishing still shares today's route.
+              var hops = rcLocalTodayHops();
+              if (hops) rcSetShare(true, hops);
+            }
           });
         }
       }
@@ -4139,7 +4157,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-20-1";
+      var APP_VERSION = "2026-12-20-2";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -4674,7 +4692,13 @@
                 // still shows dots, never the route. Records saved
                 // before this was kept have no path: their unknown
                 // dots use the red fallback.
-                path: Array.isArray(data.path) ? data.path : null
+                path: Array.isArray(data.path) ? data.path : null,
+                // Captured link contexts for the finish-screen
+                // "Why are these linked?" connectors and for
+                // sharing from Settings after finishing. Older
+                // records have none: titles only, no invented
+                // snippets.
+                routeHops: Array.isArray(data.routeHops) ? data.routeHops : null
               };
             }
             return null;
@@ -4710,6 +4734,7 @@
             timeMs: result.timeMs,
             hints: result.hints,
             path: result.path || null,
+            routeHops: Array.isArray(result.routeHops) ? result.routeHops.slice(0, 20) : null,
             date: keyDateForRace(race),
             start: race.start,
             target: race.target,
@@ -8291,7 +8316,10 @@
          it is never in the DOM at all. (The header is hidden while
          playing anyway, so the flask is a home-screen way in.) */
       function mountExpFlask() {
-        if (!expWhitelisted) return;
+        // After route compare promotes, the flask page is the
+        // Settings page holding the share opt-out, so it opens to
+        // everyone; before that it stays whitelist-only.
+        if (!expWhitelisted && !rcPromoted()) return;
         var actions = document.querySelector(".header-actions");
         var changelog = $("changelogBtn");
         if (!actions || !changelog || $("expFlaskBtn")) return;
@@ -8299,7 +8327,7 @@
         b.href = "#experiments";
         b.className = "changelog-btn gated-icon-enter";
         b.id = "expFlaskBtn";
-        b.setAttribute("aria-label", "Experimental features");
+        b.setAttribute("aria-label", rcPromoted() ? "Settings" : "Experimental features");
         b.innerHTML = ICON_FLASK;
         actions.insertBefore(b, changelog);
       }
@@ -8314,9 +8342,10 @@
         $("expList").hidden = true;
         show("exp");
         checkExpWhitelisted().then(function (ok) {
-          $("expNotAvailable").hidden = !!ok;
-          $("expList").hidden = !ok;
-          if (ok) rcRenderExpCard();
+          var allowed = ok || rcPromoted();
+          $("expNotAvailable").hidden = !!allowed;
+          $("expList").hidden = !allowed;
+          if (allowed) rcRenderExpCard();
         });
       }
       function openExp() {
@@ -8324,6 +8353,7 @@
         showExp();
       }
       function expInit() {
+        mountExpFlask();
         checkExpWhitelisted().then(function () { mountExpFlask(); refreshFlipCard(); refreshHistory(); renderPastPuzzles(); renderFlipPastPuzzles(); if (typeof refreshLeagueHome === "function") refreshLeagueHome(); });
       }
       /* ================= Leagues (experimental) =================
@@ -9724,7 +9754,10 @@
       /* ---------- League route compare view ---------- */
       function rcOwnRouteHops(entries) {
         var me = (entries || []).filter(function (r) { return r.isMe; })[0];
-        if (me && me.route && me.route.hops && me.route.hops.length) return me.route.hops;
+        if (me && me.route && me.route.hops && me.route.hops.length) {
+          rcBackfillOfficialHops(me.route.hops);
+          return me.route.hops;
+        }
         var official = loadOfficial(DAILY);
         if (official && official.outcome === "finished" && official.routeHops && official.routeHops.length) {
           return official.routeHops;
@@ -10670,10 +10703,38 @@
           title.textContent = lastFinishKind === "giveup" ? "Your steps so far" : (isPastPracticeRoute ? "Your practice route" : "Your route");
         }
         var idx = clickDotIndices(state.path, Math.max(0, state.path.length - 1), lastFinishKind !== "giveup");
+        // "Why are these linked?" connectors: captured hop contexts
+        // from this run, falling back to the stored official attempt
+        // when its path matches what is on screen (reopened finish /
+        // Home recap). Titles-only older routes get no connector —
+        // never an invented snippet.
+        var hops = (state.routeHops && state.routeHops.length) ? state.routeHops : null;
+        if ((!hops || hops.length < state.path.length - 1) && state.race && state.race.id === "daily") {
+          try {
+            var official = loadOfficial(state.race);
+            if (official && official.routeHops && official.path &&
+                official.path.length === state.path.length &&
+                official.path.every(function (t, j) { return normTitle(t) === normTitle(state.path[j]); })) {
+              hops = official.routeHops;
+            }
+          } catch (e) { /* titles only */ }
+        }
+        if ((!hops || hops.length < state.path.length - 1) &&
+            typeof leagueBoardData !== "undefined" && leagueBoardData &&
+            leagueBoardData.today && leagueBoardData.today.entries) {
+          var mine = leagueBoardData.today.entries.filter(function (r) { return r.isMe; })[0];
+          if (mine && mine.route && mine.route.hops) hops = mine.route.hops;
+        }
         var html = "";
         for (var i = 0; i < state.path.length; i++) {
           var color = i === 0 ? "#1c2430" : (ROUTE_DOT_HEX[idx[i - 1]] || "#1a9e4b");
-          html += '<li><span class="vdot" style="background:' + color + '"></span><span>' + esc(state.path[i]) + "</span></li>";
+          var why = "";
+          if (i > 0 && hops && hops[i - 1] &&
+              normTitle(hops[i - 1].from || "") === normTitle(state.path[i - 1]) &&
+              normTitle(hops[i - 1].to || "") === normTitle(state.path[i])) {
+            why = rcWhyHtml(hops[i - 1]);
+          }
+          html += '<li><span class="vdot" style="background:' + color + '"></span><span class="vt-main">' + esc(state.path[i]) + why + "</span></li>";
         }
         list.innerHTML = html;
         if (total) {
@@ -11803,7 +11864,6 @@
             "Play today's puzzle · canlinkmeh.fyi"
           : (practice ? officialShareText() : shareText()));
         renderFinishSteps();
-        rcRenderFinishToggle();
         $("copiedNote").textContent = "";
         hideIgPreview();
         paintFinishRank();
@@ -11914,7 +11974,6 @@
         if (snGiveUp) snGiveUp.hidden = true;
         setShareCard(r.id === "past" ? "" : (practice ? officialShareText() : giveUpCardText(loadFailed)));
         renderFinishSteps();
-        $("rcShareRow").hidden = true;
         $("copiedNote").textContent = "";
         hideIgPreview();
         show("finish");
