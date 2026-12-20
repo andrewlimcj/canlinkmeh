@@ -110,8 +110,8 @@ check("21 Dec share opt-out: own connectors remain", r.html.includes("Why are th
 
 // Settings page: experimental toggle gone, share opt-out remains.
 check("no experimental route compare toggle", !html.includes("Route compare (experimental)") && !html.includes('id="rcExpToggle"'));
-check("settings share opt-out present", html.includes('id="rcShareToggle"') && html.includes("Share my route and link snippets with my leagues"));
-check("settings title", html.includes('<h2 class="exp-title">Settings</h2>'));
+check("no share opt-out UI", !html.includes('id="rcShareToggle"') && !html.includes("Share my route and link snippets"));
+check("sharing always on", html.includes("function rcShareOn() { return true; }"));
 check("whitelist preview button remains", html.includes('id="fbWhatsNewPreview"'));
 
 console.log(`\n${passed} passed`);

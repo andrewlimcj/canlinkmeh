@@ -3449,17 +3449,14 @@
         <div class="back-bar">
           <a class="back-link" id="expBackBtn" href="#home"><span class="back-arrow" aria-hidden="true">&lsaquo;</span> Home</a>
         </div>
-        <h2 class="exp-title">Settings</h2>
-        <p class="exp-sub">Your preferences for CanLinkMeh, saved on this device.</p>
+        <h2 class="exp-title">Experimental features</h2>
+        <p class="exp-sub">New ideas we're testing. Try one, play a puzzle, see what you think — and turn it off any time.</p>
+        <div class="exp-intro-card"><b>All off by default.</b> Nothing here changes your scores, your rank or your streak. Your choices are <b>saved on this device only</b>.</div>
+        <div id="expNotAvailable" hidden>
+          <p class="hint-box">Experimental features aren&rsquo;t available on this device yet — they&rsquo;re being tried out with a small group first.</p>
+        </div>
         <div id="expList">
-          <div class="exp-card" id="rcShareCard">
-            <div class="exp-card-head">
-              <h3 id="rcShareTitle">Share my route and link snippets with my leagues</h3>
-              <label class="league-switch"><input type="checkbox" id="rcShareToggle" aria-label="Share my route and link snippets with my leagues"><span class="track"></span></label>
-            </div>
-            <p id="rcShareCopy">Route compare has launched. This is your share preference: on shares your finished route and link snippets with your leagues; off deletes your shared routes and stops future sharing.</p>
-          </div>
-          <div class="exp-more" id="expMore" hidden>
+          <div class="exp-more" id="expMore">
             <b>More experiments will appear here.</b>
             <p>New ideas will be added to this page as they are ready to try.</p>
             <button type="button" class="btn secondary exp-preview-btn" id="fbWhatsNewPreview" hidden>Preview What&rsquo;s New popup</button>
@@ -3792,7 +3789,6 @@
          in the Worker, bump the version and push/deploy. */
       var ROUTE_COMPARE_PROMOTE_DATE = "2026-12-21";
       var ROUTE_COMPARE_DISABLED = false;
-      var RC_SHARE_KEY = "canlinkmeh:route-share:v1";
       var RC_WN_KEY = "canlinkmeh:route-compare-wn:v1";
       var RC_WN_DATE = "2026-12-20"; // today only, per Andrew: Flip bonus launches today
       var RC_WN_SHOWN_DAY_KEY = "canlinkmeh:whats-new-2026-12-20-shown-day:v1";
@@ -3800,14 +3796,7 @@
       function rcPromoted() {
         return !ROUTE_COMPARE_DISABLED && sgTodayKey() >= ROUTE_COMPARE_PROMOTE_DATE;
       }
-      function rcShareOn() {
-        try {
-          var v = localStorage.getItem(RC_SHARE_KEY);
-          if (v === "0") return false;
-          if (v === "1") return true;
-        } catch (e) { /* default below */ }
-        return true; // default on (experimental opt-in / promoted)
-      }
+      function rcShareOn() { return true; } // sharing always on for league members (Andrew, 21 Dec: no opt-out)
       function rcFeatureOn() {
         return rcPromoted();
       }
@@ -3856,23 +3845,11 @@
         // wires Andrew's What's New preview button (whitelisted).
         var previewBtn = $("fbWhatsNewPreview");
         if (!previewBtn) return;
-        var wl = (typeof expWhitelisted !== "undefined" && expWhitelisted);
-        previewBtn.hidden = !wl;
-        var more = $("expMore");
-        if (more) more.hidden = !wl;
+        previewBtn.hidden = !(typeof expWhitelisted !== "undefined" && expWhitelisted);
         if (!previewBtn.dataset.wired) {
           previewBtn.dataset.wired = "1";
           previewBtn.addEventListener("click", function () { rcShowWhatsNew(true); });
         }
-      }
-      function rcSetShare(on, routeHops) {
-        try { localStorage.setItem(RC_SHARE_KEY, on ? "1" : "0"); } catch (e) { /* ignore */ }
-        var body = { deviceId: getDeviceId(), sharing: !!on };
-        if (on && routeHops && routeHops.length) body.route = { v: 1, hops: routeHops };
-        return fetch(WORKER_URL + "/league/route-share-pref", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body)
-        }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
       }
       function rcWhatsNewDue() {
         // Today only (20 Dec 2026), Flip bonus launches today:
@@ -3976,17 +3953,6 @@
           data.routeHops = hops.slice(0, 20);
           window.localStorage.setItem(key, JSON.stringify(data));
         } catch (e) { /* best effort */ }
-      }
-      function rcRenderShareCard() {
-        var toggle = $("rcShareToggle");
-        if (!toggle) return;
-        toggle.checked = rcShareOn();
-        if (!toggle.dataset.wired) {
-          toggle.dataset.wired = "1";
-          toggle.addEventListener("change", function () {
-            rcSetShare(toggle.checked, toggle.checked ? rcLocalTodayHops() : null);
-          });
-        }
       }
       /* The currently selected daily puzzle entry + the race built
          from it. Starts as the embedded fallback so the home card is
@@ -4303,7 +4269,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-21-1";
+      var APP_VERSION = "2026-12-21-2";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -8638,7 +8604,7 @@
         // After route compare promotes, the flask page is the
         // Settings page holding the share opt-out, so it opens to
         // everyone; before that it stays whitelist-only.
-        if (!expWhitelisted && !rcPromoted()) return;
+        if (!expWhitelisted) return;
         var actions = document.querySelector(".header-actions");
         var changelog = $("changelogBtn");
         if (!actions || !changelog || $("expFlaskBtn")) return;
@@ -8646,7 +8612,7 @@
         b.href = "#experiments";
         b.className = "changelog-btn gated-icon-enter";
         b.id = "expFlaskBtn";
-        b.setAttribute("aria-label", rcPromoted() ? "Settings" : "Experimental features");
+        b.setAttribute("aria-label", "Experimental features");
         b.innerHTML = ICON_FLASK;
         actions.insertBefore(b, changelog);
       }
@@ -8657,9 +8623,14 @@
          the contents can never flash in for the wrong device); the
          check reveals the right one when it resolves. */
       function showExp() {
+        $("expNotAvailable").hidden = true;
+        $("expList").hidden = true;
         show("exp");
-        rcRenderShareCard();
-        checkExpWhitelisted().then(function () { fbRenderExpCard(); });
+        checkExpWhitelisted().then(function (ok) {
+          $("expNotAvailable").hidden = !!ok;
+          $("expList").hidden = !ok;
+          if (ok) fbRenderExpCard();
+        });
       }
       function openExp() {
         if (location.hash !== "#experiments") location.hash = "#experiments";

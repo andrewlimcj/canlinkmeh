@@ -397,10 +397,8 @@ function validateSharedRoute(raw, clicks) {
 }
 async function routeSharingAllowed(env, deviceId, experimentalOptIn, dateStr) {
   if (ROUTE_COMPARE_DISABLED) return false;
-  const pref = await env.DB.prepare(
-    "SELECT sharing FROM route_share_prefs WHERE player_id=?"
-  ).bind(deviceId).first().catch(() => null);
-  if (pref && Number(pref.sharing) === 0) return false;
+  // Sharing is always on for league members (Andrew, 21 Dec 2026:
+  // no opt-out). Any legacy route_share_prefs row is ignored.
   if (routeComparePromoted(dateStr)) return true;
   if (!experimentalOptIn) return false;
   const row = await env.DB.prepare(
