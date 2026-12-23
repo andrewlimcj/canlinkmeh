@@ -596,5 +596,130 @@
     ],
     "start": "CapitaLand",
     "startBlurb": "The property giant behind malls, offices and homes across Asia."
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The heartland comedian beloved for his everyman roles.",
+      "start": "The glass-roofed Bugis mall above the MRT interchange."
+    },
+    "date": "2026-12-24",
+    "end": "Mark Lee",
+    "endBlurb": "The heartland comedian beloved for his everyman roles.",
+    "hintWhys": {
+      "Bugis Junction": "Its streetside neighbour bustles with market stalls — look for that shopping street.",
+      "Bugis Street": "Shoppers here include a longstanding expatriate community — look for that community.",
+      "Gurmit Singh": "His comedy partner is another heartland favourite — look for that fellow comedian.",
+      "Japanese people in Singapore": "A local comedy star shares roots in this community — look for that performer."
+    },
+    "route": [
+      "Bugis Junction",
+      "Bugis Street",
+      "Japanese people in Singapore",
+      "Gurmit Singh",
+      "Mark Lee (Singaporean actor)"
+    ],
+    "start": "Bugis Junction",
+    "startBlurb": "The glass-roofed Bugis mall above the MRT interchange."
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The heartland supermarket chain famous for its live TV game show.",
+      "start": "Sentosa's vast aquarium, home to sharks, rays and reef life."
+    },
+    "date": "2026-12-25",
+    "end": "Sheng Siong",
+    "endBlurb": "The heartland supermarket chain famous for its live TV game show.",
+    "hintWhys": {
+      "Choa Chu Kang": "Heartland shoppers here have a familiar supermarket — look for that chain.",
+      "Karimata Strait": "This waterway lies near a small island nation — look for that country itself.",
+      "Singapore": "Its north-western new town is full of heartland life — look for that town.",
+      "Singapore Oceanarium": "Its waters connect to a strait between Indonesian islands — look for that strait."
+    },
+    "route": [
+      "Singapore Oceanarium",
+      "Karimata Strait",
+      "Singapore",
+      "Choa Chu Kang",
+      "Sheng Siong"
+    ],
+    "start": "Singapore Oceanarium",
+    "startBlurb": "Sentosa's vast aquarium, home to sharks, rays and reef life."
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The celebrity otter clan that romps through central Singapore waterways.",
+      "start": "The dialect community famed for porridge, braised duck and opera."
+    },
+    "date": "2026-12-26",
+    "end": "Bishan otter family",
+    "endBlurb": "The celebrity otter clan that romps through central Singapore waterways.",
+    "hintWhys": {
+      "Bishan": "Its canal is famous for a playful animal family — look for that family.",
+      "Hougang": "This town is home to a football club in the local league — look for that league.",
+      "Singapore Premier League": "One club carries a central town's name — look for that town.",
+      "Teochew people": "Many settled in a north-eastern town — look for that town."
+    },
+    "route": [
+      "Teochew people",
+      "Hougang",
+      "Singapore Premier League",
+      "Bishan",
+      "Bishan otter family"
+    ],
+    "start": "Teochew people",
+    "startBlurb": "The dialect community famed for porridge, braised duck and opera."
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The charity that runs dialysis centres for kidney patients across Singapore.",
+      "start": "The historic amusement arcade whose name echoes a Singapore landmark."
+    },
+    "date": "2026-12-27",
+    "end": "National Kidney Foundation Singapore",
+    "endBlurb": "The charity that runs dialysis centres for kidney patients across Singapore.",
+    "hintWhys": {
+      "Battle of Shanghai": "Fighting spread toward a nearby canal city — look for that city.",
+      "Great World": "Its name echoes a wartime battle in China — look for that battle.",
+      "Lee Kuan Yew": "His name is linked to a health charity — look for that foundation.",
+      "Suzhou": "A Singapore leader championed an industrial park here — look for that leader."
+    },
+    "route": [
+      "Great World",
+      "Battle of Shanghai",
+      "Suzhou",
+      "Lee Kuan Yew",
+      "National Kidney Foundation Singapore"
+    ],
+    "start": "Great World",
+    "startBlurb": "The historic amusement arcade whose name echoes a Singapore landmark."
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The beloved National Day song that asks Singaporeans to count on each other.",
+      "start": "The uniformed agency guarding Singapore's borders and trade."
+    },
+    "date": "2026-12-28",
+    "end": "Count On Me, Singapore",
+    "endBlurb": "The beloved National Day song that asks Singaporeans to count on each other.",
+    "hintWhys": {
+      "Government of Singapore": "A statutory board builds community bonds under it — look for that association.",
+      "National Day Parade": "Its theme songs include a beloved anthem of togetherness — look for that song.",
+      "People's Association": "It helps organise the nation's birthday celebrations — look for that parade.",
+      "Singapore Customs": "It answers to the national administration — look for that government."
+    },
+    "route": [
+      "Singapore Customs",
+      "Government of Singapore",
+      "People's Association",
+      "National Day Parade",
+      "Count On Me, Singapore"
+    ],
+    "start": "Singapore Customs",
+    "startBlurb": "The uniformed agency guarding Singapore's borders and trade."
   }
 ]
