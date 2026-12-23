@@ -700,24 +700,24 @@
   {
     "canFinishIn": 4,
     "clues": {
-      "end": "The beloved National Day song that asks Singaporeans to count on each other.",
+      "end": "The Singapore bakery chain famous for floss buns and creative pastries.",
       "start": "The uniformed agency guarding Singapore's borders and trade."
     },
     "date": "2026-12-28",
-    "end": "Count On Me, Singapore",
-    "endBlurb": "The beloved National Day song that asks Singaporeans to count on each other.",
+    "end": "BreadTalk",
+    "endBlurb": "The Singapore bakery chain famous for floss buns and creative pastries.",
     "hintWhys": {
-      "Government of Singapore": "A statutory board builds community bonds under it — look for that association.",
-      "National Day Parade": "Its theme songs include a beloved anthem of togetherness — look for that song.",
-      "People's Association": "It helps organise the nation's birthday celebrations — look for that parade.",
-      "Singapore Customs": "It answers to the national administration — look for that government."
+      "Chief human resources officer": "Holders of this role appear at a giant American food maker — look for that company.",
+      "General Mills": "It appears among the world's food businesses — look for that list.",
+      "List of food companies": "A familiar bakery chain sits on this list — look for that bakery.",
+      "Singapore Customs": "Its leadership includes a senior people role — look for that executive title."
     },
     "route": [
       "Singapore Customs",
-      "Government of Singapore",
-      "People's Association",
-      "National Day Parade",
-      "Count On Me, Singapore"
+      "Chief human resources officer",
+      "General Mills",
+      "List of food companies",
+      "BreadTalk"
     ],
     "start": "Singapore Customs",
     "startBlurb": "The uniformed agency guarding Singapore's borders and trade."
