@@ -283,7 +283,7 @@ function isValidDeviceId(id) {
 // caller) so the minimum-clicks guard uses the right board. Trust-based
 // beyond this: there is no route proof, so a plausible score at or
 // above the minimum is accepted at face value.
-function rankProblem(body, mode) {
+function rankProblem(body, mode, allowPastDate) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return "A JSON object {date, deviceId, clicks, hints, timeSeconds} is required";
   }
@@ -300,7 +300,7 @@ function rankProblem(body, mode) {
   if (body.date > today) {
     return "Date is in the future";
   }
-  if (body.date !== today) {
+  if (body.date !== today && !allowPastDate) {
     return "That day's board is closed — rankings only accept today's date";
   }
   if (!isValidDeviceId(body.deviceId)) {
@@ -413,10 +413,23 @@ async function routeSharingAllowed(env, deviceId, experimentalOptIn, dateStr) {
 }
 // Store a route if allowed and valid. Never throws: a bad route must
 // not lose the player's score. Returns true when stored.
+// Temporary make-up grants (24 Dec 2026, Matty missed 23 Dec):
+// a row in makeup_grants lets exactly one device submit an official
+// score for one past date until expires_at. Grants are created and
+// removed directly in D1 by Andrew/Luna; there is no public endpoint
+// to create one, and the device ID never appears in frontend code.
+async function makeupGrant(env, deviceId, date) {
+  try {
+    const row = await env.DB.prepare(
+      "SELECT date, expires_at FROM makeup_grants WHERE player_id=? AND date=? AND expires_at>?"
+    ).bind(deviceId, date, Date.now()).first();
+    return row || null;
+  } catch (e) { return null; }
+}
 async function maybeStoreSharedRoute(env, deviceId, date, clicks, rawRoute, experimentalOptIn) {
   try {
     if (!rawRoute) return false;
-    if (date !== todayStr()) return false;
+    if (date !== todayStr() && !(await makeupGrant(env, deviceId, date))) return false;
     if (!(await routeSharingAllowed(env, deviceId, experimentalOptIn, date))) return false;
     const v = validateSharedRoute(rawRoute, clicks);
     if (v.error) return false;
@@ -983,6 +996,24 @@ export default {
     // where top is the top 10 as {rank, clicks, hints, timeSeconds}.
     // mode is always echoed so the game can detect a Worker that
     // ignored it.
+    // GET /makeup?deviceId=... — does this device hold an unexpired
+    // make-up grant for a past date? Answers only about the caller.
+    if (request.method === "GET" && url.pathname === "/makeup") {
+      const deviceId = (url.searchParams.get("deviceId") || "").trim();
+      if (!isValidDeviceId(deviceId)) return json({ active: false });
+      try {
+        const row = await env.DB.prepare(
+          "SELECT date, expires_at FROM makeup_grants WHERE player_id=? AND expires_at>? ORDER BY expires_at ASC LIMIT 1"
+        ).bind(deviceId, Date.now()).first();
+        if (!row) return json({ active: false });
+        const done = await env.DB.prepare(
+          "SELECT mode FROM rankings WHERE player_id=? AND date=?"
+        ).bind(deviceId, row.date).all();
+        const modes = (done.results || []).map((r) => r.mode);
+        return json({ active: true, date: row.date, expiresAt: row.expires_at,
+          normalDone: modes.includes("normal"), flipDone: modes.includes("flip") });
+      } catch (e) { return json({ active: false }); }
+    }
     if (request.method === "POST" && url.pathname === "/rank") {
       const origin = request.headers.get("Origin");
       if (origin && !ALLOWED_ORIGINS.includes(origin)) {
@@ -1012,7 +1043,9 @@ export default {
         return json({ error: "Mode in body and query disagree" }, 400);
       }
       const mode = bodyModePresent ? bodyMode : queryMode;
-      const problem = rankProblem(body, mode);
+      const grant = (body && isRealDateStr(body.date) && isValidDeviceId(body.deviceId) && body.date < todayStr())
+        ? await makeupGrant(env, body.deviceId.trim(), body.date) : null;
+      const problem = rankProblem(body, mode, !!grant);
       if (problem) return json({ error: problem }, 400);
 
       const date = body.date;
@@ -1039,6 +1072,15 @@ export default {
         ).run();
         const isDuplicate = !inserted.meta || inserted.meta.changes === 0;
         if (!isDuplicate) rateLimitRecord(rlKey, 3600000);
+        if (!isDuplicate && grant && mode === "normal") {
+          // Wed points were already frozen into league_daily_points
+          // without this score; drop that date's snapshot for the
+          // player's leagues so standings recompute (and re-freeze)
+          // with the make-up score included for everyone.
+          await env.DB.prepare(
+            "DELETE FROM league_daily_points WHERE date=? AND league_id IN (SELECT league_id FROM league_members WHERE player_id=?)"
+          ).bind(date, deviceId).run().catch(() => null);
+        }
 
         const routeStored = mode === "normal"
           ? await maybeStoreSharedRoute(env, deviceId, date, body.clicks, body.route, body.routeCompareExperimental === true)

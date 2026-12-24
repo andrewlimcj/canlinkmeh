@@ -3065,6 +3065,14 @@
         </div></div>
 
 
+        <div class="card" id="makeupCard" hidden>
+          <p class="card-tag">Make-up puzzle · <span id="makeupDate"></span></p>
+          <p class="pair"><span class="pair-start-lab">Start at</span><span class="from" id="makeupStartWord"></span><span class="pair-finish-lab">Finish at</span><span class="to finish-word-card" id="makeupEndWord"></span></p>
+          <p class="blurb" id="makeupBlurb">This one counts: your first finish is your official result for that day, including league points and the Flip bonus.</p>
+          <button class="btn primary block" id="playMakeup" type="button">Play make-up puzzle</button>
+          <button class="btn block" id="playMakeupFlip" type="button" hidden>Play make-up Flip</button>
+        </div>
+
         <!-- Leagues (experimental): hidden unless the Experimental
              toggle is on (whitelisted) or this device joined a league. -->
         <div class="card" id="leagueHomeCard" hidden>
@@ -4506,7 +4514,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-23-2";
+      var APP_VERSION = "2026-12-24-1";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -4895,7 +4903,7 @@
          is found again — and a practice replay of it can never
          read or write today's records by mistake. */
       function keyDateForRace(race) {
-        return (race && race.id === "past" && race.date) ? race.date : todayKey();
+        return (race && (race.id === "past" || race.makeup) && race.date) ? race.date : todayKey();
       }
       function bestKeyForRace(race) {
         if (!race) return null;
@@ -6070,7 +6078,7 @@
         // streak and games-played counts stay day-based).
         if (mode === "flip" && result.outcome !== "finished") return;
         try {
-          var key = todayKey();
+          var key = race.makeup && race.date ? race.date : todayKey();
           var list = loadHistory();
           for (var i = 0; i < list.length; i++) {
             if (list[i].date === key && (list[i].mode === "flip" ? "flip" : "normal") === mode) return;
@@ -8141,6 +8149,64 @@
           hints: hints,
           hintWhys: (entry.hintWhys && typeof entry.hintWhys === "object") ? entry.hintWhys : {}
         });
+      }
+      /* Temporary make-up puzzle (24 Dec 2026): the Worker tells
+         this device — and only this device — if it holds an
+         unexpired grant for a past date. The race is a scored
+         daily race dated that day, so official/best/history/rank
+         all land on the make-up date, never today. */
+      var makeupGrant = null;
+      function makeupEntry() {
+        if (!makeupGrant || !makeupGrant.date) return null;
+        for (var i = 0; i < allPuzzles.length; i++) {
+          if (allPuzzles[i].date === makeupGrant.date) return allPuzzles[i];
+        }
+        return null;
+      }
+      function makeupRace(flip) {
+        var entry = makeupEntry();
+        if (!entry) return null;
+        if (flip) {
+          var fr = flipRaceForEntry(entry, "daily");
+          fr.makeup = true;
+          return fr;
+        }
+        var hints = {};
+        for (var i = 0; i < entry.route.length - 1; i++) hints[entry.route[i]] = entry.route[i + 1];
+        return {
+          id: "daily", makeup: true, date: entry.date,
+          start: entry.start, target: entry.end,
+          startTitle: entry.route[0], targetTitle: entry.route[entry.route.length - 1],
+          par: entry.canFinishIn, route: entry.route.slice(), hints: hints,
+          hintWhys: (entry.hintWhys && typeof entry.hintWhys === "object") ? entry.hintWhys : {}
+        };
+      }
+      function refreshMakeupCard() {
+        var card = $("makeupCard");
+        if (!card) return;
+        var entry = makeupEntry();
+        if (!entry || (makeupGrant.normalDone && makeupGrant.flipDone)) { card.hidden = true; return; }
+        var normalOfficial = loadOfficial(makeupRace(false));
+        var flipOfficial = loadOfficial(makeupRace(true));
+        var normalDone = makeupGrant.normalDone || !!(normalOfficial && normalOfficial.outcome === "finished");
+        var flipDone = makeupGrant.flipDone || !!(flipOfficial && flipOfficial.outcome === "finished");
+        if (normalDone && flipDone) { card.hidden = true; return; }
+        var d = dateFromKey(entry.date);
+        $("makeupDate").textContent = d ? fmtDate(d) : entry.date;
+        $("makeupStartWord").textContent = flipDone || !normalDone ? entry.start : entry.end;
+        $("makeupEndWord").textContent = flipDone || !normalDone ? entry.end : entry.start;
+        $("playMakeup").hidden = normalDone;
+        $("playMakeupFlip").hidden = !normalDone || flipDone;
+        card.hidden = false;
+      }
+      function checkMakeupGrant() {
+        if (!WORKER_URL) return;
+        fetch(WORKER_URL + "/makeup?deviceId=" + encodeURIComponent(getDeviceId()))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            makeupGrant = (d && d.active) ? d : null;
+            refreshMakeupCard();
+          }).catch(function () { /* no card on failure */ });
       }
       /* The hint maps for the race being played: today's come
          from the DAILY_* globals, a past race carries its own,
@@ -13160,6 +13226,7 @@
           refreshDailyBest();
           refreshHistory();
           renderPastPuzzles(); renderFlipPastPuzzles();
+          checkMakeupGrant();
           // Prefetch the start articles so the first load is faster
           // — most of a short game would otherwise be the skeleton.
           prefetchStartArticles();
@@ -13176,6 +13243,8 @@
       if ($("playDailyFlip")) $("playDailyFlip").addEventListener("click", playDailyFlipRace);
       if ($("dailyFlipRankPill")) $("dailyFlipRankPill").addEventListener("click", function () { openRankBoard(sgTodayKey(), "flip"); });
       $("pastPuzzlesBtn").addEventListener("click", pastOpenViaHash);
+      if ($("playMakeup")) $("playMakeup").addEventListener("click", function () { var r = makeupRace(false); if (r) startRace(r); });
+      if ($("playMakeupFlip")) $("playMakeupFlip").addEventListener("click", function () { var r = makeupRace(true); if (r) startRace(r); });
       if ($("flipPastPuzzlesBtn")) $("flipPastPuzzlesBtn").addEventListener("click", flipPastOpenViaHash);
       if ($("flipPastBackBtn")) $("flipPastBackBtn").addEventListener("click", goHome);
       $("pastBackBtn").addEventListener("click", goHome);
