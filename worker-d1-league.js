@@ -11,6 +11,7 @@
 //   POST /play, GET /stats, GET /, GET /history,
 //   POST /feedback, GET /feedback, DELETE /feedback (admin),
 //   POST /rank, GET /rank (single-day and multi-day ?dates=),
+//   GET /rank/mine (history sync, grant-table scoped only),
 //   GET /admin/rank-device (admin), DELETE /admin/rank (admin),
 //   GET /experiments, POST /admin/experiments-whitelist (admin),
 //   POST /event, GET /admin/check, GET /admin/funnel (Andrew whitelist).
@@ -418,6 +419,19 @@ async function routeSharingAllowed(env, deviceId, experimentalOptIn, dateStr) {
 // score for one past date until expires_at. Grants are created and
 // removed directly in D1 by Andrew/Luna; there is no public endpoint
 // to create one, and the device ID never appears in frontend code.
+// Server-to-phone history sync (25 Dec 2026, Andrew only): a row in
+// history_sync_grants lets exactly that device fetch its own ranking
+// rows so the phone can backfill missing local history/streak after
+// an admin insert. Grants live only in D1; no device ID in code, and
+// devices without a grant get {active:false, entries:[]}.
+async function historySyncGrant(env, deviceId) {
+  try {
+    const row = await env.DB.prepare(
+      "SELECT player_id FROM history_sync_grants WHERE player_id=? AND (expires_at IS NULL OR expires_at>?)"
+    ).bind(deviceId, Date.now()).first();
+    return !!row;
+  } catch (e) { return false; }
+}
 async function makeupGrant(env, deviceId, date) {
   try {
     const row = await env.DB.prepare(
@@ -1013,6 +1027,29 @@ export default {
         return json({ active: true, date: row.date, expiresAt: row.expires_at,
           normalDone: modes.includes("normal"), flipDone: modes.includes("flip") });
       } catch (e) { return json({ active: false }); }
+    }
+    // GET /rank/mine?deviceId=... — own ranking rows for local
+    // history backfill, ONLY for devices holding a history-sync
+    // grant (Andrew). Everyone else: active:false, no rows.
+    if (request.method === "GET" && url.pathname === "/rank/mine") {
+      const deviceId = (url.searchParams.get("deviceId") || "").trim();
+      if (!isValidDeviceId(deviceId)) return json({ active: false, entries: [] });
+      try {
+        if (!(await historySyncGrant(env, deviceId))) {
+          return json({ active: false, entries: [] });
+        }
+        const { results } = await env.DB.prepare(
+          "SELECT date, mode, clicks, hints, time_seconds, submitted_at FROM rankings " +
+          "WHERE player_id=? ORDER BY date ASC, mode ASC LIMIT 500"
+        ).bind(deviceId).all();
+        return json({
+          active: true,
+          entries: (results || []).map((r) => ({
+            date: r.date, mode: r.mode, clicks: r.clicks, hints: r.hints,
+            timeSeconds: r.time_seconds, submittedAt: r.submitted_at,
+          })),
+        });
+      } catch (e) { return json({ active: false, entries: [] }); }
     }
     if (request.method === "POST" && url.pathname === "/rank") {
       const origin = request.headers.get("Origin");

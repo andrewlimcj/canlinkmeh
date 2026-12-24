@@ -67,3 +67,21 @@ CREATE TABLE IF NOT EXISTS today_unlocks (
   unlocked_at INTEGER NOT NULL,
   PRIMARY KEY (date, player_id)
 );
+
+-- Server-to-phone history sync grants (25 Dec 2026): only devices with
+-- a row here (Andrew) may fetch their own ranking rows via
+-- GET /rank/mine to backfill local history/streak. Player IDs live
+-- only in D1, never in frontend/worker code. expires_at NULL = no expiry.
+CREATE TABLE IF NOT EXISTS history_sync_grants (
+  player_id TEXT PRIMARY KEY,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER
+);
+-- Temporary make-up grants (24 Dec 2026): one device may submit an
+-- official score for one past date until expires_at.
+CREATE TABLE IF NOT EXISTS makeup_grants (
+  player_id TEXT NOT NULL,
+  date TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  PRIMARY KEY (player_id, date)
+);

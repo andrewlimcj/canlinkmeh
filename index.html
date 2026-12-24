@@ -4514,7 +4514,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-24-1";
+      var APP_VERSION = "2026-12-25-1";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -8198,6 +8198,80 @@
         $("playMakeup").hidden = normalDone;
         $("playMakeupFlip").hidden = !normalDone || flipDone;
         card.hidden = false;
+      }
+      /* Server-to-phone history sync (25 Dec 2026, Andrew only):
+         the Worker returns this device's own ranking rows ONLY if
+         it holds a server-side history-sync grant; every other
+         device gets active:false and nothing changes. Merge is
+         additive only — missing history entries are backfilled and
+         missing official/best records seeded, but an existing local
+         entry is never overwritten or deleted, so local play stays
+         authoritative and a deleted server score cannot resurrect
+         anything. This restores streak/history after an admin
+         insert that the phone never played. */
+      var historySyncDone = false;
+      function mergeServerHistoryEntries(entries) {
+        if (!Array.isArray(entries)) return 0;
+        var today = sgTodayKey();
+        var byDate = {};
+        for (var i = 0; i < allPuzzles.length; i++) byDate[allPuzzles[i].date] = allPuzzles[i];
+        var list = loadHistory();
+        var have = {};
+        for (var h = 0; h < list.length; h++) have[list[h].date + ":" + (list[h].mode === "flip" ? "flip" : "normal")] = 1;
+        var changed = 0;
+        for (var e = 0; e < entries.length; e++) {
+          var row = entries[e];
+          if (!row || typeof row.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)) continue;
+          if (row.date > today || !byDate[row.date]) continue;
+          var mode = row.mode === "flip" ? "flip" : (row.mode === "normal" ? "normal" : null);
+          if (!mode) continue;
+          var clicks = row.clicks, hints = row.hints, secs = row.timeSeconds;
+          if (!Number.isInteger(clicks) || clicks < 1 || clicks > 20) continue;
+          if (!Number.isInteger(hints) || hints < 0 || hints > 20) continue;
+          if (!Number.isInteger(secs) || secs < 0 || secs > 86400) continue;
+          var entry = byDate[row.date];
+          var race = mode === "flip"
+            ? flipRaceForEntry(entry, row.date === today ? "daily" : "past")
+            : { id: row.date === today ? "daily" : "past", date: row.date, start: entry.start, target: entry.end };
+          var result = { outcome: "finished", clicks: clicks, timeMs: secs * 1000, hints: hints, path: null };
+          if (!have[row.date + ":" + mode]) {
+            list.push({
+              date: row.date, mode: mode,
+              start: race.start, target: race.target,
+              clicks: clicks, timeMs: secs * 1000, hints: hints,
+              outcome: "finished", hasStats: true, path: null,
+              savedAt: typeof row.submittedAt === "number" ? row.submittedAt : Date.now()
+            });
+            have[row.date + ":" + mode] = 1;
+            changed++;
+          }
+          if (!loadOfficial(race)) { saveOfficial(race, result); changed++; }
+          if (!loadBest(race)) { saveBest(race, result); changed++; }
+          /* Server holds this rank, so it is confirmed: the
+             reset hack must never clear a seeded today entry. */
+          markRankConfirmed(row.date, mode, {});
+        }
+        if (changed) {
+          list.sort(function (a, b) { if (a.date !== b.date) return a.date < b.date ? 1 : -1; return (a.mode === "flip" ? 1 : 0) - (b.mode === "flip" ? 1 : 0); });
+          saveHistoryList(list);
+        }
+        return changed;
+      }
+      function syncHistoryFromServer() {
+        if (!WORKER_URL || historySyncDone) return;
+        historySyncDone = true;
+        fetch(WORKER_URL + "/rank/mine?deviceId=" + encodeURIComponent(getDeviceId()))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d || !d.active || !Array.isArray(d.entries)) return;
+            if (mergeServerHistoryEntries(d.entries)) {
+              refreshHomeView();
+              refreshDailyBest();
+              refreshHistory();
+              renderPastPuzzles(); renderFlipPastPuzzles();
+              refreshMakeupCard();
+            }
+          }).catch(function () { /* silent: local history stands */ });
       }
       function checkMakeupGrant() {
         if (!WORKER_URL) return;
@@ -13227,6 +13301,7 @@
           refreshHistory();
           renderPastPuzzles(); renderFlipPastPuzzles();
           checkMakeupGrant();
+          syncHistoryFromServer();
           // Prefetch the start articles so the first load is faster
           // — most of a short game would otherwise be the skeleton.
           prefetchStartArticles();
