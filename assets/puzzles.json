@@ -673,29 +673,31 @@
     "startBlurb": "The dialect community famed for porridge, braised duck and opera."
   },
   {
-    "canFinishIn": 4,
+    "canFinishIn": 5,
     "clues": {
-      "end": "The charity that runs dialysis centres for kidney patients across Singapore.",
-      "start": "The historic amusement arcade whose name echoes a Singapore landmark."
+      "end": "The local edition of the televised cooking competition.",
+      "start": "The Singapore-founded gaming chair brand started by two former esports players."
     },
     "date": "2026-12-27",
-    "end": "National Kidney Foundation Singapore",
-    "endBlurb": "The charity that runs dialysis centres for kidney patients across Singapore.",
+    "end": "MasterChef Singapore",
+    "endBlurb": "The local edition of the televised cooking competition.",
     "hintWhys": {
-      "Battle of Shanghai": "Fighting spread toward a nearby canal city — look for that city.",
-      "Great World": "Its name echoes a wartime battle in China — look for that battle.",
-      "Lee Kuan Yew": "His name is linked to a health charity — look for that foundation.",
-      "Suzhou": "A Singapore leader championed an industrial park here — look for that leader."
+      "2019 SEA Games": "A Singapore broadcaster carried these Games — look for that broadcaster.",
+      "Esports": "Its players also compete at the region's big multi-sport event — look for a recent edition of those Games.",
+      "List of programmes broadcast by Mediacorp 5": "A local cooking competition sits among these programmes — look for that show.",
+      "Mediacorp": "Its English-language channel keeps a list of programmes — look for that list.",
+      "Secretlab": "Its chairs are built for competitive gaming — look for that gaming world."
     },
     "route": [
-      "Great World",
-      "Battle of Shanghai",
-      "Suzhou",
-      "Lee Kuan Yew",
-      "National Kidney Foundation Singapore"
+      "Secretlab",
+      "Esports",
+      "2019 SEA Games",
+      "Mediacorp",
+      "List of programmes broadcast by Mediacorp 5",
+      "MasterChef Singapore"
     ],
-    "start": "Great World",
-    "startBlurb": "The historic amusement arcade whose name echoes a Singapore landmark."
+    "start": "Secretlab",
+    "startBlurb": "The Singapore-founded gaming chair brand started by two former esports players."
   },
   {
     "canFinishIn": 4,

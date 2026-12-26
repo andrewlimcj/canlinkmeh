@@ -243,7 +243,7 @@ const RANK_MIN_CLICKS = {
   "2026-12-24": { normal: 4, flip: 3 },
   "2026-12-25": { normal: 4, flip: 3 },
   "2026-12-26": { normal: 4, flip: 3 },
-  "2026-12-27": { normal: 4, flip: 3 },
+  "2026-12-27": { normal: 5, flip: 5 },
   "2026-12-28": { normal: 4, flip: 3 },
 };
 
