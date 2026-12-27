@@ -723,5 +723,180 @@
     ],
     "start": "Singapore Customs",
     "startBlurb": "The uniformed agency guarding Singapore's borders and trade."
+  },
+  {
+    "canFinishIn": 3,
+    "clues": {
+      "end": "The beloved night market of food stalls, games and bargain hunting.",
+      "start": "The written form of the Hokkien dialect, using Chinese characters and romanisation."
+    },
+    "date": "2026-12-29",
+    "end": "Pasar malam",
+    "endBlurb": "The beloved night market of food stalls, games and bargain hunting.",
+    "hintWhys": {
+      "Bazaar": "Singapore has its own beloved night-time version of this market — look for that local edition.",
+      "Hokkien": "Its speakers traded across Southeast Asian ports and markets — look for a traditional trading place.",
+      "Written Hokkien": "These characters capture a spoken Chinese dialect — look for that dialect itself."
+    },
+    "route": [
+      "Written Hokkien",
+      "Hokkien",
+      "Bazaar",
+      "Pasar malam"
+    ],
+    "start": "Written Hokkien",
+    "startBlurb": "The written form of the Hokkien dialect, using Chinese characters and romanisation."
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The annual city race drawing tens of thousands of runners.",
+      "start": "The school day each July celebrating Singapore’s many races and cultures."
+    },
+    "date": "2026-12-30",
+    "end": "Singapore Marathon",
+    "endBlurb": "The annual city race drawing tens of thousands of runners.",
+    "hintWhys": {
+      "Aljunied Group Representation Constituency": "A former foreign minister once represented this constituency — look for that minister.",
+      "Community Development Council": "These councils are organised around electoral constituencies — look for one such constituency.",
+      "George Yeo": "He once chaired the organising committee of a major local foot race — look for that race.",
+      "Racial Harmony Day": "Community bodies help organise grassroots harmony efforts — look for those councils."
+    },
+    "route": [
+      "Racial Harmony Day",
+      "Community Development Council",
+      "Aljunied Group Representation Constituency",
+      "George Yeo",
+      "Singapore Marathon"
+    ],
+    "start": "Racial Harmony Day",
+    "startBlurb": "The school day each July celebrating Singapore’s many races and cultures."
+  },
+  {
+    "canFinishIn": 5,
+    "clues": {
+      "end": "The homegrown digital bank backed by FairPrice Group and Standard Chartered.",
+      "start": "The homegrown filmmaker behind Money No Enough and Liang Po Po."
+    },
+    "date": "2026-12-31",
+    "end": "Trust Bank",
+    "endBlurb": "The homegrown digital bank backed by FairPrice Group and Standard Chartered.",
+    "hintWhys": {
+      "Ah Boys to Men": "Its box-office earnings were counted in a neighbouring currency too — look for that currency.",
+      "Jack Neo": "His best-known recent films follow young men through National Service — look for that army film series.",
+      "List of banks in Singapore": "One homegrown digital newcomer sits on this list — look for that new bank.",
+      "Malaysian ringgit": "Singapore’s counterpart currency is overseen by a central authority — look for that regulator.",
+      "Monetary Authority of Singapore": "It supervises every bank operating here — look for the list of those banks."
+    },
+    "route": [
+      "Jack Neo",
+      "Ah Boys to Men",
+      "Malaysian ringgit",
+      "Monetary Authority of Singapore",
+      "List of banks in Singapore",
+      "Trust Bank (Singapore)"
+    ],
+    "start": "Jack Neo",
+    "startBlurb": "The homegrown filmmaker behind Money No Enough and Liang Po Po."
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The annual pyrotechnic displays lighting up the Marina Bay skyline.",
+      "start": "The leafy hill of shophouses and bars above Chinatown."
+    },
+    "date": "2027-01-01",
+    "end": "Singapore Fireworks Celebrations",
+    "endBlurb": "The annual pyrotechnic displays lighting up the Marina Bay skyline.",
+    "hintWhys": {
+      "Ann Siang Hill": "This hill rises above a historic Chinese district — look for that district.",
+      "Chinatown, Singapore": "A famous river flows past this district’s edge — look for that river.",
+      "Marina Bay, Singapore": "New Year crowds gather here for a sky-lit celebration — look for that celebration.",
+      "Singapore River": "It empties into a grand downtown bay — look for that bay."
+    },
+    "route": [
+      "Ann Siang Hill",
+      "Chinatown, Singapore",
+      "Singapore River",
+      "Marina Bay, Singapore",
+      "Singapore Fireworks Celebrations"
+    ],
+    "start": "Ann Siang Hill",
+    "startBlurb": "The leafy hill of shophouses and bars above Chinatown."
+  },
+  {
+    "canFinishIn": 3,
+    "clues": {
+      "end": "The arts college at Rochor training artists, designers and performers.",
+      "start": "The Mediacorp channel of children’s shows and arts programmes."
+    },
+    "date": "2027-01-02",
+    "end": "Lasalle College of the Arts",
+    "endBlurb": "The arts college at Rochor training artists, designers and performers.",
+    "hintWhys": {
+      "CNA (TV network)": "A former minister once chaired its parent broadcaster’s board — look for that minister.",
+      "George Yeo": "He served as a patron and board figure for a local arts college — look for that college.",
+      "Okto": "Its sister channel carries regional news around the clock — look for that news network."
+    },
+    "route": [
+      "Okto",
+      "CNA (TV network)",
+      "George Yeo",
+      "Lasalle College of the Arts"
+    ],
+    "start": "Okto",
+    "startBlurb": "The Mediacorp channel of children’s shows and arts programmes."
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The homegrown conveyor-belt sushi chain founded in 1997.",
+      "start": "The Football Association of Singapore, governing the local game."
+    },
+    "date": "2027-01-03",
+    "end": "Sakae Sushi",
+    "endBlurb": "The homegrown conveyor-belt sushi chain founded in 1997.",
+    "hintWhys": {
+      "Heartland Mall": "A homegrown sushi chain is among its food tenants — look for that chain.",
+      "Hougang": "A neighbourhood mall anchors this town’s centre — look for that mall.",
+      "Singapore FA": "It runs the country’s top professional football competition — look for that league.",
+      "Singapore Premier League": "One club carries a north-eastern town’s name — look for that town."
+    },
+    "route": [
+      "Singapore FA",
+      "Singapore Premier League",
+      "Hougang",
+      "Heartland Mall",
+      "Sakae Sushi"
+    ],
+    "start": "Singapore FA",
+    "startBlurb": "The Football Association of Singapore, governing the local game."
+  },
+  {
+    "canFinishIn": 5,
+    "clues": {
+      "end": "The Singapore-founded luxury watch retailer dating to 1972.",
+      "start": "The city university at Bras Basah known for business and law."
+    },
+    "date": "2027-01-04",
+    "end": "Cortina Watch",
+    "endBlurb": "The Singapore-founded luxury watch retailer dating to 1972.",
+    "hintWhys": {
+      "Charles & Keith": "Another homegrown retailer sells luxury timepieces instead of shoes — look for that watch retailer.",
+      "Designer label": "A Singapore-founded fashion label is a famous example — look for that label.",
+      "Education in Singapore": "Many local students head to one large overseas country for university — look for that country.",
+      "Singapore Management University": "It sits within the wider national education system — look for that overview.",
+      "United States": "Its fashion houses popularised a category of branded clothing — look for that category."
+    },
+    "route": [
+      "Singapore Management University",
+      "Education in Singapore",
+      "United States",
+      "Designer label",
+      "Charles & Keith",
+      "Cortina Watch"
+    ],
+    "start": "Singapore Management University",
+    "startBlurb": "The city university at Bras Basah known for business and law."
   }
 ]
