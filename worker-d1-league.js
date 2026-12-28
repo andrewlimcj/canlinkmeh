@@ -252,6 +252,13 @@ const RANK_MIN_CLICKS = {
   "2027-01-02": { normal: 3, flip: 3 },
   "2027-01-03": { normal: 4, flip: 3 },
   "2027-01-04": { normal: 5, flip: 3 },
+  "2027-01-05": { normal: 3, flip: 3 },
+  "2027-01-06": { normal: 4, flip: 3 },
+  "2027-01-07": { normal: 5, flip: 4 },
+  "2027-01-08": { normal: 4, flip: 3 },
+  "2027-01-09": { normal: 3, flip: 3 },
+  "2027-01-10": { normal: 4, flip: 3 },
+  "2027-01-11": { normal: 5, flip: 4 },
 };
 
 // Ranking mode: absent / empty / "normal" is the normal board, "flip"

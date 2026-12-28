@@ -898,5 +898,180 @@
     ],
     "start": "Singapore Management University",
     "startBlurb": "The city university at Bras Basah known for business and law."
+  },
+  {
+    "canFinishIn": 3,
+    "clues": {
+      "end": "The pledge recited by students at school assemblies each morning.",
+      "start": "The future MRT line crossing the island from Changi towards Jurong."
+    },
+    "date": "2027-01-05",
+    "end": "National Pledge",
+    "endBlurb": "The pledge recited by students at school assemblies each morning.",
+    "hintWhys": {
+      "COVID-19 pandemic in Singapore": "During it, a beloved annual parade was scaled down and televised — look for that parade.",
+      "Cross Island Line": "Its construction was delayed by a nationwide health crisis — look for that crisis here.",
+      "National Day Parade": "It opens with a solemn recitation every Singaporean student knows — look for that pledge."
+    },
+    "route": [
+      "Cross Island Line",
+      "COVID-19 pandemic in Singapore",
+      "National Day Parade",
+      "National Pledge (Singapore)"
+    ],
+    "start": "Cross Island Line",
+    "startBlurb": "The future MRT line crossing the island from Changi towards Jurong."
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The outdoor adventure school on Pulau Ubin behind many school camps.",
+      "start": "Singapore's President, formerly a senior minister and central bank chief."
+    },
+    "date": "2027-01-06",
+    "end": "Outward Bound Singapore",
+    "endBlurb": "The outdoor adventure school on Pulau Ubin behind many school camps.",
+    "hintWhys": {
+      "2001 Singaporean general election": "One east-side constituency featured in that contest — look for that constituency.",
+      "Coney Island, Singapore": "A famous outdoor camp school sits on a neighbouring island — look for that school.",
+      "East Coast Group Representation Constituency": "An island nature park sits off this coast near Punggol — look for that island.",
+      "Tharman Shanmugaratnam": "He first entered Parliament at an election at the turn of the century — look for that election."
+    },
+    "route": [
+      "Tharman Shanmugaratnam",
+      "2001 Singaporean general election",
+      "East Coast Group Representation Constituency",
+      "Coney Island, Singapore",
+      "Outward Bound Singapore"
+    ],
+    "start": "Tharman Shanmugaratnam",
+    "startBlurb": "Singapore's President, formerly a senior minister and central bank chief."
+  },
+  {
+    "canFinishIn": 5,
+    "clues": {
+      "end": "The campaign behind Singa the Lion, promoting graciousness since 1997.",
+      "start": "The Marina Centre mall known for its wide atrium and family stores."
+    },
+    "date": "2027-01-07",
+    "end": "Singapore Kindness Movement",
+    "endBlurb": "The campaign behind Singa the Lion, promoting graciousness since 1997.",
+    "hintWhys": {
+      "Amos Yee": "His case sparked debate about graciousness, the opposite of a national campaign's message — look for that campaign.",
+      "Golden Village": "One of its early cinemas served an east-coast heritage district — look for that district.",
+      "Katong": "Singapore's founding prime minister once represented a nearby constituency — look for that leader.",
+      "Lee Kuan Yew": "A controversial young blogger drew comparisons and criticism in his era — look for that blogger.",
+      "Marina Square": "A homegrown cinema chain anchors its entertainment level — look for that chain."
+    },
+    "route": [
+      "Marina Square",
+      "Golden Village",
+      "Katong",
+      "Lee Kuan Yew",
+      "Amos Yee",
+      "Singapore Kindness Movement"
+    ],
+    "start": "Marina Square",
+    "startBlurb": "The Marina Centre mall known for its wide atrium and family stores."
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The red travel document ranked among the world's most powerful.",
+      "start": "The homegrown gaming hardware brand with the triple-headed snake logo."
+    },
+    "date": "2027-01-08",
+    "end": "Singapore passport",
+    "endBlurb": "The red travel document ranked among the world's most powerful.",
+    "hintWhys": {
+      "Atlantic Bubble": "Bubble travel still hinged on entry permits for many travellers — look for that permit.",
+      "COVID-19 pandemic": "Some regions formed travel bubbles during it, including one across the Atlantic — look for that bubble.",
+      "Razer Inc.": "Its factories and supply chains were disrupted by a global health crisis — look for that crisis.",
+      "Travel visa": "Singaporeans need few of these thanks to a powerful red document — look for that document."
+    },
+    "route": [
+      "Razer Inc.",
+      "COVID-19 pandemic",
+      "Atlantic Bubble",
+      "Travel visa",
+      "Singapore passport"
+    ],
+    "start": "Razer Inc.",
+    "startBlurb": "The homegrown gaming hardware brand with the triple-headed snake logo."
+  },
+  {
+    "canFinishIn": 3,
+    "clues": {
+      "end": "The pyramid of local football divisions topped by the Singapore Premier League.",
+      "start": "The legislature that debates and passes Singapore's laws."
+    },
+    "date": "2027-01-09",
+    "end": "Singapore football league system",
+    "endBlurb": "The pyramid of local football divisions topped by the Singapore Premier League.",
+    "hintWhys": {
+      "1984 Singaporean general election": "An east-side town grew rapidly in that era — look for that town.",
+      "Parliament of Singapore": "Its members were chosen at a notable election in the mid-1980s — look for that election.",
+      "Tampines": "Its Rovers are a famous club in the local football pyramid — look for that league system."
+    },
+    "route": [
+      "Parliament of Singapore",
+      "1984 Singaporean general election",
+      "Tampines",
+      "Singapore football league system"
+    ],
+    "start": "Parliament of Singapore",
+    "startBlurb": "The legislature that debates and passes Singapore's laws."
+  },
+  {
+    "canFinishIn": 4,
+    "clues": {
+      "end": "The stereotypical flashy, loud-dressing young man of local slang.",
+      "start": "The state-owned investment company managing Singapore's reserves."
+    },
+    "date": "2027-01-10",
+    "end": "Ah Beng",
+    "endBlurb": "The stereotypical flashy, loud-dressing young man of local slang.",
+    "hintWhys": {
+      "Bank of China": "Its regional presence includes a neighbouring capital city — look for that capital.",
+      "Kuala Lumpur": "A Chinese dialect is widely spoken in its streets — look for that dialect variety.",
+      "Malaysian Cantonese": "Slang from this speech community gave us a stereotype of the flashy young man — look for that character.",
+      "Temasek Holdings": "It invests alongside major regional banks, including a giant from China — look for that bank."
+    },
+    "route": [
+      "Temasek Holdings",
+      "Bank of China",
+      "Kuala Lumpur",
+      "Malaysian Cantonese",
+      "Ah Beng"
+    ],
+    "start": "Temasek Holdings",
+    "startBlurb": "The state-owned investment company managing Singapore's reserves."
+  },
+  {
+    "canFinishIn": 5,
+    "clues": {
+      "end": "The beloved cooked-food stalls serving wok-fried dishes to share.",
+      "start": "The gondola ride between Mount Faber, HarbourFront and Sentosa."
+    },
+    "date": "2027-01-11",
+    "end": "Tze char",
+    "endBlurb": "The beloved cooked-food stalls serving wok-fried dishes to share.",
+    "hintWhys": {
+      "Goh Keng Swee": "He was a close lieutenant of Singapore's founding prime minister — look for that leader.",
+      "Lee Kuan Yew": "He championed a campaign for a standard Chinese language here — look for that local variety.",
+      "Singapore Cable Car": "A founding-era minister championed Sentosa's development — look for that minister.",
+      "Singaporean Mandarin": "It mixes with English and dialects into a local vocabulary — look for that word list.",
+      "Singlish vocabulary": "One beloved term names cooked-food stalls serving dishes to share — look for that food."
+    },
+    "route": [
+      "Singapore Cable Car",
+      "Goh Keng Swee",
+      "Lee Kuan Yew",
+      "Singaporean Mandarin",
+      "Singlish vocabulary",
+      "Tze char"
+    ],
+    "start": "Singapore Cable Car",
+    "startBlurb": "The gondola ride between Mount Faber, HarbourFront and Sentosa."
   }
 ]
