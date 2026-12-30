@@ -875,29 +875,29 @@
   {
     "canFinishIn": 5,
     "clues": {
-      "end": "The Singapore-founded luxury watch retailer dating to 1972.",
-      "start": "The city university at Bras Basah known for business and law."
+      "end": "The homegrown gaming-PC brand built for players who want power.",
+      "start": "The polytechnic in Ang Mo Kio known for hands-on, industry-ready courses."
     },
     "date": "2027-01-04",
-    "end": "Cortina Watch",
-    "endBlurb": "The Singapore-founded luxury watch retailer dating to 1972.",
+    "end": "Aftershock PC",
+    "endBlurb": "The homegrown gaming-PC brand built for players who want power.",
     "hintWhys": {
-      "Charles & Keith": "Another homegrown retailer sells luxury timepieces instead of shoes — look for that watch retailer.",
-      "Designer label": "A Singapore-founded fashion label is a famous example — look for that label.",
-      "Education in Singapore": "Many local students head to one large overseas country for university — look for that country.",
-      "Singapore Management University": "It sits within the wider national education system — look for that overview.",
-      "United States": "Its fashion houses popularised a category of branded clothing — look for that category."
+      "Ang Mo Kio": "This town sits within the wider country — look for that country.",
+      "Economy of Singapore": "Local firms are gathered in one big list — look for that list.",
+      "List of companies of Singapore": "One homegrown firm builds gaming computers — look for that brand.",
+      "Nanyang Polytechnic": "Its home town is a large northern estate — look for that town.",
+      "Singapore": "Its economy has its own overview — look for that overview."
     },
     "route": [
-      "Singapore Management University",
-      "Education in Singapore",
-      "United States",
-      "Designer label",
-      "Charles & Keith",
-      "Cortina Watch"
+      "Nanyang Polytechnic",
+      "Ang Mo Kio",
+      "Singapore",
+      "Economy of Singapore",
+      "List of companies of Singapore",
+      "Aftershock PC"
     ],
-    "start": "Singapore Management University",
-    "startBlurb": "The city university at Bras Basah known for business and law."
+    "start": "Nanyang Polytechnic",
+    "startBlurb": "The polytechnic in Ang Mo Kio known for hands-on, industry-ready courses."
   },
   {
     "canFinishIn": 3,
@@ -1002,25 +1002,25 @@
   {
     "canFinishIn": 3,
     "clues": {
-      "end": "The pyramid of local football divisions topped by the Singapore Premier League.",
-      "start": "The legislature that debates and passes Singapore's laws."
+      "end": "The benchmark index tracking Singapore's blue-chip listed companies.",
+      "start": "The hit film and novel about ultra-wealthy Singapore families."
     },
     "date": "2027-01-09",
-    "end": "Singapore football league system",
-    "endBlurb": "The pyramid of local football divisions topped by the Singapore Premier League.",
+    "end": "Straits Times Index",
+    "endBlurb": "The benchmark index tracking Singapore's blue-chip listed companies.",
     "hintWhys": {
-      "1984 Singaporean general election": "An east-side town grew rapidly in that era — look for that town.",
-      "Parliament of Singapore": "Its members were chosen at a notable election in the mid-1980s — look for that election.",
-      "Tampines": "Its Rovers are a famous club in the local football pyramid — look for that league system."
+      "Crazy Rich Asians": "A famous local newspaper shares part of its name with the target — look for that paper.",
+      "Singapore Press Holdings": "This media group lends its name to a market benchmark — look for that index.",
+      "The Straits Times": "Its publisher is a big local media group — look for that group."
     },
     "route": [
-      "Parliament of Singapore",
-      "1984 Singaporean general election",
-      "Tampines",
-      "Singapore football league system"
+      "Crazy Rich Asians",
+      "The Straits Times",
+      "Singapore Press Holdings",
+      "Straits Times Index"
     ],
-    "start": "Parliament of Singapore",
-    "startBlurb": "The legislature that debates and passes Singapore's laws."
+    "start": "Crazy Rich Asians",
+    "startBlurb": "The hit film and novel about ultra-wealthy Singapore families."
   },
   {
     "canFinishIn": 4,
