@@ -11,8 +11,8 @@
     "hintWhys": {
       "Public housing in Singapore": "Queenstown is one of Singapore's oldest HDB estates.",
       "Queenstown, Singapore": "Haw Par Villa sits in Queenstown, in Pasir Panjang.",
-      "Singapore": "Most Singaporeans live in HDB flats — public housing is the way into the heartlands.",
-      "Teh tarik": "Teh tarik is a Singapore kopitiam staple — start wide, Singapore is the hub."
+      "Singapore": "Most Singaporeans live in HDB flats \u2014 public housing is the way into the heartlands.",
+      "Teh tarik": "Teh tarik is a Singapore kopitiam staple \u2014 start wide, Singapore is the hub."
     },
     "route": [
       "Teh tarik",
@@ -34,9 +34,9 @@
     "end": "Gardens by the Bay",
     "endBlurb": "The waterfront garden with giant supertrees.",
     "hintWhys": {
-      "Popiah": "Popiah is a Teochew spring roll — zoom out to the cuisine.",
+      "Popiah": "Popiah is a Teochew spring roll \u2014 zoom out to the cuisine.",
       "Singapore": "Gardens by the Bay is one of Singapore's big attractions, listed right on the Singapore page.",
-      "Teochew cuisine": "Teochew food is part of Singapore's food story — go to Singapore."
+      "Teochew cuisine": "Teochew food is part of Singapore's food story \u2014 go to Singapore."
     },
     "route": [
       "Popiah",
@@ -58,8 +58,8 @@
     "endBlurb": "The major road in the Downtown Core, from Eu Tong Sen Street to Stamford Road.",
     "hintWhys": {
       "Armenian Church, Singapore": "Hill Street runs right by the Armenian Church.",
-      "Fort Canning Hill": "The Armenian Church sits near Fort Canning Hill — an old landmark on the way.",
-      "Laksa": "Laksa is a Singapore dish — start wide with Singapore.",
+      "Fort Canning Hill": "The Armenian Church sits near Fort Canning Hill \u2014 an old landmark on the way.",
+      "Laksa": "Laksa is a Singapore dish \u2014 start wide with Singapore.",
       "Singapore": "Fort Canning Hill is a historic hill right in the city centre."
     },
     "route": [
@@ -75,17 +75,17 @@
   {
     "canFinishIn": 4,
     "clues": {
-      "end": "The identity card every Singapore citizen and permanent resident carries — proof of who you are.",
-      "start": "The contagious disease that caused the pandemic — a virus that changed daily life around the world."
+      "end": "The identity card every Singapore citizen and permanent resident carries \u2014 proof of who you are.",
+      "start": "The contagious disease that caused the pandemic \u2014 a virus that changed daily life around the world."
     },
     "date": "2026-12-03",
     "end": "National Registration Identity Card",
-    "endBlurb": "The identity card every Singapore citizen and permanent resident carries — proof of who you are.",
+    "endBlurb": "The identity card every Singapore citizen and permanent resident carries \u2014 proof of who you are.",
     "hintWhys": {
-      "COVID-19": "COVID-19 testing is how the virus was tracked — look for the testing page.",
-      "COVID-19 pandemic in Singapore": "TraceTogether was the app behind the pandemic response — look for the contact-tracing app.",
-      "COVID-19 testing": "The Singapore outbreak page follows from testing — look for the local pandemic page.",
-      "TraceTogether": "TraceTogether links to the national identity card for verification — look for it."
+      "COVID-19": "COVID-19 testing is how the virus was tracked \u2014 look for the testing page.",
+      "COVID-19 pandemic in Singapore": "TraceTogether was the app behind the pandemic response \u2014 look for the contact-tracing app.",
+      "COVID-19 testing": "The Singapore outbreak page follows from testing \u2014 look for the local pandemic page.",
+      "TraceTogether": "TraceTogether links to the national identity card for verification \u2014 look for it."
     },
     "route": [
       "COVID-19",
@@ -95,7 +95,7 @@
       "National Registration Identity Card"
     ],
     "start": "COVID-19",
-    "startBlurb": "The contagious disease that caused the pandemic — a virus that changed daily life around the world."
+    "startBlurb": "The contagious disease that caused the pandemic \u2014 a virus that changed daily life around the world."
   },
   {
     "canFinishIn": 4,
@@ -107,10 +107,10 @@
     "end": "NEWater",
     "endBlurb": "Singapore's recycled drinking water, cleaned and purified from treated wastewater.",
     "hintWhys": {
-      "Desalination": "The recycled drinking water is made this way — look for the purified water.",
-      "Economy of Singapore": "Desalination is part of the water economy — look for the desalination page.",
-      "Mama shop": "A mama shop is a Singapore institution — start wide with Singapore.",
-      "Singapore": "Singapore's water story is part of its economy — look for the economy page."
+      "Desalination": "The recycled drinking water is made this way \u2014 look for the purified water.",
+      "Economy of Singapore": "Desalination is part of the water economy \u2014 look for the desalination page.",
+      "Mama shop": "A mama shop is a Singapore institution \u2014 start wide with Singapore.",
+      "Singapore": "Singapore's water story is part of its economy \u2014 look for the economy page."
     },
     "route": [
       "Mama shop",
@@ -132,10 +132,10 @@
     "end": "Lor mee",
     "endBlurb": "The braised pork noodle served in a thick, starchy gravy.",
     "hintWhys": {
-      "13 May incident": "The 13 May incident is tied to the Malaysian Chinese community — that's the way in.",
-      "Gardens by the Bay": "Gardens by the Bay is one of Singapore's big attractions — start wide with Singapore, the hub page for everything local.",
-      "Malaysian Chinese": "Lor mee is a Malaysian Chinese favourite — look for the noodle dish among the food links.",
-      "Singapore": "Singapore's history holds the next step — the 13 May incident is a key date in the story."
+      "13 May incident": "The 13 May incident is tied to the Malaysian Chinese community \u2014 that's the way in.",
+      "Gardens by the Bay": "Gardens by the Bay is one of Singapore's big attractions \u2014 start wide with Singapore, the hub page for everything local.",
+      "Malaysian Chinese": "Lor mee is a Malaysian Chinese favourite \u2014 look for the noodle dish among the food links.",
+      "Singapore": "Singapore's history holds the next step \u2014 the 13 May incident is a key date in the story."
     },
     "route": [
       "Gardens by the Bay",
@@ -157,10 +157,10 @@
     "end": "Karung guni",
     "endBlurb": "The rag-and-bone man who buys your old newspapers and unwanted things.",
     "hintWhys": {
-      "Homerun (film)": "The karung guni man features in Homerun — look for the rag-and-bone man.",
-      "Kiasu": "Kiasu is a Singlish word Mediacorp helped make famous — start with the broadcaster.",
-      "Mediacorp": "Raintree Pictures was Mediacorp's film arm — look for the film company.",
-      "Raintree Pictures": "Homerun was a Raintree Pictures film — look for the film."
+      "Homerun (film)": "The karung guni man features in Homerun \u2014 look for the rag-and-bone man.",
+      "Kiasu": "Kiasu is a Singlish word Mediacorp helped make famous \u2014 start with the broadcaster.",
+      "Mediacorp": "Raintree Pictures was Mediacorp's film arm \u2014 look for the film company.",
+      "Raintree Pictures": "Homerun was a Raintree Pictures film \u2014 look for the film."
     },
     "route": [
       "Kiasu",
@@ -182,10 +182,10 @@
     "end": "Charles & Keith",
     "endBlurb": "The Singapore fashion label famous for its shoes and handbags.",
     "hintWhys": {
-      "Designer label": "Charles & Keith is a designer label — look for the brand.",
-      "Singapore Prison Service": "The United States is linked from Singapore Prison Service — look for it.",
-      "United States": "Designer label is linked from the United States — look for it.",
-      "Yellow Ribbon Project": "Singapore Prison Service runs the Yellow Ribbon Project — look for the prison service."
+      "Designer label": "Charles & Keith is a designer label \u2014 look for the brand.",
+      "Singapore Prison Service": "The United States is linked from Singapore Prison Service \u2014 look for it.",
+      "United States": "Designer label is linked from the United States \u2014 look for it.",
+      "Yellow Ribbon Project": "Singapore Prison Service runs the Yellow Ribbon Project \u2014 look for the prison service."
     },
     "route": [
       "Yellow Ribbon Project",
@@ -207,11 +207,11 @@
     "end": "Crystal Jade",
     "endBlurb": "The Singapore-based Chinese restaurant brand known for its Cantonese dishes and dim sum.",
     "hintWhys": {
-      "Bukit Timah": "Nearby neighbourhoods are linked from here — a lively village centre is close by.",
-      "Fall of Singapore": "The fighting centred on the island's high ground and western approaches — head for that part of the island.",
-      "Holland Village, Singapore": "This neighbourhood is known for its dining and nightlife — look among the names gathered here.",
-      "Singapore Crocodile Farm": "Its story reaches back to the war years — look for the broader history ground.",
-      "World War II": "The war reached this island directly — look for the local chapter of that story."
+      "Bukit Timah": "Nearby neighbourhoods are linked from here \u2014 a lively village centre is close by.",
+      "Fall of Singapore": "The fighting centred on the island's high ground and western approaches \u2014 head for that part of the island.",
+      "Holland Village, Singapore": "This neighbourhood is known for its dining and nightlife \u2014 look among the names gathered here.",
+      "Singapore Crocodile Farm": "Its story reaches back to the war years \u2014 look for the broader history ground.",
+      "World War II": "The war reached this island directly \u2014 look for the local chapter of that story."
     },
     "route": [
       "Singapore Crocodile Farm",
@@ -234,9 +234,9 @@
     "end": "Malay Heritage Centre",
     "endBlurb": "The museum in Kampong Glam celebrating Malay culture and heritage.",
     "hintWhys": {
-      "Ang Mo Kio": "This town sits in a wider region of the island — zoom out to that ground.",
-      "National Heritage Board (Singapore)": "This board runs museums around the island — look among the cultural centres it oversees.",
-      "North-East Region, Singapore": "Heritage bodies are linked from this region's ground — look for the board that runs museums."
+      "Ang Mo Kio": "This town sits in a wider region of the island \u2014 zoom out to that ground.",
+      "National Heritage Board (Singapore)": "This board runs museums around the island \u2014 look among the cultural centres it oversees.",
+      "North-East Region, Singapore": "Heritage bodies are linked from this region's ground \u2014 look for the board that runs museums."
     },
     "route": [
       "Ang Mo Kio",
@@ -257,10 +257,10 @@
     "end": "Killiney Kopitiam",
     "endBlurb": "The Hainanese coffee shop chain that began on Killiney Road.",
     "hintWhys": {
-      "Chinese cuisine": "Breakfast spreads are part of this food world — look for the toast with coconut jam.",
-      "Kaya toast": "Coffee shops serving this are gathered here — look among the named chains.",
-      "Old Chang Kee": "Its snacks lead into wider food ground — look for another fried cake.",
-      "Turnip cake": "This dish belongs to a much bigger cuisine — zoom out to that."
+      "Chinese cuisine": "Breakfast spreads are part of this food world \u2014 look for the toast with coconut jam.",
+      "Kaya toast": "Coffee shops serving this are gathered here \u2014 look among the named chains.",
+      "Old Chang Kee": "Its snacks lead into wider food ground \u2014 look for another fried cake.",
+      "Turnip cake": "This dish belongs to a much bigger cuisine \u2014 zoom out to that."
     },
     "route": [
       "Old Chang Kee",
@@ -282,10 +282,10 @@
     "end": "Under One Roof (Singaporean TV series)",
     "endBlurb": "The classic local sitcom about the Tan family in a Bishan HDB flat.",
     "hintWhys": {
-      "Languages of Singapore": "Local television comedy grew from this multilingual ground — look for the contractor sitcom.",
-      "Phua Chu Kang Pte Ltd": "An earlier local family sitcom sits in this television world — look among the classic household comedies.",
-      "Science Centre Singapore": "Admission prices lead into money ground — look for the local currency.",
-      "Singapore dollar": "Notes and coins carry words in several tongues — zoom out to the island’s languages."
+      "Languages of Singapore": "Local television comedy grew from this multilingual ground \u2014 look for the contractor sitcom.",
+      "Phua Chu Kang Pte Ltd": "An earlier local family sitcom sits in this television world \u2014 look among the classic household comedies.",
+      "Science Centre Singapore": "Admission prices lead into money ground \u2014 look for the local currency.",
+      "Singapore dollar": "Notes and coins carry words in several tongues \u2014 zoom out to the island\u2019s languages."
     },
     "route": [
       "Science Centre Singapore",
@@ -307,10 +307,10 @@
     "end": "Wild Wild Wet",
     "endBlurb": "The water theme park in Pasir Ris with slides and a wave pool.",
     "hintWhys": {
-      "Henderson Waves": "This bridge lands on a well-known hill — head for that high ground.",
-      "Marine Life Park": "Water attractions sit side by side here — look for the theme park.",
-      "Mount Faber": "Visitors flock to this hill — zoom out to the visitor economy.",
-      "Tourism in Singapore": "Attractions are gathered on this ground — look for a big animal attraction."
+      "Henderson Waves": "This bridge lands on a well-known hill \u2014 head for that high ground.",
+      "Marine Life Park": "Water attractions sit side by side here \u2014 look for the theme park.",
+      "Mount Faber": "Visitors flock to this hill \u2014 zoom out to the visitor economy.",
+      "Tourism in Singapore": "Attractions are gathered on this ground \u2014 look for a big animal attraction."
     },
     "route": [
       "Henderson Waves",
@@ -332,10 +332,10 @@
     "end": "Ah Boys to Men",
     "endBlurb": "The Jack Neo comedy film about recruits going through National Service.",
     "hintWhys": {
-      "Jack Neo": "His best-known recent films follow young recruits — look among his military comedies.",
-      "KrisFlyer": "Miles are spent and earned in money terms — look for the local currency ground.",
-      "Languages of Singapore": "Local film comedy grew from this multilingual ground — look for the filmmaker behind the heartland comedies.",
-      "Singapore dollar": "Notes and coins carry words in several tongues — zoom out to the island's languages."
+      "Jack Neo": "His best-known recent films follow young recruits \u2014 look among his military comedies.",
+      "KrisFlyer": "Miles are spent and earned in money terms \u2014 look for the local currency ground.",
+      "Languages of Singapore": "Local film comedy grew from this multilingual ground \u2014 look for the filmmaker behind the heartland comedies.",
+      "Singapore dollar": "Notes and coins carry words in several tongues \u2014 zoom out to the island's languages."
     },
     "route": [
       "KrisFlyer",
@@ -357,9 +357,9 @@
     "end": "Phua Chu Kang",
     "endBlurb": "The yellow-booted contractor from the beloved Singapore sitcom.",
     "hintWhys": {
-      "Fiona Xie": "She played in a beloved local comedy — look for that series.",
-      "History of Mediacorp": "Many local stars rose here — look for an actress from a famous comedy.",
-      "Samsui women": "Their story is told on screen too — look for the history of local television."
+      "Fiona Xie": "She played in a beloved local comedy \u2014 look for that series.",
+      "History of Mediacorp": "Many local stars rose here \u2014 look for an actress from a famous comedy.",
+      "Samsui women": "Their story is told on screen too \u2014 look for the history of local television."
     },
     "route": [
       "Samsui women",
@@ -380,10 +380,10 @@
     "end": "Milo dinosaur",
     "endBlurb": "The iced chocolate malt drink piled high with powder at the kopitiam.",
     "hintWhys": {
-      "Heineken Asia Pacific": "Brewing spans the Causeway — look for our northern neighbour.",
-      "Malaysia": "Food travels across the Causeway — look for local cuisine.",
-      "Singaporean cuisine": "Kopitiam drinks belong here — look for the chocolatey favourite.",
-      "Tiger Beer": "Its brewer operates across the region — look for the regional brewing arm."
+      "Heineken Asia Pacific": "Brewing spans the Causeway \u2014 look for our northern neighbour.",
+      "Malaysia": "Food travels across the Causeway \u2014 look for local cuisine.",
+      "Singaporean cuisine": "Kopitiam drinks belong here \u2014 look for the chocolatey favourite.",
+      "Tiger Beer": "Its brewer operates across the region \u2014 look for the regional brewing arm."
     },
     "route": [
       "Tiger Beer",
@@ -399,17 +399,17 @@
     "canFinishIn": 5,
     "clues": {
       "end": "The lottery draw Singaporeans queue for when the jackpot snowballs.",
-      "start": "The heritage tree pictured on Singapore’s five-dollar note."
+      "start": "The heritage tree pictured on Singapore\u2019s five-dollar note."
     },
     "date": "2026-12-16",
     "end": "Toto",
     "endBlurb": "The lottery draw Singaporeans queue for when the jackpot snowballs.",
     "hintWhys": {
-      "Lee Hsien Loong": "State-linked companies sit under his government — look for the betting operator.",
-      "Singapore Botanic Gardens": "Music fills these grounds too — look for a local orchestra.",
-      "Singapore Chinese Orchestra": "Its patrons include national leaders — look for a former prime minister.",
-      "Singapore Pools": "Its best-known draw is the big one — look for that draw.",
-      "Tembusu": "A famous old specimen grows in a beloved garden — look for that garden."
+      "Lee Hsien Loong": "State-linked companies sit under his government \u2014 look for the betting operator.",
+      "Singapore Botanic Gardens": "Music fills these grounds too \u2014 look for a local orchestra.",
+      "Singapore Chinese Orchestra": "Its patrons include national leaders \u2014 look for a former prime minister.",
+      "Singapore Pools": "Its best-known draw is the big one \u2014 look for that draw.",
+      "Tembusu": "A famous old specimen grows in a beloved garden \u2014 look for that garden."
     },
     "route": [
       "Tembusu",
@@ -420,7 +420,7 @@
       "Toto (lottery)"
     ],
     "start": "Tembusu",
-    "startBlurb": "The heritage tree pictured on Singapore’s five-dollar note."
+    "startBlurb": "The heritage tree pictured on Singapore\u2019s five-dollar note."
   },
   {
     "canFinishIn": 4,
@@ -432,10 +432,10 @@
     "end": "Gong Cha",
     "endBlurb": "The bubble-tea chain whose cups queue up in malls across Singapore.",
     "hintWhys": {
-      "Chingay parade": "The parade travels beyond its home ground — look for an island city known for street art and food.",
-      "Crazy Rich Asians": "One of its local actresses was once a familiar television face — look for her.",
-      "Fiona Xie": "She has fronted a bubble-tea brand — look for that tea chain.",
-      "Penang": "A famous film set among wealthy families was partly shot in this region — look for that film."
+      "Chingay parade": "The parade travels beyond its home ground \u2014 look for an island city known for street art and food.",
+      "Crazy Rich Asians": "One of its local actresses was once a familiar television face \u2014 look for her.",
+      "Fiona Xie": "She has fronted a bubble-tea brand \u2014 look for that tea chain.",
+      "Penang": "A famous film set among wealthy families was partly shot in this region \u2014 look for that film."
     },
     "route": [
       "Chingay parade",
@@ -457,10 +457,10 @@
     "end": "Zoe Tay",
     "endBlurb": "The queen of Channel 8, one of Singapore's best-known television actresses.",
     "hintWhys": {
-      "Eu Yan Sang": "Its name appears in Chinese characters — look for that written form.",
-      "Hong Kong": "Its people include a Guangdong dialect group — look for that people.",
-      "Simplified Chinese characters": "A famous Chinese city writes differently — look for that city.",
-      "Teochew people": "A local television queen shares these roots — look for her."
+      "Eu Yan Sang": "Its name appears in Chinese characters \u2014 look for that written form.",
+      "Hong Kong": "Its people include a Guangdong dialect group \u2014 look for that people.",
+      "Simplified Chinese characters": "A famous Chinese city writes differently \u2014 look for that city.",
+      "Teochew people": "A local television queen shares these roots \u2014 look for her."
     },
     "route": [
       "Eu Yan Sang",
@@ -482,10 +482,10 @@
     "end": "Home",
     "endBlurb": "The beloved National Day song that calls Singapore home.",
     "hintWhys": {
-      "C-pop": "Local acts belong to this wider family too — look for the local scene.",
-      "Cantopop": "This scene sits within a wider pop family — look for that broader label.",
-      "Mahjong": "Its tiles carry Chinese characters — look for a Chinese-language music scene.",
-      "Music of Singapore": "Its patriotic songs include a beloved anthem of belonging — look for that song."
+      "C-pop": "Local acts belong to this wider family too \u2014 look for the local scene.",
+      "Cantopop": "This scene sits within a wider pop family \u2014 look for that broader label.",
+      "Mahjong": "Its tiles carry Chinese characters \u2014 look for a Chinese-language music scene.",
+      "Music of Singapore": "Its patriotic songs include a beloved anthem of belonging \u2014 look for that song."
     },
     "route": [
       "Mahjong",
@@ -507,10 +507,10 @@
     "end": "PIE",
     "endBlurb": "The long expressway that cuts across the island from east to west.",
     "hintWhys": {
-      "Economy of Singapore": "Industry anchors its west — look for a major industrial area.",
-      "Jurong": "A major road serves this area — look for the cross-island expressway.",
-      "List of banks in Singapore": "These banks power the wider economy — look for that economy.",
-      "PayNow": "Banks offer this service — look for a list of local banks."
+      "Economy of Singapore": "Industry anchors its west \u2014 look for a major industrial area.",
+      "Jurong": "A major road serves this area \u2014 look for the cross-island expressway.",
+      "List of banks in Singapore": "These banks power the wider economy \u2014 look for that economy.",
+      "PayNow": "Banks offer this service \u2014 look for a list of local banks."
     },
     "route": [
       "PayNow",
@@ -532,10 +532,10 @@
     "end": "Satay bee hoon",
     "endBlurb": "The hawker dish of rice vermicelli drenched in peanut sauce.",
     "hintWhys": {
-      "Blu-ray": "This format spread through manufacturing countries — look for a major one.",
-      "China": "Its cuisines use slender noodles — look for those noodles.",
-      "National Library Board": "Its collections include films on disc — look for that disc format.",
-      "Rice noodles": "A local hawker dish uses them with peanut sauce — look for that dish."
+      "Blu-ray": "This format spread through manufacturing countries \u2014 look for a major one.",
+      "China": "Its cuisines use slender noodles \u2014 look for those noodles.",
+      "National Library Board": "Its collections include films on disc \u2014 look for that disc format.",
+      "Rice noodles": "A local hawker dish uses them with peanut sauce \u2014 look for that dish."
     },
     "route": [
       "National Library Board",
@@ -557,10 +557,10 @@
     "end": "CDC Vouchers",
     "endBlurb": "The household vouchers spent at heartland shops and hawker stalls.",
     "hintWhys": {
-      "2020 Singaporean general election": "Community bodies featured in its aftermath — look for those councils.",
-      "Community Development Council": "It runs a household support scheme — look for its vouchers.",
-      "Kopitiam": "These coffee shops are woven into local life — look for the country itself.",
-      "Singapore": "Its recent elections shaped community support — look for a recent general election."
+      "2020 Singaporean general election": "Community bodies featured in its aftermath \u2014 look for those councils.",
+      "Community Development Council": "It runs a household support scheme \u2014 look for its vouchers.",
+      "Kopitiam": "These coffee shops are woven into local life \u2014 look for the country itself.",
+      "Singapore": "Its recent elections shaped community support \u2014 look for a recent general election."
     },
     "route": [
       "Kopitiam",
@@ -582,10 +582,10 @@
     "end": "Build-to-Order",
     "endBlurb": "The ballot-and-build route many couples take to a first flat.",
     "hintWhys": {
-      "Artificial intelligence": "Technology also shapes housing policy — look for publicly provided homes.",
-      "CapitaLand": "Property firms use smart technology — look for that technology.",
-      "Housing and Development Board": "It sells new flats through a ballot scheme — look for that scheme.",
-      "Public housing": "A statutory board runs the local programme — look for that board."
+      "Artificial intelligence": "Technology also shapes housing policy \u2014 look for publicly provided homes.",
+      "CapitaLand": "Property firms use smart technology \u2014 look for that technology.",
+      "Housing and Development Board": "It sells new flats through a ballot scheme \u2014 look for that scheme.",
+      "Public housing": "A statutory board runs the local programme \u2014 look for that board."
     },
     "route": [
       "CapitaLand",
@@ -607,10 +607,10 @@
     "end": "Mark Lee",
     "endBlurb": "The heartland comedian beloved for his everyman roles.",
     "hintWhys": {
-      "Bugis Junction": "Its streetside neighbour bustles with market stalls — look for that shopping street.",
-      "Bugis Street": "Shoppers here include a longstanding expatriate community — look for that community.",
-      "Gurmit Singh": "His comedy partner is another heartland favourite — look for that fellow comedian.",
-      "Japanese people in Singapore": "A local comedy star shares roots in this community — look for that performer."
+      "Bugis Junction": "Its streetside neighbour bustles with market stalls \u2014 look for that shopping street.",
+      "Bugis Street": "Shoppers here include a longstanding expatriate community \u2014 look for that community.",
+      "Gurmit Singh": "His comedy partner is another heartland favourite \u2014 look for that fellow comedian.",
+      "Japanese people in Singapore": "A local comedy star shares roots in this community \u2014 look for that performer."
     },
     "route": [
       "Bugis Junction",
@@ -632,10 +632,10 @@
     "end": "Sheng Siong",
     "endBlurb": "The heartland supermarket chain famous for its live TV game show.",
     "hintWhys": {
-      "Choa Chu Kang": "Heartland shoppers here have a familiar supermarket — look for that chain.",
-      "Karimata Strait": "This waterway lies near a small island nation — look for that country itself.",
-      "Singapore": "Its north-western new town is full of heartland life — look for that town.",
-      "Singapore Oceanarium": "Its waters connect to a strait between Indonesian islands — look for that strait."
+      "Choa Chu Kang": "Heartland shoppers here have a familiar supermarket \u2014 look for that chain.",
+      "Karimata Strait": "This waterway lies near a small island nation \u2014 look for that country itself.",
+      "Singapore": "Its north-western new town is full of heartland life \u2014 look for that town.",
+      "Singapore Oceanarium": "Its waters connect to a strait between Indonesian islands \u2014 look for that strait."
     },
     "route": [
       "Singapore Oceanarium",
@@ -657,10 +657,10 @@
     "end": "Bishan otter family",
     "endBlurb": "The celebrity otter clan that romps through central Singapore waterways.",
     "hintWhys": {
-      "Bishan": "Its canal is famous for a playful animal family — look for that family.",
-      "Hougang": "This town is home to a football club in the local league — look for that league.",
-      "Singapore Premier League": "One club carries a central town's name — look for that town.",
-      "Teochew people": "Many settled in a north-eastern town — look for that town."
+      "Bishan": "Its canal is famous for a playful animal family \u2014 look for that family.",
+      "Hougang": "This town is home to a football club in the local league \u2014 look for that league.",
+      "Singapore Premier League": "One club carries a central town's name \u2014 look for that town.",
+      "Teochew people": "Many settled in a north-eastern town \u2014 look for that town."
     },
     "route": [
       "Teochew people",
@@ -682,11 +682,11 @@
     "end": "MasterChef Singapore",
     "endBlurb": "The local edition of the televised cooking competition.",
     "hintWhys": {
-      "2019 SEA Games": "A Singapore broadcaster carried these Games — look for that broadcaster.",
-      "Esports": "Its players also compete at the region's big multi-sport event — look for a recent edition of those Games.",
-      "List of programmes broadcast by Mediacorp 5": "A local cooking competition sits among these programmes — look for that show.",
-      "Mediacorp": "Its English-language channel keeps a list of programmes — look for that list.",
-      "Secretlab": "Its chairs are built for competitive gaming — look for that gaming world."
+      "2019 SEA Games": "A Singapore broadcaster carried these Games \u2014 look for that broadcaster.",
+      "Esports": "Its players also compete at the region's big multi-sport event \u2014 look for a recent edition of those Games.",
+      "List of programmes broadcast by Mediacorp 5": "A local cooking competition sits among these programmes \u2014 look for that show.",
+      "Mediacorp": "Its English-language channel keeps a list of programmes \u2014 look for that list.",
+      "Secretlab": "Its chairs are built for competitive gaming \u2014 look for that gaming world."
     },
     "route": [
       "Secretlab",
@@ -709,10 +709,10 @@
     "end": "BreadTalk",
     "endBlurb": "The Singapore bakery chain famous for floss buns and creative pastries.",
     "hintWhys": {
-      "Chief human resources officer": "Holders of this role appear at a giant American food maker — look for that company.",
-      "General Mills": "It appears among the world's food businesses — look for that list.",
-      "List of food companies": "A familiar bakery chain sits on this list — look for that bakery.",
-      "Singapore Customs": "Its leadership includes a senior people role — look for that executive title."
+      "Chief human resources officer": "Holders of this role appear at a giant American food maker \u2014 look for that company.",
+      "General Mills": "It appears among the world's food businesses \u2014 look for that list.",
+      "List of food companies": "A familiar bakery chain sits on this list \u2014 look for that bakery.",
+      "Singapore Customs": "Its leadership includes a senior people role \u2014 look for that executive title."
     },
     "route": [
       "Singapore Customs",
@@ -734,9 +734,9 @@
     "end": "Pasar malam",
     "endBlurb": "The beloved night market of food stalls, games and bargain hunting.",
     "hintWhys": {
-      "Bazaar": "Singapore has its own beloved night-time version of this market — look for that local edition.",
-      "Hokkien": "Its speakers traded across Southeast Asian ports and markets — look for a traditional trading place.",
-      "Written Hokkien": "These characters capture a spoken Chinese dialect — look for that dialect itself."
+      "Bazaar": "Singapore has its own beloved night-time version of this market \u2014 look for that local edition.",
+      "Hokkien": "Its speakers traded across Southeast Asian ports and markets \u2014 look for a traditional trading place.",
+      "Written Hokkien": "These characters capture a spoken Chinese dialect \u2014 look for that dialect itself."
     },
     "route": [
       "Written Hokkien",
@@ -751,16 +751,16 @@
     "canFinishIn": 4,
     "clues": {
       "end": "The annual city race drawing tens of thousands of runners.",
-      "start": "The school day each July celebrating Singapore’s many races and cultures."
+      "start": "The school day each July celebrating Singapore\u2019s many races and cultures."
     },
     "date": "2026-12-30",
     "end": "Singapore Marathon",
     "endBlurb": "The annual city race drawing tens of thousands of runners.",
     "hintWhys": {
-      "Aljunied Group Representation Constituency": "A former foreign minister once represented this constituency — look for that minister.",
-      "Community Development Council": "These councils are organised around electoral constituencies — look for one such constituency.",
-      "George Yeo": "He once chaired the organising committee of a major local foot race — look for that race.",
-      "Racial Harmony Day": "Community bodies help organise grassroots harmony efforts — look for those councils."
+      "Aljunied Group Representation Constituency": "A former foreign minister once represented this constituency \u2014 look for that minister.",
+      "Community Development Council": "These councils are organised around electoral constituencies \u2014 look for one such constituency.",
+      "George Yeo": "He once chaired the organising committee of a major local foot race \u2014 look for that race.",
+      "Racial Harmony Day": "Community bodies help organise grassroots harmony efforts \u2014 look for those councils."
     },
     "route": [
       "Racial Harmony Day",
@@ -770,7 +770,7 @@
       "Singapore Marathon"
     ],
     "start": "Racial Harmony Day",
-    "startBlurb": "The school day each July celebrating Singapore’s many races and cultures."
+    "startBlurb": "The school day each July celebrating Singapore\u2019s many races and cultures."
   },
   {
     "canFinishIn": 5,
@@ -782,11 +782,11 @@
     "end": "Trust Bank",
     "endBlurb": "The homegrown digital bank backed by FairPrice Group and Standard Chartered.",
     "hintWhys": {
-      "Ah Boys to Men": "Its box-office earnings were counted in a neighbouring currency too — look for that currency.",
-      "Jack Neo": "His best-known recent films follow young men through National Service — look for that army film series.",
-      "List of banks in Singapore": "One homegrown digital newcomer sits on this list — look for that new bank.",
-      "Malaysian ringgit": "Singapore’s counterpart currency is overseen by a central authority — look for that regulator.",
-      "Monetary Authority of Singapore": "It supervises every bank operating here — look for the list of those banks."
+      "Ah Boys to Men": "Its box-office earnings were counted in a neighbouring currency too \u2014 look for that currency.",
+      "Jack Neo": "His best-known recent films follow young men through National Service \u2014 look for that army film series.",
+      "List of banks in Singapore": "One homegrown digital newcomer sits on this list \u2014 look for that new bank.",
+      "Malaysian ringgit": "Singapore\u2019s counterpart currency is overseen by a central authority \u2014 look for that regulator.",
+      "Monetary Authority of Singapore": "It supervises every bank operating here \u2014 look for the list of those banks."
     },
     "route": [
       "Jack Neo",
@@ -809,10 +809,10 @@
     "end": "Singapore Fireworks Celebrations",
     "endBlurb": "The annual pyrotechnic displays lighting up the Marina Bay skyline.",
     "hintWhys": {
-      "Ann Siang Hill": "This hill rises above a historic Chinese district — look for that district.",
-      "Chinatown, Singapore": "A famous river flows past this district’s edge — look for that river.",
-      "Marina Bay, Singapore": "New Year crowds gather here for a sky-lit celebration — look for that celebration.",
-      "Singapore River": "It empties into a grand downtown bay — look for that bay."
+      "Ann Siang Hill": "This hill rises above a historic Chinese district \u2014 look for that district.",
+      "Chinatown, Singapore": "A famous river flows past this district\u2019s edge \u2014 look for that river.",
+      "Marina Bay, Singapore": "New Year crowds gather here for a sky-lit celebration \u2014 look for that celebration.",
+      "Singapore River": "It empties into a grand downtown bay \u2014 look for that bay."
     },
     "route": [
       "Ann Siang Hill",
@@ -828,15 +828,15 @@
     "canFinishIn": 3,
     "clues": {
       "end": "The arts college at Rochor training artists, designers and performers.",
-      "start": "The Mediacorp channel of children’s shows and arts programmes."
+      "start": "The Mediacorp channel of children\u2019s shows and arts programmes."
     },
     "date": "2027-01-02",
     "end": "Lasalle College of the Arts",
     "endBlurb": "The arts college at Rochor training artists, designers and performers.",
     "hintWhys": {
-      "CNA (TV network)": "A former minister once chaired its parent broadcaster’s board — look for that minister.",
-      "George Yeo": "He served as a patron and board figure for a local arts college — look for that college.",
-      "Okto": "Its sister channel carries regional news around the clock — look for that news network."
+      "CNA (TV network)": "A former minister once chaired its parent broadcaster\u2019s board \u2014 look for that minister.",
+      "George Yeo": "He served as a patron and board figure for a local arts college \u2014 look for that college.",
+      "Okto": "Its sister channel carries regional news around the clock \u2014 look for that news network."
     },
     "route": [
       "Okto",
@@ -845,7 +845,7 @@
       "Lasalle College of the Arts"
     ],
     "start": "Okto",
-    "startBlurb": "The Mediacorp channel of children’s shows and arts programmes."
+    "startBlurb": "The Mediacorp channel of children\u2019s shows and arts programmes."
   },
   {
     "canFinishIn": 4,
@@ -857,10 +857,10 @@
     "end": "Sakae Sushi",
     "endBlurb": "The homegrown conveyor-belt sushi chain founded in 1997.",
     "hintWhys": {
-      "Heartland Mall": "A homegrown sushi chain is among its food tenants — look for that chain.",
-      "Hougang": "A neighbourhood mall anchors this town’s centre — look for that mall.",
-      "Singapore FA": "It runs the country’s top professional football competition — look for that league.",
-      "Singapore Premier League": "One club carries a north-eastern town’s name — look for that town."
+      "Heartland Mall": "A homegrown sushi chain is among its food tenants \u2014 look for that chain.",
+      "Hougang": "A neighbourhood mall anchors this town\u2019s centre \u2014 look for that mall.",
+      "Singapore FA": "It runs the country\u2019s top professional football competition \u2014 look for that league.",
+      "Singapore Premier League": "One club carries a north-eastern town\u2019s name \u2014 look for that town."
     },
     "route": [
       "Singapore FA",
@@ -882,11 +882,11 @@
     "end": "Aftershock PC",
     "endBlurb": "The homegrown gaming-PC brand built for players who want power.",
     "hintWhys": {
-      "Ang Mo Kio": "This town sits within the wider country — look for that country.",
-      "Economy of Singapore": "Local firms are gathered in one big list — look for that list.",
-      "List of companies of Singapore": "One homegrown firm builds gaming computers — look for that brand.",
-      "Nanyang Polytechnic": "Its home town is a large northern estate — look for that town.",
-      "Singapore": "Its economy has its own overview — look for that overview."
+      "Ang Mo Kio": "This town sits within the wider country \u2014 look for that country.",
+      "Economy of Singapore": "Local firms are gathered in one big list \u2014 look for that list.",
+      "List of companies of Singapore": "One homegrown firm builds gaming computers \u2014 look for that brand.",
+      "Nanyang Polytechnic": "Its home town is a large northern estate \u2014 look for that town.",
+      "Singapore": "Its economy has its own overview \u2014 look for that overview."
     },
     "route": [
       "Nanyang Polytechnic",
@@ -909,9 +909,9 @@
     "end": "National Pledge",
     "endBlurb": "The pledge recited by students at school assemblies each morning.",
     "hintWhys": {
-      "COVID-19 pandemic in Singapore": "During it, a beloved annual parade was scaled down and televised — look for that parade.",
-      "Cross Island Line": "Its construction was delayed by a nationwide health crisis — look for that crisis here.",
-      "National Day Parade": "It opens with a solemn recitation every Singaporean student knows — look for that pledge."
+      "COVID-19 pandemic in Singapore": "During it, a beloved annual parade was scaled down and televised \u2014 look for that parade.",
+      "Cross Island Line": "Its construction was delayed by a nationwide health crisis \u2014 look for that crisis here.",
+      "National Day Parade": "It opens with a solemn recitation every Singaporean student knows \u2014 look for that pledge."
     },
     "route": [
       "Cross Island Line",
@@ -932,10 +932,10 @@
     "end": "Outward Bound Singapore",
     "endBlurb": "The outdoor adventure school on Pulau Ubin behind many school camps.",
     "hintWhys": {
-      "2001 Singaporean general election": "One east-side constituency featured in that contest — look for that constituency.",
-      "Coney Island, Singapore": "A famous outdoor camp school sits on a neighbouring island — look for that school.",
-      "East Coast Group Representation Constituency": "An island nature park sits off this coast near Punggol — look for that island.",
-      "Tharman Shanmugaratnam": "He first entered Parliament at an election at the turn of the century — look for that election."
+      "2001 Singaporean general election": "One east-side constituency featured in that contest \u2014 look for that constituency.",
+      "Coney Island, Singapore": "A famous outdoor camp school sits on a neighbouring island \u2014 look for that school.",
+      "East Coast Group Representation Constituency": "An island nature park sits off this coast near Punggol \u2014 look for that island.",
+      "Tharman Shanmugaratnam": "He first entered Parliament at an election at the turn of the century \u2014 look for that election."
     },
     "route": [
       "Tharman Shanmugaratnam",
@@ -950,29 +950,29 @@
   {
     "canFinishIn": 5,
     "clues": {
-      "end": "The campaign behind Singa the Lion, promoting graciousness since 1997.",
-      "start": "The Marina Centre mall known for its wide atrium and family stores."
+      "end": "The Singapore classical-crossover quartet named after a back lane.",
+      "start": "The rustic island park off Punggol, reached by boardwalk."
     },
     "date": "2027-01-07",
-    "end": "Singapore Kindness Movement",
-    "endBlurb": "The campaign behind Singa the Lion, promoting graciousness since 1997.",
+    "end": "Lorong Boys",
+    "endBlurb": "The Singapore classical-crossover quartet named after a back lane.",
     "hintWhys": {
-      "Amos Yee": "His case sparked debate about graciousness, the opposite of a national campaign's message — look for that campaign.",
-      "Golden Village": "One of its early cinemas served an east-coast heritage district — look for that district.",
-      "Katong": "Singapore's founding prime minister once represented a nearby constituency — look for that leader.",
-      "Lee Kuan Yew": "A controversial young blogger drew comparisons and criticism in his era — look for that blogger.",
-      "Marina Square": "A homegrown cinema chain anchors its entertainment level — look for that chain."
+      "Coney Island, Singapore": "A former transport minister championed cycling and green corridors \u2014 look for that minister.",
+      "Henry Thia": "He often acts for a famous local filmmaker \u2014 look for that filmmaker.",
+      "Jack Neo": "His films' theme songs compete for an annual TV award \u2014 look for that award category.",
+      "Khaw Boon Wan": "A beloved local comedian acted in housing-estate campaigns under his ministry \u2014 look for that comedian.",
+      "Star Awards for Best Theme Song": "A classical quartet won with a drama theme \u2014 look for that quartet."
     },
     "route": [
-      "Marina Square",
-      "Golden Village",
-      "Katong",
-      "Lee Kuan Yew",
-      "Amos Yee",
-      "Singapore Kindness Movement"
+      "Coney Island, Singapore",
+      "Khaw Boon Wan",
+      "Henry Thia",
+      "Jack Neo",
+      "Star Awards for Best Theme Song",
+      "Lorong Boys"
     ],
-    "start": "Marina Square",
-    "startBlurb": "The Marina Centre mall known for its wide atrium and family stores."
+    "start": "Coney Island",
+    "startBlurb": "The rustic island park off Punggol, reached by boardwalk."
   },
   {
     "canFinishIn": 4,
@@ -984,10 +984,10 @@
     "end": "Singapore passport",
     "endBlurb": "The red travel document ranked among the world's most powerful.",
     "hintWhys": {
-      "Atlantic Bubble": "Bubble travel still hinged on entry permits for many travellers — look for that permit.",
-      "COVID-19 pandemic": "Some regions formed travel bubbles during it, including one across the Atlantic — look for that bubble.",
-      "Razer Inc.": "Its factories and supply chains were disrupted by a global health crisis — look for that crisis.",
-      "Travel visa": "Singaporeans need few of these thanks to a powerful red document — look for that document."
+      "Atlantic Bubble": "Bubble travel still hinged on entry permits for many travellers \u2014 look for that permit.",
+      "COVID-19 pandemic": "Some regions formed travel bubbles during it, including one across the Atlantic \u2014 look for that bubble.",
+      "Razer Inc.": "Its factories and supply chains were disrupted by a global health crisis \u2014 look for that crisis.",
+      "Travel visa": "Singaporeans need few of these thanks to a powerful red document \u2014 look for that document."
     },
     "route": [
       "Razer Inc.",
@@ -1009,9 +1009,9 @@
     "end": "Straits Times Index",
     "endBlurb": "The benchmark index tracking Singapore's blue-chip listed companies.",
     "hintWhys": {
-      "Crazy Rich Asians": "A famous local newspaper shares part of its name with the target — look for that paper.",
-      "Singapore Press Holdings": "This media group lends its name to a market benchmark — look for that index.",
-      "The Straits Times": "Its publisher is a big local media group — look for that group."
+      "Crazy Rich Asians": "A famous local newspaper shares part of its name with the target \u2014 look for that paper.",
+      "Singapore Press Holdings": "This media group lends its name to a market benchmark \u2014 look for that index.",
+      "The Straits Times": "Its publisher is a big local media group \u2014 look for that group."
     },
     "route": [
       "Crazy Rich Asians",
@@ -1032,10 +1032,10 @@
     "end": "Ah Beng",
     "endBlurb": "The stereotypical flashy, loud-dressing young man of local slang.",
     "hintWhys": {
-      "Bank of China": "Its regional presence includes a neighbouring capital city — look for that capital.",
-      "Kuala Lumpur": "A Chinese dialect is widely spoken in its streets — look for that dialect variety.",
-      "Malaysian Cantonese": "Slang from this speech community gave us a stereotype of the flashy young man — look for that character.",
-      "Temasek Holdings": "It invests alongside major regional banks, including a giant from China — look for that bank."
+      "Bank of China": "Its regional presence includes a neighbouring capital city \u2014 look for that capital.",
+      "Kuala Lumpur": "A Chinese dialect is widely spoken in its streets \u2014 look for that dialect variety.",
+      "Malaysian Cantonese": "Slang from this speech community gave us a stereotype of the flashy young man \u2014 look for that character.",
+      "Temasek Holdings": "It invests alongside major regional banks, including a giant from China \u2014 look for that bank."
     },
     "route": [
       "Temasek Holdings",
@@ -1057,11 +1057,11 @@
     "end": "Tze char",
     "endBlurb": "The beloved cooked-food stalls serving wok-fried dishes to share.",
     "hintWhys": {
-      "Goh Keng Swee": "He was a close lieutenant of Singapore's founding prime minister — look for that leader.",
-      "Lee Kuan Yew": "He championed a campaign for a standard Chinese language here — look for that local variety.",
-      "Singapore Cable Car": "A founding-era minister championed Sentosa's development — look for that minister.",
-      "Singaporean Mandarin": "It mixes with English and dialects into a local vocabulary — look for that word list.",
-      "Singlish vocabulary": "One beloved term names cooked-food stalls serving dishes to share — look for that food."
+      "Goh Keng Swee": "He was a close lieutenant of Singapore's founding prime minister \u2014 look for that leader.",
+      "Lee Kuan Yew": "He championed a campaign for a standard Chinese language here \u2014 look for that local variety.",
+      "Singapore Cable Car": "A founding-era minister championed Sentosa's development \u2014 look for that minister.",
+      "Singaporean Mandarin": "It mixes with English and dialects into a local vocabulary \u2014 look for that word list.",
+      "Singlish vocabulary": "One beloved term names cooked-food stalls serving dishes to share \u2014 look for that food."
     },
     "route": [
       "Singapore Cable Car",
