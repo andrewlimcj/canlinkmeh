@@ -74,4 +74,16 @@ out = fns.rc2WhyHtml({ from: "Singapore Airlines", to: "Transport in Singapore",
 check("see also badge honest", out.includes("See also") && out.includes("Listed under") &&
   out.includes("without a sentence explaining"));
 
+out = fns.rcOverviewHtml(
+  hops(["Jack Neo", "Singapore", "Trust Bank (Singapore)"]),
+  hops(["Racial Harmony Day", "Singapore", "Singapore Marathon"]), "Matty");
+check("different starts/finishes, never undefined",
+  out.includes("Different starts") && out.includes("Different finishes") &&
+  !out.includes("undefined"), out);
+check("compare requires same puzzle endpoints",
+  html.includes("rcSamePuzzleRoute(rcOwnRoute, r.route.hops)") &&
+  html.includes("That route isn't available for today's puzzle."));
+check("daily records key by puzzle date, not finish day",
+  /function keyDateForRace\(race\) \{\s*return \(race && typeof race\.date === "string"/.test(html));
+
 console.log(`compare-view ${passed}/${passed} pass`);

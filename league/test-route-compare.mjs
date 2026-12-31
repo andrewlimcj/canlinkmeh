@@ -46,9 +46,21 @@ async function makeWorker(promoteDate) {
   };
   return { db, call };
 }
+// Routes must start/end at today's banked puzzle endpoints: the
+// Worker rejects wrong-puzzle routes (cross-midnight finish,
+// 31 Dec 2026). Dates beyond the bank are not endpoint-checked.
+const puzzles = JSON.parse(readFileSync(join(here, "..", "assets", "puzzles.json"), "utf8"));
+const todayPuzzle = puzzles.find(p => p.date === today);
+const startTitle = todayPuzzle ? todayPuzzle.route[0] : "Page 0";
+const finishTitle = todayPuzzle ? todayPuzzle.route[todayPuzzle.route.length - 1] : null;
 const route = (n) => ({ v: 1, hops: Array.from({ length: n }, (_, i) => ({
-  from: "Page " + i, to: "Page " + (i + 1), type: i === n - 1 ? "see_also" : "body",
+  from: i === 0 ? startTitle : "Page " + i,
+  to: i === n - 1 && finishTitle ? finishTitle : "Page " + (i + 1),
+  type: i === n - 1 ? "see_also" : "body",
   section: "Introduction", snippet: "Page " + i + " links to Page " + (i + 1) + " here.", anchor: "Page " + (i + 1) })) });
+const wrongRoute = (n) => ({ v: 1, hops: Array.from({ length: n }, (_, i) => ({
+  from: "Yesterday Start " + i, to: "Yesterday Start " + (i + 1), type: "body",
+  snippet: "Yesterday route hop " + i + "." })) });
 const A = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", B = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       C = "cccccccccccccccccccccccccccccccc", D = "dddddddddddddddddddddddddddddddd";
 
@@ -118,5 +130,32 @@ const A = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", B = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
   r = await call("GET", `/league/board?id=${sgId}&deviceId=${B}&routeCompare=1`);
   const rowA = r.data.today.entries.find(e => !e.isMe);
   check("promoted member route visible to finisher", rowA.hasRoute === true && rowA.route.hops.length === 5, rowA);
+}
+// ---- Wrong-puzzle route (cross-midnight finish, 31 Dec 2026) ----
+{
+  const { db, call } = await makeWorker(today);
+  let r = await call("POST", "/league/singapore/join", { deviceId: A, nickname: "Alpha", emoji: "laksa" });
+  const sgId = r.data.league.id;
+  await call("POST", "/league/singapore/join", { deviceId: B, nickname: "Bravo", emoji: "merlion" });
+  await call("POST", "/league/singapore/join", { deviceId: C, nickname: "Charlie", emoji: "durian" });
+  // A submits today's score carrying yesterday's route: score
+  // lands, route is not stored under today.
+  r = await call("POST", "/rank", { date: today, deviceId: A, clicks: 5, hints: 0, timeSeconds: 60, route: wrongRoute(5) });
+  check("wrong-puzzle route not stored, score kept", r.status === 200 && r.data.routeStored === false && r.data.rank >= 1, r.data);
+  check("no shared_routes row for wrong-puzzle route",
+    Number(db.prepare("SELECT COUNT(*) c FROM shared_routes WHERE player_id=?").get(A).c) === 0);
+  // B finishes properly; C's wrong route is planted directly in
+  // D1 (already-stored legacy row) — board must hide it.
+  await call("POST", "/rank", { date: today, deviceId: B, clicks: 6, hints: 0, timeSeconds: 70, route: route(6) });
+  await call("POST", "/rank", { date: today, deviceId: C, clicks: 7, hints: 0, timeSeconds: 80 });
+  db.prepare("INSERT INTO shared_routes (date, mode, player_id, route_json, submitted_at) VALUES (?, 'normal', ?, ?, ?)")
+    .run(today, C, JSON.stringify(wrongRoute(7)), Date.now());
+  r = await call("GET", `/league/board?id=${sgId}&deviceId=${B}&routeCompare=1`);
+  const rowA = r.data.today.entries.find(e => e.nickname === "Alpha");
+  const rowC = r.data.today.entries.find(e => e.nickname === "Charlie");
+  check("board hides wrong-puzzle routes, scores intact",
+    rowA.hasRoute === false && !rowA.route && rowA.clicks === 5 &&
+    rowC.hasRoute === false && !rowC.route && rowC.clicks === 7, r.data.today.entries);
+  check("board payload has no yesterday route", !/Yesterday Start/.test(JSON.stringify(r.data)));
 }
 console.log("\nAll " + passed + " route-compare checks passed.");

@@ -254,7 +254,7 @@ const RANK_MIN_CLICKS = {
   "2027-01-04": { normal: 5, flip: 3 },
   "2027-01-05": { normal: 3, flip: 3 },
   "2027-01-06": { normal: 4, flip: 3 },
-  "2027-01-07": { normal: 5, flip: 4 },
+  "2027-01-07": { normal: 5, flip: 3 },
   "2027-01-08": { normal: 4, flip: 3 },
   "2027-01-09": { normal: 3, flip: 3 },
   "2027-01-10": { normal: 4, flip: 3 },
@@ -374,6 +374,70 @@ const ROUTE_LINK_TYPES = new Set(["body", "list", "table", "see_also"]);
 function routeComparePromoted(dateStr) {
   return !ROUTE_COMPARE_DISABLED && (dateStr || todayStr()) >= ROUTE_COMPARE_PROMOTE_DATE;
 }
+// Canonical route endpoints per banked puzzle date (route[0] /
+// route[last] in assets/puzzles.json). A shared route is only
+// stored/shown for a date when its first hop starts and its last
+// hop ends at that date's puzzle — a finish just after midnight
+// SGT on yesterday's puzzle must never surface as today's route
+// (Matty, 31 Dec 2026: 30 Dec route stored under 31 Dec).
+// ADD each new puzzle's endpoints here when it is banked, beside
+// RANK_MIN_CLICKS. Dates not listed are not endpoint-checked.
+const PUZZLE_ROUTE_ENDPOINTS = {
+  "2026-11-30": ["Teh tarik", "Haw Par Villa"],
+  "2026-12-01": ["Popiah", "Gardens by the Bay"],
+  "2026-12-02": ["Laksa", "Hill Street, Singapore"],
+  "2026-12-03": ["COVID-19", "National Registration Identity Card"],
+  "2026-12-04": ["Mama shop", "NEWater"],
+  "2026-12-05": ["Gardens by the Bay", "Lor mee"],
+  "2026-12-06": ["Kiasu", "Karung guni"],
+  "2026-12-07": ["Yellow Ribbon Project", "Charles & Keith"],
+  "2026-12-08": ["Singapore Crocodile Farm", "Crystal Jade"],
+  "2026-12-09": ["Ang Mo Kio", "Malay Heritage Centre"],
+  "2026-12-10": ["Old Chang Kee", "Killiney Kopitiam"],
+  "2026-12-11": ["Science Centre Singapore", "Under One Roof (Singaporean TV series)"],
+  "2026-12-12": ["Henderson Waves", "Wild Wild Wet"],
+  "2026-12-13": ["KrisFlyer", "Ah Boys to Men"],
+  "2026-12-14": ["Samsui women", "Phua Chu Kang Pte Ltd"],
+  "2026-12-15": ["Tiger Beer", "Milo dinosaur"],
+  "2026-12-16": ["Tembusu", "Toto (lottery)"],
+  "2026-12-17": ["Chingay parade", "Gong Cha"],
+  "2026-12-18": ["Eu Yan Sang", "Zoe Tay"],
+  "2026-12-19": ["Mahjong", "Home (Kit Chan song)"],
+  "2026-12-20": ["PayNow", "Pan Island Expressway"],
+  "2026-12-21": ["National Library Board", "Satay bee hoon"],
+  "2026-12-22": ["Kopitiam", "Community Development Council Vouchers Scheme"],
+  "2026-12-23": ["CapitaLand", "Build-to-Order (Singapore)"],
+  "2026-12-24": ["Bugis Junction", "Mark Lee (Singaporean actor)"],
+  "2026-12-25": ["Singapore Oceanarium", "Sheng Siong"],
+  "2026-12-26": ["Teochew people", "Bishan otter family"],
+  "2026-12-27": ["Secretlab", "MasterChef Singapore"],
+  "2026-12-28": ["Singapore Customs", "BreadTalk"],
+  "2026-12-29": ["Written Hokkien", "Pasar malam"],
+  "2026-12-30": ["Racial Harmony Day", "Singapore Marathon"],
+  "2026-12-31": ["Jack Neo", "Trust Bank (Singapore)"],
+  "2027-01-01": ["Ann Siang Hill", "Singapore Fireworks Celebrations"],
+  "2027-01-02": ["Okto", "Lasalle College of the Arts"],
+  "2027-01-03": ["Singapore FA", "Sakae Sushi"],
+  "2027-01-04": ["Nanyang Polytechnic", "Aftershock PC"],
+  "2027-01-05": ["Cross Island Line", "National Pledge (Singapore)"],
+  "2027-01-06": ["Tharman Shanmugaratnam", "Outward Bound Singapore"],
+  "2027-01-07": ["Coney Island, Singapore", "Lorong Boys"],
+  "2027-01-08": ["Razer Inc.", "Singapore passport"],
+  "2027-01-09": ["Crazy Rich Asians", "Straits Times Index"],
+  "2027-01-10": ["Temasek Holdings", "Ah Beng"],
+  "2027-01-11": ["Singapore Cable Car", "Tze char"],
+};
+function normRouteTitle(t) {
+  return String(t || "").replace(/_/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+}
+function routeMatchesPuzzleDate(route, date) {
+  const ends = PUZZLE_ROUTE_ENDPOINTS[date];
+  if (!ends) return true;
+  const hops = route && route.hops;
+  if (!Array.isArray(hops) || !hops.length) return false;
+  return normRouteTitle(hops[0].from) === normRouteTitle(ends[0]) &&
+    normRouteTitle(hops[hops.length - 1].to) === normRouteTitle(ends[1]);
+}
 function cleanRouteText(v, max) {
   if (typeof v !== "string") return null;
   const t = v.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -461,6 +525,10 @@ async function maybeStoreSharedRoute(env, deviceId, date, clicks, rawRoute, expe
     if (!(await routeSharingAllowed(env, deviceId, experimentalOptIn, date))) return false;
     const v = validateSharedRoute(rawRoute, clicks);
     if (v.error) return false;
+    // Wrong-puzzle route (e.g. yesterday's puzzle finished after
+    // midnight and submitted under today): keep the score, never
+    // store the route under this date.
+    if (!routeMatchesPuzzleDate(v.route, date)) return false;
     await env.DB.prepare(
       "INSERT INTO shared_routes (date, mode, player_id, route_json, submitted_at) VALUES (?, 'normal', ?, ?, ?) " +
       "ON CONFLICT(date, mode, player_id) DO UPDATE SET route_json=excluded.route_json, submitted_at=excluded.submitted_at"
@@ -2093,7 +2161,13 @@ export default {
                 "SELECT player_id, route_json FROM shared_routes WHERE date=? AND mode='normal'"
               ).bind(today).all();
               for (const rr of routeRows || []) {
-                try { routeByPlayer.set(rr.player_id, JSON.parse(rr.route_json)); } catch (e) { /* skip bad row */ }
+                try {
+                  const parsed = JSON.parse(rr.route_json);
+                  // Hide any already-stored wrong-puzzle route
+                  // (cross-midnight finish) instead of offering
+                  // Compare against another day's puzzle.
+                  if (routeMatchesPuzzleDate(parsed, today)) routeByPlayer.set(rr.player_id, parsed);
+                } catch (e) { /* skip bad row */ }
               }
             } catch (e) { routeByPlayer = new Map(); }
           }

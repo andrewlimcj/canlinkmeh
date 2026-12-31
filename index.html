@@ -4519,7 +4519,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-31-3";
+      var APP_VERSION = "2026-12-31-4";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -4902,13 +4902,16 @@
         return sgTodayKey();
       }
       /* The storage date for a race's best / gave-up / official
-         records. The daily keys by today, exactly as it always
-         has. A past-puzzle race keys by ITS OWN date, so its
-         official result (saved back when that date was today)
-         is found again — and a practice replay of it can never
-         read or write today's records by mistake. */
+         records — always the PUZZLE's own date when the race
+         carries one (daily, Flip, past and make-up alike), never
+         the finish day. A daily started before midnight SGT and
+         finished after must land on its own date: keying by
+         today put yesterday's score and route on today's board
+         (Matty, 31 Dec 2026). Synthetic races without a date
+         fall back to today. */
       function keyDateForRace(race) {
-        return (race && (race.id === "past" || race.makeup) && race.date) ? race.date : todayKey();
+        return (race && typeof race.date === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(race.date)) ? race.date : todayKey();
       }
       function bestKeyForRace(race) {
         if (!race) return null;
@@ -10567,7 +10570,8 @@
           if (k) html += '<span class="rc2-conn" style="--rc-i:' + i + '"></span>';
           html += rc2Pill(you[k], k, you.length, i++);
         }
-        html += '</div><p class="rc2-label">Split after ' + esc(you[pre - 1]) + "</p>";
+        html += '</div><p class="rc2-label">' +
+          (pre > 0 ? "Split after " + esc(you[pre - 1]) : "Different starts") + "</p>";
         function box(cls, label, div, titles, offset) {
           var b = '<div class="rc2-box ' + cls + '" style="--rc-i:' + (i++) + '">' +
             '<span class="rc2-box-label">' + esc(label) + "</span>";
@@ -10577,8 +10581,9 @@
         }
         html += '<div class="rc2-boxes">' + box("you", "You", youDiv, you, pre) +
           box("mate", nick, themDiv, them, pre) + "</div>";
-        var meet = you[you.length - suf];
-        html += '<p class="rc2-label">Met again at ' + esc(meet) + '</p><div class="rc2-center">';
+        var meet = suf > 0 ? you[you.length - suf] : null;
+        html += '<p class="rc2-label">' +
+          (meet ? "Met again at " + esc(meet) : "Different finishes") + '</p><div class="rc2-center">';
         for (var m = 0; m < suf; m++) {
           if (m) html += '<span class="rc2-conn" style="--rc-i:' + i + '"></span>';
           html += rc2Pill(you[you.length - suf + m], you.length - suf + m, you.length, i++);
@@ -10586,14 +10591,37 @@
         html += "</div>";
         return html + "</div>";
       }
+      /* A route is comparable only when it is for the same puzzle
+         as your own route — same start and finish titles. A
+         wrong-date route (cross-midnight finish) must never be
+         compared against today's puzzle. */
+      function rcSamePuzzleRoute(youHops, themHops) {
+        if (!youHops || !youHops.length || !themHops || !themHops.length) return false;
+        return normTitle(youHops[0].from) === normTitle(themHops[0].from) &&
+          normTitle(youHops[youHops.length - 1].to) ===
+            normTitle(themHops[themHops.length - 1].to);
+      }
       function leagueRenderCompare(entry) {
         var d = leagueBoardData;
-        if (!d || !entry || !entry.route) return;
+        if (!d || !entry) return;
         var entries = (d.today && d.today.entries) || [];
         var me = entries.filter(function (r) { return r.isMe; })[0] || {};
         var youHops = rcOwnRouteHops(entries);
-        var themHops = entry.route.hops || [];
-        if (!youHops || !themHops.length) return;
+        var themHops = (entry.route && entry.route.hops) || [];
+        if (!rcSamePuzzleRoute(youHops, themHops)) {
+          leagueShow('<h2 class="past-page-title rc2-title" style="margin-top:0">You vs ' +
+            esc(entry.nickname || "") + '</h2><p class="league-status">' +
+            "That route isn't available for today's puzzle.</p>",
+            "Today's board", null, "#league/" + encodeURIComponent(d.league.id));
+          window.scrollTo(0, 0);
+          $("leagueBackBtn").onclick = function (e) {
+            e.preventDefault();
+            leagueBoardTab = "today";
+            leagueCascadeArmed = false;
+            leagueRenderBoard();
+          };
+          return;
+        }
         var scrollY = window.scrollY || 0;
         var youTitles = rcPathTitles(youHops), themTitles = rcPathTitles(themHops);
         var meRank = entries.findIndex(function (r) { return r.isMe; }) + 1;
@@ -10768,7 +10796,8 @@
               var delay = animate ? leagueRowDelay(idx, arr.length) : null;
               var right = leaguePointsHtml(r.points, "+", delay);
               if (rcFeatureOn() || fbFeatureOn() || (r.flipBonus || 0) > 0) {
-                var canCompare = rcFeatureOn() && !r.isMe && r.hasRoute && r.route && rcOwnRoute && rcOwnRoute.length;
+                var canCompare = rcFeatureOn() && !r.isMe && r.hasRoute && r.route &&
+                  rcSamePuzzleRoute(rcOwnRoute, r.route.hops);
                 var flipBadge = (r.flipBonus || 0) > 0
                   ? '<span class="league-flip-badge" aria-label="+1 Flip bonus' + (r.flipBonusPreview ? ", preview only today" : "") + '"' + (r.flipBonusPreview ? ' title="Preview only today \u2014 counts from 21 Dec"' : "") + ">+1 Flip bonus</span>" : "";
                 var compareLink = canCompare
