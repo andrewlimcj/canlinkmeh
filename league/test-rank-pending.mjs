@@ -185,4 +185,19 @@ const okFetch = () => Promise.resolve({ ok: true, status: 200, json: () => Promi
   check("reset removes today history entry", Array.isArray(ctx._savedHistory) && ctx._savedHistory.length === 0);
 }
 
+
+// Stale-pair history entry dated today (1 Jan 2027): never submit
+// its stats under today; clear it so the day is playable.
+{
+  const store = {
+    "canlinkmeh:history:v1": JSON.stringify([{ date: today, mode: "normal", outcome: "finished", start: "Jack Neo", target: "Trust Bank", clicks: 4, hints: 4, timeMs: 11000, savedAt: old }]),
+  };
+  const history = [{ date: today, mode: "normal", outcome: "finished", start: "Jack Neo", target: "Trust Bank", clicks: 4, hints: 4, timeMs: 11000 }];
+  const { ctx, posts } = makeEnv({ fetchImpl: okFetch, official: null, history, store });
+  const reset = ctx.maybeResetTodayAttemptIfRankAbsent(today, "normal", false);
+  await new Promise((r) => setTimeout(r, 10));
+  check("stale-pair today entry NOT submitted", posts.length === 0, posts);
+  check("stale-pair today entry cleared for replay", reset === true && Array.isArray(ctx._savedHistory) && ctx._savedHistory.length === 0);
+}
+
 console.log(`\n${passed} checks passed`);

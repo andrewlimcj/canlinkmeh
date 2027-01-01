@@ -4519,7 +4519,7 @@
       /* Bump together with assets/app-version.json on every code
          fix players must pick up. Old tabs compare and reload once
          (never mid-game, never touching localStorage). */
-      var APP_VERSION = "2026-12-31-4";
+      var APP_VERSION = "2027-01-01-1";
       var staleCheckLastAt = 0;
       var staleCheckPromise = null;
       var staleCheckAbort = null;
@@ -6086,7 +6086,7 @@
         // streak and games-played counts stay day-based).
         if (mode === "flip" && result.outcome !== "finished") return;
         try {
-          var key = race.makeup && race.date ? race.date : todayKey();
+          var key = keyDateForRace(race);
           var list = loadHistory();
           for (var i = 0; i < list.length; i++) {
             if (list[i].date === key && (list[i].mode === "flip" ? "flip" : "normal") === mode) return;
@@ -6123,8 +6123,13 @@
           return false;
         }
         var official = loadOfficial(DAILY);
-        var key = todayKey();
-        if (official && !hasEntry(key, "normal")) {
+        var key = keyDateForRace(DAILY);
+        /* A stale tab across midnight still holds yesterday's
+           DAILY: its official belongs to yesterday, never today.
+           Backfilling it under todayKey() invented a finished
+           today entry (1 Jan 2027) that the rank-absent path
+           then submitted as today's score. */
+        if (official && key === todayKey() && !hasEntry(key, "normal")) {
           list.push({
             date: key,
             mode: "normal",
@@ -6869,6 +6874,26 @@
             } catch (e) { /* no timestamp — no reset below */ }
           }
           if (savedAt == null || Date.now() - savedAt < RANK_ABSENT_RESET_MIN_AGE_MS) return false;
+          /* Stale-pair history entry (1 Jan 2027): an entry dated
+             today but naming a different pair is not today's
+             result — it was stamped by a stale tab / old backfill.
+             Never submit its stats under today; clear it so the
+             day is playable. A matching official still resubmits
+             below. */
+          var entryPairMatches = !entryFinished || (entry.start === race.start && entry.target === race.target);
+          if (!entryPairMatches && !officialFinished) {
+            clearRankConfirmed(dateKey, mode);
+            clearPendingRank(dateKey, mode);
+            if (entry) {
+              var keptStale = [];
+              for (var js = 0; js < history.length; js++) {
+                if (history[js].date === today && (history[js].mode === "flip" ? "flip" : "normal") === mode) continue;
+                keptStale.push(history[js]);
+              }
+              if (keptStale.length !== history.length) saveHistoryList(keptStale);
+            }
+            return true;
+          }
           /* Never-confirmed score (Daniel, 20 Dec 2026): the
              submission was rejected or never landed, so absence
              proves nothing about an admin deletion. Keep the
@@ -6876,7 +6901,7 @@
              Only a rank the server once confirmed and now omits
              (admin deletion) may reset the day for replay. */
           if (!wasConfirmed && !rankWasConfirmed(dateKey, mode)) {
-            var src = officialFinished ? official : entry;
+            var src = officialFinished ? official : (entryPairMatches ? entry : null);
             if (src && typeof src.clicks === "number") {
               var pendingBody = {
                 date: dateKey, mode: mode, deviceId: getDeviceId(),
